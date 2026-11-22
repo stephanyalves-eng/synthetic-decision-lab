@@ -1,0 +1,24 @@
+table Driver
+
+	column Driver
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Driver
+		sortByColumn: 'Driver Order'
+
+	column 'Driver Order'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Driver Order
+
+	partition Driver = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [Driver = text, #"Driver Order" = Int64.Type],
+				        {{"Findings", 1}, {"Due diligence", 2}, {"Audit & actions", 3},{"Operations", 4}, {"Inherent", 5}}
+				    )
+				in
+				    Source

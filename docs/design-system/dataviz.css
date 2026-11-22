@@ -1,0 +1,12 @@
+:root{
+/* Categorical — ordered; use 1..n, never skip */
+--dv-cat-1:#1E5246; --dv-cat-2:#8FA99D; --dv-cat-3:#4F6D8A; --dv-cat-4:#C49A45; --dv-cat-5:#B4694A; --dv-cat-6:#35D58A; --dv-cat-7:#7A6A85; --dv-cat-8:#5E6561;
+/* Sequential — forest */
+--dv-seq-1:#EEF3EF; --dv-seq-2:#D2DED7; --dv-seq-3:#A9C1B5; --dv-seq-4:#7A9E8E; --dv-seq-5:#4A8574; --dv-seq-6:#2F6B5B; --dv-seq-7:#0B302B;
+/* Diverging — clay ↔ neutral ↔ forest */
+--dv-div-n3:#A63A2A; --dv-div-n2:#D08470; --dv-div-n1:#ECC7BB; --dv-div-0:#ECEBE3; --dv-div-p1:#B7D0C4; --dv-div-p2:#5E9583; --dv-div-p3:#1E5246;
+/* Performance meaning — map by business context, not by sign */
+--dv-favorable:#1F7A4F; --dv-unfavorable:#A63A2A; --dv-neutral:#858B86;
+--dv-target:#101714; --dv-baseline:#BDC1BB; --dv-gridline:#E8E9E5; --dv-axis:#5E6561;
+--dv-highlight:#35D58A; --dv-context:#D6D8D2;
+}

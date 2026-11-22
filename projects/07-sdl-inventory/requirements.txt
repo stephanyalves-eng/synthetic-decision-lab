@@ -1,0 +1,4 @@
+# Project-level dependency notes. Exact versions are pinned in the repository requirements-lock.txt.
+-r ../../requirements.txt
+scipy  # optimization
+statsmodels

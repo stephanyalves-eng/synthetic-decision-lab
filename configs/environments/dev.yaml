@@ -1,0 +1,4 @@
+# Development mode: small datasets for rapid iteration.
+generation:
+  mode: dev
+  scale: 0.01

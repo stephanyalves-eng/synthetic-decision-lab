@@ -1,0 +1,19 @@
+project:
+  id: 02-sdl-flow
+  name: "SDL Flow"
+  full_name: "Manufacturing Performance & Bottleneck Analytics"
+  inherits: configs/base.yaml
+  priority: P1
+  phase: 3
+
+generation:
+  seed: 20260102
+
+# Demo-mode entity counts. Real counts = GenerationConfig.count(<value>), so
+# dev (scale 0.01), demo (1.0) and stress (10.0) all derive from here.
+entities_demo:
+  production_lines: 3
+  machines: 20
+  shifts: 3
+  products: 40
+  production_orders: 6000

@@ -1,0 +1,54 @@
+EVALUATE
+VAR Ref = DATATABLE ( "y", INTEGER, "mo", INTEGER, "dd", INTEGER, "supplier_risk_score", DOUBLE, "high_risk_supplier_pct", DOUBLE, "dd_completion_rate", DOUBLE, "overdue_dd_rate", DOUBLE, "critical_supplier_coverage", DOUBLE, "open_critical_findings", DOUBLE, "ca_closure_days", DOUBLE, "risk_weighted_exposure_usd", DOUBLE, "risk_weighted_exposure_pct", DOUBLE, "risk_migration_up_pct", DOUBLE, {
+    {2024, 1, 31, 22.050612, 0.085, 0.946392, 0.081, 0.949749, 25.0, 96.543723, 5980450.987809, 0.212252, -999},
+    {2024, 2, 29, 21.320041, 0.0775, 0.945473, 0.0825, 0.959799, 23.0, 98.424899, 10930605.489596, 0.214992, -999},
+    {2024, 3, 31, 21.269204, 0.0825, 0.939877, 0.0835, 0.944724, 27.0, 102.043656, 15432915.617569, 0.219094, -999},
+    {2024, 4, 30, 21.208581, 0.0815, 0.948045, 0.0785, 0.944724, 33.0, 105.222426, 19326023.545779, 0.218598, -999},
+    {2024, 5, 31, 21.325501, 0.0865, 0.943872, 0.0865, 0.944724, 37.0, 108.214744, 23110802.59251, 0.218735, -999},
+    {2024, 6, 30, 21.292276, 0.086, 0.945669, 0.0825, 0.954774, 35.0, 110.406732, 26282750.945672, 0.215216, -999},
+    {2024, 7, 31, 21.442559, 0.089, 0.94296, 0.0875, 0.944724, 43.0, 112.273759, 31201825.098419, 0.217512, -999},
+    {2024, 8, 31, 21.473983, 0.091, 0.940844, 0.0855, 0.959799, 41.0, 112.751449, 36477956.558902, 0.217876, -999},
+    {2024, 9, 30, 21.503971, 0.0875, 0.943357, 0.0835, 0.944724, 48.0, 114.259529, 42415087.859128, 0.220814, -999},
+    {2024, 10, 31, 21.535823, 0.086, 0.946015, 0.0865, 0.939698, 46.0, 114.944569, 49402318.486488, 0.221233, -999},
+    {2024, 11, 30, 21.636106, 0.094, 0.946557, 0.08, 0.949749, 45.0, 114.8965, 55906935.714162, 0.221306, -999},
+    {2024, 12, 31, 21.777566, 0.0965, 0.947826, 0.0845, 0.939698, 45.0, 115.574368, 62963773.888975, 0.222902, -999},
+    {2025, 1, 31, 21.93919, 0.098, 0.943299, 0.083, 0.939698, 42.0, 115.826377, 62443921.718492, 0.221074, 0.2235},
+    {2025, 2, 28, 22.152728, 0.0965, 0.942901, 0.088, 0.944724, 38.0, 115.958538, 63120967.742221, 0.224516, 0.232},
+    {2025, 3, 31, 22.316378, 0.1055, 0.940206, 0.0845, 0.934673, 45.0, 115.504527, 63724805.324285, 0.226502, 0.238},
+    {2025, 4, 30, 22.327497, 0.099, 0.939175, 0.0875, 0.924623, 41.0, 115.986138, 62856632.255784, 0.223091, 0.236},
+    {2025, 5, 31, 22.356452, 0.1015, 0.941753, 0.086, 0.919598, 47.0, 115.188833, 62376448.748911, 0.221179, 0.2345},
+    {2025, 6, 30, 22.551852, 0.109, 0.939846, 0.0845, 0.909548, 49.0, 115.337452, 63054539.217274, 0.222534, 0.238},
+    {2025, 7, 31, 22.538334, 0.103, 0.932446, 0.0875, 0.919598, 46.0, 115.328606, 63433627.563705, 0.22418, 0.23},
+    {2025, 8, 31, 22.77888, 0.104, 0.930824, 0.0815, 0.924623, 59.0, 116.073951, 64075586.359867, 0.227314, 0.2355},
+    {2025, 9, 30, 22.960909, 0.1085, 0.925139, 0.082, 0.909548, 61.0, 114.936025, 65590565.348598, 0.230838, 0.235},
+    {2025, 10, 31, 22.894921, 0.11, 0.920867, 0.09, 0.914573, 54.0, 114.752177, 64661686.316642, 0.227974, 0.235},
+    {2025, 11, 30, 22.981351, 0.1145, 0.915663, 0.0905, 0.934673, 60.0, 115.557493, 64541471.481967, 0.227776, 0.241},
+    {2025, 12, 31, 23.074892, 0.1125, 0.912149, 0.0955, 0.929648, 59.0, 115.074004, 65398757.05676, 0.229209, 0.2395}
+} )
+VAR T = ADDCOLUMNS (
+    Ref,
+    "m_supplier_risk_score", CALCULATE ( [Avg Risk Score], TREATAS ( { DATE ( [y], [mo], [dd] ) }, 'Date'[Date] ) ),
+    "m_high_risk_supplier_pct", CALCULATE ( [High-Risk Supplier %], TREATAS ( { DATE ( [y], [mo], [dd] ) }, 'Date'[Date] ) ),
+    "m_dd_completion_rate", CALCULATE ( [Due Diligence Completion Rate], TREATAS ( { DATE ( [y], [mo], [dd] ) }, 'Date'[Date] ) ),
+    "m_overdue_dd_rate", CALCULATE ( [Overdue Due Diligence Rate], TREATAS ( { DATE ( [y], [mo], [dd] ) }, 'Date'[Date] ) ),
+    "m_critical_supplier_coverage", CALCULATE ( [Critical Supplier Coverage], TREATAS ( { DATE ( [y], [mo], [dd] ) }, 'Date'[Date] ) ),
+    "m_open_critical_findings", CALCULATE ( [Open Critical Findings], TREATAS ( { DATE ( [y], [mo], [dd] ) }, 'Date'[Date] ) ),
+    "m_ca_closure_days", CALCULATE ( [Corrective Action Closure Days], TREATAS ( { DATE ( [y], [mo], [dd] ) }, 'Date'[Date] ) ),
+    "m_risk_weighted_exposure_usd", CALCULATE ( [Risk-Weighted Spend Exposure], TREATAS ( { DATE ( [y], [mo], [dd] ) }, 'Date'[Date] ) ),
+    "m_risk_weighted_exposure_pct", CALCULATE ( [Risk-Weighted Exposure Rate], TREATAS ( { DATE ( [y], [mo], [dd] ) }, 'Date'[Date] ) ),
+    "m_risk_migration_up_pct", CALCULATE ( [Suppliers Worsened vs 12M Ago], TREATAS ( { DATE ( [y], [mo], [dd] ) }, 'Date'[Date] ) )
+)
+RETURN
+ROW (
+    "rows", COUNTROWS ( T ),
+    "maxdiff_supplier_risk_score", MAXX ( T, IF ( [supplier_risk_score] = -999, IF ( ISBLANK ( [m_supplier_risk_score] ), 0, 1 ), ABS ( [m_supplier_risk_score] - [supplier_risk_score] ) ) ),
+    "maxdiff_high_risk_supplier_pct", MAXX ( T, IF ( [high_risk_supplier_pct] = -999, IF ( ISBLANK ( [m_high_risk_supplier_pct] ), 0, 1 ), ABS ( [m_high_risk_supplier_pct] - [high_risk_supplier_pct] ) ) ),
+    "maxdiff_dd_completion_rate", MAXX ( T, IF ( [dd_completion_rate] = -999, IF ( ISBLANK ( [m_dd_completion_rate] ), 0, 1 ), ABS ( [m_dd_completion_rate] - [dd_completion_rate] ) ) ),
+    "maxdiff_overdue_dd_rate", MAXX ( T, IF ( [overdue_dd_rate] = -999, IF ( ISBLANK ( [m_overdue_dd_rate] ), 0, 1 ), ABS ( [m_overdue_dd_rate] - [overdue_dd_rate] ) ) ),
+    "maxdiff_critical_supplier_coverage", MAXX ( T, IF ( [critical_supplier_coverage] = -999, IF ( ISBLANK ( [m_critical_supplier_coverage] ), 0, 1 ), ABS ( [m_critical_supplier_coverage] - [critical_supplier_coverage] ) ) ),
+    "maxdiff_open_critical_findings", MAXX ( T, IF ( [open_critical_findings] = -999, IF ( ISBLANK ( [m_open_critical_findings] ), 0, 1 ), ABS ( [m_open_critical_findings] - [open_critical_findings] ) ) ),
+    "maxdiff_ca_closure_days", MAXX ( T, IF ( [ca_closure_days] = -999, IF ( ISBLANK ( [m_ca_closure_days] ), 0, 1 ), ABS ( [m_ca_closure_days] - [ca_closure_days] ) ) ),
+    "maxdiff_risk_weighted_exposure_usd", MAXX ( T, IF ( [risk_weighted_exposure_usd] = -999, IF ( ISBLANK ( [m_risk_weighted_exposure_usd] ), 0, 1 ), ABS ( [m_risk_weighted_exposure_usd] - [risk_weighted_exposure_usd] ) ) ),
+    "maxdiff_risk_weighted_exposure_pct", MAXX ( T, IF ( [risk_weighted_exposure_pct] = -999, IF ( ISBLANK ( [m_risk_weighted_exposure_pct] ), 0, 1 ), ABS ( [m_risk_weighted_exposure_pct] - [risk_weighted_exposure_pct] ) ) ),
+    "maxdiff_risk_migration_up_pct", MAXX ( T, IF ( [risk_migration_up_pct] = -999, IF ( ISBLANK ( [m_risk_migration_up_pct] ), 0, 1 ), ABS ( [m_risk_migration_up_pct] - [risk_migration_up_pct] ) ) )
+)

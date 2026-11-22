@@ -1,0 +1,25 @@
+# Shared defaults for every SDL project. Project config.yaml files override these.
+sdl:
+  brand: "SIGNAL & STRUCTURE | Synthetic Decision Lab"
+  namespace: sdl
+  dataset_version: "0.1.0"
+
+generation:
+  seed: 20260101
+  mode: dev            # dev | demo | stress (see configs/environments)
+  start_date: "2024-01-01"
+  end_date: "2025-12-31"
+  scale: 1.0           # multiplier applied on top of the mode's entity counts
+
+anomalies:
+  point_rate: 0.002
+  contextual_rate: 0.002
+  collective_rate: 0.001
+  data_quality_error_rate: 0.005
+
+data_quality:
+  fail_on_error: true
+  anomaly_prevalence_tolerance: 0.5   # relative tolerance around configured rates
+
+labels:
+  synthetic_notice: "Synthetic data. Not real company, supplier, customer or financial data."

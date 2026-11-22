@@ -1,0 +1,58 @@
+table SupplierPerformance
+
+	column 'Supplier Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Supplier Id
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Month Start
+
+	column 'Spend USD'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Spend USD
+
+	column 'PO Count'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: PO Count
+
+	column 'Delivered PO Count'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Delivered PO Count
+
+	column 'On-Time PO Count'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: On-Time PO Count
+
+	column 'OTD Pct'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: OTD Pct
+
+	column 'Reject Rate'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Reject Rate
+
+	partition SupplierPerformance = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\raw\supplier_performance.parquet")),
+				    Selected = Table.SelectColumns(Source, {"supplier_id", "month_start", "spend_usd", "po_count", "delivered_po_count", "on_time_po_count", "otd_pct", "reject_rate"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"supplier_id", Int64.Type}, {"month_start", type date}, {"spend_usd", type number}, {"po_count", Int64.Type}, {"delivered_po_count", Int64.Type}, {"on_time_po_count", Int64.Type}, {"otd_pct", type number}, {"reject_rate", type number}}),
+				    Renamed = Table.RenameColumns(Typed, {{"supplier_id", "Supplier Id"}, {"month_start", "Month Start"}, {"spend_usd", "Spend USD"}, {"po_count", "PO Count"}, {"delivered_po_count", "Delivered PO Count"}, {"on_time_po_count", "On-Time PO Count"}, {"otd_pct", "OTD Pct"}, {"reject_rate", "Reject Rate"}})
+				in
+				    Renamed

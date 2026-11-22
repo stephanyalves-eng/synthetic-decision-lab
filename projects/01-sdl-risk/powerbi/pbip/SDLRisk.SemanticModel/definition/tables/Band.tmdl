@@ -1,0 +1,24 @@
+table Band
+
+	column Band
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Band
+		sortByColumn: 'Band Order'
+
+	column 'Band Order'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Band Order
+
+	partition Band = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [Band = text, #"Band Order" = Int64.Type],
+				        {{"low", 1}, {"medium", 2}, {"high", 3}, {"critical", 4}}
+				    )
+				in
+				    Source

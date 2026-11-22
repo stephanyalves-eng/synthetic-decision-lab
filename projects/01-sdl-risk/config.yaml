@@ -1,0 +1,21 @@
+project:
+  id: 01-sdl-risk
+  name: "SDL Risk"
+  full_name: "Supplier Risk & Compliance Intelligence"
+  inherits: configs/base.yaml
+  priority: P1
+  phase: 2
+
+generation:
+  seed: 20260101
+  burn_in_months: 12   # audits, findings and actions also generated for this many months before the window; 0 = off
+
+# Demo-mode entity counts. Real counts = GenerationConfig.count(<value>), so
+# dev (scale 0.01), demo (1.0) and stress (10.0) all derive from here.
+entities_demo:
+  suppliers: 2000
+  due_diligence_assessments: 15000
+  compliance_findings: 8000
+  purchase_orders: 100000
+  monthly_performance: 48000
+  audit_events: 5000

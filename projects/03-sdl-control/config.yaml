@@ -1,0 +1,20 @@
+project:
+  id: 03-sdl-control
+  name: "SDL Control"
+  full_name: "Supply Chain Control Tower"
+  inherits: configs/base.yaml
+  priority: P1
+  phase: 4
+
+generation:
+  seed: 20260103
+
+# Demo-mode entity counts. Real counts = GenerationConfig.count(<value>), so
+# dev (scale 0.01), demo (1.0) and stress (10.0) all derive from here.
+entities_demo:
+  suppliers: 500
+  skus: 3000
+  warehouses: 4
+  orders: 200000
+  logistics_events: 400000
+  demand_observations: 150000

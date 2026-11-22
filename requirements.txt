@@ -1,0 +1,14 @@
+# Direct dependencies (ranges). Exact reproducible versions: requirements-lock.txt
+numpy>=2.0
+pandas>=2.2
+pyarrow>=17
+pyyaml>=6
+duckdb>=1.0
+faker>=30
+scipy>=1.13
+scikit-learn>=1.5
+statsmodels>=0.14
+simpy>=4.1
+pytest>=8
+pytest-cov>=5
+ruff>=0.6

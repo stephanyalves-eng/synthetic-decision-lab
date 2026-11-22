@@ -1,0 +1,18 @@
+project:
+  id: 07-sdl-inventory
+  name: "SDL Inventory"
+  full_name: "Inventory Optimization & Working Capital"
+  inherits: configs/base.yaml
+  priority: P2
+  phase: 6
+
+generation:
+  seed: 20260107
+
+# Demo-mode entity counts. Real counts = GenerationConfig.count(<value>), so
+# dev (scale 0.01), demo (1.0) and stress (10.0) all derive from here.
+entities_demo:
+  skus: 5000
+  warehouses: 4
+  demand_observations: 500000
+  suppliers: 200

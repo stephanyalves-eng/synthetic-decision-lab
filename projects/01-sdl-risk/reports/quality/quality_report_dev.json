@@ -1,0 +1,800 @@
+{
+  "project": "01-sdl-risk",
+  "passed": true,
+  "n_checks": 68,
+  "n_failed_errors": 0,
+  "n_warnings": 0,
+  "results": [
+    {
+      "name": "primary_key_unique",
+      "table": "dim_calendar",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "date_key"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_country_risk",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "country_code"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_country_risk",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "dim_country_risk",
+      "passed": true,
+      "message": "risk_tier uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "risk_tier",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_category_risk",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "category_code"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_category_risk",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "dim_category_risk",
+      "passed": true,
+      "message": "risk_tier uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "risk_tier",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "supplier",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "supplier_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "supplier",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "supplier",
+      "passed": true,
+      "message": "country_code fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "country_code",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "supplier",
+      "passed": true,
+      "message": "category_code fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "category_code",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "supplier",
+      "passed": true,
+      "message": "criticality_tier uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "criticality_tier",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "supplier",
+      "passed": true,
+      "message": "status uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "status",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "supplier_location",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "location_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "supplier_location",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "supplier_location",
+      "passed": true,
+      "message": "supplier_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "supplier_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "supplier_location",
+      "passed": true,
+      "message": "country_code fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "country_code",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "supplier_location",
+      "passed": true,
+      "message": "location_type uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "location_type",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "due_diligence_assessment",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "assessment_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "due_diligence_assessment",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "due_diligence_assessment",
+      "passed": true,
+      "message": "supplier_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "supplier_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "due_diligence_assessment",
+      "passed": true,
+      "message": "completed_date <= expiry_date",
+      "severity": "error",
+      "details": {
+        "earlier": "completed_date",
+        "later": "expiry_date",
+        "violations": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "due_diligence_assessment",
+      "passed": true,
+      "message": "outcome uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "outcome",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "due_diligence_assessment",
+      "passed": true,
+      "message": "risk_rating uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "risk_rating",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "audit_event",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "audit_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "audit_event",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "audit_event",
+      "passed": true,
+      "message": "supplier_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "supplier_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "audit_event",
+      "passed": true,
+      "message": "audit_type uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "audit_type",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "audit_event",
+      "passed": true,
+      "message": "outcome uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "outcome",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "compliance_finding",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "finding_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "compliance_finding",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "compliance_finding",
+      "passed": true,
+      "message": "supplier_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "supplier_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "compliance_finding",
+      "passed": true,
+      "message": "audit_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "audit_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "compliance_finding",
+      "passed": true,
+      "message": "identified_date <= due_date",
+      "severity": "error",
+      "details": {
+        "earlier": "identified_date",
+        "later": "due_date",
+        "violations": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "compliance_finding",
+      "passed": true,
+      "message": "identified_date <= closed_date",
+      "severity": "error",
+      "details": {
+        "earlier": "identified_date",
+        "later": "closed_date",
+        "violations": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "compliance_finding",
+      "passed": true,
+      "message": "severity uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "severity",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "compliance_finding",
+      "passed": true,
+      "message": "source uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "source",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "corrective_action",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "action_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "corrective_action",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "corrective_action",
+      "passed": true,
+      "message": "finding_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "finding_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "corrective_action",
+      "passed": true,
+      "message": "opened_date <= due_date",
+      "severity": "error",
+      "details": {
+        "earlier": "opened_date",
+        "later": "due_date",
+        "violations": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "corrective_action",
+      "passed": true,
+      "message": "opened_date <= closed_date",
+      "severity": "error",
+      "details": {
+        "earlier": "opened_date",
+        "later": "closed_date",
+        "violations": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "purchase_order",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "po_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "purchase_order",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "purchase_order",
+      "passed": true,
+      "message": "supplier_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "supplier_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "purchase_order",
+      "passed": true,
+      "message": "amount_usd within [0.01, None]",
+      "severity": "error",
+      "details": {
+        "column": "amount_usd",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "purchase_order",
+      "passed": true,
+      "message": "order_date <= due_date",
+      "severity": "error",
+      "details": {
+        "earlier": "order_date",
+        "later": "due_date",
+        "violations": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "purchase_order",
+      "passed": true,
+      "message": "order_date <= delivered_date",
+      "severity": "error",
+      "details": {
+        "earlier": "order_date",
+        "later": "delivered_date",
+        "violations": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "supplier_performance",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "supplier_id",
+          "month_start"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "supplier_performance",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "supplier_performance",
+      "passed": true,
+      "message": "supplier_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "supplier_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "supplier_performance",
+      "passed": true,
+      "message": "spend_usd within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "spend_usd",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "supplier_performance",
+      "passed": true,
+      "message": "po_count within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "po_count",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "supplier_performance",
+      "passed": true,
+      "message": "otd_pct within [0, 100]",
+      "severity": "error",
+      "details": {
+        "column": "otd_pct",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "supplier_performance",
+      "passed": true,
+      "message": "reject_rate within [0, 1]",
+      "severity": "error",
+      "details": {
+        "column": "reject_rate",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "risk_assessment",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "supplier_id",
+          "as_of_date"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "risk_assessment",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "risk_assessment",
+      "passed": true,
+      "message": "supplier_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "supplier_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "risk_assessment",
+      "passed": true,
+      "message": "score within [0, 100]",
+      "severity": "error",
+      "details": {
+        "column": "score",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "risk_assessment",
+      "passed": true,
+      "message": "history_months within [0, 12]",
+      "severity": "error",
+      "details": {
+        "column": "history_months",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "risk_assessment",
+      "passed": true,
+      "message": "band uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "band",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "risk_reason",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "supplier_id",
+          "as_of_date",
+          "code",
+          "detail"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "risk_reason",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "reconciliation",
+      "table": "supplier_performance",
+      "passed": true,
+      "message": "monthly spend vs purchase orders reconciles",
+      "severity": "error",
+      "details": {
+        "parts_total": 5973128.01,
+        "whole_total": 5973128.01,
+        "diff": 0.0
+      }
+    },
+    {
+      "name": "reconciliation",
+      "table": "supplier_performance",
+      "passed": true,
+      "message": "supplier-month spend equals purchase orders",
+      "severity": "error",
+      "details": {
+        "max_abs_diff": 1.4551915228366852e-11
+      }
+    },
+    {
+      "name": "reconciliation",
+      "table": "risk_assessment",
+      "passed": true,
+      "message": "contributions plus override equal score",
+      "severity": "error",
+      "details": {
+        "max_abs_gap": 0.00010000000000331966
+      }
+    },
+    {
+      "name": "finding_has_action",
+      "table": "compliance_finding",
+      "passed": true,
+      "message": "every finding has a corrective action",
+      "severity": "error",
+      "details": {
+        "uncovered": 0
+      }
+    },
+    {
+      "name": "finding_matches_audit",
+      "table": "compliance_finding",
+      "passed": true,
+      "message": "audit-sourced findings match their audit",
+      "severity": "error",
+      "details": {
+        "mismatches": 0
+      }
+    }
+  ]
+}

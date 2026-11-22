@@ -1,0 +1,164 @@
+# Quality Report
+
+Results below come from commands actually run on 2026-11-22. Nothing is estimated.
+
+## Phase 1 foundation
+
+| Check | Command | Result |
+|---|---|---|
+| Tests, Python 3.12.10 (numpy 2.5.5, pandas 3.1.1) | `pytest` | **82 passed**, 0 failed, ~20 s |
+| Tests, Python 3.11.9 (numpy 2.4.6, pandas 3.1.1) | `pytest` | **82 passed**, 0 failed, ~109 s |
+| Lint | `ruff check .` | All checks passed |
+| Format | `ruff format --check .` | 100 files already formatted |
+| Coverage of `sdl` packages (3.12) | `pytest --cov=sdl` | **98%** (566 of 580 statements) |
+
+Test split: unit (framework primitives), integration (generate -> validate -> persist -> DuckDB query, reproducibility, scale, ground-truth separation, repository scaffold for all eight projects), regression (pinned seed-stream and dataset aggregates).
+
+## After brand-token import (2026-11-22)
+
+`pytest` on Python 3.12: **94 passed**. `ruff check` and `ruff format --check` clean. (The 3.11 run and coverage figures above predate the 12 token tests and were not repeated.)
+
+## After risk-score design (2026-11-22)
+
+`pytest` on Python 3.12: **110 passed**; `ruff check` and `ruff format --check` clean. The score implementation matches hand calculations; the weights themselves are unvalidated proposals.
+
+## After SDL Risk entity model and contracts (2026-11-22)
+
+`pytest` on Python 3.12: **132 passed**; lint and format clean. Contracts were exercised only on a 3-row-per-table hand-built dataset; no generated data exists yet.
+
+## SDL Risk release review (2026-11-22)
+
+- Clean Python 3.12 venv from the lockfile: 224 tests, ruff clean. Python 3.11 from `requirements.txt` (CI's install): 224 tests, ruff and format clean. The lockfile does not install on 3.11.
+- Model card written (RISK-09) with a weight sensitivity run. Screenshots retaken (run 12). Checklist: 12 of 13 items done (was 10) (RISK-17 and RISK-18 were already implemented; backlog corrected); open: first CI run. Not released.
+- Executive summary numbers recomputed from the curated tables and match the KPI snapshot (average score 23.07, 11.25% High or Critical, USD 65.4 M exposure).
+
+## SDL Risk keyboard and Tab in the Power BI service (2026-11-22)
+
+- No code changed. A scratch copy published to My workspace was tested in Chrome: tab order as in Desktop with a visible focus rectangle; a slicer set and cleared by keyboard alone with values equal to Python; Enter on a navigation link; Supplier Detail reached by keyboard (Shift+F10 > Drill-through). Escape is needed to leave an open slicer.
+- **Open:** nine header stops before the first slicer on every page, title and wordmark without alt text, screen-reader reading, other browsers. The scratch report and semantic model were deleted from the owner's My workspace after the test.
+
+## SDL Risk tab order and keyboard on the new layout (2026-11-22)
+
+- No code changed. Tab order read in Desktop on three pages follows reading order; the Month slicer worked from the keyboard alone and gave the Python values; Ctrl+Enter activated a navigation button (edit mode).
+- **Not clean / not verified:** edit-mode Tab traversal from buttons was inconsistent (cause not investigated); the service, screen reader, focus indicators and the other slicers were not tested. Details: `projects/01-sdl-risk/powerbi/validation/VALIDATION_LOG.md` run 10.
+
+## SDL Risk fewer decorative visuals (2026-11-22)
+
+- `pytest` on Python 3.12 with `-W error::DeprecationWarning`: **224 passed** (run after the memory problem was cleared); ruff check and format clean.
+- Visuals cut from 203 to 176. Opened in Desktop (clean session): all pages, a drill-through and the links; two defects found on screen and fixed (a filled button hiding the Home card content, an overflowing label box).
+- **First loads** (Performance Analyzer, no slicers, one run each, clean session): new layout Home 240, Executive 441, Risk Matrix 867, Due Diligence 613, Audit 544 ms (longest item); old layout rebuilt and measured the same way Home 297, Executive 412, Risk Matrix 858, Due Diligence 643, Audit 528. The 1.1 to 1.3 s loads of run 8 were therefore caused by the loaded machine, not by the decorative visuals; the visual cut is neutral on the analytical pages and a little quicker on Home.
+- Supplier Detail by drill-through (one supplier): longest item 541 ms; Methodology: 174 ms. Supplier Detail with no supplier chosen (a state viewers cannot reach) reached 1,098 ms.
+- **Not verified:** other suppliers on Supplier Detail, repeat runs (differences of a few percent are noise), tab order and keyboard, the service.
+
+## SDL Risk slicers and performance after the redesign (2026-11-22)
+
+- No code changed (224 tests still pass). Slicers were operated on the redesigned report and 8 selections matched pandas (3 of them new); Performance Analyzer was recorded for Home, Executive, Risk Matrix, Due Diligence and Audit.
+- **Finding:** first page loads are slower than before the redesign: longest item per page 749 to 1,313 ms (was 347 to 807); the Risk Matrix (1,313) and Due Diligence (1,158) first loads exceed 1 s, repeats are under 0.9 s. Probably the extra visuals; not isolated; nothing changed.
+- **Not verified:** tab order and keyboard on the new layout, the Category / Severity / Assessment rating slicers, Supplier Detail and Methodology timings, the service. Details: `projects/01-sdl-risk/powerbi/validation/VALIDATION_LOG.md` run 8.
+
+## SDL Risk report redesign (2026-11-22)
+
+- `pytest` on Python 3.12 with `-W error::DeprecationWarning`: **224 passed**; ruff check and format clean. A regression test confirms the semantic model (17 files), `measures.dax` and `model_spec.yaml` are byte-identical to the pre-redesign baseline and that all 91 original visuals keep their type, fields and filters.
+- **Inspected and clicked through in Power BI Desktop 2.159 (edit mode, demo data):** Home page, all analytical pages, the five Home cards, the navigation tabs, the Home button (from five pages) and one drill-through; the Executive KPI values equal the earlier ones. Real screenshots are in `projects/01-sdl-risk/powerbi/screenshots/`.
+- **Defects found only by looking:** buttons that rendered as empty boxes, semi-transparent fills, clipped text boxes and a truncated status chip. All fixed.
+- **Not verified:** slicers, tab order and performance on the new layout; the Power BI service; fonts on a machine without Newsreader / IBM Plex; contrast of the new band colors. The Home cover image was swapped in afterwards (`Checklist de Compliance com Escudo Verde.png`): tests pass and the Home page was inspected in Desktop; a blended copy of the image (`build_cover.py`) removes the faint edge the original left. KPI and tab icons are not built. Differences from the redesign brief: `projects/01-sdl-risk/powerbi/DESIGN_IMPLEMENTATION.md`.
+
+## SDL Risk Performance Analyzer (2026-11-22)
+
+- Documentation only; the code and tests are unchanged since the last run (219 passed, not re-run this turn).
+- Recorded in Desktop 2.159 on the demo data, default slicers, one run per page, 4 of 6 pages: every visual finished in under 1 s (slowest 807 ms, a top-10 table, 24 ms of it DAX). The Due Diligence trend line's DAX query took 282 ms. Not timed: Supplier Detail, Methodology, slicer-set states, stress data, the service. 24 of 29 checklist items ticked; the second performance item (no unexplained slow queries) stays open because the DAX component was read for only 2 visuals.
+
+## SDL Risk keyboard tab order (2026-11-22)
+
+- `pytest` on Python 3.12 with `-W error::DeprecationWarning`: **219 passed**; ruff check and format clean.
+- Desktop's Tab order list showed a reversed order (footer first) on the Executive page; fixed in the generator and confirmed on a test copy of that page. Other pages were not opened. Slicers were reached by Tab; operating a dropdown by keyboard alone, the service, and screen readers were not verified. 23 of 29 checklist items ticked.
+
+## SDL Risk tooltips (2026-11-22)
+
+- `pytest` on Python 3.12 with `-W error::DeprecationWarning`: **218 passed**; ruff check and format clean.
+- Tooltips on 9 charts hovered in Desktop 2.159 on the demo data (6 of 9 charts hovered); two weak tooltips removed after looking. Values reuse measures verified earlier; the tooltip numbers were not recomputed independently. The final project, without the two removed fields, was not re-opened in Desktop. 22 of 29 checklist items ticked.
+
+## SDL Risk slicers and cross-filtering, tested in Desktop (2026-11-22)
+
+- `pytest` on Python 3.12 with `-W error::DeprecationWarning`: **217 passed**; ruff check and format clean. Python 3.11 and the stress dataset were not run.
+- **Operated in Power BI Desktop 2.159 on the demo data:** Month (single and Ctrl multi-select), Criticality, Risk band and Country slicers, a bar cross-filter, and carry-over to the Due Diligence and Audit Findings pages. Eight selections were compared with an independent pandas calculation and matched to the displayed precision.
+- **Defects found only by operating the slicers:** a "(Blank)" month option, slicers not synced between pages, and a wrong exposure rate under a Risk band filter (2.5% against 48.0%). All fixed; KPI parity re-run, largest difference 6e-7 or less.
+- **Not verified:** Category, Severity and Assessment rating slicers directly, tooltips (none built), keyboard navigation, screen reader, Performance Analyzer, mobile, the Power BI service. 21 of 29 checklist items ticked (the earlier "14 of 25" count was wrong).
+
+## SDL Risk report pages, inspected in Desktop (2026-11-22)
+
+- `pytest` on Python 3.12: **215 passed** (with `-W error::DeprecationWarning`); lint and format clean.
+- **Inspected in Power BI Desktop 2.159.1231.0 on the demo data:** all six pages rendered with real data in the brand theme and IBM Plex Sans; KPI cards, trend lines, bar charts, scatter, tables and the methodology page are legible at 1280 x 720; top-N filters and the measure filter are applied (visible in the Filters pane); right-click Drill through opens the hidden Supplier Detail page for the chosen supplier. KPI parity with the Python reference was re-run on the final measures: all 10 KPIs, 24 month-ends, largest difference 6e-7.
+- **Defects found only by looking at the pages:** a hand-written drill-through binding that Desktop rejects, a two-measure card, a scatter with one dot, blank instead of zero on count cards, an unreadable drivers axis, truncated country labels, non-zero line axes, and clipped slicers, status card and footer. All fixed and re-inspected. Static tests had passed before any of these.
+- **Not verified:** slicer and cross-filter behavior, tooltips (none built), keyboard navigation, screen-reader reading, Performance Analyzer timings, mobile layouts, the Segoe UI theme variant. No screenshots are committed. 14 of 25 checklist items are ticked with evidence; see `projects/01-sdl-risk/powerbi/DESIGN_QA_CHECKLIST.md`.
+
+## SDL Risk Power BI model, validated in Desktop (2026-11-22)
+
+- `pytest` on Python 3.12: **211 passed**; lint and format clean.
+- **Run in Power BI Desktop 2.159.1231.0:** the generated TMDL loaded (11 tables, 31 measures, 18 relationships as specified); a full refresh reproduced every Python row count exactly (for example RiskAssessment 48,000, RiskReason 122,141, Finding 12,000); all 31 measures executed; **all 10 KPI measures match the Python reference at all 24 month-ends**, largest absolute difference 6.0e-7 (the CSV's rounding), counts and the blank-in-2024 migration case exactly 0; exposure adds up from supplier to portfolio; the status line and filtered contexts behave as designed; the theme registered and the page background renders as brand Ivory.
+- **Defect found only by running it:** the burn-in blank-date member made three measures return false values (2,000 suppliers without due diligence, 100% overdue, 0% coverage). Fixed and re-verified. Static tests had passed before this.
+- **Not verified:** report pages (none built), visual layout and legibility, slicer and drill-through behavior, page performance, the Segoe theme variant, mobile layouts, stress-scale behavior. Details: `projects/01-sdl-risk/powerbi/validation/VALIDATION_LOG.md`.
+
+## SDL Risk Power BI specification (2026-11-22)
+
+- `pytest` on Python 3.12: **206 passed** (with `-W error::DeprecationWarning`); lint and format clean.
+- Verified statically: every spec column exists in the generated data with a matching type and nullability; all 18 relationships are many-to-one with unique dimension keys and resolving foreign keys (burn-in dates excepted by design); each of the 10 registry KPIs has one measure with the matching display folder; every table, column and measure referenced in DAX or on a page exists; nullable date columns are never compared without a blank guard; no color in the theme or DAX is outside the brand tokens; 91 visuals stay inside the 1280 x 720 canvas with no overlaps; every non-text visual has alt text; every page carries the synthetic-data labelling.
+- **Not verified:** nothing has been opened in Power BI Desktop. The DAX has not been executed or compared with `kpi_monthly_demo.csv`; Power Query has not run; the theme has not been imported; layouts have not been rendered; there are no mobile layouts.
+- Open: RISK-26 (DAX parity), RISK-27 (validate in Desktop, then PBIP), RISK-28 (wireframes, mobile).
+
+## SDL Risk KPI registry (2026-11-22)
+
+- `pytest` on Python 3.12: **176 passed** (with `-W error::DeprecationWarning`); lint and format clean.
+- Verified: every KPI against a hand-computed 3-supplier fixture; overdue due diligence rate equals the share of suppliers carrying DD-EXPIRED or DD-NEVER reason codes; open critical findings is consistent with FND-CRIT-OPEN; exposure adds up from supplier to portfolio; the published catalog equals the registry.
+- Demo KPIs as of 2025-12-31 (synthetic): average score 23.07, high-risk share 11.25%, DD completion 91.2%, overdue DD 9.55%, critical coverage 93.0%, open critical findings 59, closure time 115 days, exposure USD 65.4M (22.9% of spend), migration worsened 24.0%.
+- Caveats: scope is all suppliers (status has no history); closure time is right-censored; open critical findings still trend up (RISK-25); the KPIs are Python reference implementations and have not been reproduced in DAX.
+- Not verified: Python 3.11 run, stress mode.
+
+## SDL Risk model v1.1 (2026-11-22)
+
+- `pytest` on Python 3.12: **165 passed** (with `-W error::DeprecationWarning`); lint and format clean.
+- Demo build under v1.1: 68 contract checks, 0 errors; 18 of 18 enforced calibration targets in range; 4 of 4 reported band ranges in range (low 49.0%, medium 40.5%, high 9.2%, critical 1.2%).
+- Open: band churn is higher under v1.1 (RISK-22); the override floor of 50 was not revisited; weight sensitivity analysis not done (RISK-15).
+- Not verified: Python 3.11 run, stress mode.
+
+## SDL Risk realism calibration (2026-11-22)
+
+- `pytest` on Python 3.12: **162 passed** (with `-W error::DeprecationWarning`); lint and format clean.
+- Demo build: 68 contract checks, 0 errors; calibration 18 of 18 enforced targets in range (seeds 20260101 and 1 to 6). Row counts: audit_event 7,500; compliance_finding 12,000; corrective_action 12,971; risk_assessment 48,000; risk_reason 122,141.
+- Caveat: the targets are my proposal, not owner-approved or empirical. Passing them shows the generator matches its own stated assumptions.
+- Open at the time: Critical band almost never reached under cut-offs 25/50/75 (0.1% of mature supplier-months). Resolved by model v1.1 (RISK-23).
+- Not verified: Python 3.11 run, stress mode.
+
+## SDL Risk burn-in (2026-11-22)
+
+- `pytest` on Python 3.12: **157 passed** (with `-W error::DeprecationWarning`); lint and format clean.
+- Demo build: 68 contract and reconciliation checks, 0 errors. Row counts: audit_event 7,500; compliance_finding 12,000; corrective_action 13,452; risk_assessment 48,000; risk_reason 154,365.
+- Drift: mean score Jan 2024 to Dec 2025 changed from 24.3 to 32.3 (+8.0) before, to 27.8 to 30.3 (+2.5) after.
+- Not verified: Python 3.11 run, stress mode. The 12-month burn-in is shorter than the longest closure times, so a small start-up effect remains.
+
+## SDL Risk curated risk_assessment (2026-11-22)
+
+- `pytest` on Python 3.12: **153 passed** (run with `-W error::DeprecationWarning`); lint and format clean.
+- Demo build: about 20 s total, about 4.2 MB. `risk_assessment` 48,000 rows; `risk_reason` 162,461 rows. 68 contract and reconciliation checks, 0 errors (includes score decomposition within 0.01).
+- No-look-ahead: truncation test passes at 2024-06-30, 2025-03-31 and 2025-12-31 on dev data. Hand-computed cases match (18.67 at 2024-03-31; 13.36 at 2024-02-29).
+- Known artifact: scores drift upward because the data starts from zero history (assumptions.md, RISK-20).
+- Not verified: Python 3.11 run, stress mode, DuckDB/SQL parity.
+
+## SDL Risk generators (2026-11-22)
+
+- `pytest` on Python 3.12: **142 passed**; lint and format clean; no deprecation warnings with `-W error::DeprecationWarning`.
+- Demo-scale build (`--env demo`): about 2.4 s, about 3 MB of Parquet. 59 contract and reconciliation checks, 0 errors. Row counts: supplier 2,000; due_diligence_assessment 15,000; compliance_finding 8,000; purchase_order 100,000; supplier_performance 48,000; audit_event 5,000.
+- Point-anomaly prevalence in reject_rate: 0.21% observed vs 0.20% configured.
+- Causal direction verified by test (higher propensity: lower on-time delivery, more findings, higher reject rate; deteriorating suppliers worsen over time).
+- Not verified: Python 3.11 run of the new tests, stress mode, any risk_assessment data.
+
+## Defects found and fixed during Phase 1
+
+- `inject_point` could make non-negative quantities negative (caught by a contract range check). Fixed with `non_negative=True` default; covered by a unit test.
+
+## Not yet verified
+
+- GitHub Actions workflow has not run (nothing pushed).
+- Pandera is not used (ADR-004).
+- `requirements-lock.txt` was produced on Windows and includes Windows-only packages (e.g. colorama); CI installs from `requirements.txt` ranges instead.
+- No project dataset, KPI, simulation or Power BI asset exists, so none can be verified.

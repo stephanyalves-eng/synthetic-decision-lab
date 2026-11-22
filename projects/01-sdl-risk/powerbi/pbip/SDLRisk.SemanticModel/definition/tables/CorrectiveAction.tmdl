@@ -1,0 +1,53 @@
+table CorrectiveAction
+
+	column 'Action Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Action Id
+
+	column 'Finding Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Finding Id
+
+	column 'Opened Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Opened Date
+
+	column 'Due Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Due Date
+
+	column 'Closed Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Closed Date
+
+	column 'Supplier Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Supplier Id
+
+	partition CorrectiveAction = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\raw\corrective_action.parquet")),
+				    Selected = Table.SelectColumns(Source, {"action_id", "finding_id", "opened_date", "due_date", "closed_date"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"action_id", Int64.Type}, {"finding_id", Int64.Type}, {"opened_date", type date}, {"due_date", type date}, {"closed_date", type date}}),
+				    Renamed = Table.RenameColumns(Typed, {{"action_id", "Action Id"}, {"finding_id", "Finding Id"}, {"opened_date", "Opened Date"}, {"due_date", "Due Date"}, {"closed_date", "Closed Date"}}),
+				    FindingDim = Table.RenameColumns(Table.SelectColumns(Parquet.Document(File.Contents(DataRoot & "\raw\compliance_finding.parquet")), {"finding_id", "supplier_id"}), {{"finding_id", "Finding Id"}, {"supplier_id", "Supplier Id"}}),
+				    WithSupplier = Table.ExpandTableColumn(Table.NestedJoin(Renamed, {"Finding Id"}, FindingDim, {"Finding Id"}, "J", JoinKind.LeftOuter), "J", {"Supplier Id"})
+				in
+				    WithSupplier

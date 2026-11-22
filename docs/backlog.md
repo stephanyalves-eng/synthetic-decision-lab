@@ -1,0 +1,190 @@
+# Implementation Backlog
+
+Status legend: `[ ]` not started, `[x]` done and verified. Nothing below is complete until its tests pass.
+Priority order follows the blueprint: SDL Risk first, then Flow, Control, Performance, then the P2 projects.
+
+## SDL Risk (01-sdl-risk, P1, phase 2)
+
+- [x] **RISK-01** Entity model, ERD (Mermaid) and data dictionary _(in: docs/data_dictionary.md; done 2026-11-22 as design, contract-to-dictionary consistency tested; the tables themselves are not generated yet)_
+- [x] **RISK-02** Config: entity counts for dev/demo/stress via GenerationConfig.count() _(config.yaml `entities_demo`; stress mode not run yet)_
+- [x] **RISK-03** Dimension and entity generators on SeedFactory streams _(src/generation/generator.py; 11 raw tables, demo counts match the blueprint; curated risk_assessment/risk_reason not built yet)_
+- [x] **RISK-04** Causal business rules applied before noise _(latent propensity drives delivery, rejects, audits, findings, DD, remediation; tested by correlation)_
+- [~] **RISK-05** Anomaly classes and separate ground-truth labels _(done: point, collective bursts, gradual deterioration, separate gt_ tables; NOT done: contextual anomalies, exceptional events, optional data-quality-error variant)_
+- [x] **RISK-06** Table contracts (PK, FK, chronology, ranges, units, reconciliation) _(src/generation/contracts.py; 59 checks pass on dev and demo generated data; risk_assessment contracts still untested on real data)_
+- [~] **RISK-07** Raw -> staging -> curated SQL (DuckDB) with tests _(curated risk_assessment and risk_reason done in Python 2026-11-22 with as-of truncation tests; DuckDB/SQL staging layer and SQL parity not done)_
+- [x] **RISK-08** KPI registry with definitions, grain and verification tests _(done 2026-11-22: 10 KPIs in src/analytics/kpis.py, hand-computed fixture, consistency with score reason codes, catalog test; DAX parity not done)_
+- [x] **RISK-09** Analytical modules with baselines and documented limitations _(done 2026-11-22: docs/model_card.md written for the rule-based score; no ML model; weight sensitivity run on 31 Dec 2025)_ _(in: src/analytics, docs/model_card.md)_
+- [x] **RISK-10** Reproducibility test: same config and seed => identical content _(tests/integration/test_risk_generator.py; plus dev-scale regression pins)_
+- [x] **RISK-11** Star-schema model spec, DAX measures, Power Query, theme _(done 2026-11-22: statically tested, then run in Desktop 2.159; all 10 KPIs match the Python reference; theme registered; Segoe variant not imported)_
+- [~] **RISK-12** Wireframes and visual spec; build PBIP only if Power BI Desktop tooling is verified _(done 2026-11-22: PBIP generated with all 6 pages, opened, refreshed and inspected in Desktop 2.159; mobile layouts and separate wireframe images not done)_
+- [~] **RISK-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(drafted 2026-11-22: README, reports/executive/executive_summary.md, assets/publication/case_study.md and linkedin_post_draft.md; owner review and final screenshots pending)_ _(in: reports/executive, assets/publication)_
+- [~] **RISK-14** Definition of Done review against RELEASE_CHECKLIST.md _(reviewed 2026-11-22: 11 of 13 items done, not released; open: RISK-09 and first CI run; screenshots retaken/model card, screenshots, first CI run)_ _(in: RELEASE_CHECKLIST.md)_
+- [~] **RISK-15** Define risk dimensions, weights and score explanation (reason codes) in docs/assumptions.md _(model v1.0 approved 2026-11-22; first calibration look on demo data in assumptions.md; weight sensitivity analysis and prevalence targets still to do)_
+- [ ] **RISK-16** Generate findings so that severity and recency causally drive the risk score
+- [x] **RISK-17** Reconcile supplier-level exposure to portfolio totals (monetary check) _(found already done on review 2026-11-22: supplier-month spend equals purchase orders in contracts.py; exposure sum equals portfolio and spend equals the 12-month window in test_risk_kpis.py; demo totals 567,797,234.48 in both tables)_
+- [x] **RISK-18** Add finding -> corrective action FK contract and overdue-date chronology checks _(found already done on review 2026-11-22: foreign key, opened <= due and opened <= closed, finding_has_action and finding_matches_audit in contracts.py; tests in test_risk_contracts.py)_
+- [ ] **RISK-19** Optional: Isolation Forest vs rules baseline with chronological split and leakage guard
+- [x] **RISK-20** Generate a burn-in period before 2024-01 so findings, audits and open backlogs do not start from zero _(done 2026-11-22: 12 months for audits, findings, actions; also cut never-closing findings from ~15% to ~4%; mean score drift +8.0 to +2.5, residual mostly genuine deterioration; operations history still ramps in 2024)_
+- [x] **RISK-21** Retune generator calibration against targets _(done 2026-11-22 against assistant-PROPOSED targets in calibration_targets.yaml, 18 of 18 enforced in range on 6 seeds; owner review of the ranges still pending)_
+- [x] **RISK-23** Band cut-offs _(done 2026-11-22: owner issued model v1.1 with 20/40/60; ADR-011; v1.0 archived; band shares 49.0 / 40.5 / 9.2 / 1.2%)_
+- [ ] **RISK-22** Evaluate band hysteresis or minimum time in band (12.2% of suppliers change band month to month under model v1.1, up from 9.5% under v1.0)
+- [ ] **RISK-24** Revisit the override floor (50, now mid-High under v1.1) when the next model version is considered
+- [ ] **RISK-25** Open critical findings still climb on demo data (25 in Jan 2024, 45 in Dec 2024, 59 in Dec 2025) because about 4% of findings never close; consider a risk-accepted or waived closure so the backlog reaches a steady state
+- [x] **RISK-27** Validate the spec in Power BI Desktop _(done 2026-11-22 after the owner accepted the license; see powerbi/validation/VALIDATION_LOG.md)_
+- [x] **RISK-29** Build the six report pages from powerbi/report/pages.yaml in the PBIP, then render and inspect them in Desktop _(done 2026-11-22; 14 checklist items ticked with evidence; 11 left open, listed in DESIGN_QA_CHECKLIST.md)_
+- [~] **RISK-33** Round the OTD value in reason-code detail text _(code fixed 2026-11-22 in risk_scoring.py, now one decimal; tests pass; the demo data in data/curated still has the old text until it is regenerated)_
+- [ ] **RISK-28** Mobile layouts for the six pages
+- [ ] **RISK-30** Slicers and cross-filtering were operated and verified against Python (validation log run 3; three defects fixed). Tooltips added on 9 charts and hovered in Desktop (run 4). Tab order fixed and checked (run 5). Performance Analyzer run on 4 pages (all visuals under 1 s, run 6). Still open: slicer dropdown by keyboard alone and keyboard in the service, timings with slicers set / on stress data / for Supplier Detail, operating the Category/Severity/Assessment-rating slicers, the remaining checklist boxes
+- [ ] **RISK-32** Redesign follow-ups: KPI-card and tab icons, screen-reader reading and other browsers (run 11 covered Chrome in the service), decide whether the nine header stops before the first slicer need a skip link or a shorter header order, alt text for the title and wordmark, time Supplier Detail for a supplier with many findings (run 9 timed one), check contrast of the band colors, Supplier Detail's Home button
+- [ ] **RISK-31** (screenshots of the redesigned pages are committed in `powerbi/screenshots/`; these are edit-mode captures) Export screenshots from the final report for the README and case study (none are committed; publication must use real ones), and decide whether to ship the Segoe UI theme variant after importing it once
+- [x] **RISK-26** DAX parity: every KPI measure in Power BI must reproduce `reports/quality/kpi_monthly_<env>.csv` _(done 2026-11-22 on the demo dataset: 10 KPIs x 24 months, largest difference 6e-7; re-run after any measure or data change with validation/build_parity_query.py)_
+
+## SDL Flow (02-sdl-flow, P1, phase 3)
+
+- [ ] **FLOW-01** Entity model, ERD (Mermaid) and data dictionary _(in: docs/data_dictionary.md, assets/diagrams)_
+- [ ] **FLOW-02** Config: entity counts for dev/demo/stress via GenerationConfig.count() _(in: config.yaml)_
+- [ ] **FLOW-03** Dimension and entity generators on SeedFactory streams _(in: src/generation)_
+- [ ] **FLOW-04** Causal business rules applied before noise _(in: src/generation)_
+- [ ] **FLOW-05** Anomaly classes and separate ground-truth labels _(in: src/generation, data/ground_truth)_
+- [ ] **FLOW-06** Table contracts (PK, FK, chronology, ranges, units, reconciliation) _(in: tests, data-quality)_
+- [ ] **FLOW-07** Raw -> staging -> curated SQL (DuckDB) with tests _(in: sql, src/transformations)_
+- [ ] **FLOW-08** KPI registry with definitions, grain and verification tests _(in: docs/kpi_catalog.md, src/analytics)_
+- [ ] **FLOW-09** Analytical modules with baselines and documented limitations _(in: src/analytics, docs/model_card.md)_
+- [ ] **FLOW-10** Reproducibility test: same config and seed => identical content _(in: tests)_
+- [ ] **FLOW-11** Star-schema model spec, DAX measures, Power Query, theme (needs brand tokens) _(in: powerbi/)_
+- [ ] **FLOW-12** Wireframes and visual spec; build PBIP only if Power BI Desktop tooling is verified _(in: powerbi/, assets)_
+- [ ] **FLOW-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(in: reports/executive, assets/publication)_
+- [ ] **FLOW-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md)_
+- [ ] **FLOW-15** Write the OEE/MTBF/MTTR definition sheet before any code
+- [ ] **FLOW-16** Routing-valid flow generator with station-to-station quantity reconciliation
+- [ ] **FLOW-17** Wear -> cycle time/failure causal model
+- [ ] **FLOW-18** SimPy model with replications, CI reporting and scenarios A-F
+- [ ] **FLOW-19** A3 improvement report from implemented pipeline outputs
+
+## SDL Control (03-sdl-control, P1, phase 4)
+
+- [ ] **CTRL-01** Entity model, ERD (Mermaid) and data dictionary _(in: docs/data_dictionary.md, assets/diagrams)_
+- [ ] **CTRL-02** Config: entity counts for dev/demo/stress via GenerationConfig.count() _(in: config.yaml)_
+- [ ] **CTRL-03** Dimension and entity generators on SeedFactory streams _(in: src/generation)_
+- [ ] **CTRL-04** Causal business rules applied before noise _(in: src/generation)_
+- [ ] **CTRL-05** Anomaly classes and separate ground-truth labels _(in: src/generation, data/ground_truth)_
+- [ ] **CTRL-06** Table contracts (PK, FK, chronology, ranges, units, reconciliation) _(in: tests, data-quality)_
+- [ ] **CTRL-07** Raw -> staging -> curated SQL (DuckDB) with tests _(in: sql, src/transformations)_
+- [ ] **CTRL-08** KPI registry with definitions, grain and verification tests _(in: docs/kpi_catalog.md, src/analytics)_
+- [ ] **CTRL-09** Analytical modules with baselines and documented limitations _(in: src/analytics, docs/model_card.md)_
+- [ ] **CTRL-10** Reproducibility test: same config and seed => identical content _(in: tests)_
+- [ ] **CTRL-11** Star-schema model spec, DAX measures, Power Query, theme (needs brand tokens) _(in: powerbi/)_
+- [ ] **CTRL-12** Wireframes and visual spec; build PBIP only if Power BI Desktop tooling is verified _(in: powerbi/, assets)_
+- [ ] **CTRL-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(in: reports/executive, assets/publication)_
+- [ ] **CTRL-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md)_
+- [ ] **CTRL-15** Definition sheet for OTIF/fill rate/backorder (line vs order level)
+- [ ] **CTRL-16** Inventory movement ledger reconciling to snapshots
+- [ ] **CTRL-17** Shipment delay -> availability -> stockout causal chain
+- [ ] **CTRL-18** Forecast baseline vs candidate with chronological split
+- [ ] **CTRL-19** Disruption scenarios tagged data_origin=scenario
+
+## SDL Performance (04-sdl-performance, P1, phase 5)
+
+- [ ] **PERF-01** Entity model, ERD (Mermaid) and data dictionary _(in: docs/data_dictionary.md, assets/diagrams)_
+- [ ] **PERF-02** Config: entity counts for dev/demo/stress via GenerationConfig.count() _(in: config.yaml)_
+- [ ] **PERF-03** Dimension and entity generators on SeedFactory streams _(in: src/generation)_
+- [ ] **PERF-04** Causal business rules applied before noise _(in: src/generation)_
+- [ ] **PERF-05** Anomaly classes and separate ground-truth labels _(in: src/generation, data/ground_truth)_
+- [ ] **PERF-06** Table contracts (PK, FK, chronology, ranges, units, reconciliation) _(in: tests, data-quality)_
+- [ ] **PERF-07** Raw -> staging -> curated SQL (DuckDB) with tests _(in: sql, src/transformations)_
+- [ ] **PERF-08** KPI registry with definitions, grain and verification tests _(in: docs/kpi_catalog.md, src/analytics)_
+- [ ] **PERF-09** Analytical modules with baselines and documented limitations _(in: src/analytics, docs/model_card.md)_
+- [ ] **PERF-10** Reproducibility test: same config and seed => identical content _(in: tests)_
+- [ ] **PERF-11** Star-schema model spec, DAX measures, Power Query, theme (needs brand tokens) _(in: powerbi/)_
+- [ ] **PERF-12** Wireframes and visual spec; build PBIP only if Power BI Desktop tooling is verified _(in: powerbi/, assets)_
+- [ ] **PERF-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(in: reports/executive, assets/publication)_
+- [ ] **PERF-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md)_
+- [ ] **PERF-15** Sign convention and chart-of-accounts classification document
+- [ ] **PERF-16** Reusable financial reconciliation utilities (add to data-quality or analytics-core only when needed)
+- [ ] **PERF-17** PVM decomposition with exact reconciliation test
+- [ ] **PERF-18** Actual/budget/forecast scenario separation in the model
+- [ ] **PERF-19** Driver-based forecast with baseline and evaluation
+
+## SDL Integrity (05-sdl-integrity, P2, phase 6)
+
+- [ ] **INTG-01** Entity model, ERD (Mermaid) and data dictionary _(in: docs/data_dictionary.md, assets/diagrams)_
+- [ ] **INTG-02** Config: entity counts for dev/demo/stress via GenerationConfig.count() _(in: config.yaml)_
+- [ ] **INTG-03** Dimension and entity generators on SeedFactory streams _(in: src/generation)_
+- [ ] **INTG-04** Causal business rules applied before noise _(in: src/generation)_
+- [ ] **INTG-05** Anomaly classes and separate ground-truth labels _(in: src/generation, data/ground_truth)_
+- [ ] **INTG-06** Table contracts (PK, FK, chronology, ranges, units, reconciliation) _(in: tests, data-quality)_
+- [ ] **INTG-07** Raw -> staging -> curated SQL (DuckDB) with tests _(in: sql, src/transformations)_
+- [ ] **INTG-08** KPI registry with definitions, grain and verification tests _(in: docs/kpi_catalog.md, src/analytics)_
+- [ ] **INTG-09** Analytical modules with baselines and documented limitations _(in: src/analytics, docs/model_card.md)_
+- [ ] **INTG-10** Reproducibility test: same config and seed => identical content _(in: tests)_
+- [ ] **INTG-11** Star-schema model spec, DAX measures, Power Query, theme (needs brand tokens) _(in: powerbi/)_
+- [ ] **INTG-12** Wireframes and visual spec; build PBIP only if Power BI Desktop tooling is verified _(in: powerbi/, assets)_
+- [ ] **INTG-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(in: reports/executive, assets/publication)_
+- [ ] **INTG-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md)_
+- [ ] **INTG-15** Alert taxonomy with rule IDs for traceability
+- [ ] **INTG-16** Imbalance-aware evaluation (precision, recall, FPR, PR curve)
+- [ ] **INTG-17** Leakage test using sdl.evaluation.assert_no_label_leakage
+- [ ] **INTG-18** Rules vs Isolation Forest comparison report
+
+## SDL Quality (06-sdl-quality, P2, phase 6)
+
+- [ ] **QUAL-01** Entity model, ERD (Mermaid) and data dictionary _(in: docs/data_dictionary.md, assets/diagrams)_
+- [ ] **QUAL-02** Config: entity counts for dev/demo/stress via GenerationConfig.count() _(in: config.yaml)_
+- [ ] **QUAL-03** Dimension and entity generators on SeedFactory streams _(in: src/generation)_
+- [ ] **QUAL-04** Causal business rules applied before noise _(in: src/generation)_
+- [ ] **QUAL-05** Anomaly classes and separate ground-truth labels _(in: src/generation, data/ground_truth)_
+- [ ] **QUAL-06** Table contracts (PK, FK, chronology, ranges, units, reconciliation) _(in: tests, data-quality)_
+- [ ] **QUAL-07** Raw -> staging -> curated SQL (DuckDB) with tests _(in: sql, src/transformations)_
+- [ ] **QUAL-08** KPI registry with definitions, grain and verification tests _(in: docs/kpi_catalog.md, src/analytics)_
+- [ ] **QUAL-09** Analytical modules with baselines and documented limitations _(in: src/analytics, docs/model_card.md)_
+- [ ] **QUAL-10** Reproducibility test: same config and seed => identical content _(in: tests)_
+- [ ] **QUAL-11** Star-schema model spec, DAX measures, Power Query, theme (needs brand tokens) _(in: powerbi/)_
+- [ ] **QUAL-12** Wireframes and visual spec; build PBIP only if Power BI Desktop tooling is verified _(in: powerbi/, assets)_
+- [ ] **QUAL-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(in: reports/executive, assets/publication)_
+- [ ] **QUAL-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md)_
+- [ ] **QUAL-15** Chart-selection decision table (subgroup size, data type)
+- [ ] **QUAL-16** Normality and stability checks gating capability output
+- [ ] **QUAL-17** Control-limit vs spec-limit separation in the data model
+- [ ] **QUAL-18** Defect -> batch -> machine FK contracts
+
+## SDL Inventory (07-sdl-inventory, P2, phase 6)
+
+- [ ] **INVT-01** Entity model, ERD (Mermaid) and data dictionary _(in: docs/data_dictionary.md, assets/diagrams)_
+- [ ] **INVT-02** Config: entity counts for dev/demo/stress via GenerationConfig.count() _(in: config.yaml)_
+- [ ] **INVT-03** Dimension and entity generators on SeedFactory streams _(in: src/generation)_
+- [ ] **INVT-04** Causal business rules applied before noise _(in: src/generation)_
+- [ ] **INVT-05** Anomaly classes and separate ground-truth labels _(in: src/generation, data/ground_truth)_
+- [ ] **INVT-06** Table contracts (PK, FK, chronology, ranges, units, reconciliation) _(in: tests, data-quality)_
+- [ ] **INVT-07** Raw -> staging -> curated SQL (DuckDB) with tests _(in: sql, src/transformations)_
+- [ ] **INVT-08** KPI registry with definitions, grain and verification tests _(in: docs/kpi_catalog.md, src/analytics)_
+- [ ] **INVT-09** Analytical modules with baselines and documented limitations _(in: src/analytics, docs/model_card.md)_
+- [ ] **INVT-10** Reproducibility test: same config and seed => identical content _(in: tests)_
+- [ ] **INVT-11** Star-schema model spec, DAX measures, Power Query, theme (needs brand tokens) _(in: powerbi/)_
+- [ ] **INVT-12** Wireframes and visual spec; build PBIP only if Power BI Desktop tooling is verified _(in: powerbi/, assets)_
+- [ ] **INVT-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(in: reports/executive, assets/publication)_
+- [ ] **INVT-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md)_
+- [ ] **INVT-15** Safety stock formula document with lead-time variance term
+- [ ] **INVT-16** MOQ-aware replenishment simulator with non-negative stock invariant
+- [ ] **INVT-17** Savings: theoretical vs simulated reporting split
+- [ ] **INVT-18** Cost vs service frontier
+
+## SDL Liquidity (08-sdl-liquidity, P2, phase 6)
+
+- [ ] **LIQD-01** Entity model, ERD (Mermaid) and data dictionary _(in: docs/data_dictionary.md, assets/diagrams)_
+- [ ] **LIQD-02** Config: entity counts for dev/demo/stress via GenerationConfig.count() _(in: config.yaml)_
+- [ ] **LIQD-03** Dimension and entity generators on SeedFactory streams _(in: src/generation)_
+- [ ] **LIQD-04** Causal business rules applied before noise _(in: src/generation)_
+- [ ] **LIQD-05** Anomaly classes and separate ground-truth labels _(in: src/generation, data/ground_truth)_
+- [ ] **LIQD-06** Table contracts (PK, FK, chronology, ranges, units, reconciliation) _(in: tests, data-quality)_
+- [ ] **LIQD-07** Raw -> staging -> curated SQL (DuckDB) with tests _(in: sql, src/transformations)_
+- [ ] **LIQD-08** KPI registry with definitions, grain and verification tests _(in: docs/kpi_catalog.md, src/analytics)_
+- [ ] **LIQD-09** Analytical modules with baselines and documented limitations _(in: src/analytics, docs/model_card.md)_
+- [ ] **LIQD-10** Reproducibility test: same config and seed => identical content _(in: tests)_
+- [ ] **LIQD-11** Star-schema model spec, DAX measures, Power Query, theme (needs brand tokens) _(in: powerbi/)_
+- [ ] **LIQD-12** Wireframes and visual spec; build PBIP only if Power BI Desktop tooling is verified _(in: powerbi/, assets)_
+- [ ] **LIQD-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(in: reports/executive, assets/publication)_
+- [ ] **LIQD-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md)_
+- [ ] **LIQD-15** Opening + flows = closing reconciliation contract
+- [ ] **LIQD-16** Payment-delay distribution assumptions document
+- [ ] **LIQD-17** 13-week forecast vs actual backtest with baseline
+- [ ] **LIQD-18** Monte Carlo with replicate()/summarize() and percentile-at-risk labelled as simulated

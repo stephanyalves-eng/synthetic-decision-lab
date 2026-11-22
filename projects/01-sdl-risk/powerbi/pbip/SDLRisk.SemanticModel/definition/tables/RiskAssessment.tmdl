@@ -1,0 +1,85 @@
+table RiskAssessment
+
+	column 'Supplier Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Supplier Id
+
+	column 'As Of Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: As Of Date
+
+	column 'Model Version'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Model Version
+
+	column Score
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Score
+
+	column Band
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Band
+
+	column 'Findings Contribution'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Findings Contribution
+
+	column 'Due Diligence Contribution'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Due Diligence Contribution
+
+	column 'Audit Remediation Contribution'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Audit Remediation Contribution
+
+	column 'Operations Contribution'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Operations Contribution
+
+	column 'Inherent Contribution'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Inherent Contribution
+
+	column 'Override Uplift'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Override Uplift
+
+	column 'History Months'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: History Months
+
+	column 'Band Rank'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Band Rank
+
+	partition RiskAssessment = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\risk_assessment.parquet")),
+				    Selected = Table.SelectColumns(Source, {"supplier_id", "as_of_date", "model_version", "score", "band", "findings_contribution", "due_diligence_contribution", "audit_remediation_contribution", "operations_contribution", "inherent_contribution", "override_uplift", "history_months"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"supplier_id", Int64.Type}, {"as_of_date", type date}, {"model_version", type text}, {"score", type number}, {"band", type text}, {"findings_contribution", type number}, {"due_diligence_contribution", type number}, {"audit_remediation_contribution", type number}, {"operations_contribution", type number}, {"inherent_contribution", type number}, {"override_uplift", type number}, {"history_months", Int64.Type}}),
+				    Renamed = Table.RenameColumns(Typed, {{"supplier_id", "Supplier Id"}, {"as_of_date", "As Of Date"}, {"model_version", "Model Version"}, {"score", "Score"}, {"band", "Band"}, {"findings_contribution", "Findings Contribution"}, {"due_diligence_contribution", "Due Diligence Contribution"}, {"audit_remediation_contribution", "Audit Remediation Contribution"}, {"operations_contribution", "Operations Contribution"}, {"inherent_contribution", "Inherent Contribution"}, {"override_uplift", "Override Uplift"}, {"history_months", "History Months"}}),
+				    WithRank = Table.AddColumn(Renamed, "Band Rank", each List.PositionOf({"low", "medium", "high", "critical"}, [Band]) + 1, Int64.Type)
+				in
+				    WithRank

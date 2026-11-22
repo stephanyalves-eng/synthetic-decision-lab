@@ -1,0 +1,19 @@
+project:
+  id: 08-sdl-liquidity
+  name: "SDL Liquidity"
+  full_name: "Cash Flow & Liquidity Stress Testing"
+  inherits: configs/base.yaml
+  priority: P2
+  phase: 6
+
+generation:
+  seed: 20260108
+
+# Demo-mode entity counts. Real counts = GenerationConfig.count(<value>), so
+# dev (scale 0.01), demo (1.0) and stress (10.0) all derive from here.
+entities_demo:
+  customers: 400
+  suppliers: 300
+  receivables: 60000
+  payables: 45000
+  bank_accounts: 6

@@ -1,0 +1,19 @@
+project:
+  id: 06-sdl-quality
+  name: "SDL Quality"
+  full_name: "Production Quality & Statistical Process Control"
+  inherits: configs/base.yaml
+  priority: P2
+  phase: 6
+
+generation:
+  seed: 20260106
+
+# Demo-mode entity counts. Real counts = GenerationConfig.count(<value>), so
+# dev (scale 0.01), demo (1.0) and stress (10.0) all derive from here.
+entities_demo:
+  measurements: 500000
+  inspections: 30000
+  defect_events: 15000
+  machines: 20
+  products: 40

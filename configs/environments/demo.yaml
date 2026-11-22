@@ -1,0 +1,4 @@
+# Demo mode: medium datasets tuned for Power BI and portfolio demonstrations.
+generation:
+  mode: demo
+  scale: 1.0

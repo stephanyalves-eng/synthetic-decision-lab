@@ -1,0 +1,74 @@
+relationship 4f692cbd-74e5-5a50-86c4-5db83a2de461
+	fromColumn: RiskAssessment.'Supplier Id'
+	toColumn: Supplier.'Supplier Id'
+
+relationship 5910d36f-b3c4-5dc2-b5f7-89b02d7f4b0f
+	fromColumn: RiskAssessment.'As Of Date'
+	toColumn: Date.Date
+
+relationship 13827b1b-f0b3-55dd-a959-15837fddcf94
+	fromColumn: RiskAssessment.Band
+	toColumn: Band.Band
+
+relationship e42ac7ff-8145-521f-945e-9f7673c21ba9
+	fromColumn: RiskReason.'Supplier Id'
+	toColumn: Supplier.'Supplier Id'
+
+relationship 9110fb08-a13b-57e8-bb47-2993333bf6df
+	fromColumn: RiskReason.'As Of Date'
+	toColumn: Date.Date
+
+relationship e9b2e019-cb73-5b53-88bf-b41141c502f1
+	fromColumn: SupplierPerformance.'Supplier Id'
+	toColumn: Supplier.'Supplier Id'
+
+relationship 5d439789-75a3-5c86-b57c-6dd8e55ab814
+	fromColumn: SupplierPerformance.'Month Start'
+	toColumn: Date.Date
+
+relationship ceb780d0-8449-5988-9a78-5f6c885e2bb3
+	fromColumn: Finding.'Supplier Id'
+	toColumn: Supplier.'Supplier Id'
+
+relationship b35e23d7-ecf9-5af7-a5f6-0bd63e33185f
+	fromColumn: Finding.'Identified Date'
+	toColumn: Date.Date
+
+relationship 629b94f1-e87d-5ed8-a109-9b61a5e97af4
+	isActive: false
+	fromColumn: Finding.'Closed Date'
+	toColumn: Date.Date
+
+relationship 031c47e9-cf25-5ae0-9ae4-5db676d29b37
+	fromColumn: CorrectiveAction.'Supplier Id'
+	toColumn: Supplier.'Supplier Id'
+
+relationship 84403542-8580-58ab-a000-84b1cce7e84f
+	fromColumn: CorrectiveAction.'Opened Date'
+	toColumn: Date.Date
+
+relationship 6bf72cfd-7ed4-580a-b6f9-860cc988505e
+	isActive: false
+	fromColumn: CorrectiveAction.'Closed Date'
+	toColumn: Date.Date
+
+relationship 0201aa73-6b50-5c7b-ade4-10c69426a277
+	fromColumn: DueDiligence.'Supplier Id'
+	toColumn: Supplier.'Supplier Id'
+
+relationship 4d4ccbc1-7a0a-5c30-a2ce-e164b1f84dad
+	fromColumn: DueDiligence.'Due Date'
+	toColumn: Date.Date
+
+relationship 2979bbab-5bd4-5239-816f-26e11ebfc6dc
+	isActive: false
+	fromColumn: DueDiligence.'Completed Date'
+	toColumn: Date.Date
+
+relationship 0938b2d2-b305-5b9b-9373-15c5baf1bba8
+	fromColumn: Audit.'Supplier Id'
+	toColumn: Supplier.'Supplier Id'
+
+relationship 676ecdc3-496d-510f-bf32-dd29cb97cb6e
+	fromColumn: Audit.'Audit Date'
+	toColumn: Date.Date

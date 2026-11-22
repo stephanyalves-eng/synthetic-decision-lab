@@ -1,0 +1,40 @@
+table RiskReason
+
+	column 'Supplier Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Supplier Id
+
+	column 'As Of Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: As Of Date
+
+	column 'Reason Code'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Reason Code
+
+	column Dimension
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Dimension
+
+	column Detail
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Detail
+
+	partition RiskReason = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\risk_reason.parquet")),
+				    Selected = Table.SelectColumns(Source, {"supplier_id", "as_of_date", "code", "dimension", "detail"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"supplier_id", Int64.Type}, {"as_of_date", type date}, {"code", type text}, {"dimension", type text}, {"detail", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"supplier_id", "Supplier Id"}, {"as_of_date", "As Of Date"}, {"code", "Reason Code"}, {"dimension", "Dimension"}, {"detail", "Detail"}})
+				in
+				    Renamed

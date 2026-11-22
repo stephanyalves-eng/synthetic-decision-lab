@@ -1,0 +1,63 @@
+# SDL Risk: Supplier Risk & Compliance Intelligence
+
+Part of **SIGNAL & STRUCTURE | Synthetic Decision Lab**.
+
+> **All data in this project is synthetic.** No real company, supplier or person is described. Risk bands are outputs of a documented scoring model, not regulatory findings. A high score is a reason to look closer, not proof of misconduct.
+
+**Status: built and tested; not released.** The data generator, the risk score, ten KPIs, the Power BI model and a seven-page report exist and were opened in Power BI Desktop. The one open release item is a first CI run (needs a commit); see [RELEASE_CHECKLIST.md](../../RELEASE_CHECKLIST.md). Other known gaps (mobile layouts, screen-reader testing) are in [docs/backlog.md](../../docs/backlog.md).
+
+## The business question
+
+Which suppliers carry the most compliance risk, is that risk getting better or worse, and what should the team look at first (due diligence, audits, corrective actions)?
+
+## What is in the project
+
+| Part | Where | Notes |
+|---|---|---|
+| Synthetic data generator | `src/generation/` | Seeded (20260101); 2,000 suppliers, 100,000 purchase orders, 12,000 findings (includes a 12-month burn-in), 7,500 audits at demo scale; 24 month-ends, 2024-01 to 2025-12 |
+| Explainable risk score | `src/analytics/risk_scoring.py`, `risk_model.yaml` | Five weighted dimensions, reason codes, an override for old critical findings; model v1.1 (bands 20 / 40 / 60) |
+| KPI registry | `src/analytics/kpis.py`, [docs/kpi_catalog.md](docs/kpi_catalog.md) | 10 KPIs, tested against hand-computed fixtures |
+| Data quality and calibration | `reports/quality/` | 68 checks, 0 errors; 18 of 18 calibration targets in range (the targets are assistant-proposed plausibility ranges, not benchmarks) |
+| Power BI project | [powerbi/](powerbi/README.md) | Star schema, 38 DAX measures, Power Query, theme, 7-page report generated from a spec |
+| Executive summary | [reports/executive/executive_summary.md](reports/executive/executive_summary.md) | Findings and recommendations from the demo data |
+| Case study and post draft | [assets/publication/](assets/publication) | Drafts, not published |
+
+## Headline numbers (demo data, as of 31 Dec 2025)
+
+Read from `reports/quality/kpi_snapshot_demo.md` and checked against the report in Desktop.
+
+| KPI | Value |
+|---|---|
+| Average risk score (0 to 100, higher is riskier) | 23.1 (22.1 in Jan 2024) |
+| Suppliers in High or Critical | 11.3% |
+| Overdue due diligence | 9.6% |
+| Open critical findings | 59 (25 in Jan 2024) |
+| Risk-weighted spend exposure | USD 65.4 M, 22.9% of trailing-12-month spend |
+
+## Quick start (Windows PowerShell)
+
+```powershell
+.\.venv\Scripts\python.exe projects/01-sdl-risk/src/generation/build_dataset.py --env demo
+.\.venv\Scripts\python.exe -m pytest
+```
+
+Then follow "Open the project" in [powerbi/README.md](powerbi/README.md). A Power BI project stores no data: after opening it, click **Refresh now** (twice if a banner says tables are incomplete), or every visual shows (Blank). Generated data is not committed.
+
+## How it was checked
+
+- 224 tests pass across the repository (unit, integration, regression), plus ruff.
+- Every KPI measure in Power BI reproduces the Python reference for 24 months (largest difference 6e-7).
+- Ground-truth labels are kept out of model inputs; the hidden supplier profile is used only to check that scores track it.
+- The report was inspected in Desktop and its keyboard and Tab order in the Power BI service; see [powerbi/validation/VALIDATION_LOG.md](powerbi/validation/VALIDATION_LOG.md).
+
+## Known limitations
+
+- The weights and band cut-offs are judgment, not fitted to outcomes; the data was generated so the score is self-consistent, which is not external validation.
+- 12% of suppliers change band from one month to the next; a minimum-time-in-band rule is not implemented (RISK-22).
+- About 4% of findings never close by construction, so open critical findings keep climbing (RISK-25).
+- No mobile layout; screen-reader reading and other browsers untested.
+- There is no machine-learning model, only the rule-based score; its model card, with a weight-sensitivity run, is [docs/model_card.md](docs/model_card.md).
+
+## Documents
+
+[Specification](PROJECT_SPEC.md) · [Assumptions and score design](docs/assumptions.md) · [Data dictionary](docs/data_dictionary.md) · [Architecture](docs/architecture.md) · [KPI catalog](docs/kpi_catalog.md) · [Configuration](config.yaml)

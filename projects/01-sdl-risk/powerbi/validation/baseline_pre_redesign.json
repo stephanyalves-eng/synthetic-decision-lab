@@ -1,0 +1,871 @@
+{
+ "semantic_model": {
+  "definition.pbism": "75ee79ee6405ff616d2acd97312d5d700bacf3f4113b2a721b86a273237d8108",
+  "definition/database.tmdl": "cea2fecc054f1224acacd55651a3c8a570d02e68f477f3019246316fdaa87c59",
+  "definition/expressions.tmdl": "e64b9c64991e511f97a892e37515466b7a51c72c737e377106dde822f4678cae",
+  "definition/model.tmdl": "e737775135cffab7a600c8a435671b4b04e69625152ae004b574a39e3375c91f",
+  "definition/relationships.tmdl": "3b32a25af6ef3d9518e4fab9ac56603dbb3202a85bcb08c84559e77e4a57bdd4",
+  "definition/tables/Audit.tmdl": "2ef31b83bb6ea03e4b351bc61bd4ce92c4c3727552f83783cebcc883a7367c1d",
+  "definition/tables/Band.tmdl": "4c4ad706525eeec176918b1e564661241bc3e3388d8929729a32cd02d727cbb6",
+  "definition/tables/CorrectiveAction.tmdl": "90ee08ffa16e5c182fe412646f64a2c3ff2102b0884cd0216c4284d6abcbdf1e",
+  "definition/tables/Date.tmdl": "28d24c40ef04c9a096ceb324f5a481ff56ca63831c8ce8b71cbf571edb87987e",
+  "definition/tables/Driver.tmdl": "863fc2c53ec65cfd5f6deb9684c8cc06cb76abccf1e87c7d05fbdcd2e48ca331",
+  "definition/tables/DueDiligence.tmdl": "dbab9ab559abe73ca6d8c56094b39eb5609c16686fbeab4f2ff5d71c8e89c487",
+  "definition/tables/Finding.tmdl": "676aa330740da1b29833c1a96b465b10fe848feec2073a26fb60409b05e81ae6",
+  "definition/tables/RiskAssessment.tmdl": "d90169c4011ed162aafebf037e2cc10f1c4f927efb37b82992b3c0bb18beeb1d",
+  "definition/tables/RiskReason.tmdl": "5023533eb6f57b83b41b8b72cee745fa06c2bdd7234381d6928185491d76ffb6",
+  "definition/tables/Supplier.tmdl": "87773b568f734642c52f6cd5ca6f713c56d545e154708ef208d53b8b5da450be",
+  "definition/tables/SupplierPerformance.tmdl": "203c2f1140a7fd3026e80328327feb8f260d4baccbd37b70dbc4d13d606e895c",
+  "definition/tables/_Measures.tmdl": "6077aa10fd0b1e9f356c7a81777b6a7ae8d65261a5b870b5e00067cffd431054"
+ },
+ "measures_dax": "65cab82a36667e1b5eadeb6436bfe942889ca48b7305ab3347f9f7962e184cbe",
+ "model_spec": "99af854f779b8bcf23f7c0696280220ea8860415c0d69ad963cf35c11067bcec",
+ "visuals": [
+  {
+   "page": "Due Diligence Monitoring",
+   "id": "0b4940c195f3448116fd",
+   "type": "textbox",
+   "fields": [],
+   "filters": 0
+  },
+  {
+   "page": "Due Diligence Monitoring",
+   "id": "199a4052f9cb1f90cd5b",
+   "type": "clusteredBarChart",
+   "fields": [
+    "Supplier.Country",
+    "_Measures.Overdue Due Diligence Rate",
+    "_Measures.Supplier Count",
+    "_Measures.Suppliers Without Current DD"
+   ],
+   "filters": 1
+  },
+  {
+   "page": "Due Diligence Monitoring",
+   "id": "21679a9a86185c87faf1",
+   "type": "card",
+   "fields": [
+    "_Measures.Overdue Due Diligence Rate"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Due Diligence Monitoring",
+   "id": "320b90fa2ece4119fcec",
+   "type": "tableEx",
+   "fields": [
+    "Supplier.Country",
+    "Supplier.Criticality Tier",
+    "Supplier.Supplier Name",
+    "_Measures.Avg Risk Score"
+   ],
+   "filters": 1
+  },
+  {
+   "page": "Due Diligence Monitoring",
+   "id": "5d0cc8d605fb8bd045c1",
+   "type": "slicer",
+   "fields": [
+    "Supplier.Country"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Due Diligence Monitoring",
+   "id": "629f3096593d761cc7c0",
+   "type": "slicer",
+   "fields": [
+    "DueDiligence.Risk Rating"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Due Diligence Monitoring",
+   "id": "8a5fba1407b005595e1d",
+   "type": "slicer",
+   "fields": [
+    "Supplier.Category"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Due Diligence Monitoring",
+   "id": "9247683ca07ed947dd26",
+   "type": "clusteredBarChart",
+   "fields": [
+    "Supplier.Criticality Tier",
+    "_Measures.Overdue Due Diligence Rate",
+    "_Measures.Supplier Count",
+    "_Measures.Suppliers Without Current DD"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Due Diligence Monitoring",
+   "id": "a5f6e73d749ebba08fe6",
+   "type": "card",
+   "fields": [
+    "_Measures.Data Status"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Due Diligence Monitoring",
+   "id": "b440d0a4c17b2473ceb4",
+   "type": "lineChart",
+   "fields": [
+    "Date.Year-Month",
+    "_Measures.Due Diligence Completion Rate",
+    "_Measures.Overdue Due Diligence Rate",
+    "_Measures.Suppliers Without Current DD"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Due Diligence Monitoring",
+   "id": "b50c328a7e56ce23da77",
+   "type": "slicer",
+   "fields": [
+    "Supplier.Criticality Tier"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Due Diligence Monitoring",
+   "id": "bd2a387aeaf8517f49b9",
+   "type": "card",
+   "fields": [
+    "_Measures.Suppliers Without Current DD"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Due Diligence Monitoring",
+   "id": "be3f54fa8dfc22c1730b",
+   "type": "card",
+   "fields": [
+    "_Measures.Due Diligence Completion Rate"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Due Diligence Monitoring",
+   "id": "c1af259543cb7a935665",
+   "type": "textbox",
+   "fields": [],
+   "filters": 0
+  },
+  {
+   "page": "Due Diligence Monitoring",
+   "id": "d0b34b5ef25baf061f54",
+   "type": "card",
+   "fields": [
+    "_Measures.Supplier Count"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Due Diligence Monitoring",
+   "id": "d9a1c6ae27585a73e2cf",
+   "type": "card",
+   "fields": [
+    "_Measures.Critical Supplier Coverage"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Due Diligence Monitoring",
+   "id": "e63b2577195124246387",
+   "type": "slicer",
+   "fields": [
+    "Date.Year-Month"
+   ],
+   "filters": 1
+  },
+  {
+   "page": "Executive Risk Overview",
+   "id": "031eeae2c919e9470ff1",
+   "type": "slicer",
+   "fields": [
+    "Band.Band"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Executive Risk Overview",
+   "id": "0e899b2900e248589861",
+   "type": "slicer",
+   "fields": [
+    "Supplier.Criticality Tier"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Executive Risk Overview",
+   "id": "296fd3418a12282f64bd",
+   "type": "card",
+   "fields": [
+    "_Measures.Open Critical Findings"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Executive Risk Overview",
+   "id": "2cea7736a22e2105d758",
+   "type": "card",
+   "fields": [
+    "_Measures.Risk-Weighted Exposure Rate"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Executive Risk Overview",
+   "id": "6092a44b5b547f29621a",
+   "type": "clusteredBarChart",
+   "fields": [
+    "Supplier.Category",
+    "_Measures.Avg Risk Score",
+    "_Measures.Risk-Weighted Exposure Rate",
+    "_Measures.Risk-Weighted Spend Exposure",
+    "_Measures.Spend 12M"
+   ],
+   "filters": 1
+  },
+  {
+   "page": "Executive Risk Overview",
+   "id": "681151e156d057b47b27",
+   "type": "tableEx",
+   "fields": [
+    "RiskReason.Dimension",
+    "RiskReason.Reason Code",
+    "_Measures.Reason Count"
+   ],
+   "filters": 1
+  },
+  {
+   "page": "Executive Risk Overview",
+   "id": "7340137ab9aacda81fcf",
+   "type": "card",
+   "fields": [
+    "_Measures.Data Status"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Executive Risk Overview",
+   "id": "78b80be96274873354d3",
+   "type": "clusteredBarChart",
+   "fields": [
+    "Driver.Driver",
+    "_Measures.Avg Contribution"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Executive Risk Overview",
+   "id": "7e117378d33f6e619f30",
+   "type": "textbox",
+   "fields": [],
+   "filters": 0
+  },
+  {
+   "page": "Executive Risk Overview",
+   "id": "9bb3081082e8acc391d2",
+   "type": "slicer",
+   "fields": [
+    "Date.Year-Month"
+   ],
+   "filters": 1
+  },
+  {
+   "page": "Executive Risk Overview",
+   "id": "a2d0aae449435809464a",
+   "type": "columnChart",
+   "fields": [
+    "Band.Band",
+    "Date.Year-Month",
+    "_Measures.Suppliers by Band"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Executive Risk Overview",
+   "id": "a4c5b18b89854a59fe8f",
+   "type": "lineChart",
+   "fields": [
+    "Date.Year-Month",
+    "_Measures.Avg Risk Score",
+    "_Measures.High-Risk Supplier %",
+    "_Measures.Scored Suppliers"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Executive Risk Overview",
+   "id": "a93cc809dafc95964d7f",
+   "type": "textbox",
+   "fields": [],
+   "filters": 0
+  },
+  {
+   "page": "Executive Risk Overview",
+   "id": "b3d24d6bb3c5238f58d1",
+   "type": "slicer",
+   "fields": [
+    "Supplier.Category"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Executive Risk Overview",
+   "id": "c0dc24f34d6cbc6c5021",
+   "type": "card",
+   "fields": [
+    "_Measures.Overdue Due Diligence Rate"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Executive Risk Overview",
+   "id": "d101ce4097dad074b005",
+   "type": "slicer",
+   "fields": [
+    "Supplier.Country"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Executive Risk Overview",
+   "id": "d222c0e9d148f1b71101",
+   "type": "card",
+   "fields": [
+    "_Measures.Avg Risk Score"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Executive Risk Overview",
+   "id": "e4946bd49222e5ce41a7",
+   "type": "card",
+   "fields": [
+    "_Measures.High-Risk Supplier %"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Audit Findings & Remediation",
+   "id": "01a851d8f2982db6c073",
+   "type": "slicer",
+   "fields": [
+    "Supplier.Country"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Audit Findings & Remediation",
+   "id": "15f76298428b79000a38",
+   "type": "card",
+   "fields": [
+    "_Measures.Data Status"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Audit Findings & Remediation",
+   "id": "1807a76623a65c2e66fb",
+   "type": "slicer",
+   "fields": [
+    "Supplier.Criticality Tier"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Audit Findings & Remediation",
+   "id": "285733292a7ede2cd813",
+   "type": "clusteredBarChart",
+   "fields": [
+    "Finding.Finding Category",
+    "_Measures.Open Findings"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Audit Findings & Remediation",
+   "id": "2c353178e88c92dbc9ed",
+   "type": "card",
+   "fields": [
+    "_Measures.Corrective Action Closure Days"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Audit Findings & Remediation",
+   "id": "3b391837560d6bebd97f",
+   "type": "card",
+   "fields": [
+    "_Measures.Overdue Corrective Actions"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Audit Findings & Remediation",
+   "id": "525012b88166ee4fce22",
+   "type": "textbox",
+   "fields": [],
+   "filters": 0
+  },
+  {
+   "page": "Audit Findings & Remediation",
+   "id": "643ff8f4102a103adc34",
+   "type": "card",
+   "fields": [
+    "_Measures.Audits Last 12M"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Audit Findings & Remediation",
+   "id": "646ac9411bdc781af219",
+   "type": "card",
+   "fields": [
+    "_Measures.Open Critical Findings"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Audit Findings & Remediation",
+   "id": "6d3b667ec1c9cf9e2ab4",
+   "type": "slicer",
+   "fields": [
+    "Finding.Severity"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Audit Findings & Remediation",
+   "id": "76edc4c93fce156df5f1",
+   "type": "tableEx",
+   "fields": [
+    "Supplier.Criticality Tier",
+    "Supplier.Supplier Name",
+    "_Measures.Avg Risk Score",
+    "_Measures.Overdue Corrective Actions"
+   ],
+   "filters": 1
+  },
+  {
+   "page": "Audit Findings & Remediation",
+   "id": "90f603f56a6260e81088",
+   "type": "slicer",
+   "fields": [
+    "Date.Year-Month"
+   ],
+   "filters": 1
+  },
+  {
+   "page": "Audit Findings & Remediation",
+   "id": "9d3c076743e5b014d265",
+   "type": "textbox",
+   "fields": [],
+   "filters": 0
+  },
+  {
+   "page": "Audit Findings & Remediation",
+   "id": "ae5ab049dd99610e9516",
+   "type": "clusteredBarChart",
+   "fields": [
+    "Finding.Severity",
+    "_Measures.Open Findings"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Audit Findings & Remediation",
+   "id": "b077dd4d9b1c4dcb73a2",
+   "type": "card",
+   "fields": [
+    "_Measures.Open Findings"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Audit Findings & Remediation",
+   "id": "c4f8706ac8ad32065614",
+   "type": "slicer",
+   "fields": [
+    "Supplier.Category"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Audit Findings & Remediation",
+   "id": "dca733e21d8e13c163d5",
+   "type": "lineChart",
+   "fields": [
+    "Date.Year-Month",
+    "_Measures.Open Critical Findings",
+    "_Measures.Open Findings",
+    "_Measures.Overdue Corrective Actions"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Methodology & Definitions",
+   "id": "1338a1ceaa2daeebdf31",
+   "type": "textbox",
+   "fields": [],
+   "filters": 0
+  },
+  {
+   "page": "Methodology & Definitions",
+   "id": "2ba7b7b559ac208f9845",
+   "type": "textbox",
+   "fields": [],
+   "filters": 0
+  },
+  {
+   "page": "Methodology & Definitions",
+   "id": "37fc2d3265827d946d7a",
+   "type": "textbox",
+   "fields": [],
+   "filters": 0
+  },
+  {
+   "page": "Methodology & Definitions",
+   "id": "6cd286dc81daf3e0062e",
+   "type": "card",
+   "fields": [
+    "_Measures.Data Status"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Methodology & Definitions",
+   "id": "777e15d13c5bc6e86ae5",
+   "type": "textbox",
+   "fields": [],
+   "filters": 0
+  },
+  {
+   "page": "Methodology & Definitions",
+   "id": "a9c28d4b2d82d9c99045",
+   "type": "textbox",
+   "fields": [],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Detail",
+   "id": "066316f3f5fc4fa0999f",
+   "type": "card",
+   "fields": [
+    "_Measures.Data Status"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Detail",
+   "id": "1de62d645f138b2ab505",
+   "type": "tableEx",
+   "fields": [
+    "DueDiligence.Completed Date",
+    "DueDiligence.Due Date",
+    "DueDiligence.Outcome",
+    "DueDiligence.Risk Rating"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Detail",
+   "id": "2898e201691b4465f39a",
+   "type": "card",
+   "fields": [
+    "_Measures.Selected Criticality"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Detail",
+   "id": "3813dd49f8ab9892bb45",
+   "type": "textbox",
+   "fields": [],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Detail",
+   "id": "38bcc275fcab0cb4ab59",
+   "type": "card",
+   "fields": [
+    "_Measures.Open Findings"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Detail",
+   "id": "3f8c888f549ec42663c7",
+   "type": "tableEx",
+   "fields": [
+    "RiskReason.Detail",
+    "RiskReason.Reason Code"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Detail",
+   "id": "61e085c04ac134ec55b8",
+   "type": "card",
+   "fields": [
+    "_Measures.Overdue Corrective Actions"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Detail",
+   "id": "682cdef8071aaad83a84",
+   "type": "card",
+   "fields": [
+    "_Measures.Selected Supplier"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Detail",
+   "id": "8bd6e6cb949b5f4f3000",
+   "type": "card",
+   "fields": [
+    "_Measures.Selected Country"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Detail",
+   "id": "8d0e91ba224e1c359c43",
+   "type": "card",
+   "fields": [
+    "_Measures.Selected Category"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Detail",
+   "id": "9b488818b025d2fed82f",
+   "type": "clusteredBarChart",
+   "fields": [
+    "Driver.Driver",
+    "_Measures.Avg Contribution"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Detail",
+   "id": "b6f2edf5082b426d84a7",
+   "type": "card",
+   "fields": [
+    "_Measures.Avg Risk Score"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Detail",
+   "id": "b92bdafb14a621447d8c",
+   "type": "lineChart",
+   "fields": [
+    "Date.Year-Month",
+    "_Measures.Avg Risk Score",
+    "_Measures.Open Findings",
+    "_Measures.Spend 12M"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Detail",
+   "id": "bf83683714fce291c150",
+   "type": "tableEx",
+   "fields": [
+    "Finding.Closed Date",
+    "Finding.Finding Category",
+    "Finding.Identified Date",
+    "Finding.Severity"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Detail",
+   "id": "e8f69ae8348dc1ad57b6",
+   "type": "card",
+   "fields": [
+    "_Measures.Current Band"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Detail",
+   "id": "ed1b453c5ddec762d171",
+   "type": "card",
+   "fields": [
+    "_Measures.Spend 12M"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Risk Segmentation",
+   "id": "1516bc12f88396eef1ef",
+   "type": "textbox",
+   "fields": [],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Risk Segmentation",
+   "id": "2082d2b3763952615168",
+   "type": "card",
+   "fields": [
+    "_Measures.Data Status"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Risk Segmentation",
+   "id": "275ea47524f96dbe64a3",
+   "type": "textbox",
+   "fields": [],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Risk Segmentation",
+   "id": "2be51297e4aa56408289",
+   "type": "card",
+   "fields": [
+    "_Measures.Scored Suppliers"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Risk Segmentation",
+   "id": "44a9c6daf513bbcee28e",
+   "type": "clusteredBarChart",
+   "fields": [
+    "Supplier.Country",
+    "_Measures.Avg Risk Score",
+    "_Measures.Scored Suppliers",
+    "_Measures.Spend 12M"
+   ],
+   "filters": 1
+  },
+  {
+   "page": "Supplier Risk Segmentation",
+   "id": "48b30c943b6cdb7ba52a",
+   "type": "card",
+   "fields": [
+    "_Measures.Risk-Weighted Spend Exposure"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Risk Segmentation",
+   "id": "4a3617aa0d52a6d4c531",
+   "type": "slicer",
+   "fields": [
+    "Supplier.Category"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Risk Segmentation",
+   "id": "4d4a9de1d043342d5ecd",
+   "type": "card",
+   "fields": [
+    "_Measures.Avg Risk Score"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Risk Segmentation",
+   "id": "58c0d6de445ad13b89b5",
+   "type": "card",
+   "fields": [
+    "_Measures.High-Risk Supplier %"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Risk Segmentation",
+   "id": "6590d6cf1200fb3039bc",
+   "type": "tableEx",
+   "fields": [
+    "Supplier.Country",
+    "Supplier.Criticality Tier",
+    "Supplier.Supplier Name",
+    "_Measures.Avg Risk Score",
+    "_Measures.Risk-Weighted Spend Exposure",
+    "_Measures.Spend 12M"
+   ],
+   "filters": 1
+  },
+  {
+   "page": "Supplier Risk Segmentation",
+   "id": "95ce5d962326786f7b08",
+   "type": "slicer",
+   "fields": [
+    "Date.Year-Month"
+   ],
+   "filters": 1
+  },
+  {
+   "page": "Supplier Risk Segmentation",
+   "id": "979e92c7bebe54382da1",
+   "type": "scatterChart",
+   "fields": [
+    "Supplier.Supplier Name",
+    "_Measures.Avg Risk Score",
+    "_Measures.Risk-Weighted Spend Exposure",
+    "_Measures.Spend 12M"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Risk Segmentation",
+   "id": "a7d93d809c7b95da62bb",
+   "type": "card",
+   "fields": [
+    "_Measures.Suppliers Worsened vs 12M Ago"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Risk Segmentation",
+   "id": "b1c6df6bfe5f49c3eec3",
+   "type": "clusteredBarChart",
+   "fields": [
+    "Band.Band",
+    "_Measures.Suppliers by Band"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Risk Segmentation",
+   "id": "d7d57811d54fa31e6a8a",
+   "type": "slicer",
+   "fields": [
+    "Supplier.Country"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Risk Segmentation",
+   "id": "daef2cae3cdd293e417c",
+   "type": "slicer",
+   "fields": [
+    "Supplier.Criticality Tier"
+   ],
+   "filters": 0
+  },
+  {
+   "page": "Supplier Risk Segmentation",
+   "id": "e1df55f1fb46dbaf2442",
+   "type": "slicer",
+   "fields": [
+    "Band.Band"
+   ],
+   "filters": 0
+  }
+ ]
+}

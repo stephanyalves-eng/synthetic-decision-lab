@@ -1,0 +1,72 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sdl"
+version = "0.1.0"
+description = "SIGNAL & STRUCTURE | Synthetic Decision Lab - shared analytics engineering framework"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "pyarrow>=17",
+    "pyyaml>=6",
+    "duckdb>=1.0",
+    "faker>=30",
+    "scipy>=1.13",
+]
+
+[project.optional-dependencies]
+ml = ["scikit-learn>=1.5", "statsmodels>=0.14"]
+simulation = ["simpy>=4.1"]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6"]
+
+# All shared packages live under the single `sdl` namespace, one folder each
+# in packages/<name>/src/sdl/<module>. Each folder is a PEP 420 namespace member.
+[tool.setuptools]
+packages = [
+    "sdl.synthetic_core",
+    "sdl.data_quality",
+    "sdl.analytics_core",
+    "sdl.scenario_engine",
+    "sdl.reporting_utils",
+    "sdl.evaluation",
+]
+
+[tool.setuptools.package-dir]
+"sdl.synthetic_core" = "packages/synthetic-core/src/sdl/synthetic_core"
+"sdl.data_quality" = "packages/data-quality/src/sdl/data_quality"
+"sdl.analytics_core" = "packages/analytics-core/src/sdl/analytics_core"
+"sdl.scenario_engine" = "packages/scenario-engine/src/sdl/scenario_engine"
+"sdl.reporting_utils" = "packages/reporting-utils/src/sdl/reporting_utils"
+"sdl.evaluation" = "packages/evaluation/src/sdl/evaluation"
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "packages", "projects"]
+python_files = ["test_*.py"]
+addopts = "-ra --strict-markers"
+markers = [
+    "unit: fast, deterministic unit tests",
+    "integration: multi-module tests on small datasets",
+    "regression: pinned-output tests that guard against silent drift",
+    "heavy: large data generation; never run on every pull request",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = [".venv", "projects/*/data", "templates"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "W"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["sdl"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["E501"]
+"projects/*/powerbi/build_powerquery.py" = ["E501"]
+"projects/*/powerbi/build_chrome.py" = ["E501"]  # M-code string templates

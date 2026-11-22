@@ -1,0 +1,5 @@
+# Stress-test mode: large datasets for performance and scalability checks.
+# Never run in pull-request CI.
+generation:
+  mode: stress
+  scale: 10.0

@@ -1,0 +1,18 @@
+project:
+  id: 04-sdl-performance
+  name: "SDL Performance"
+  full_name: "Financial Performance & Profitability Intelligence"
+  inherits: configs/base.yaml
+  priority: P1
+  phase: 5
+
+generation:
+  seed: 20260104
+
+# Demo-mode entity counts. Real counts = GenerationConfig.count(<value>), so
+# dev (scale 0.01), demo (1.0) and stress (10.0) all derive from here.
+entities_demo:
+  business_units: 5
+  products: 80
+  sales_transactions: 100000
+  cost_transactions: 50000

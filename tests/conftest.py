@@ -1,0 +1,79 @@
+"""Shared fixtures, including a tiny deterministic generator used to exercise the framework."""
+
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from sdl.synthetic_core import (
+    DatasetGenerator,
+    GenerationConfig,
+    GenerationContext,
+    GenerationResult,
+    build_calendar,
+    inject_point,
+    load_config,
+    seasonal_index,
+)
+
+BASE_CONFIG = {
+    "sdl": {"dataset_version": "test"},
+    "generation": {
+        "seed": 123,
+        "mode": "dev",
+        "scale": 1.0,
+        "start_date": "2024-01-01",
+        "end_date": "2024-12-31",
+    },
+    "labels": {"synthetic_notice": "Synthetic test data."},
+}
+
+
+@pytest.fixture
+def config() -> GenerationConfig:
+    return load_config(overrides=BASE_CONFIG)
+
+
+class ToyGenerator(DatasetGenerator):
+    """Suppliers -> purchase orders with seasonality and labelled point anomalies."""
+
+    project = "toy"
+
+    def generate(self, ctx: GenerationContext) -> GenerationResult:
+        n_sup = ctx.config.count(40)
+        n_po = ctx.config.count(400)
+        rng = ctx.seeds.rng("toy.suppliers")
+        suppliers = pd.DataFrame(
+            {
+                "supplier_id": np.arange(1, n_sup + 1),
+                "risk_tier": rng.choice(["low", "medium", "high"], size=n_sup, p=[0.6, 0.3, 0.1]),
+            }
+        )
+        cal = build_calendar(ctx.config.start_date, ctx.config.end_date)
+        rng = ctx.seeds.rng("toy.orders")
+        order_date = cal["date"].sample(n=n_po, replace=True, random_state=int(rng.integers(1e9)))
+        order_date = order_date.sort_values().reset_index(drop=True)
+        amount = rng.lognormal(mean=8.0, sigma=0.4, size=n_po) * seasonal_index(order_date)
+        amount, labels = inject_point(
+            amount, rate=0.05, magnitude=3.0, rng=ctx.seeds.rng("toy.anom")
+        )
+        orders = pd.DataFrame(
+            {
+                "po_id": np.arange(1, n_po + 1),
+                "supplier_id": rng.integers(1, n_sup + 1, size=n_po),
+                "order_date": order_date,
+                "delivery_date": order_date
+                + pd.to_timedelta(rng.integers(3, 30, size=n_po), unit="D"),
+                "amount": amount.round(2),
+            }
+        )
+        return GenerationResult(
+            tables={"supplier": suppliers, "purchase_order": orders, "calendar": cal},
+            ground_truth={"gt_purchase_order_anomaly": labels.assign(po_id=orders["po_id"])},
+        )
+
+
+@pytest.fixture
+def toy_generator() -> ToyGenerator:
+    return ToyGenerator()

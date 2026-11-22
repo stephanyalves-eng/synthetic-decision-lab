@@ -1,0 +1,53 @@
+# SDL Risk: supplier risk score model, version 1.0 (approved by the owner as drafted, 2026-11-22).
+# Every number here is a modelling choice for a synthetic portfolio, not an empirical estimate
+# and not a regulatory standard. Rationale: docs/assumptions.md. Changes require a new version.
+version: "1.0"
+scale: {min: 0, max: 100}   # higher = riskier
+
+weights:                     # must sum to 1.0 (tested)
+  findings: 0.30
+  due_diligence: 0.20
+  audit_remediation: 0.20
+  operations: 0.15
+  inherent: 0.15
+
+findings:
+  severity_points: {critical: 40, high: 20, medium: 8, low: 3}   # per open finding, summed, capped at 100
+  age_full_days: 180          # age at which the age uplift reaches its maximum
+  age_uplift_max: 0.5         # open finding points x (1 + uplift * min(age/age_full_days, 1))
+  closed_recent_factor: 0.25  # findings closed inside the lookback still count at this fraction
+  closed_lookback_months: 12
+
+due_diligence:
+  status_points: {approved: 0, conditional: 40, expired: 60, never: 100}
+  overdue_full_days: 90       # expired status adds up to overdue_extra_max by this many days overdue
+  overdue_extra_max: 40
+  rating_points: {low: 0, medium: 40, high: 80}   # sub-score = max(status points, rating points)
+
+audit_remediation:
+  outcome_points: {pass: 0, minor: 30, major: 70, critical: 100}
+  no_audit_points: 40         # no audit inside the lookback
+  lookback_months: 24
+  overdue_action_points: 25   # per overdue corrective action, capped at 100
+  mix: {outcome: 0.6, corrective_actions: 0.4}
+
+operations:
+  otd_target_pct: 95          # at or above target = 0 points
+  otd_floor_pct: 70           # at or below floor = 100 points
+  reject_rate_ceiling: 0.05   # reject rate at or above ceiling = 100 points
+  missing_data_points: 50     # unknown metric gets a neutral penalty and a reason code
+  mix: {otd: 0.6, quality: 0.4}
+
+inherent:
+  tier_points: {1: 0, 2: 33, 3: 67, 4: 100}   # country and category tier tables are synthetic
+  mix: {country: 0.6, category: 0.4}
+
+bands:                        # lower bound of each band, applied to the final score
+  low: 0
+  medium: 25
+  high: 50
+  critical: 75
+
+override:                     # rule RC-OVR-1: guard against a single severe finding being averaged away
+  critical_open_age_days: 90
+  floor_score: 50

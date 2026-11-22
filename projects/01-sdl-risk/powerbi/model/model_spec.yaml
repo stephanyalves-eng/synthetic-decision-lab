@@ -1,0 +1,205 @@
+# SDL Risk: Power BI semantic model specification (v0.1, SPECIFICATION ONLY).
+#
+# Status: nothing in this folder has been opened in Power BI Desktop yet. The spec is validated
+# statically by tests/integration/test_risk_powerbi_spec.py (columns exist in the generated Parquet,
+# relationship keys are unique and resolve, DAX references exist). DAX has NOT been executed.
+#
+# Star schema: dimensions Date, Supplier, Band; facts RiskAssessment, RiskReason, SupplierPerformance,
+# Finding, CorrectiveAction, DueDiligence, Audit. All relationships many-to-one, single direction,
+# dimension to fact. Ground-truth tables (gt_*) are never loaded.
+model:
+  name: SDL Risk
+  culture: en-US
+  data_root_parameter: DataRoot      # absolute path of projects/01-sdl-risk/data
+  measures_table: _Measures
+  synthetic_notice: "Synthetic data for portfolio demonstration. Not real suppliers or findings."
+
+tables:
+  - name: Date
+    kind: dimension
+    layer: raw
+    file: dim_calendar
+    mark_as_date_table: Date
+    custom: date_month_end
+    columns:
+      - {source: date,       name: Date,         type: date, key: true}
+      - {source: year,       name: Year,         type: int}
+      - {source: quarter,    name: Quarter,      type: int}
+      - {source: month,      name: Month Number, type: int}
+      - {source: month_name, name: Month,        type: text, sort_by: Month Number}
+      - {source: year_month, name: Year-Month,   type: text}
+      - {name: Is Month End, type: bool, derived: true}
+
+  - name: Supplier
+    kind: dimension
+    layer: raw
+    file: supplier
+    custom: supplier_merge_tiers
+    columns:
+      - {source: supplier_id,       name: Supplier Id,       type: int,  key: true, hidden: true}
+      - {source: supplier_name,     name: Supplier Name,     type: text}
+      - {source: criticality_tier,  name: Criticality Tier,  type: text}
+      - {source: status,            name: Status,            type: text}
+      - {source: onboarded_date,    name: Onboarded Date,    type: date}
+      - {source: country_code,      name: Country Code,      type: text, hidden: true}
+      - {source: category_code,     name: Category Code,     type: text, hidden: true}
+      - {name: Country,             type: text, derived: true, from: dim_country_risk.country_name}
+      - {name: Country Risk Tier,   type: int,  derived: true, from: dim_country_risk.risk_tier}
+      - {name: Category,            type: text, derived: true, from: dim_category_risk.category_name}
+      - {name: Category Risk Tier,  type: int,  derived: true, from: dim_category_risk.risk_tier}
+
+  - name: Band
+    kind: dimension
+    layer: static
+    custom: band_static
+    columns:
+      - {name: Band,       type: text, key: true, derived: true, sort_by: Band Order}
+      - {name: Band Order, type: int,  derived: true}
+    notes: Four rows (low, medium, high, critical). Sort Band by Band Order.
+
+  - name: Driver
+    kind: dimension
+    layer: static
+    custom: driver_static
+    columns:
+      - {name: Driver,       type: text, key: true, derived: true, sort_by: Driver Order}
+      - {name: Driver Order, type: int,  derived: true}
+    notes: >
+      Disconnected table (no relationships) of the five score dimensions. The measure
+      Avg Contribution picks the matching Avg ... Contribution measure for each row, so one
+      bar chart can show all five with readable category labels.
+
+  - name: RiskAssessment
+    kind: fact
+    layer: curated
+    file: risk_assessment
+    grain: supplier x month-end
+    custom: risk_band_rank
+    columns:
+      - {source: supplier_id,  name: Supplier Id,  type: int,  hidden: true}
+      - {source: as_of_date,   name: As Of Date,   type: date}
+      - {source: model_version, name: Model Version, type: text}
+      - {source: score,        name: Score,        type: decimal}
+      - {source: band,         name: Band,         type: text, hidden: true}
+      - {source: findings_contribution,          name: Findings Contribution,          type: decimal}
+      - {source: due_diligence_contribution,     name: Due Diligence Contribution,     type: decimal}
+      - {source: audit_remediation_contribution, name: Audit Remediation Contribution, type: decimal}
+      - {source: operations_contribution,        name: Operations Contribution,        type: decimal}
+      - {source: inherent_contribution,          name: Inherent Contribution,          type: decimal}
+      - {source: override_uplift, name: Override Uplift, type: decimal}
+      - {source: history_months,  name: History Months,  type: int}
+      - {name: Band Rank, type: int, derived: true, hidden: true}
+
+  - name: RiskReason
+    kind: fact
+    layer: curated
+    file: risk_reason
+    grain: supplier x month-end x reason
+    columns:
+      - {source: supplier_id, name: Supplier Id, type: int,  hidden: true}
+      - {source: as_of_date,  name: As Of Date,  type: date}
+      - {source: code,        name: Reason Code, type: text}
+      - {source: dimension,   name: Dimension,   type: text}
+      - {source: detail,      name: Detail,      type: text}
+
+  - name: SupplierPerformance
+    kind: fact
+    layer: raw
+    file: supplier_performance
+    grain: supplier x month
+    columns:
+      - {source: supplier_id,         name: Supplier Id,         type: int, hidden: true}
+      - {source: month_start,         name: Month Start,         type: date}
+      - {source: spend_usd,           name: Spend USD,           type: decimal}
+      - {source: po_count,            name: PO Count,            type: int}
+      - {source: delivered_po_count,  name: Delivered PO Count,  type: int}
+      - {source: on_time_po_count,    name: On-Time PO Count,    type: int}
+      - {source: otd_pct,             name: OTD Pct,             type: decimal, nullable: true}
+      - {source: reject_rate,         name: Reject Rate,         type: decimal}
+
+  - name: Finding
+    kind: fact
+    layer: raw
+    file: compliance_finding
+    grain: finding
+    columns:
+      - {source: finding_id,      name: Finding Id,      type: int, key: true, hidden: true}
+      - {source: supplier_id,     name: Supplier Id,     type: int, hidden: true}
+      - {source: audit_id,        name: Audit Id,        type: int, nullable: true, hidden: true}
+      - {source: source,          name: Source,          type: text}
+      - {source: severity,        name: Severity,        type: text}
+      - {source: finding_category, name: Finding Category, type: text}
+      - {source: identified_date, name: Identified Date, type: date}
+      - {source: due_date,        name: Due Date,        type: date}
+      - {source: closed_date,     name: Closed Date,     type: date, nullable: true}
+
+  - name: CorrectiveAction
+    kind: fact
+    layer: raw
+    file: corrective_action
+    grain: corrective action
+    custom: action_merge_supplier
+    columns:
+      - {source: action_id,   name: Action Id,   type: int, key: true, hidden: true}
+      - {source: finding_id,  name: Finding Id,  type: int, hidden: true}
+      - {source: opened_date, name: Opened Date, type: date}
+      - {source: due_date,    name: Due Date,    type: date}
+      - {source: closed_date, name: Closed Date, type: date, nullable: true}
+      - {name: Supplier Id, type: int, derived: true, hidden: true, from: compliance_finding.supplier_id}
+
+  - name: DueDiligence
+    kind: fact
+    layer: raw
+    file: due_diligence_assessment
+    grain: assessment
+    columns:
+      - {source: assessment_id,  name: Assessment Id,  type: int, key: true, hidden: true}
+      - {source: supplier_id,    name: Supplier Id,    type: int, hidden: true}
+      - {source: due_date,       name: Due Date,       type: date}
+      - {source: completed_date, name: Completed Date, type: date, nullable: true}
+      - {source: expiry_date,    name: Expiry Date,    type: date, nullable: true}
+      - {source: outcome,        name: Outcome,        type: text, nullable: true}
+      - {source: risk_rating,    name: Risk Rating,    type: text, nullable: true}
+
+  - name: Audit
+    kind: fact
+    layer: raw
+    file: audit_event
+    grain: audit
+    columns:
+      - {source: audit_id,    name: Audit Id,    type: int, key: true, hidden: true}
+      - {source: supplier_id, name: Supplier Id, type: int, hidden: true}
+      - {source: audit_date,  name: Audit Date,  type: date}
+      - {source: audit_type,  name: Audit Type,  type: text}
+      - {source: outcome,     name: Outcome,     type: text}
+
+# from (many side) -> to (one side). All single-direction, many-to-one.
+# allow_unmatched: burn-in rows dated before the Date table have no date match (they show under
+# a blank date); every measure ignores the active date relationship for as-of logic.
+relationships:
+  - {from: RiskAssessment.Supplier Id,   to: Supplier.Supplier Id}
+  - {from: RiskAssessment.As Of Date,    to: Date.Date}
+  - {from: RiskAssessment.Band,          to: Band.Band}
+  - {from: RiskReason.Supplier Id,       to: Supplier.Supplier Id}
+  - {from: RiskReason.As Of Date,        to: Date.Date}
+  - {from: SupplierPerformance.Supplier Id, to: Supplier.Supplier Id}
+  - {from: SupplierPerformance.Month Start, to: Date.Date}
+  - {from: Finding.Supplier Id,          to: Supplier.Supplier Id}
+  - {from: Finding.Identified Date,      to: Date.Date, allow_unmatched: true}
+  - {from: Finding.Closed Date,          to: Date.Date, active: false, allow_unmatched: true}
+  - {from: CorrectiveAction.Supplier Id, to: Supplier.Supplier Id}
+  - {from: CorrectiveAction.Opened Date, to: Date.Date, allow_unmatched: true}
+  - {from: CorrectiveAction.Closed Date, to: Date.Date, active: false, allow_unmatched: true}
+  - {from: DueDiligence.Supplier Id,     to: Supplier.Supplier Id}
+  - {from: DueDiligence.Due Date,        to: Date.Date, allow_unmatched: true}
+  - {from: DueDiligence.Completed Date,  to: Date.Date, active: false, allow_unmatched: true}
+  - {from: Audit.Supplier Id,            to: Supplier.Supplier Id}
+  - {from: Audit.Audit Date,             to: Date.Date, allow_unmatched: true}
+
+hierarchies:
+  - {table: Date, name: Calendar, levels: [Year, Quarter, Month]}
+  - {table: Supplier, name: Geography and Category, levels: [Country, Category, Supplier Name]}
+
+# Deliberately not loaded in version 0.1: purchase_order (spend comes from SupplierPerformance),
+# supplier_location, and every gt_* ground-truth table.
+excluded_sources: [purchase_order, supplier_location, gt_supplier_profile, gt_injected_anomaly]

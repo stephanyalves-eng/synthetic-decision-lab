@@ -1,0 +1,18 @@
+project:
+  id: 05-sdl-integrity
+  name: "SDL Integrity"
+  full_name: "Procure-to-Pay Fraud & Anomaly Detection"
+  inherits: configs/base.yaml
+  priority: P2
+  phase: 6
+
+generation:
+  seed: 20260105
+
+# Demo-mode entity counts. Real counts = GenerationConfig.count(<value>), so
+# dev (scale 0.01), demo (1.0) and stress (10.0) all derive from here.
+entities_demo:
+  suppliers: 2000
+  purchase_orders: 80000
+  invoices: 250000
+  payments: 25000

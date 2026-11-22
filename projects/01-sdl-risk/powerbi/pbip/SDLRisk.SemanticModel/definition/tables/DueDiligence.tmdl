@@ -1,0 +1,54 @@
+table DueDiligence
+
+	column 'Assessment Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Assessment Id
+
+	column 'Supplier Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Supplier Id
+
+	column 'Due Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Due Date
+
+	column 'Completed Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Completed Date
+
+	column 'Expiry Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Expiry Date
+
+	column Outcome
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Outcome
+
+	column 'Risk Rating'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Risk Rating
+
+	partition DueDiligence = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\raw\due_diligence_assessment.parquet")),
+				    Selected = Table.SelectColumns(Source, {"assessment_id", "supplier_id", "due_date", "completed_date", "expiry_date", "outcome", "risk_rating"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"assessment_id", Int64.Type}, {"supplier_id", Int64.Type}, {"due_date", type date}, {"completed_date", type date}, {"expiry_date", type date}, {"outcome", type text}, {"risk_rating", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"assessment_id", "Assessment Id"}, {"supplier_id", "Supplier Id"}, {"due_date", "Due Date"}, {"completed_date", "Completed Date"}, {"expiry_date", "Expiry Date"}, {"outcome", "Outcome"}, {"risk_rating", "Risk Rating"}})
+				in
+				    Renamed

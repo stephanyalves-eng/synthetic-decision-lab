@@ -1,0 +1,47 @@
+# SDL Risk generator calibration targets (PROPOSED by the assistant on 2026-11-22; owner review pending).
+#
+# These are plausibility ranges for a synthetic supplier base, chosen from general procurement
+# practice. They are NOT empirical benchmarks and not regulatory thresholds. Each metric must fall
+# inside [min, max] on the demo-scale dataset. Changing a range is a deliberate decision: record it
+# in docs/assumptions.md and CHANGELOG.md.
+#
+# Metric definitions live in src/generation/calibration.py.
+targets:
+  # due diligence: share of completed assessments by rating
+  dd_rating_low:    {min: 0.55, max: 0.70}
+  dd_rating_medium: {min: 0.22, max: 0.35}
+  dd_rating_high:   {min: 0.06, max: 0.14}
+  dd_conditional_share: {min: 0.10, max: 0.20}
+
+  # audits dated inside the window: share by outcome
+  audit_pass:     {min: 0.48, max: 0.62}
+  audit_minor:    {min: 0.22, max: 0.34}
+  audit_major:    {min: 0.09, max: 0.18}
+  audit_critical: {min: 0.015, max: 0.05}
+
+  # all findings: share by severity
+  finding_critical: {min: 0.02, max: 0.06}
+  finding_high:     {min: 0.12, max: 0.24}
+  finding_medium:   {min: 0.33, max: 0.48}
+  finding_low:      {min: 0.28, max: 0.45}
+  # findings identified before the window that are still open at the end (stale backlog)
+  finding_never_closed_share: {min: 0.01, max: 0.06}
+
+  # delivery and quality
+  portfolio_otd_pct: {min: 90.0, max: 94.0}
+  suppliers_below_otd_target_share: {min: 0.45, max: 0.72}   # trailing-12-month OTD under 95%
+  reject_rate_mean: {min: 0.008, max: 0.016}
+  reject_corr_with_latent: {min: 0.45, max: 0.80}            # supplier-level; 1.0 would be unrealistically clean
+  point_anomaly_prevalence: {min: 0.0013, max: 0.0030}       # configured rate 0.002
+
+
+# Reported but NOT enforced here. These are outputs of the score model, not generator inputs, so
+# the generator must not be bent to hit them. The ranges were guessed before any calibrated data
+# existed. Under model v1.0 (cut-offs 25/50/75) three of four missed, which led the owner to issue
+# v1.1 (20/40/60); v1.1 meets all four, and a test now pins that. A future miss is a question for the
+# model owner, not a generator bug. Measured on suppliers with a full 12-month operations window.
+informational_targets:
+  band_low:      {min: 0.40, max: 0.60}
+  band_medium:   {min: 0.28, max: 0.42}
+  band_high:     {min: 0.06, max: 0.16}
+  band_critical: {min: 0.005, max: 0.04}

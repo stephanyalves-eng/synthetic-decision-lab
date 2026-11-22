@@ -1,0 +1,42 @@
+table Audit
+
+	column 'Audit Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Audit Id
+
+	column 'Supplier Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Supplier Id
+
+	column 'Audit Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Audit Date
+
+	column 'Audit Type'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Audit Type
+
+	column Outcome
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Outcome
+
+	partition Audit = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\raw\audit_event.parquet")),
+				    Selected = Table.SelectColumns(Source, {"audit_id", "supplier_id", "audit_date", "audit_type", "outcome"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"audit_id", Int64.Type}, {"supplier_id", Int64.Type}, {"audit_date", type date}, {"audit_type", type text}, {"outcome", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"audit_id", "Audit Id"}, {"supplier_id", "Supplier Id"}, {"audit_date", "Audit Date"}, {"audit_type", "Audit Type"}, {"outcome", "Outcome"}})
+				in
+				    Renamed

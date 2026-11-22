@@ -1,0 +1,66 @@
+table Finding
+
+	column 'Finding Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Finding Id
+
+	column 'Supplier Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Supplier Id
+
+	column 'Audit Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Audit Id
+
+	column Source
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Source
+
+	column Severity
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Severity
+
+	column 'Finding Category'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Finding Category
+
+	column 'Identified Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Identified Date
+
+	column 'Due Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Due Date
+
+	column 'Closed Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Closed Date
+
+	partition Finding = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\raw\compliance_finding.parquet")),
+				    Selected = Table.SelectColumns(Source, {"finding_id", "supplier_id", "audit_id", "source", "severity", "finding_category", "identified_date", "due_date", "closed_date"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"finding_id", Int64.Type}, {"supplier_id", Int64.Type}, {"audit_id", Int64.Type}, {"source", type text}, {"severity", type text}, {"finding_category", type text}, {"identified_date", type date}, {"due_date", type date}, {"closed_date", type date}}),
+				    Renamed = Table.RenameColumns(Typed, {{"finding_id", "Finding Id"}, {"supplier_id", "Supplier Id"}, {"audit_id", "Audit Id"}, {"source", "Source"}, {"severity", "Severity"}, {"finding_category", "Finding Category"}, {"identified_date", "Identified Date"}, {"due_date", "Due Date"}, {"closed_date", "Closed Date"}})
+				in
+				    Renamed

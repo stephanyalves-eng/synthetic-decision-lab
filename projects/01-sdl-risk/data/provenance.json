@@ -1,0 +1,71 @@
+{
+  "config_fingerprint": "dda087bade2cedac",
+  "dataset_version": "0.1.0",
+  "generated_at": "2026-11-22T14:39:49+00:00",
+  "mode": "demo",
+  "project": "01-sdl-risk",
+  "seed": 20260101,
+  "synthetic_notice": "Synthetic data. Not real company, supplier, customer or financial data.",
+  "tables": {
+    "audit_event": {
+      "rows": 7500,
+      "sha256": "c51dc23c387875ef91b29f6bc6bdae825760ecf0b47c0438b0d4e50ef206a34c"
+    },
+    "compliance_finding": {
+      "rows": 12000,
+      "sha256": "93db8b57207624e9fd69276ebd79cbb8efef8b9bc7746edfa02a896af7a6efae"
+    },
+    "corrective_action": {
+      "rows": 12971,
+      "sha256": "ba999ce7271375f6abf358be5c5cc07d518f841d9c830564205e9d848f301bd8"
+    },
+    "dim_calendar": {
+      "rows": 731,
+      "sha256": "1042b91446bc30bbfe3985c9365370320bb296a0098bdfd553c4542eb0452c1f"
+    },
+    "dim_category_risk": {
+      "rows": 12,
+      "sha256": "754fd66f4b01b790ef6f27af5cb0be109559a0c11c73a0519fa373432739b914"
+    },
+    "dim_country_risk": {
+      "rows": 20,
+      "sha256": "c1484dbe39c6f438c822a2aed2148416c7bfc0ee56aa67512321ed0034e2eda6"
+    },
+    "due_diligence_assessment": {
+      "rows": 15000,
+      "sha256": "03deebd22bb0bf1ad77974233f8b9eace741c9264bc0543af59c9270f655aa7c"
+    },
+    "gt_injected_anomaly": {
+      "rows": 3193,
+      "sha256": "2a2911b3511a09232b10f47f04824bad927f0a71fe23566cd54a748ea97426b5"
+    },
+    "gt_supplier_profile": {
+      "rows": 2000,
+      "sha256": "4fbd25095867350f1005ac9482e995c73ca2d5f977ab200eb30610ec40f6183b"
+    },
+    "purchase_order": {
+      "rows": 100000,
+      "sha256": "2735e1fc76e340c368a51990d8bf9fff7601cb0b38b9764558d983b5c6b86d38"
+    },
+    "risk_assessment": {
+      "rows": 48000,
+      "sha256": "318f655681f849be503fd593e82c0d8e63797a6c9b93ba1ff608ae9018934b24"
+    },
+    "risk_reason": {
+      "rows": 122141,
+      "sha256": "9a7b3f87ace4cbb4af7ff8029cd03c08c1a97a84dab90c93259f17f0e57ac601"
+    },
+    "supplier": {
+      "rows": 2000,
+      "sha256": "23e45997224fe2b551bbd7a9a4970e03839e84fd233d84749284aacac2865a77"
+    },
+    "supplier_location": {
+      "rows": 3141,
+      "sha256": "212fe453ebb2902829fe591ca97480e82b3327131ae453044ce9b24fca724fe9"
+    },
+    "supplier_performance": {
+      "rows": 48000,
+      "sha256": "305f1e23c8446d652c9f6356a5ded35728a458496ba5f4ba0e4efffae6f7f9a6"
+    }
+  }
+}

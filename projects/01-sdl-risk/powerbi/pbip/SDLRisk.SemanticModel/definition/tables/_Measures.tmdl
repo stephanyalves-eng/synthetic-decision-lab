@@ -1,0 +1,529 @@
+table _Measures
+
+	column Placeholder
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	measure 'As-Of Date' = ```
+			EOMONTH ( MAX ( 'Date'[Date] ), 0 )
+			```
+		formatString: yyyy-mm-dd
+		displayFolder: Helpers
+		isHidden
+
+	measure 'Supplier Count' = ```
+			COUNTROWS ( Supplier )
+			```
+		formatString: #,0
+		displayFolder: Helpers
+
+	measure 'Scored Suppliers' = ```
+			VAR AsOf = [As-Of Date]
+			RETURN
+			    CALCULATE (
+			        DISTINCTCOUNT ( RiskAssessment[Supplier Id] ),
+			        REMOVEFILTERS ( 'Date' ),
+			        RiskAssessment[As Of Date] = AsOf
+			    )
+			```
+		formatString: #,0
+		displayFolder: Helpers
+
+	measure 'Data Status' = ```
+			"Synthetic data  |  Score model v"
+			    & SELECTEDVALUE ( RiskAssessment[Model Version], "mixed" )
+			    & "  |  As of "
+			    & FORMAT ( [As-Of Date], "d mmm yyyy" )
+			```
+		displayFolder: Helpers
+
+	measure 'Selected Supplier' = ```
+			SELECTEDVALUE ( Supplier[Supplier Name], "All suppliers" )
+			```
+		displayFolder: Helpers
+
+	measure 'Selected Country' = ```
+			"Country: " & SELECTEDVALUE ( Supplier[Country], "multiple" )
+			```
+		displayFolder: Helpers
+
+	measure 'Selected Category' = ```
+			"Category: " & SELECTEDVALUE ( Supplier[Category], "multiple" )
+			```
+		displayFolder: Helpers
+
+	measure 'Selected Criticality' = ```
+			"Criticality: " & SELECTEDVALUE ( Supplier[Criticality Tier], "multiple" )
+			```
+		displayFolder: Helpers
+
+	measure 'Spend 12M' = ```
+			VAR AsOf = [As-Of Date]
+			VAR MonthEndStart = DATE ( YEAR ( AsOf ), MONTH ( AsOf ), 1 )
+			VAR WindowStart = EDATE ( MonthEndStart, -11 )
+			RETURN
+			    CALCULATE (
+			        SUM ( SupplierPerformance[Spend USD] ),
+			        REMOVEFILTERS ( 'Date' ),
+			        SupplierPerformance[Month Start] >= WindowStart,
+			        SupplierPerformance[Month Start] <= MonthEndStart
+			    )
+			```
+		formatString: $#,0
+		displayFolder: Financial Metrics
+
+	measure 'Current DD Flag' = ```
+			VAR AsOf = [As-Of Date]
+			VAR LastDone =
+			    CALCULATE (
+			        MAX ( DueDiligence[Completed Date] ),
+			        REMOVEFILTERS ( 'Date' ),
+			        DueDiligence[Completed Date] <= AsOf
+			    )
+			VAR LastExpiry =
+			    CALCULATE (
+			        MAX ( DueDiligence[Expiry Date] ),
+			        REMOVEFILTERS ( 'Date' ),
+			        DueDiligence[Completed Date] = LastDone
+			    )
+			RETURN
+			    IF (
+			        ISBLANK ( MAX ( 'Date'[Date] ) ),
+			        BLANK (),
+			        IF ( NOT ISBLANK ( LastDone ) && LastExpiry >= AsOf, 1, 0 )
+			    )
+			```
+		formatString: 0
+		displayFolder: Helpers
+		isHidden
+
+	measure 'Suppliers Without Current DD' = ```
+			SUMX (
+			    VALUES ( Supplier[Supplier Id] ),
+			    IF ( ISBLANK ( [Current DD Flag] ), BLANK (), 1 - [Current DD Flag] )
+			)
+			```
+		formatString: #,0
+		displayFolder: Operational Performance
+
+	measure 'Avg Risk Score' = ```
+			VAR AsOf = [As-Of Date]
+			RETURN
+			    CALCULATE (
+			        AVERAGE ( RiskAssessment[Score] ),
+			        REMOVEFILTERS ( 'Date' ),
+			        RiskAssessment[As Of Date] = AsOf
+			    )
+			```
+		formatString: 0.0
+		displayFolder: Executive KPIs
+
+	measure 'High-Risk Supplier %' = ```
+			VAR AsOf = [As-Of Date]
+			VAR HighRisk =
+			    CALCULATE (
+			        COUNTROWS ( RiskAssessment ),
+			        REMOVEFILTERS ( 'Date' ),
+			        RiskAssessment[As Of Date] = AsOf,
+			        RiskAssessment[Band] IN { "high", "critical" }
+			    )
+			VAR Scored =
+			    CALCULATE (
+			        COUNTROWS ( RiskAssessment ),
+			        REMOVEFILTERS ( 'Date' ),
+			        RiskAssessment[As Of Date] = AsOf
+			    )
+			RETURN
+			    DIVIDE ( HighRisk, Scored )
+			```
+		formatString: 0.0%
+		displayFolder: Executive KPIs
+
+	measure 'Due Diligence Completion Rate' = ```
+			VAR AsOf = [As-Of Date]
+			VAR DueInWindow =
+			    CALCULATETABLE (
+			        DueDiligence,
+			        REMOVEFILTERS ( 'Date' ),
+			        DueDiligence[Due Date] > EDATE ( AsOf, -12 ),
+			        DueDiligence[Due Date] <= AsOf
+			    )
+			VAR Completed =
+			    FILTER (
+			        DueInWindow,
+			        NOT ISBLANK ( DueDiligence[Completed Date] ) && DueDiligence[Completed Date] <= AsOf
+			    )
+			RETURN
+			    DIVIDE ( COUNTROWS ( Completed ), COUNTROWS ( DueInWindow ) )
+			```
+		formatString: 0.0%
+		displayFolder: Operational Performance
+
+	measure 'Overdue Due Diligence Rate' = ```
+			DIVIDE ( [Suppliers Without Current DD], [Supplier Count] )
+			```
+		formatString: 0.0%
+		displayFolder: Operational Performance
+
+	measure 'Critical Supplier Coverage' = ```
+			VAR CriticalSuppliers =
+			    CALCULATETABLE (
+			        VALUES ( Supplier[Supplier Id] ),
+			        KEEPFILTERS ( Supplier[Criticality Tier] = "critical" )
+			    )
+			RETURN
+			    DIVIDE ( SUMX ( CriticalSuppliers, [Current DD Flag] ), COUNTROWS ( CriticalSuppliers ) )
+			```
+		formatString: 0.0%
+		displayFolder: Operational Performance
+
+	measure 'Open Critical Findings' = ```
+			VAR AsOf = [As-Of Date]
+			VAR CriticalFindings =
+			    CALCULATETABLE (
+			        Finding,
+			        REMOVEFILTERS ( 'Date' ),
+			        Finding[Severity] = "critical"
+			    )
+			RETURN
+			    IF (
+			        ISBLANK ( MAX ( 'Date'[Date] ) ),
+			        BLANK (),
+			        COUNTROWS (
+			            FILTER (
+			                CriticalFindings,
+			                Finding[Identified Date] <= AsOf
+			                    && ( ISBLANK ( Finding[Closed Date] ) || Finding[Closed Date] > AsOf )
+			            )
+			        ) + 0
+			    )
+			```
+		formatString: #,0
+		displayFolder: Risk Metrics
+
+	measure 'Corrective Action Closure Days' = ```
+			VAR AsOf = [As-Of Date]
+			VAR ClosedInWindow =
+			    FILTER (
+			        CALCULATETABLE ( CorrectiveAction, REMOVEFILTERS ( 'Date' ) ),
+			        NOT ISBLANK ( CorrectiveAction[Closed Date] )
+			            && CorrectiveAction[Closed Date] <= AsOf
+			            && CorrectiveAction[Closed Date] > EDATE ( AsOf, -12 )
+			    )
+			RETURN
+			    AVERAGEX (
+			        ClosedInWindow,
+			        DATEDIFF ( CorrectiveAction[Opened Date], CorrectiveAction[Closed Date], DAY )
+			    )
+			```
+		formatString: 0.0
+		displayFolder: Operational Performance
+
+	measure 'Risk-Weighted Spend Exposure' = ```
+			VAR AsOf = [As-Of Date]
+			VAR MonthEndStart = DATE ( YEAR ( AsOf ), MONTH ( AsOf ), 1 )
+			VAR WindowStart = EDATE ( MonthEndStart, -11 )
+			RETURN
+			    SUMX (
+			        VALUES ( Supplier[Supplier Id] ),
+			        VAR SupplierSpend =
+			            CALCULATE (
+			                SUM ( SupplierPerformance[Spend USD] ),
+			                REMOVEFILTERS ( 'Date' ),
+			                SupplierPerformance[Month Start] >= WindowStart,
+			                SupplierPerformance[Month Start] <= MonthEndStart
+			            )
+			        VAR SupplierScore =
+			            CALCULATE (
+			                AVERAGE ( RiskAssessment[Score] ),
+			                REMOVEFILTERS ( 'Date' ),
+			                RiskAssessment[As Of Date] = AsOf
+			            )
+			        RETURN
+			            SupplierSpend * SupplierScore / 100
+			    )
+			```
+		formatString: $#,0
+		displayFolder: Financial Metrics
+
+	measure 'Spend 12M Scored' = ```
+			VAR AsOf = [As-Of Date]
+			VAR MonthEndStart = DATE ( YEAR ( AsOf ), MONTH ( AsOf ), 1 )
+			VAR WindowStart = EDATE ( MonthEndStart, -11 )
+			RETURN
+			    SUMX (
+			        VALUES ( Supplier[Supplier Id] ),
+			        VAR SupplierScore =
+			            CALCULATE (
+			                AVERAGE ( RiskAssessment[Score] ),
+			                REMOVEFILTERS ( 'Date' ),
+			                RiskAssessment[As Of Date] = AsOf
+			            )
+			        VAR SupplierSpend =
+			            CALCULATE (
+			                SUM ( SupplierPerformance[Spend USD] ),
+			                REMOVEFILTERS ( 'Date' ),
+			                SupplierPerformance[Month Start] >= WindowStart,
+			                SupplierPerformance[Month Start] <= MonthEndStart
+			            )
+			        RETURN
+			            IF ( ISBLANK ( SupplierScore ), BLANK (), SupplierSpend )
+			    )
+			```
+		formatString: $#,0
+		displayFolder: Financial Metrics
+		isHidden
+
+	measure 'Risk-Weighted Exposure Rate' = ```
+			DIVIDE ( [Risk-Weighted Spend Exposure], [Spend 12M Scored] )
+			```
+		formatString: 0.0%
+		displayFolder: Financial Metrics
+
+	measure 'Suppliers Worsened vs 12M Ago' = ```
+			VAR AsOf = [As-Of Date]
+			VAR PriorDate = EOMONTH ( EDATE ( AsOf, -12 ), 0 )
+			VAR Ranked =
+			    ADDCOLUMNS (
+			        VALUES ( Supplier[Supplier Id] ),
+			        "NowRank",
+			            CALCULATE (
+			                MAX ( RiskAssessment[Band Rank] ),
+			                REMOVEFILTERS ( 'Date' ),
+			                RiskAssessment[As Of Date] = AsOf
+			            ),
+			        "PriorRank",
+			            CALCULATE (
+			                MAX ( RiskAssessment[Band Rank] ),
+			                REMOVEFILTERS ( 'Date' ),
+			                RiskAssessment[As Of Date] = PriorDate
+			            )
+			    )
+			VAR Paired =
+			    FILTER ( Ranked, NOT ISBLANK ( [NowRank] ) && NOT ISBLANK ( [PriorRank] ) )
+			RETURN
+			    DIVIDE ( COUNTROWS ( FILTER ( Paired, [NowRank] > [PriorRank] ) ), COUNTROWS ( Paired ) )
+			```
+		formatString: 0.0%
+		displayFolder: Risk Metrics
+
+	measure 'Current Band' = ```
+			VAR AsOf = [As-Of Date]
+			RETURN
+			    CALCULATE (
+			        SELECTEDVALUE ( RiskAssessment[Band] ),
+			        REMOVEFILTERS ( 'Date' ),
+			        RiskAssessment[As Of Date] = AsOf
+			    )
+			```
+		displayFolder: Risk Metrics
+
+	measure 'Suppliers by Band' = ```
+			VAR AsOf = [As-Of Date]
+			RETURN
+			    CALCULATE (
+			        COUNTROWS ( RiskAssessment ),
+			        REMOVEFILTERS ( 'Date' ),
+			        RiskAssessment[As Of Date] = AsOf
+			    )
+			```
+		formatString: #,0
+		displayFolder: Risk Metrics
+
+	measure 'Avg Findings Contribution' = ```
+			VAR AsOf = [As-Of Date]
+			RETURN
+			    CALCULATE (
+			        AVERAGE ( RiskAssessment[Findings Contribution] ),
+			        REMOVEFILTERS ( 'Date' ),
+			        RiskAssessment[As Of Date] = AsOf
+			    )
+			```
+		formatString: 0.0
+		displayFolder: Risk Metrics
+
+	measure 'Avg Due Diligence Contribution' = ```
+			VAR AsOf = [As-Of Date]
+			RETURN
+			    CALCULATE (
+			        AVERAGE ( RiskAssessment[Due Diligence Contribution] ),
+			        REMOVEFILTERS ( 'Date' ),
+			        RiskAssessment[As Of Date] = AsOf
+			    )
+			```
+		formatString: 0.0
+		displayFolder: Risk Metrics
+
+	measure 'Avg Audit Remediation Contribution' = ```
+			VAR AsOf = [As-Of Date]
+			RETURN
+			    CALCULATE (
+			        AVERAGE ( RiskAssessment[Audit Remediation Contribution] ),
+			        REMOVEFILTERS ( 'Date' ),
+			        RiskAssessment[As Of Date] = AsOf
+			    )
+			```
+		formatString: 0.0
+		displayFolder: Risk Metrics
+
+	measure 'Avg Operations Contribution' = ```
+			VAR AsOf = [As-Of Date]
+			RETURN
+			    CALCULATE (
+			        AVERAGE ( RiskAssessment[Operations Contribution] ),
+			        REMOVEFILTERS ( 'Date' ),
+			        RiskAssessment[As Of Date] = AsOf
+			    )
+			```
+		formatString: 0.0
+		displayFolder: Risk Metrics
+
+	measure 'Avg Inherent Contribution' = ```
+			VAR AsOf = [As-Of Date]
+			RETURN
+			    CALCULATE (
+			        AVERAGE ( RiskAssessment[Inherent Contribution] ),
+			        REMOVEFILTERS ( 'Date' ),
+			        RiskAssessment[As Of Date] = AsOf
+			    )
+			```
+		formatString: 0.0
+		displayFolder: Risk Metrics
+
+	measure 'Avg Contribution' = ```
+			SWITCH (
+			    SELECTEDVALUE ( Driver[Driver] ),
+			    "Findings", [Avg Findings Contribution],
+			    "Due diligence", [Avg Due Diligence Contribution],
+			    "Audit & actions", [Avg Audit Remediation Contribution],
+			    "Operations", [Avg Operations Contribution],
+			    "Inherent", [Avg Inherent Contribution]
+			)
+			```
+		formatString: 0.0
+		displayFolder: Risk Metrics
+
+	measure 'Open Findings' = ```
+			VAR AsOf = [As-Of Date]
+			RETURN
+			    IF (
+			        ISBLANK ( MAX ( 'Date'[Date] ) ),
+			        BLANK (),
+			        COUNTROWS (
+			            FILTER (
+			                CALCULATETABLE ( Finding, REMOVEFILTERS ( 'Date' ) ),
+			                Finding[Identified Date] <= AsOf
+			                    && ( ISBLANK ( Finding[Closed Date] ) || Finding[Closed Date] > AsOf )
+			            )
+			        ) + 0
+			    )
+			```
+		formatString: #,0
+		displayFolder: Risk Metrics
+
+	measure 'Overdue Corrective Actions' = ```
+			VAR AsOf = [As-Of Date]
+			RETURN
+			    IF (
+			        ISBLANK ( MAX ( 'Date'[Date] ) ),
+			        BLANK (),
+			        COUNTROWS (
+			            FILTER (
+			                CALCULATETABLE ( CorrectiveAction, REMOVEFILTERS ( 'Date' ) ),
+			                CorrectiveAction[Opened Date] <= AsOf
+			                    && CorrectiveAction[Due Date] < AsOf
+			                    && ( ISBLANK ( CorrectiveAction[Closed Date] ) || CorrectiveAction[Closed Date] > AsOf )
+			            )
+			        ) + 0
+			    )
+			```
+		formatString: #,0
+		displayFolder: Operational Performance
+
+	measure 'Audits Last 12M' = ```
+			VAR AsOf = [As-Of Date]
+			RETURN
+			    IF (
+			        ISBLANK ( MAX ( 'Date'[Date] ) ),
+			        BLANK (),
+			        CALCULATE (
+			            COUNTROWS ( Audit ),
+			            REMOVEFILTERS ( 'Date' ),
+			            Audit[Audit Date] > EDATE ( AsOf, -12 ),
+			            Audit[Audit Date] <= AsOf
+			        ) + 0
+			    )
+			```
+		formatString: #,0
+		displayFolder: Operational Performance
+
+	measure 'Reason Count' = ```
+			VAR AsOf = [As-Of Date]
+			RETURN
+			    CALCULATE (
+			        COUNTROWS ( RiskReason ),
+			        REMOVEFILTERS ( 'Date' ),
+			        RiskReason[As Of Date] = AsOf
+			    )
+			```
+		formatString: #,0
+		displayFolder: Risk Metrics
+
+	measure 'Avg Risk Score 12M Ago' = ```
+			VAR PriorDate = EOMONTH ( EDATE ( [As-Of Date], -12 ), 0 )
+			RETURN
+			    CALCULATE (
+			        AVERAGE ( RiskAssessment[Score] ),
+			        REMOVEFILTERS ( 'Date' ),
+			        RiskAssessment[As Of Date] = PriorDate
+			    )
+			```
+		formatString: 0.0
+		displayFolder: Variance Analysis
+
+	measure 'Avg Risk Score Change vs 12M' = ```
+			VAR Prior = [Avg Risk Score 12M Ago]
+			RETURN
+			    IF ( ISBLANK ( Prior ), BLANK (), [Avg Risk Score] - Prior )
+			```
+		formatString: +0.0;-0.0;0.0
+		displayFolder: Variance Analysis
+
+	measure 'Score Card Title' = ```
+			VAR Change = [Avg Risk Score Change vs 12M]
+			RETURN
+			    "Avg risk score"
+			        & IF ( ISBLANK ( Change ), "", "  " & FORMAT ( Change, "+0.0;-0.0;0.0" ) & " vs 12M" )
+			```
+		displayFolder: Variance Analysis
+		isHidden
+
+	measure 'Supplier Score Card Title' = ```
+			VAR Change = [Avg Risk Score Change vs 12M]
+			RETURN
+			    "Risk score"
+			        & IF ( ISBLANK ( Change ), "", "  " & FORMAT ( Change, "+0.0;-0.0;0.0" ) & " vs 12M" )
+			```
+		displayFolder: Variance Analysis
+		isHidden
+
+	measure 'Change Color' = ```
+			VAR Change = [Avg Risk Score Change vs 12M]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( Change ), "#858B86",
+			        Change > 0, "#A63A2A",
+			        Change < 0, "#1F7A4F",
+			        "#858B86"
+			    )
+			```
+		displayFolder: Variance Analysis
+		isHidden
+
+	partition _Measures = m
+		mode: import
+		source =
+				#table(type table [Placeholder = Int64.Type], {{0}})

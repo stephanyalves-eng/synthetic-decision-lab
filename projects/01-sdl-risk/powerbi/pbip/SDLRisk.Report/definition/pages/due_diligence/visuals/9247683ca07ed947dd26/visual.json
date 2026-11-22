@@ -1,0 +1,124 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "9247683ca07ed947dd26",
+  "position": {
+    "x": 752,
+    "y": 252,
+    "z": 22,
+    "height": 204,
+    "width": 508,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Supplier"
+                    }
+                  },
+                  "Property": "Criticality Tier"
+                }
+              },
+              "queryRef": "Supplier.Criticality Tier",
+              "nativeQueryRef": "Criticality Tier",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Suppliers Without Current DD"
+                }
+              },
+              "queryRef": "_Measures.Suppliers Without Current DD",
+              "nativeQueryRef": "Suppliers Without Current DD"
+            }
+          ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Overdue Due Diligence Rate"
+                }
+              },
+              "queryRef": "_Measures.Overdue Due Diligence Rate",
+              "nativeQueryRef": "Overdue Due Diligence Rate"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Supplier Count"
+                }
+              },
+              "queryRef": "_Measures.Supplier Count",
+              "nativeQueryRef": "Supplier Count"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Suppliers without current due diligence by criticality'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Bar chart of suppliers without a current due diligence by criticality tier'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
