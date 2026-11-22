@@ -28,6 +28,8 @@ Test split: unit (framework primitives), integration (generate -> validate -> pe
 
 ## SDL Risk release review (2026-11-22)
 
+- **Update:** first CI run is green on Python 3.11 and 3.12; checklist 13 of 13.
+
 - Clean Python 3.12 venv from the lockfile: 224 tests, ruff clean. Python 3.11 from `requirements.txt` (CI's install): 224 tests, ruff and format clean. The lockfile does not install on 3.11.
 - Model card written (RISK-09) with a weight sensitivity run. Screenshots retaken (run 12). Checklist: 12 of 13 items done (was 10) (RISK-17 and RISK-18 were already implemented; backlog corrected); open: first CI run. Not released.
 - Executive summary numbers recomputed from the curated tables and match the KPI snapshot (average score 23.07, 11.25% High or Critical, USD 65.4 M exposure).

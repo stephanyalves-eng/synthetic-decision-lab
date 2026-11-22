@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.16.0] - 2026-11-22: initial commit, first CI run, SDL Risk checklist passed
+
+- Initial commit 6ff750a pushed to a private GitHub repository. First CI run green on Python 3.11 and 3.12.
+- RELEASE_CHECKLIST.md: 13 of 13 items done for 01-sdl-risk.
+
 ## [0.15.9] - 2026-11-22: model card (RISK-09)
 
 - `projects/01-sdl-risk/docs/model_card.md` written for the rule-based score (no ML model). Includes a weight sensitivity run (each weight x0.75 and x1.25, 31 Dec 2025): 2% to 6% of suppliers change band; the unperturbed recomputation reproduces every stored score and band.

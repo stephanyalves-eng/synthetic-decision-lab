@@ -4,7 +4,7 @@ Part of **SIGNAL & STRUCTURE | Synthetic Decision Lab**.
 
 > **All data in this project is synthetic.** No real company, supplier or person is described. Risk bands are outputs of a documented scoring model, not regulatory findings. A high score is a reason to look closer, not proof of misconduct.
 
-**Status: built and tested; not released.** The data generator, the risk score, ten KPIs, the Power BI model and a seven-page report exist and were opened in Power BI Desktop. The one open release item is a first CI run (needs a commit); see [RELEASE_CHECKLIST.md](../../RELEASE_CHECKLIST.md). Other known gaps (mobile layouts, screen-reader testing) are in [docs/backlog.md](../../docs/backlog.md).
+**Status: release checklist passed (13 of 13), 2026-11-22.** The data generator, the risk score, ten KPIs, the Power BI model and a seven-page report exist and were opened in Power BI Desktop. Evidence is in [RELEASE_CHECKLIST.md](../../RELEASE_CHECKLIST.md). Known gaps (mobile layouts, screen-reader testing) are in [docs/backlog.md](../../docs/backlog.md).
 
 ## The business question
 

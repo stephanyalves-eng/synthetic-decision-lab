@@ -20,7 +20,7 @@ A project may be marked completed only when every box is checked with evidence. 
 
 | Project | Date | Evidence | Result |
 |---|---|---|---|
-| 01-sdl-risk | 2026-11-22 | Review below | **Not released** (1 item open) |
+| 01-sdl-risk | 2026-11-22 | Review below | **Checklist passed** (13 of 13) |
 
 ## Review: 01-sdl-risk (2026-11-22)
 
@@ -40,6 +40,6 @@ Checked item by item. A tick needs evidence from a run in this review or one cit
 | 10 | Limitations and debt | Done | README, `docs/backlog.md`, QUALITY_REPORT (mobile, hysteresis RISK-22, never-closing findings RISK-25, model card). |
 | 11 | No fabricated results | Done | Calibration targets are assistant-proposed ranges and are labelled so; owner review of the ranges is still pending. |
 | 12 | CHANGELOG, DECISIONS, QUALITY_REPORT | Done | Updated this session. |
-| 13 | CI green | **Open** | The repository has no commits and CI has never run. CI uses ranges from `requirements.txt` on 3.11 and 3.12 (both pass locally); `requirements-lock.txt` installs on 3.12 only (numpy 2.5.5 has no 3.11 build). |
+| 13 | CI green | Done | First run on GitHub Actions, commit 6ff750a (private repo stephanyalves-eng/synthetic-decision-lab): lint, format, unit, integration and regression green on Python 3.11 and 3.12 (https://github.com/stephanyalves-eng/synthetic-decision-lab/actions/runs/45083566365). Earlier note: the repository had no commits and CI had never run. CI uses ranges from `requirements.txt` on 3.11 and 3.12 (both pass locally); `requirements-lock.txt` installs on 3.12 only (numpy 2.5.5 has no 3.11 build). |
 
-**Result: not released.** To close: the first CI run (needs a commit and push, which the owner has not asked for).
+**Result: checklist passed 2026-11-22 (13 of 13).** Known gaps stay in docs/backlog.md (mobile layouts, screen-reader testing, band hysteresis).
