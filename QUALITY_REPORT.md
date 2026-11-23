@@ -26,6 +26,13 @@ Test split: unit (framework primitives), integration (generate -> validate -> pe
 
 `pytest` on Python 3.12: **132 passed**; lint and format clean. Contracts were exercised only on a 3-row-per-table hand-built dataset; no generated data exists yet.
 
+## SDL Risk model v1.2: band hysteresis (2026-11-22)
+
+- Rule: reported band moves only when the score is more than 2 points past a cut-off (ADR-016); `band_raw` keeps the plain band. Month-to-month band changes 12.5% to 8.5% on the demo data; Dec 2025 High or Critical 11.2% (11.25% plain), worsened 22.4% (24.0% plain).
+- Tests: 240 pass (rule table, margin 0 equals plain, no look-ahead rebuilds all months, calibration uses `band_raw`). Demo data regenerated: 69 contract checks, 0 errors.
+- Power BI: refreshed in Desktop 2.159; High-Risk Supplier % and Suppliers Worsened vs 12M match the Python reference for all 24 months (maximum difference 0); score and exposure within 7e-7.
+- Open: the hysteresis margin is a judgment call; the Methodology page text was updated and still needs a visual re-check (screenshot 07).
+
 ## SDL Risk release review (2026-11-22)
 
 - **Update:** first CI run is green on Python 3.11 and 3.12; checklist 13 of 13.

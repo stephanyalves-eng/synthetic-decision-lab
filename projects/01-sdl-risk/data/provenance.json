@@ -1,7 +1,7 @@
 {
   "config_fingerprint": "dda087bade2cedac",
   "dataset_version": "0.1.0",
-  "generated_at": "2026-11-22T14:39:49+00:00",
+  "generated_at": "2026-11-22T23:40:59+00:00",
   "mode": "demo",
   "project": "01-sdl-risk",
   "seed": 20260101,
@@ -49,11 +49,11 @@
     },
     "risk_assessment": {
       "rows": 48000,
-      "sha256": "318f655681f849be503fd593e82c0d8e63797a6c9b93ba1ff608ae9018934b24"
+      "sha256": "e857d01993c8f9817454e06476dff99403576505d4dff61629844a965ba8278a"
     },
     "risk_reason": {
       "rows": 122141,
-      "sha256": "9a7b3f87ace4cbb4af7ff8029cd03c08c1a97a84dab90c93259f17f0e57ac601"
+      "sha256": "0b4e321922fa2b39ec307e114f21b349f2d7de4e4c80d1e63ff7f4a5a8d54f69"
     },
     "supplier": {
       "rows": 2000,

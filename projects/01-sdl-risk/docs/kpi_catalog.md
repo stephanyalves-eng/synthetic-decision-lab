@@ -33,7 +33,7 @@ Reference implementations are in `src/analytics/kpis.py` and are tested against 
 - **Grain:** supplier x month-end. **Unit:** ratio (0 to 1). **Direction:** lower is better.
 - **Display folder:** Executive KPIs
 - **Filters and scope:** All suppliers scored at D, regardless of spend or criticality.
-- **Expected behavior:** Depends on the model's band cut-offs (v1.1: 40 and 60); changes with a model version change. About 10% of suppliers on the demo data.
+- **Expected behavior:** Depends on the model's band cut-offs (v1.2: 40 and 60, with a 2-point hysteresis on the reported band); changes with a model version change. About 10% of suppliers on the demo data.
 
 ### Due Diligence Completion Rate (`dd_completion_rate`)
 

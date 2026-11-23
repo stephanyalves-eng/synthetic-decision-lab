@@ -15,9 +15,9 @@ Which suppliers carry the most compliance risk, is that risk getting better or w
 | Part | Where | Notes |
 |---|---|---|
 | Synthetic data generator | `src/generation/` | Seeded (20260101); 2,000 suppliers, 100,000 purchase orders, 12,000 findings (includes a 12-month burn-in), 7,500 audits at demo scale; 24 month-ends, 2024-01 to 2025-12 |
-| Explainable risk score | `src/analytics/risk_scoring.py`, `risk_model.yaml` | Five weighted dimensions, reason codes, an override for old critical findings; model v1.1 (bands 20 / 40 / 60) |
+| Explainable risk score | `src/analytics/risk_scoring.py`, `risk_model.yaml` | Five weighted dimensions, reason codes, an override for old critical findings; model v1.2 (bands 20 / 40 / 60, 2-point hysteresis) |
 | KPI registry | `src/analytics/kpis.py`, [docs/kpi_catalog.md](docs/kpi_catalog.md) | 10 KPIs, tested against hand-computed fixtures |
-| Data quality and calibration | `reports/quality/` | 68 checks, 0 errors; 18 of 18 calibration targets in range (the targets are assistant-proposed plausibility ranges, not benchmarks) |
+| Data quality and calibration | `reports/quality/` | 69 checks, 0 errors; 18 of 18 calibration targets in range (the targets are assistant-proposed plausibility ranges, not benchmarks) |
 | Power BI project | [powerbi/](powerbi/README.md) | Star schema, 38 DAX measures, Power Query, theme, 7-page report generated from a spec |
 | Executive summary | [reports/executive/executive_summary.md](reports/executive/executive_summary.md) | Findings and recommendations from the demo data |
 | Case study and post draft | [assets/publication/](assets/publication) | Drafts, not published |
@@ -29,7 +29,7 @@ Read from `reports/quality/kpi_snapshot_demo.md` and checked against the report 
 | KPI | Value |
 |---|---|
 | Average risk score (0 to 100, higher is riskier) | 23.1 (22.1 in Jan 2024) |
-| Suppliers in High or Critical | 11.3% |
+| Suppliers in High or Critical | 11.2% |
 | Overdue due diligence | 9.6% |
 | Open critical findings | 59 (25 in Jan 2024) |
 | Risk-weighted spend exposure | USD 65.4 M, 22.9% of trailing-12-month spend |
@@ -53,7 +53,7 @@ Then follow "Open the project" in [powerbi/README.md](powerbi/README.md). A Powe
 ## Known limitations
 
 - The weights and band cut-offs are judgment, not fitted to outcomes; the data was generated so the score is self-consistent, which is not external validation.
-- 12% of suppliers change band from one month to the next; a minimum-time-in-band rule is not implemented (RISK-22).
+- 8.5% of suppliers still change band from one month to the next after the 2-point hysteresis (12.5% without it); much of that is real score movement (RISK-22, ADR-016).
 - About 4% of findings never close by construction, so open critical findings keep climbing (RISK-25).
 - No mobile layout; screen-reader reading and other browsers untested.
 - There is no machine-learning model, only the rule-based score; its model card, with a weight-sensitivity run, is [docs/model_card.md](docs/model_card.md).

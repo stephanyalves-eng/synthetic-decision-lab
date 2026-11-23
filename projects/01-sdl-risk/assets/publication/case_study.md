@@ -17,17 +17,17 @@ A procurement and compliance team has thousands of suppliers and limited time. W
 
 - Every KPI in Power BI matches the Python reference for 24 months (largest difference 6e-7).
 - Hand-computed fixtures for the score; tests that adding risk never lowers a score.
-- Data quality: 68 checks, no errors. Calibration: 18 of 18 target ranges met (ranges proposed by me as plausibility checks, not benchmarks).
+- Data quality: 69 checks, no errors. Calibration: 18 of 18 target ranges met (ranges proposed by me as plausibility checks, not benchmarks).
 - Ground-truth labels never enter the score; the hidden supplier profile is only used to confirm scores follow it.
 - Keyboard and Tab order tested in Power BI Desktop and in the Power BI service.
 
 ## What it shows (demo data, Dec 2025)
 
-Average risk score 23.1; 11.3% of suppliers High or Critical; 9.6% overdue on due diligence; 59 open critical findings (25 two years earlier); USD 65.4 M risk-weighted exposure, with 10% of suppliers holding 54% of it. Details: `reports/executive/executive_summary.md`.
+Average risk score 23.1; 11.2% of suppliers High or Critical; 9.6% overdue on due diligence; 59 open critical findings (25 two years earlier); USD 65.4 M risk-weighted exposure, with 10% of suppliers holding 54% of it. Details: `reports/executive/executive_summary.md`.
 
 ## What I would not claim
 
-The weights and band cut-offs are my judgment, not fitted to real outcomes; the data is generated so the score is self-consistent, which is not validation. About 12% of suppliers change band month to month. There is no mobile layout yet. A score points to where to look; it is not a finding of wrongdoing.
+The weights and band cut-offs are my judgment, not fitted to real outcomes; the data is generated so the score is self-consistent, which is not validation. A band hysteresis (2 points) cut month-to-month band changes from 12.5% to 8.5%; much of the rest is real movement. There is no mobile layout yet. A score points to where to look; it is not a finding of wrongdoing.
 
 ## What I learned
 

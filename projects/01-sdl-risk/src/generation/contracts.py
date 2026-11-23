@@ -123,7 +123,7 @@ CONTRACTS: list[TableContract] = [
             RangeRule("score", minimum=0, maximum=100),
             RangeRule("history_months", minimum=0, maximum=12),
         ),
-        allowed={"band": BANDS},
+        allowed={"band": BANDS, "band_raw": BANDS},
     ),
     TableContract(
         "risk_reason",

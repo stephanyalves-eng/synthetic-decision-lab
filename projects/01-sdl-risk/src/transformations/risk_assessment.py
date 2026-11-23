@@ -125,6 +125,7 @@ def build_risk_assessment(
             p_del = p_ot = np.array([], int)
             p_rej = np.array([], float)
 
+        prev_band: str | None = None
         for i, D in enumerate(ds):
             # findings
             seen = f_id <= D
@@ -175,9 +176,14 @@ def build_risk_assessment(
             res = rs.score_supplier(sig, model)
             c = res.contributions
             asof = pd.Timestamp(D)
+            # reported band: hysteresis against last month's reported band; band_raw is the plain
+            # cut-off band of the same score (the rounded score is what is stored and re-checked)
+            score_r = round(res.score, 4)
+            band = rs.band_with_hysteresis(score_r, prev_band, model)
+            prev_band = band
             ra_rows.append(
                 (
-                    sid, asof, res.model_version, round(res.score, 4), res.band,
+                    sid, asof, res.model_version, score_r, band, rs.band_for(score_r, model),
                     round(c["findings"], 4), round(c["due_diligence"], 4),
                     round(c["audit_remediation"], 4), round(c["operations"], 4),
                     round(c["inherent"], 4), round(res.override_uplift, 4), hist,
@@ -189,7 +195,7 @@ def build_risk_assessment(
     ra = pd.DataFrame(
         ra_rows,
         columns=[
-            "supplier_id", "as_of_date", "model_version", "score", "band",
+            "supplier_id", "as_of_date", "model_version", "score", "band", "band_raw",
             "findings_contribution", "due_diligence_contribution",
             "audit_remediation_contribution", "operations_contribution",
             "inherent_contribution", "override_uplift", "history_months",

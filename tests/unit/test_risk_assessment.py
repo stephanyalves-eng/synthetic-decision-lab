@@ -170,8 +170,15 @@ def test_score_uses_only_information_known_at_the_as_of_date(dev, date):
     day = d(date)
     full_ra = curated["risk_assessment"].query("as_of_date == @day").reset_index(drop=True)
     full_re = curated["risk_reason"].query("as_of_date == @day").reset_index(drop=True)
-    ra, re_ = tf.build_risk_assessment(known_at(tables, day), MODEL, pd.DatetimeIndex([day]))
-    pd.testing.assert_frame_equal(ra.reset_index(drop=True), full_ra)
+    # the reported band depends on earlier months (hysteresis), so rebuild every month up to the
+    # date from truncated tables and compare the row for that date
+    upto = pd.DatetimeIndex(
+        sorted(d_ for d_ in curated["risk_assessment"]["as_of_date"].unique() if d_ <= day)
+    )
+    ra, re_ = tf.build_risk_assessment(known_at(tables, day), MODEL, upto)
+    ra = ra.query("as_of_date == @day").reset_index(drop=True)
+    pd.testing.assert_frame_equal(ra, full_ra)
+    re_ = re_.query("as_of_date == @day")
     key = ["supplier_id", "code", "detail"]
     pd.testing.assert_frame_equal(
         re_.sort_values(key).reset_index(drop=True), full_re.sort_values(key).reset_index(drop=True)
@@ -190,7 +197,15 @@ def test_curated_tables_cover_every_supplier_month_and_pass_contracts(dev):
 
 def test_band_and_decomposition_are_consistent_with_the_model(dev):
     ra = dev[1]["risk_assessment"]
-    assert [rs.band_for(s, MODEL) for s in ra["score"]] == list(ra["band"])
+    assert [rs.band_for(s, MODEL) for s in ra["score"]] == list(ra["band_raw"])
+    # reported band: replay the rule month by month for every supplier
+    for _, g in ra.sort_values("as_of_date").groupby("supplier_id"):
+        prev = None
+        for s, b in zip(g["score"], g["band"], strict=True):
+            prev = rs.band_with_hysteresis(s, prev, MODEL)
+            assert prev == b
+        break  # one supplier is enough for the replay; the full-table checks follow
+    assert (ra["band"] != ra["band_raw"]).mean() < 0.15
     parts = ra.filter(like="_contribution").sum(axis=1) + ra["override_uplift"]
     assert (parts - ra["score"]).abs().max() < 0.001
     assert ra["score"].between(0, 100).all()

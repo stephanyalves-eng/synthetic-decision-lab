@@ -9,7 +9,7 @@ I built a supplier risk dashboard, and the part I'm proudest of is that I can ex
 SDL Risk is a portfolio project: 2,000 synthetic suppliers, two years of monthly history, one 0 to 100 risk score. Each score is the sum of five parts (findings, due diligence, audits and remediation, operations, country and category), and every supplier carries reason codes that say why.
 
 What the demo data shows:
-- 11.3% of suppliers sit in High or Critical.
+- 11.2% of suppliers sit in High or Critical.
 - Open critical findings went from 25 to 59 in two years.
 - 10% of suppliers hold 54% of the risk-weighted spend.
 
@@ -17,7 +17,7 @@ How I checked it: every KPI in Power BI matches an independent Python calculatio
 
 What it is not: the weights are my judgment, not fitted to real outcomes, and a high score means "look closer", not "wrongdoing".
 
-Next: a mobile layout and a proper review of how often suppliers flip between bands.
+Next: a mobile layout and checking the 2-point band hysteresis against real outcomes (here it cut band flips from 12.5% to 8.5% a month).
 
 #ProcurementAnalytics #SupplierRisk #PowerBI #DataAnalytics #Compliance #SyntheticData
 

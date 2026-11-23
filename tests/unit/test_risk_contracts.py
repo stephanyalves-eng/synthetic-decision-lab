@@ -118,9 +118,10 @@ def minimal_tables():
             {
                 "supplier_id": [1],
                 "as_of_date": [d("2024-03-31")],
-                "model_version": ["1.1"],
+                "model_version": ["1.2"],
                 "score": [30.0],
                 "band": ["medium"],
+                "band_raw": ["medium"],
                 "findings_contribution": [10.0],
                 "due_diligence_contribution": [5.0],
                 "audit_remediation_contribution": [8.0],

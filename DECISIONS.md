@@ -62,6 +62,11 @@
 **Why:** The owner approved this layout in Desktop and asked for it to be reused. Rule 11 says to promote code to `packages/` only when a second project needs it, so it is a copy for now.
 **Consequences:** The snapshot can drift from `projects/01-sdl-risk/powerbi/`; when the second project reuses it, reconcile and promote. Ruff skips `templates/`. Only SDL Risk has used this layout so far.
 
+## ADR-016: SDL Risk model v1.2, band hysteresis of 2 points (2026-11-22)
+**Decision:** The reported band keeps last month's band until the score is more than 2 points past a cut-off (`band_hysteresis_points: 2` in `risk_model.yaml`). The first month uses plain cut-offs. The plain cut-off band is stored as `band_raw`. Scores, weights, rules and cut-offs are unchanged; v1.1 is archived in `model_history/`.
+**Why:** RISK-22: 12.5% of suppliers changed band month to month. Rules tried on the demo data: margins of 1 to 5 points (changes fall to 10.2% to 5.4%, High or Critical share stays within 10.8% to 11.2%), and a rule that lets a supplier go down only after 2 to 6 months below (changes fall to 10.5% to 7.1%, but the High or Critical share rises to 13.7% to 19.7%, which would change the report's headline). A 2-point margin cut changes to 8.5% and kept the shares, so it was chosen. The owner asked for the instability to be treated; the margin is a judgment call and is a single number to change.
+**Consequences:** Much of the churn is real (score jumps of 8 points or more at the 90th percentile come from findings and due diligence events), so hysteresis removes only about a third of it. The band is now path-dependent: it depends on earlier months, and the no-look-ahead test rebuilds all months up to the date. Dec 2025: High or Critical 11.2% (11.25% plain), worsened-in-12-months 22.4% (24.0% plain). A lag is possible: a supplier can sit up to 2 points past a cut-off in its old band. Calibration targets are measured on `band_raw`. Power BI reads `band`; `band_raw` is not loaded.
+
 ## ADR-009: Pinned regression values are aggregates, not byte hashes
 **Decision:** Regression tests pin seed-stream values and dataset aggregates. Byte-level frame hashes are used only for same-run reproducibility comparisons.
 **Why:** Hashes can change with pandas serialization behavior without any real drift.

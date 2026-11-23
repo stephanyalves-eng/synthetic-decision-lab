@@ -340,6 +340,13 @@ Title text box, logo, wordmark, Home link, five navigation links, data status, M
 - **Found:** the reason-code detail text on Supplier Detail shows an unrounded number ("OTD 93.90519187358916%"); added to the backlog (RISK-33). Without a Refresh every visual shows (Blank): a PBIP stores no data.
 - **Not checked:** values on the four non-Executive pages were looked at, not compared with Python again in this run (earlier runs did).
 
+## Run 13: model v1.2 (band hysteresis), 2026-11-22
+
+- **Method:** demo data regenerated with model v1.2; project regenerated with `build_tmdl.py`; opened in Desktop 2.159, refreshed; the parity query was run through the modeling tools for the band-dependent measures.
+- **Result:** High-Risk Supplier % and Suppliers Worsened vs 12M Ago equal the Python reference in all 24 months (largest difference 0, after the migration measure's blank months for 2024 were treated as in earlier runs); Avg Risk Score and Risk-Weighted Spend Exposure within 7e-7. Screen values: High-risk suppliers 11.2%, Worsened vs 12 months ago 22.4%; "Score model v1.2" in the status chip and the Home model line.
+- **Screenshots** 01 to 07 retaken from the final project, including the updated Methodology text (v1.2 and the hysteresis sentence) and Supplier Detail, where the reason-code text now reads "OTD 93.9%" (RISK-33 fix, visible because the data was regenerated).
+- **Not checked:** full 10-KPI parity (only the four measures that can change were compared; the other six do not depend on the band and their reference values are unchanged).
+
 ## Reproducing
 
 1. `build_dataset.py --env demo`, then `build_tmdl.py --out <folder> --data-root <abs path to projects/01-sdl-risk/data>`.

@@ -34,6 +34,8 @@ def validate_model(model: dict[str, Any]) -> None:
     b = model["bands"]
     if not b["low"] < b["medium"] < b["high"] < b["critical"]:
         raise ValueError("band bounds must be strictly increasing")
+    if float(model.get("band_hysteresis_points", 0)) < 0:
+        raise ValueError("band_hysteresis_points must be zero or positive")
 
 
 @dataclass(frozen=True)
@@ -171,6 +173,29 @@ def band_for(score: float, model: dict[str, Any]) -> str:
         if score >= b[name]:
             return name
     return "low"
+
+
+BAND_ORDER = ("low", "medium", "high", "critical")
+
+
+def band_with_hysteresis(score: float, previous_band: str | None, model: dict[str, Any]) -> str:
+    """Reported band: stays in the previous band until the score is clearly past a cut-off.
+
+    The band moves up when the score is at least `band_hysteresis_points` above the cut-off that
+    starts the next band, and moves down when it is more than that many points below the cut-off
+    that starts the current band. With no previous band (first month) or a margin of 0 this is the
+    plain cut-off band. Uses only the previous month's reported band, so it looks back, never ahead.
+    """
+    margin = float(model.get("band_hysteresis_points", 0))
+    if previous_band is None or margin == 0:
+        return band_for(score, model)
+    cuts = [model["bands"][n] for n in BAND_ORDER[1:]]  # lower bounds of medium, high, critical
+    i = BAND_ORDER.index(previous_band)
+    while i < len(cuts) and score >= cuts[i] + margin:
+        i += 1
+    while i > 0 and score < cuts[i - 1] - margin:
+        i -= 1
+    return BAND_ORDER[i]
 
 
 def score_supplier(signals: SupplierSignals, model: dict[str, Any]) -> ScoreResult:

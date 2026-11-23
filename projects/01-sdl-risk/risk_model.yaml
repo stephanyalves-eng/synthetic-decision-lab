@@ -1,4 +1,4 @@
-# SDL Risk: supplier risk score model, version 1.1 (issued by the owner's decision, 2026-11-22).
+# SDL Risk: supplier risk score model, version 1.2 (2026-11-22).
 # Every number here is a modelling choice for a synthetic portfolio, not an empirical estimate
 # and not a regulatory standard. Rationale: docs/assumptions.md. Changes require a new version.
 #
@@ -6,7 +6,11 @@
 #   1.0  approved as drafted. Band cut-offs 25 / 50 / 75.
 #   1.1  band cut-offs lowered to 20 / 40 / 60 after calibration showed v1.0 produced only 4.1% High and
 #        0.1% Critical supplier-months. Weights, sub-score rules and the override are unchanged.
-version: "1.1"
+#   1.2  band hysteresis added (band_hysteresis_points): the reported band moves only when the score is
+#        more than this many points beyond a cut-off. Scores, weights, rules and cut-offs are unchanged;
+#        the plain cut-off band is kept as band_raw. Chosen from a comparison of rules on the demo data
+#        (ADR-016): month-to-month band changes fall from 12.5% to 8.5% and band shares stay put.
+version: "1.2"
 scale: {min: 0, max: 100}   # higher = riskier
 
 weights:                     # must sum to 1.0 (tested)
@@ -52,6 +56,8 @@ bands:                        # lower bound of each band, applied to the final s
   medium: 20
   high: 40
   critical: 60
+
+band_hysteresis_points: 2    # 0 = off. Reported band changes only when score crosses a cut-off by more than this
 
 override:                     # rule RC-OVR-1: guard against a single severe finding being averaged away
   critical_open_age_days: 90

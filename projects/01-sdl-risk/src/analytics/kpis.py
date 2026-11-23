@@ -176,8 +176,9 @@ def build_registry() -> KpiRegistry:
             False,
             "Executive KPIs",
             "All suppliers scored at D, regardless of spend or criticality.",
-            "Depends on the model's band cut-offs (v1.1: 40 and 60); changes with a model version "
-            "change. About 10% of suppliers on the demo data.",
+            "Depends on the model's band cut-offs (v1.2: 40 and 60, with a 2-point hysteresis "
+            "on the reported band); changes with a model version change. About 10% of "
+            "suppliers on the demo data.",
             high_risk_supplier_pct,
         )
     )

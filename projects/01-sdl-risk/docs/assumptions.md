@@ -1,6 +1,6 @@
 # SDL Risk: assumptions and risk-score design
 
-**Status: model v1.1 is current (band cut-offs 20 / 40 / 60, issued 2026-11-22 by the owner's decision). Model v1.0 (cut-offs 25 / 50 / 75) was approved as drafted earlier the same day and is archived in `model_history/risk_model_v1.0.yaml`.** The decisions cover the design, not an external validation: a weight sensitivity analysis is still required (backlog RISK-15) and any change needs a new model version. Score statistics quoted in the sections below were measured under v1.0 cut-offs unless they say otherwise; scores themselves are identical under both versions, only bands differ. All values are modelling choices for a synthetic portfolio. They are not empirical estimates and not regulatory standards, and a score is never a regulatory finding.
+**Status: model v1.2 is current (same weights, rules and cut-offs as v1.1, plus a 2-point band hysteresis, ADR-016, 2026-11-22). Model v1.1 (band cut-offs 20 / 40 / 60, issued by the owner) is archived in `model_history/risk_model_v1.1.yaml`. Model v1.0 (cut-offs 25 / 50 / 75) was approved as drafted earlier the same day and is archived in `model_history/risk_model_v1.0.yaml`.** The decisions cover the design, not an external validation: a weight sensitivity analysis is still required (backlog RISK-15) and any change needs a new model version. Score statistics quoted in the sections below were measured under v1.0 cut-offs unless they say otherwise; scores themselves are identical under both versions, only bands differ. All values are modelling choices for a synthetic portfolio. They are not empirical estimates and not regulatory standards, and a score is never a regulatory finding.
 
 Model file: [risk_model.yaml](../risk_model.yaml). Implementation: [risk_scoring.py](../src/analytics/risk_scoring.py). Tests: `tests/unit/test_risk_scoring.py`.
 
@@ -26,7 +26,7 @@ Final score = sum(weight x sub-score), then the override.
 
 **Override RC-OVR-1:** if any critical finding has been open more than 90 days, the final score is at least 50 (High). The uplift is reported separately from the dimension contributions.
 
-**Bands (lower bounds), v1.1:** Low 0, Medium 20, High 40, Critical 60 (v1.0 used 25 / 50 / 75). The override floor was not changed: it stays at 50, which is now the middle of the High band, not its lower bound.
+**Bands (lower bounds), v1.1 and v1.2:** Low 0, Medium 20, High 40, Critical 60 (v1.0 used 25 / 50 / 75). The override floor was not changed: it stays at 50, which is now the middle of the High band, not its lower bound.
 
 ## Reason codes
 
@@ -146,3 +146,7 @@ Generator observations the owner may want to adjust (all configurable in `genera
 ## Approval record
 
 On 2026-11-22 the owner approved the dimensions, weights (0.30 / 0.20 / 0.20 / 0.15 / 0.15), the 90-day override and the band cut-offs (25 / 50 / 75) as drafted, including Operations inside the score (model v1.0). Later the same day, after calibration data showed the Critical band was almost never reached, the owner issued model v1.1 with cut-offs 20 / 40 / 60. Weights, sub-score rules and the override were left unchanged.
+
+## Band hysteresis, model v1.2 (2026-11-22)
+
+The reported band keeps the previous month's band until the score is more than `band_hysteresis_points` (2) past a cut-off; the first month and a margin of 0 give the plain cut-off band, which is also stored as `band_raw`. Under the plain rule 12.5% of suppliers changed band from one month to the next on the demo data; with the margin 8.5% do. Dec 2025 reported bands: low 45.9%, medium 43.0%, high 9.8%, critical 1.4% (plain: 47.3 / 41.5 / 9.6 / 1.7). Much of the remaining churn comes from real score jumps (90th percentile of the monthly score change is 8 points). Alternatives and numbers: ADR-016.

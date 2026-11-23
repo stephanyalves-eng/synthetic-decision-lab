@@ -6,8 +6,8 @@ As of 31 December 2025. Numbers come from `reports/quality/kpi_snapshot_demo.md`
 
 ## What the data says
 
-1. **Most suppliers are Low or Medium risk; about one in nine needs attention.** Bands: Low 47.3%, Medium 41.5%, High 9.6%, Critical 1.7%. High-or-Critical is 11.3% (Jan 2024: 8.5%).
-2. **Average risk is flat to slightly up.** Average score 22.1 in Jan 2024, 21.8 in Dec 2024, 23.1 in Dec 2025 (+1.3 versus 12 months earlier). In the 12 months to Dec 2025, 24% of suppliers moved to a higher band.
+1. **Most suppliers are Low or Medium risk; about one in nine needs attention.** Bands: Low 45.9%, Medium 43.0%, High 9.8%, Critical 1.4% (model v1.2, with a 2-point hysteresis on the band). High-or-Critical is 11.2% (Jan 2024: 8.5%).
+2. **Average risk is flat to slightly up.** Average score 22.1 in Jan 2024, 21.8 in Dec 2024, 23.1 in Dec 2025 (+1.3 versus 12 months earlier). In the 12 months to Dec 2025, 22% of suppliers moved to a higher band.
 3. **The open critical-findings backlog is growing.** 25 in Jan 2024, 45 in Dec 2024, 59 in Dec 2025. Part of this is built into the synthetic data (about 4% of findings never close), so treat the trend as a feature of the simulation, not a forecast.
 4. **Due diligence coverage slipped.** Completion rate 94.6% in Jan 2024, 91.2% in Dec 2025; overdue due diligence 9.6%; critical-tier suppliers with a current due diligence 93.0%.
 5. **Exposure is concentrated.** Risk-weighted spend exposure is USD 65.4 M, 22.9% of trailing-12-month spend (USD 285.3 M). The 200 suppliers with the highest exposure (10% of suppliers) hold 54% of it. Facility services is the largest category (12.9%), then IT services (9.6%), MRO supplies (9.0%), Textiles (8.8%) and Energy (8.8%).
@@ -28,6 +28,6 @@ As of 31 December 2025. Numbers come from `reports/quality/kpi_snapshot_demo.md`
 ## Cautions
 
 - Weights, band cut-offs and calibration ranges are judgment calls, documented in `docs/assumptions.md` and `calibration_targets.yaml`; none was fitted to real outcomes.
-- 12% of suppliers change band between consecutive months, so a single month's band can be noisy.
+- 8.5% of suppliers change band between consecutive months even with the 2-point hysteresis (12.5% without it), so a single month's band can still move; much of that is real score movement.
 - Spend exposure multiplies spend by the score; it ranks, it does not estimate loss in money.
 - Early 2024 rows have partial history; prefer 2025 for trends.

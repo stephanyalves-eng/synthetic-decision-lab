@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.17.0] - 2026-11-22: model v1.2, band hysteresis (RISK-22)
+
+### Changed
+- `risk_model.yaml` v1.2: `band_hysteresis_points: 2`. The reported band (`band`) moves only when the score is more than 2 points past a cut-off; the plain cut-off band is kept as `band_raw`. v1.1 archived in `model_history/`. ADR-016.
+- Month-to-month band changes on the demo data: 12.5% to 8.5%. Dec 2025: High or Critical 11.2% (11.25% plain), worsened in 12 months 22.4% (24.0% plain); other KPIs unchanged.
+- Calibration measures band shares on `band_raw`. Methodology page text updated. Reason-code OTD text rounded to one decimal (RISK-33).
+
+### Verified
+- 240 tests pass. Demo data regenerated (69 checks, 0 errors). In Desktop 2.159 High-Risk Supplier % and Suppliers Worsened vs 12M match the Python reference in all 24 months (difference 0); seven screenshots retaken.
+
+### Not done
+- Hysteresis margin is a judgment call, not tuned against real outcomes. Committed after this entry only if the owner asks.
+
 ## [0.16.0] - 2026-11-22: initial commit, first CI run, SDL Risk checklist passed
 
 - Initial commit 6ff750a pushed to a private GitHub repository. First CI run green on Python 3.11 and 3.12.

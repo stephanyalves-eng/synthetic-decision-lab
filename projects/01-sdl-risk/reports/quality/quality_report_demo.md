@@ -1,7 +1,7 @@
 # Data quality report: 01-sdl-risk
 
 **Status:** PASS  
-**Checks:** 68  **Errors:** 0  **Warnings:** 0
+**Checks:** 69  **Errors:** 0  **Warnings:** 0
 
 | Result | Table | Check | Message |
 |---|---|---|---|
@@ -66,6 +66,7 @@
 | pass | risk_assessment | valid_range | score within [0, 100] |
 | pass | risk_assessment | valid_range | history_months within [0, 12] |
 | pass | risk_assessment | allowed_values | band uses allowed values |
+| pass | risk_assessment | allowed_values | band_raw uses allowed values |
 | pass | risk_reason | primary_key_unique | primary key unique and complete |
 | pass | risk_reason | not_null | no nulls |
 | pass | supplier_performance | reconciliation | monthly spend vs purchase orders reconciles |

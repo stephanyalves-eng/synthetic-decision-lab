@@ -9,7 +9,7 @@ Period: 2024-01-01 to 2025-12-31 (24 months, from `configs/base.yaml`). Currency
 | Layer | Tables | `data_origin` |
 |---|---|---|
 | raw (generated) | dim_calendar, dim_country_risk, dim_category_risk, supplier, supplier_location, due_diligence_assessment, audit_event, compliance_finding, corrective_action, purchase_order, supplier_performance | synthetic_fact |
-| curated (derived) | risk_assessment, risk_reason | analytical_estimate (score model v1.1; see `model_version` column) |
+| curated (derived) | risk_assessment, risk_reason | analytical_estimate (score model v1.2; see `model_version` column) |
 | ground truth (never a model input) | gt_supplier_profile, gt_injected_anomaly | synthetic_fact |
 
 ## Entity relationship diagram
@@ -85,8 +85,8 @@ Rules: spend_usd = sum of amount_usd of POs ordered in that month; po_count like
 
 ### risk_assessment (curated)
 PK (`supplier_id`, `as_of_date`). FK supplier_id, as_of_date (a month-end in dim_calendar). 48,000 rows.
-Columns: supplier_id, as_of_date, model_version, score (float 0 to 100), band (str: low, medium, high, critical), findings_contribution, due_diligence_contribution, audit_remediation_contribution, operations_contribution, inherent_contribution, override_uplift (all float, rounded to 4 decimals), history_months (int 0 to 12: months of operational history inside the trailing 12-month window; below 12 means the data window has just started).
-Rules: the five contributions plus override_uplift equal score within 0.01; band matches score under the model version named in `model_version` (currently 1.1: low below 20, medium 20 to under 40, high 40 to under 60, critical 60 and above). Computed only from information dated on or before as_of_date (no look-ahead).
+Columns: supplier_id, as_of_date, model_version, score (float 0 to 100), band (str: low, medium, high, critical; the reported band, with hysteresis from model v1.2), band_raw (str; the plain cut-off band of the same score), findings_contribution, due_diligence_contribution, audit_remediation_contribution, operations_contribution, inherent_contribution, override_uplift (all float, rounded to 4 decimals), history_months (int 0 to 12: months of operational history inside the trailing 12-month window; below 12 means the data window has just started).
+Rules: the five contributions plus override_uplift equal score within 0.01; band_raw matches score under the model version named in `model_version` (currently 1.2: low below 20, medium 20 to under 40, high 40 to under 60, critical 60 and above). Computed only from information dated on or before as_of_date (no look-ahead).
 
 ### risk_reason (curated)
 PK (`supplier_id`, `as_of_date`, `code`, `detail`). FK to risk_assessment.

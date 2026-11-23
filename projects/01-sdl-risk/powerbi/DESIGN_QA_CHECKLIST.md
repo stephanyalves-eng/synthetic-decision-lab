@@ -41,7 +41,7 @@ Desktop version: 2.159.1231.0  Date checked: 2026-11-22  Checked by: Claude (scr
 ## Content and honesty
 - [x] "Synthetic data" visible on every page (status card and footer) (verified on all six pages)
 - [x] Risk bands described as model outputs, never as regulatory findings or accusations (verified: footer and methodology page)
-- [x] Methodology page present and accurate (score model v1.1, bands 20/40/60) (verified on screen)
+- [x] Methodology page present and accurate (score model v1.2, bands 20/40/60 with a 2-point hysteresis; checked on screen 2026-11-22 after the update) (verified on screen)
 - [x] Known limitations visible (partial 2024 history, closure time counts only closed actions, rising open critical findings) (verified on the methodology page)
 - [x] No result is presented as an outcome at a real company (verified: all pages state synthetic data)
 

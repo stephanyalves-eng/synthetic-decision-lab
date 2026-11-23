@@ -61,7 +61,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Score model v1.1 weights five dimensions: findings 30%, due diligence 20%, audit and remediation 20%, operations 15%, inherent 15%.",
+                    "value": "Score model v1.2 weights five dimensions: findings 30%, due diligence 20%, audit and remediation 20%, operations 15%, inherent 15%.",
                     "textStyle": {
                       "fontSize": "13pt",
                       "fontWeight": "normal"
@@ -82,7 +82,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Bands: low below 20, medium 20 to 40, high 40 to 60, critical 60 and above (docs/assumptions.md).",
+                    "value": "Bands: low below 20, medium 20 to 40, high 40 to 60, critical 60 and above. A supplier changes band only when its score is more than 2 points past a cut-off, so small moves do not flip the band (docs/assumptions.md, docs/model_card.md).",
                     "textStyle": {
                       "fontSize": "13pt",
                       "fontWeight": "normal"

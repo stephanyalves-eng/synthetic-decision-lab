@@ -32,7 +32,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Risk Score v1.1 (multi-factor, weighted)",
+                    "value": "Risk Score v1.2 (multi-factor, weighted)",
                     "textStyle": {
                       "fontFamily": "IBM Plex Sans",
                       "fontSize": "9pt",

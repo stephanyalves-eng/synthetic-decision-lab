@@ -34,18 +34,62 @@ def codes(result):
 
 def test_model_file_is_valid(model):
     assert sum(model["weights"].values()) == pytest.approx(1.0)
-    assert model["version"] == "1.1"
+    assert model["version"] == "1.2"
+    assert model["band_hysteresis_points"] == 2
     assert model["bands"] == {"low": 0, "medium": 20, "high": 40, "critical": 60}
 
 
-def test_v1_1_differs_from_archived_v1_0_only_in_bands_and_version(model):
+def test_v1_1_differs_from_archived_v1_0_only_in_bands_and_version():
     """v1.1 is a band-cut-off change only; weights, sub-score rules and the override are untouched."""
+    model = rs.load_model(PROJECT / "model_history" / "risk_model_v1.1.yaml")
+    assert model["version"] == "1.1"
     old = rs.load_model(PROJECT / "model_history" / "risk_model_v1.0.yaml")
     assert old["version"] == "1.0"
     assert old["bands"] == {"low": 0, "medium": 25, "high": 50, "critical": 75}
     same = {k for k in model if k not in ("version", "bands")}
     assert same == {k for k in old if k not in ("version", "bands")}
     assert all(model[k] == old[k] for k in same)
+
+
+def test_v1_2_adds_only_band_hysteresis_to_v1_1(model):
+    old = rs.load_model(PROJECT / "model_history" / "risk_model_v1.1.yaml")
+    assert set(model) - set(old) == {"band_hysteresis_points"}
+    same = {k for k in old if k != "version"}
+    assert all(model[k] == old[k] for k in same)
+
+
+@pytest.mark.parametrize(
+    ("score", "previous", "expected"),
+    [
+        (41.0, "medium", "medium"),  # just over the 40 cut-off: not enough to move up
+        (42.0, "medium", "high"),  # margin reached (cut-off + 2)
+        (39.0, "high", "high"),  # just under 40: stays
+        (37.9, "high", "medium"),  # more than 2 below 40: moves down
+        (38.0, "high", "high"),  # exactly 2 below: stays
+        (30.0, None, "medium"),  # first month: plain cut-off
+        (75.0, "low", "critical"),  # a big jump moves several bands at once
+        (5.0, "critical", "low"),
+        (59.5, "high", "high"),
+        (62.0, "high", "critical"),
+        (19.0, "low", "low"),
+        (21.5, "low", "low"),
+        (22.0, "low", "medium"),
+    ],
+)
+def test_band_hysteresis_rule(model, score, previous, expected):
+    assert rs.band_with_hysteresis(score, previous, model) == expected
+
+
+def test_hysteresis_off_equals_plain_bands(model):
+    plain = {**model, "band_hysteresis_points": 0}
+    for score in (0, 19.9, 20, 39.9, 40, 59.9, 60, 100):
+        for prev in (None, "low", "medium", "high", "critical"):
+            assert rs.band_with_hysteresis(score, prev, plain) == rs.band_for(score, plain)
+
+
+def test_negative_hysteresis_is_rejected(model):
+    with pytest.raises(ValueError, match="hysteresis"):
+        rs.validate_model({**model, "band_hysteresis_points": -1})
 
 
 def test_invalid_models_are_rejected(model):

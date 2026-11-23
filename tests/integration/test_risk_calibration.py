@@ -46,7 +46,7 @@ def test_enforced_calibration_targets_hold_at_demo_scale(seed):
     assert len(enforced) >= 18
 
 
-def test_model_v1_1_band_shares_fall_inside_the_reported_ranges():
+def test_model_v1_2_band_shares_fall_inside_the_reported_ranges():
     """Guards the combination of model cut-offs (20/40/60) and generator calibration.
 
     The band ranges are informational targets; this test pins that the issued model meets them
@@ -61,7 +61,7 @@ def test_model_v1_1_band_shares_fall_inside_the_reported_ranges():
     )
     r = gen.RiskGenerator().run(GenerationContext.from_config(cfg))
     ra, _ = tf.build_risk_assessment(r.tables, model)
-    assert ra["model_version"].eq("1.1").all()
+    assert ra["model_version"].eq("1.2").all()
     metrics = cal.compute_metrics(r.tables, r.ground_truth, {"risk_assessment": ra})
     _, info = cal.report(metrics)
     out = [(n, round(v, 4), lo, hi) for n, v, lo, hi, ok in info if not ok]

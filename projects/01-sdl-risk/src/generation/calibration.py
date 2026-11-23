@@ -76,7 +76,15 @@ def compute_metrics(
     if curated is not None and "risk_assessment" in curated:
         ra = curated["risk_assessment"]
         mature = ra[ra["history_months"] >= 12]
-        m.update(_shares(mature["band"], "band", ["low", "medium", "high", "critical"]))
+        # the targets describe the score against the cut-offs, so use the plain cut-off band; the
+        # reported band (hysteresis, model v1.2) lags it and is path-dependent
+        m.update(
+            _shares(
+                mature["band_raw" if "band_raw" in mature else "band"],
+                "band",
+                ["low", "medium", "high", "critical"],
+            )
+        )
     return m
 
 

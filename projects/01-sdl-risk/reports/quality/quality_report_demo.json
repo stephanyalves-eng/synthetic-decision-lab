@@ -1,7 +1,7 @@
 {
   "project": "01-sdl-risk",
   "passed": true,
-  "n_checks": 68,
+  "n_checks": 69,
   "n_failed_errors": 0,
   "n_warnings": 0,
   "results": [
@@ -714,6 +714,17 @@
       "severity": "error",
       "details": {
         "column": "band",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "risk_assessment",
+      "passed": true,
+      "message": "band_raw uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "band_raw",
         "n_invalid": 0
       }
     },
