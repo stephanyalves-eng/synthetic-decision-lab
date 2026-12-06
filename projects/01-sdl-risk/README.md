@@ -25,7 +25,7 @@ Screen captures from Power BI Desktop, demo data, model v1.2 (not exports from t
 
 ### Phone layout
 
-Captured from Power BI Desktop's Mobile layout view (generated layouts, demo data). The Power BI web viewer shows the desktop layout; these apply in the Power BI mobile app, which was not tested. Known rough edge: tables scroll sideways. The public link above was published before the Home title fix below, so its phone layout still has the old, shorter title bar.
+Captured from Power BI Desktop's Mobile layout view (generated layouts, demo data). The Power BI web viewer shows the desktop layout; these apply in the Power BI mobile app. The owner opened the published report in the app on 2026-12-06: it opened without problems and the Home title shows both lines (reported by the owner, not captured). Known rough edge: tables scroll sideways.
 
 | Home | Executive: KPIs | Executive: charts | Risk Matrix: scatter | Risk Matrix: table |
 |---|---|---|---|---|
@@ -80,7 +80,7 @@ Then follow "Open the project" in [powerbi/README.md](powerbi/README.md). A Powe
 - The weights and band cut-offs are judgment, not fitted to outcomes; the data was generated so the score is self-consistent, which is not external validation.
 - 8.5% of suppliers still change band from one month to the next after the 2-point hysteresis (12.5% without it); much of that is real score movement (RISK-22, ADR-016).
 - About 4% of findings never close by construction, so open critical findings keep climbing (RISK-25).
-- Phone layouts exist for all pages (inspected in Desktop's phone view only, tables scroll sideways); screen-reader reading and other browsers untested.
+- Phone layouts exist for all pages (inspected in Desktop's phone view; the owner opened the published report in the Power BI mobile app and confirmed the Home title, other pages not reported; tables scroll sideways); screen-reader reading and other browsers untested.
 - There is no machine-learning model, only the rule-based score; its model card, with a weight-sensitivity run, is [docs/model_card.md](docs/model_card.md).
 
 ## Documents

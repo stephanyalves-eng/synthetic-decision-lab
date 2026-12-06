@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.3] - 2026-12-06: tested in the Power BI mobile app
+### Verified (reported by the owner, not observed by the assistant)
+- The republished report opens without problems in the Power BI mobile app, and the Home title shows both lines.
+
+### Not verified
+- Which other pages were looked at in the app was not reported; Due Diligence and Findings & Remediation phone layouts have not been seen by anyone in this project. No app screenshots were taken.
+
 ## [0.18.2] - 2026-12-06: Home title on the phone layout
 ### Fixed
 - Home phone layout: the title bar was 64 px and clipped the second line of "Supplier Risk & Compliance Intelligence"; it is now 88 px. Checked in Desktop's Mobile layout view (new capture `m1-home.jpg`). 242 tests pass.

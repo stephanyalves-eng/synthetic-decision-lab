@@ -175,4 +175,5 @@ Test split: unit (framework primitives), integration (generate -> validate -> pe
 ## 2026-12-06: phone layouts and CI
 - Phone layouts generated for all seven pages (RISK-28); inspected in Desktop's phone view on five pages. **Not verified:** Due Diligence and Findings & Remediation phone views, a real phone, the Power BI mobile app, sideways table scrolling on a phone. 242 tests pass.
 - CI actions moved to Node 24 versions (checkout v7, setup-python v7); first run on them (commit e63d057) passed on Python 3.11 and 3.12 with no annotations (https://github.com/stephanyalves-eng/synthetic-decision-lab/actions/runs/47711726914).
+- Owner reported (2026-12-06) that the republished report opens without problems in the Power BI mobile app and the Home title shows both lines. **Still not verified:** the other pages in the app, Due Diligence and Findings & Remediation phone views.
 - Band hysteresis margin kept at 2 after a public-data comparison (ADR-016 follow-up); no public supplier band data exists, so this is a directional check only.
