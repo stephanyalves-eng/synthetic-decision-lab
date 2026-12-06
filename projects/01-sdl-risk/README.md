@@ -25,7 +25,7 @@ Screen captures from Power BI Desktop, demo data, model v1.2 (not exports from t
 
 ### Phone layout
 
-Captured from Power BI Desktop's Mobile layout view (generated layouts, demo data). The Power BI web viewer shows the desktop layout; these apply in the Power BI mobile app, which was not tested. Known rough edges: on Home the second line of the title bar is clipped, and tables scroll sideways.
+Captured from Power BI Desktop's Mobile layout view (generated layouts, demo data). The Power BI web viewer shows the desktop layout; these apply in the Power BI mobile app, which was not tested. Known rough edge: tables scroll sideways. The public link above was published before the Home title fix below, so its phone layout still has the old, shorter title bar.
 
 | Home | Executive: KPIs | Executive: charts | Risk Matrix: scatter | Risk Matrix: table |
 |---|---|---|---|---|

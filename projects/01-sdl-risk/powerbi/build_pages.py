@@ -503,7 +503,7 @@ MOBILE_HOME = (
 )  # fmt: skip
 MOBILE_TITLE_H = 64  # the title bar text wraps to two lines at phone width
 MOBILE_HOME_HEIGHT = {
-    "title": MOBILE_TITLE_H, "h_logo": 40, "h_wordmark": 40, "h_label": 34, "h_hero_title": 150,
+    "title": 88, "h_logo": 40, "h_wordmark": 40, "h_label": 34, "h_hero_title": 150,
     "h_hero_text": 110, "h_nav_title": 44, "h_nav_sub": 56, "h_meta_0": 70, "h_meta_1": 70,
     "h_meta_2": 70,
 }  # fmt: skip

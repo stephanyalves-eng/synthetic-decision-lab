@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.2] - 2026-12-06: Home title on the phone layout
+### Fixed
+- Home phone layout: the title bar was 64 px and clipped the second line of "Supplier Risk & Compliance Intelligence"; it is now 88 px. Checked in Desktop's Mobile layout view (new capture `m1-home.jpg`). 242 tests pass.
+
+### Not verified
+- The Publish to web copy was made before this fix and was not republished, so its phone layout keeps the old title height until the report is published again.
+
 ## [0.18.1] - 2026-12-06: published report link
 ### Added
 - Public Publish to web link for the report recorded in the project README, case study and LinkedIn draft (https://app.powerbi.com/view?r=eyJrIjoiNGZiNjc0MDktMDI1NS00NTU5LWE3OGYtZjUyYjI5ZDBhODc3IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9). The owner published it; it is public by design (synthetic data).
