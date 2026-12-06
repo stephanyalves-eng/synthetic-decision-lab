@@ -23,6 +23,14 @@ Screen captures from Power BI Desktop, demo data, model v1.2 (not exports from t
 
 ![Methodology and Definitions](powerbi/screenshots/07-methodology.jpg)
 
+### Phone layout
+
+Captured from Power BI Desktop's Mobile layout view (generated layouts, demo data). The Power BI web viewer shows the desktop layout; these apply in the Power BI mobile app, which was not tested. Known rough edges: on Home the second line of the title bar is clipped, and tables scroll sideways.
+
+| Home | Executive: KPIs | Executive: charts | Risk Matrix: scatter | Risk Matrix: table |
+|---|---|---|---|---|
+| ![Home on a phone](powerbi/screenshots/mobile/m1-home.jpg) | ![KPIs on a phone](powerbi/screenshots/mobile/m2-executive-kpis.jpg) | ![Charts on a phone](powerbi/screenshots/mobile/m3-executive-charts.jpg) | ![Scatter on a phone](powerbi/screenshots/mobile/m4-risk-matrix-scatter.jpg) | ![Table on a phone](powerbi/screenshots/mobile/m5-risk-matrix-table.jpg) |
+
 ## The business question
 
 Which suppliers carry the most compliance risk, is that risk getting better or worse, and what should the team look at first (due diligence, audits, corrective actions)?
