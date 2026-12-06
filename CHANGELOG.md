@@ -10,7 +10,7 @@
 - Band hysteresis margin kept at 2 points after comparing with public credit-rating stability (ADR-016 follow-up); no model change.
 
 ### Verified
-- 242 tests pass. The phone view was opened in Desktop 2.159 and inspected on Home, Executive Overview, Supplier Risk Matrix, Supplier Detail and Methodology; Due Diligence and Findings & Remediation use the same rules and were not scrolled. CI run on the new action versions: pending the push.
+- 242 tests pass. The phone view was opened in Desktop 2.159 and inspected on Home, Executive Overview, Supplier Risk Matrix, Supplier Detail and Methodology; Due Diligence and Findings & Remediation use the same rules and were not scrolled. CI run on the new action versions (commit e63d057) passed on Python 3.11 and 3.12 with no annotations, so the Node 20 warning is gone: https://github.com/stephanyalves-eng/synthetic-decision-lab/actions/runs/47711726914.
 
 ### Not verified
 - Phone layouts on a real phone or in the Power BI mobile app; tables scroll sideways at phone width; large KPI values were checked at one height (92 px).
