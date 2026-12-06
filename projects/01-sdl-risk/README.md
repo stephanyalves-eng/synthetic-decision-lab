@@ -6,6 +6,8 @@ Part of **SIGNAL & STRUCTURE | Synthetic Decision Lab**.
 
 **Status: release checklist passed (13 of 13), 2026-11-22.** The data generator, the risk score, ten KPIs, the Power BI model and a seven-page report exist and were opened in Power BI Desktop. Evidence is in [RELEASE_CHECKLIST.md](../../RELEASE_CHECKLIST.md). Known gaps (screen-reader testing) are in [docs/backlog.md](../../docs/backlog.md).
 
+**Live report (public, synthetic data):** [open in Power BI](https://app.powerbi.com/view?r=eyJrIjoiNGZiNjc0MDktMDI1NS00NTU5LWE3OGYtZjUyYjI5ZDBhODc3IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9). Published with Publish to web, so anyone with the link can view it. In a phone browser the web viewer shows the desktop layout scaled down; the phone layouts are for the Power BI mobile app.
+
 ## The business question
 
 Which suppliers carry the most compliance risk, is that risk getting better or worse, and what should the team look at first (due diligence, audits, corrective actions)?

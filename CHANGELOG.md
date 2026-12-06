@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.18.1] - 2026-12-06: published report link
+### Added
+- Public Publish to web link for the report recorded in the project README, case study and LinkedIn draft (https://app.powerbi.com/view?r=eyJrIjoiNGZiNjc0MDktMDI1NS00NTU5LWE3OGYtZjUyYjI5ZDBhODc3IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9). The owner published it; it is public by design (synthetic data).
+
+### Verified
+- Opened the link in a browser without signing in: Home loads, navigation to Executive Risk Overview works, and the KPIs match the Desktop values (average score 23.1, High or Critical 11.2%, overdue due diligence 9.6%, open critical findings 59, exposure 22.9%; model v1.2, as of 31 Dec 2025). The web viewer lists 6 pages (Supplier Detail is a hidden drill-through page).
+
+### Not verified
+- The other pages in the published copy were not opened. In a narrow browser window the viewer shows the desktop layout scaled down, so the phone layouts could not be seen there; they apply in the Power BI mobile app, which was not tested.
+
 ## [0.18.0] - 2026-12-06: phone layouts (RISK-28), CI Node 24, margin check
 
 ### Added

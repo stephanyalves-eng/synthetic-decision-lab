@@ -19,6 +19,8 @@ What it is not: the weights are my judgment, not fitted to real outcomes, and a 
 
 Next: checking the 2-point band hysteresis against real outcomes (here it cut band flips from 12.5% to 8.5% a month).
 
+Live report (synthetic data): https://app.powerbi.com/view?r=eyJrIjoiNGZiNjc0MDktMDI1NS00NTU5LWE3OGYtZjUyYjI5ZDBhODc3IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9
+
 #ProcurementAnalytics #SupplierRisk #PowerBI #DataAnalytics #Compliance #SyntheticData
 
 ---

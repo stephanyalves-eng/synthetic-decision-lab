@@ -2,6 +2,8 @@
 
 *DRAFT, not published. Synthetic data throughout; no real company or supplier.*
 
+**Live report:** [Power BI, public link](https://app.powerbi.com/view?r=eyJrIjoiNGZiNjc0MDktMDI1NS00NTU5LWE3OGYtZjUyYjI5ZDBhODc3IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9) (synthetic data).
+
 ## The problem
 
 A procurement and compliance team has thousands of suppliers and limited time. Which ones need due diligence, an audit or a corrective-action follow-up first, and is the overall picture improving?
