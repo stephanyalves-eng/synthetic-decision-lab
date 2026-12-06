@@ -27,7 +27,7 @@ Average risk score 23.1; 11.2% of suppliers High or Critical; 9.6% overdue on du
 
 ## What I would not claim
 
-The weights and band cut-offs are my judgment, not fitted to real outcomes; the data is generated so the score is self-consistent, which is not validation. A band hysteresis (2 points) cut month-to-month band changes from 12.5% to 8.5%; much of the rest is real movement. There is no mobile layout yet. A score points to where to look; it is not a finding of wrongdoing.
+The weights and band cut-offs are my judgment, not fitted to real outcomes; the data is generated so the score is self-consistent, which is not validation. A band hysteresis (2 points) cut month-to-month band changes from 12.5% to 8.5%; much of the rest is real movement. The phone layouts were checked only in Power BI Desktop's phone view. A score points to where to look; it is not a finding of wrongdoing.
 
 ## What I learned
 

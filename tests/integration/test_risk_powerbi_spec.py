@@ -855,3 +855,43 @@ def test_redesign_did_not_change_the_model_the_measures_or_any_original_visual()
         assert got[2] == old["filters"], old["id"]
         # tooltip fields were added after the baseline; everything else must be unchanged
         assert set(old["fields"]) <= set(got[1]), old["id"]
+
+
+def test_mobile_layout_every_page_single_column_no_overlap():
+    """Every page has a phone layout: 320 px wide, inside the canvas, no overlapping visuals."""
+    bp = _load("sdl_risk_pages_mobile", PBI / "build_pages.py")
+    ch = _load("sdl_risk_chrome_mobile", PBI / "build_chrome.py")
+    pages = [ch.home_page(), *PAGES["pages"]]
+    for page in pages:
+        layout = bp.mobile_layout(page)
+        ids = {v["id"] for v in page["visuals"]}
+        assert layout, page["id"]
+        assert set(layout) <= ids, page["id"]
+        assert "title" in layout, page["id"]
+        rects = []
+        for vid, p in layout.items():
+            assert p["x"] >= 0 and p["x"] + p["width"] <= bp.MOBILE_W, (page["id"], vid)
+            assert p["width"] > 0 and p["height"] > 0
+            rects.append((vid, p))
+        for (a, pa), (b, pb) in combinations(rects, 2):
+            if {a, b} & {"h_logo", "h_wordmark"} or "_icon_" in a or "_icon_" in b:
+                continue  # an icon sits on top of its card by design
+            if re.match(r"h_card_btn", a) or re.match(r"h_card_btn", b):
+                continue  # the click target sits on top of its card by design
+            apart = (
+                pa["x"] + pa["width"] <= pb["x"]
+                or pb["x"] + pb["width"] <= pa["x"]
+                or pa["y"] + pa["height"] <= pb["y"]
+                or pb["y"] + pb["height"] <= pa["y"]
+            )
+            assert apart, (page["id"], a, b)
+
+
+def test_mobile_layout_files_are_generated():
+    bp = _load("sdl_risk_pages_mobile2", PBI / "build_pages.py")
+    files = bp.page_files(Path("definition"))
+    mobile = [p for p in files if p.name == "mobile.json"]
+    assert len(mobile) >= 60
+    sample = json.loads(files[mobile[0]])
+    assert sample["$schema"].endswith("visualContainerMobileState/1.0.0/schema.json")
+    assert set(sample["position"]) >= {"x", "y", "width", "height"}

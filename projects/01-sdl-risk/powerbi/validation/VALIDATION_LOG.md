@@ -352,3 +352,8 @@ Title text box, logo, wordmark, Home link, five navigation links, data status, M
 1. `build_dataset.py --env demo`, then `build_tmdl.py --out <folder> --data-root <abs path to projects/01-sdl-risk/data>`.
 2. Open `<folder>/SDLRisk.pbip` in Desktop and refresh.
 3. `build_parity_query.py`, then run `parity_demo.dax` in the DAX query view. Every `maxdiff_*` must be below 1e-5.
+
+## Run 14, 2026-12-06: phone layouts
+- Generated mobile.json for 7 pages and opened the project in Desktop 2.159 (View, Mobile layout). Data refreshed twice and changes applied before looking.
+- Inspected phone view: Home (title, hero text, navigation cards, meta lines), Executive Overview (title, slicers, KPI cards, line and stacked column charts), Supplier Risk Matrix (scatter, bar chart, table, country bars), Supplier Detail (identity strip, KPI cards), Methodology (text boxes). Fixes from the first looks: title bar height, KPI cards one per row at 92 px, status line and icons removed, text boxes taller.
+- Not done: Due Diligence and Findings & Remediation phone views not scrolled (same generator rules); tables scroll sideways; real phone and Power BI mobile app untested.

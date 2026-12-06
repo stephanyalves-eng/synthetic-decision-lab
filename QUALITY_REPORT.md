@@ -171,3 +171,8 @@ Test split: unit (framework primitives), integration (generate -> validate -> pe
 - Pandera is not used (ADR-004).
 - `requirements-lock.txt` was produced on Windows and includes Windows-only packages (e.g. colorama); CI installs from `requirements.txt` ranges instead.
 - No project dataset, KPI, simulation or Power BI asset exists, so none can be verified.
+
+## 2026-12-06: phone layouts and CI
+- Phone layouts generated for all seven pages (RISK-28); inspected in Desktop's phone view on five pages. **Not verified:** Due Diligence and Findings & Remediation phone views, a real phone, the Power BI mobile app, sideways table scrolling on a phone. 242 tests pass.
+- CI actions moved to Node 24 versions (checkout v7, setup-python v7); first run on them pending the push.
+- Band hysteresis margin kept at 2 after a public-data comparison (ADR-016 follow-up); no public supplier band data exists, so this is a directional check only.

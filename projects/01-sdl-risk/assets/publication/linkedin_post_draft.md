@@ -17,7 +17,7 @@ How I checked it: every KPI in Power BI matches an independent Python calculatio
 
 What it is not: the weights are my judgment, not fitted to real outcomes, and a high score means "look closer", not "wrongdoing".
 
-Next: a mobile layout and checking the 2-point band hysteresis against real outcomes (here it cut band flips from 12.5% to 8.5% a month).
+Next: checking the 2-point band hysteresis against real outcomes (here it cut band flips from 12.5% to 8.5% a month).
 
 #ProcurementAnalytics #SupplierRisk #PowerBI #DataAnalytics #Compliance #SyntheticData
 

@@ -491,6 +491,100 @@ def _drillthrough(page_id: str, field_ref: str) -> dict:
     }
 
 
+MOBILE_W = 320  # phone canvas width in px; the phone layout scrolls vertically
+MOBILE_SLICERS = 2  # month plus the first page-specific filter; the rest stay on the desktop layout
+MOBILE_SKIP = {
+    "footer",
+    "status",
+}  # footer text is kept on desktop only (Methodology page states the notice)
+MOBILE_HOME = (
+    "title", "h_logo", "h_wordmark", "h_label", "h_hero_title", "h_hero_text",
+    "h_nav_title", "h_nav_sub", "h_meta_0", "h_meta_1", "h_meta_2",
+)  # fmt: skip
+MOBILE_TITLE_H = 64  # the title bar text wraps to two lines at phone width
+MOBILE_HOME_HEIGHT = {
+    "title": MOBILE_TITLE_H, "h_logo": 40, "h_wordmark": 40, "h_label": 34, "h_hero_title": 150,
+    "h_hero_text": 110, "h_nav_title": 44, "h_nav_sub": 56, "h_meta_0": 70, "h_meta_1": 70,
+    "h_meta_2": 70,
+}  # fmt: skip
+MOBILE_CARD_H = 110
+MOBILE_KPI_H = 92  # tall enough for the large KPI value without clipping
+MOBILE_HEIGHT = {"lineChart": 210, "stackedColumnChart": 210, "clusteredBarChart": 210,
+                 "scatterChart": 240, "tableEx": 240, "textbox": 440, "slicer": 52}  # fmt: skip
+
+
+def mobile_layout(page: dict) -> dict[str, dict]:
+    """Phone layout for one page: {visual id: position}. Single column, one KPI card per row.
+
+    Visuals not listed are hidden on the phone (page chrome, status line, extra slicers, images).
+    Heights are fixed per visual type; the layout scrolls, so nothing is squeezed.
+    """
+    out: dict[str, dict] = {}
+    y = 0
+    gap = 8
+    if page["id"] == "home":
+        keep = [v for v in page["visuals"] if v["id"] in MOBILE_HOME]
+        cards = [v for v in page["visuals"] if re.fullmatch(r"h_card(_icon|_btn)?_\d", v["id"])]
+        for v in keep:
+            h = MOBILE_HOME_HEIGHT.get(v["id"], 50)
+            if v["id"] == "h_logo":
+                out[v["id"]] = {"x": 0, "y": y, "width": 40, "height": 40}
+                continue
+            if v["id"] == "h_wordmark":
+                out[v["id"]] = {"x": 48, "y": y, "width": MOBILE_W - 48, "height": 40}
+                y += 40 + gap
+                continue
+            out[v["id"]] = {"x": 0, "y": y, "width": MOBILE_W, "height": h}
+            y += h + gap
+            if v["id"] == "h_nav_sub":
+                for n in range(5):
+                    for v2 in cards:
+                        if v2["id"].endswith(f"_{n}"):
+                            if "_icon_" in v2["id"]:
+                                continue  # decorative icons are desktop only; they clip on a phone
+                            else:
+                                out[v2["id"]] = {
+                                    "x": 0,
+                                    "y": y,
+                                    "width": MOBILE_W,
+                                    "height": MOBILE_CARD_H,
+                                }
+                    y += MOBILE_CARD_H + gap
+        return out
+    slicers = 0
+    for v in page["visuals"]:
+        vid, typ = v["id"], v["type"]
+        if vid in MOBILE_SKIP or vid.startswith(("c_", "h_")):
+            continue
+        if vid == "title":
+            out[vid] = {"x": 0, "y": y, "width": MOBILE_W, "height": MOBILE_TITLE_H}
+            y += MOBILE_TITLE_H + gap
+        elif typ == "slicer":
+            if slicers >= MOBILE_SLICERS:
+                continue
+            slicers += 1
+            out[vid] = {"x": 0, "y": y, "width": MOBILE_W, "height": MOBILE_HEIGHT["slicer"]}
+            y += MOBILE_HEIGHT["slicer"] + gap
+        elif typ == "card" and vid.startswith("k_"):
+            # one KPI per row: the values are too wide for two cards side by side
+            out[vid] = {"x": 0, "y": y, "width": MOBILE_W, "height": MOBILE_KPI_H}
+            y += MOBILE_KPI_H + gap
+        else:
+            h = MOBILE_HEIGHT.get(typ, 210)
+            if typ == "card":  # supplier detail identity strip
+                h = 64
+            out[vid] = {"x": 0, "y": y, "width": MOBILE_W, "height": h}
+            y += h + gap
+    return out
+
+
+def mobile_json(pos: dict, z: int) -> dict:
+    return {
+        "$schema": f"{SCHEMA}/visualContainerMobileState/1.0.0/schema.json",
+        "position": {**pos, "z": z, "tabOrder": z},
+    }
+
+
 def page_files(report_def: Path) -> dict[Path, str]:
     """Return {path: text} for pages.json, each page.json and every visual.json."""
     spec = yaml.safe_load(PAGES.read_text(encoding="utf-8"))
@@ -541,7 +635,13 @@ def page_files(report_def: Path) -> dict[Path, str]:
         if page.get("drill_through"):
             pj.update(_drillthrough(page["id"], page["drill_through"]["field"]))
         files[pdir / "page.json"] = json.dumps(pj, indent=2) + "\n"
+        mobile = mobile_layout(page)
         for z, v in enumerate(page["visuals"]):
             vj = visual_json(page["id"], v, z, footer, len(page["visuals"]), page_ids)
             files[pdir / "visuals" / vj["name"] / "visual.json"] = json.dumps(vj, indent=2) + "\n"
+            if v["id"] in mobile:
+                mj = mobile_json(mobile[v["id"]], z)
+                files[pdir / "visuals" / vj["name"] / "mobile.json"] = (
+                    json.dumps(mj, indent=2) + "\n"
+                )
     return files

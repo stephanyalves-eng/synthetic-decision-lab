@@ -4,7 +4,7 @@ Part of **SIGNAL & STRUCTURE | Synthetic Decision Lab**.
 
 > **All data in this project is synthetic.** No real company, supplier or person is described. Risk bands are outputs of a documented scoring model, not regulatory findings. A high score is a reason to look closer, not proof of misconduct.
 
-**Status: release checklist passed (13 of 13), 2026-11-22.** The data generator, the risk score, ten KPIs, the Power BI model and a seven-page report exist and were opened in Power BI Desktop. Evidence is in [RELEASE_CHECKLIST.md](../../RELEASE_CHECKLIST.md). Known gaps (mobile layouts, screen-reader testing) are in [docs/backlog.md](../../docs/backlog.md).
+**Status: release checklist passed (13 of 13), 2026-11-22.** The data generator, the risk score, ten KPIs, the Power BI model and a seven-page report exist and were opened in Power BI Desktop. Evidence is in [RELEASE_CHECKLIST.md](../../RELEASE_CHECKLIST.md). Known gaps (screen-reader testing) are in [docs/backlog.md](../../docs/backlog.md).
 
 ## The business question
 
@@ -55,7 +55,7 @@ Then follow "Open the project" in [powerbi/README.md](powerbi/README.md). A Powe
 - The weights and band cut-offs are judgment, not fitted to outcomes; the data was generated so the score is self-consistent, which is not external validation.
 - 8.5% of suppliers still change band from one month to the next after the 2-point hysteresis (12.5% without it); much of that is real score movement (RISK-22, ADR-016).
 - About 4% of findings never close by construction, so open critical findings keep climbing (RISK-25).
-- No mobile layout; screen-reader reading and other browsers untested.
+- Phone layouts exist for all pages (inspected in Desktop's phone view only, tables scroll sideways); screen-reader reading and other browsers untested.
 - There is no machine-learning model, only the rule-based score; its model card, with a weight-sensitivity run, is [docs/model_card.md](docs/model_card.md).
 
 ## Documents
