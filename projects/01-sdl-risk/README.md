@@ -8,6 +8,21 @@ Part of **SIGNAL & STRUCTURE | Synthetic Decision Lab**.
 
 **Live report (public, synthetic data):** [open in Power BI](https://app.powerbi.com/view?r=eyJrIjoiNGZiNjc0MDktMDI1NS00NTU5LWE3OGYtZjUyYjI5ZDBhODc3IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9). Published with Publish to web, so anyone with the link can view it. In a phone browser the web viewer shows the desktop layout scaled down; the phone layouts are for the Power BI mobile app.
 
+## Report preview
+
+Screen captures from Power BI Desktop, demo data, model v1.2 (not exports from the service). Click the live report above to use the filters.
+
+![Home page](powerbi/screenshots/01-home.jpg)
+
+![Executive Risk Overview](powerbi/screenshots/02-executive-risk-overview.jpg)
+
+| | |
+|---|---|
+| ![Supplier Risk Matrix](powerbi/screenshots/03-supplier-risk-matrix.jpg) | ![Due Diligence Monitoring](powerbi/screenshots/04-due-diligence-monitoring.jpg) |
+| ![Audit and Remediation](powerbi/screenshots/05-audit-and-remediation.jpg) | ![Supplier Detail (drill-through)](powerbi/screenshots/06-supplier-detail-drillthrough.jpg) |
+
+![Methodology and Definitions](powerbi/screenshots/07-methodology.jpg)
+
 ## The business question
 
 Which suppliers carry the most compliance risk, is that risk getting better or worse, and what should the team look at first (due diligence, audits, corrective actions)?
