@@ -1,0 +1,500 @@
+table _Measures
+
+	column Placeholder
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	measure 'PO Lines' = ```
+			COUNTROWS ( POLine )
+			```
+		formatString: #,0
+		displayFolder: Inbound
+
+	measure 'Late PO Lines' = ```
+			CALCULATE ( COUNTROWS ( POLine ), POLine[Is On Time] = FALSE () )
+			```
+		formatString: #,0
+		displayFolder: Inbound
+
+	measure Shipments = ```
+			COUNTROWS ( Shipment )
+			```
+		formatString: #,0
+		displayFolder: Logistics
+
+	measure 'Sales Lines' = ```
+			COUNTROWS ( SalesLine )
+			```
+		formatString: #,0
+		displayFolder: Outbound
+
+	measure 'Category Filtered' = ```
+			IF ( ISFILTERED ( Category[Category] ), 1, 0 )
+			```
+		formatString: 0
+		displayFolder: Helpers
+		isHidden
+
+	measure 'OTIF (line)' = ```
+			DIVIDE ( CALCULATE ( COUNTROWS ( POLine ), POLine[Is OTIF] = TRUE () ), [PO Lines] )
+			```
+		formatString: 0.0%
+		displayFolder: Inbound
+
+	measure 'OTIF (order)' = ```
+			VAR Orders = VALUES ( POLine[PO Id] )
+			VAR Good =
+			    COUNTROWS (
+			        FILTER ( Orders, ISEMPTY ( CALCULATETABLE ( POLine, POLine[Is OTIF] = FALSE () ) ) )
+			    )
+			RETURN
+			    DIVIDE ( Good, COUNTROWS ( Orders ) )
+			```
+		formatString: 0.0%
+		displayFolder: Inbound
+
+	measure 'On-Time Delivery' = ```
+			DIVIDE ( CALCULATE ( COUNTROWS ( POLine ), POLine[Is On Time] = TRUE () ), [PO Lines] )
+			```
+		formatString: 0.0%
+		displayFolder: Inbound
+
+	measure 'In-Full Delivery' = ```
+			DIVIDE ( CALCULATE ( COUNTROWS ( POLine ), POLine[Is In Full] = TRUE () ), [PO Lines] )
+			```
+		formatString: 0.0%
+		displayFolder: Inbound
+
+	measure 'Supplier Quantity Fill' = ```
+			DIVIDE ( SUM ( POLine[Qty Within Order] ), SUM ( POLine[Ordered Qty] ) )
+			```
+		formatString: 0.0%
+		displayFolder: Inbound
+
+	measure 'Supplier Lead Time' = ```
+			CALCULATE ( AVERAGE ( POLine[Lead Time Days] ), POLine[Is Received] = TRUE () )
+			```
+		formatString: 0.0
+		displayFolder: Inbound
+
+	measure 'Supplier Lead Time (P90)' = ```
+			CALCULATE ( PERCENTILE.INC ( POLine[Lead Time Days], 0.9 ), POLine[Is Received] = TRUE () )
+			```
+		formatString: 0.0
+		displayFolder: Inbound
+
+	measure 'Lead Time Variability' = ```
+			VAR T =
+			    FILTER (
+			        ADDCOLUMNS (
+			            VALUES ( POLine[Supplier Id] ),
+			            "@n", CALCULATE ( COUNTROWS ( POLine ), POLine[Is Received] = TRUE () ),
+			            "@m", CALCULATE ( AVERAGE ( POLine[Lead Time Days] ), POLine[Is Received] = TRUE () ),
+			            "@s", CALCULATE ( STDEV.S ( POLine[Lead Time Days] ), POLine[Is Received] = TRUE () )
+			        ),
+			        [@n] >= 10 && [@m] > 0
+			    )
+			RETURN
+			    DIVIDE ( SUMX ( T, [@s] / [@m] * [@n] ), SUMX ( T, [@n] ) )
+			```
+		formatString: #,0.000
+		displayFolder: Inbound
+
+	measure 'Delayed Shipment Rate' = ```
+			IF (
+			    [Category Filtered] = 1,
+			    BLANK (),
+			    DIVIDE ( CALCULATE ( COUNTROWS ( Shipment ), Shipment[Is Delayed] = TRUE () ), [Shipments] )
+			)
+			```
+		formatString: 0.0%
+		displayFolder: Logistics
+
+	measure 'Logistics Exception Rate' = ```
+			IF (
+			    [Category Filtered] = 1,
+			    BLANK (),
+			    DIVIDE ( CALCULATE ( COUNTROWS ( Shipment ), Shipment[Has Exception] = TRUE () ), [Shipments] )
+			)
+			```
+		formatString: 0.0%
+		displayFolder: Logistics
+
+	measure 'Avg Supplier Delay (days)' = ```
+			IF ( [Category Filtered] = 1, BLANK (), AVERAGE ( Shipment[Supplier Delay Days] ) )
+			```
+		formatString: 0.0
+		displayFolder: Logistics
+
+	measure 'Avg Transit Delay (days)' = ```
+			IF ( [Category Filtered] = 1, BLANK (), AVERAGE ( Shipment[Transit Delay Days] ) )
+			```
+		formatString: 0.0
+		displayFolder: Logistics
+
+	measure 'Fill Rate' = ```
+			DIVIDE ( SUM ( SalesLine[Filled Qty] ), SUM ( SalesLine[Ordered Qty] ) )
+			```
+		formatString: 0.0%
+		displayFolder: Outbound
+
+	measure 'Fill Rate (line)' = ```
+			DIVIDE ( CALCULATE ( COUNTROWS ( SalesLine ), SalesLine[Is Line Filled] = TRUE () ), [Sales Lines] )
+			```
+		formatString: 0.0%
+		displayFolder: Outbound
+
+	measure 'Perfect Order Rate' = ```
+			VAR Orders = VALUES ( SalesLine[Sales Order Id] )
+			VAR Good =
+			    COUNTROWS (
+			        FILTER (
+			            Orders,
+			            ISEMPTY ( CALCULATETABLE ( SalesLine, SalesLine[Is Line Filled] = FALSE () ) )
+			        )
+			    )
+			RETURN
+			    DIVIDE ( Good, COUNTROWS ( Orders ) )
+			```
+		formatString: 0.0%
+		displayFolder: Outbound
+
+	measure 'Backorder Rate' = ```
+			DIVIDE ( SUM ( SalesLine[Backordered Qty] ), SUM ( SalesLine[Ordered Qty] ) )
+			```
+		formatString: 0.0%
+		displayFolder: Outbound
+
+	measure 'Cancelled (Lost) Rate' = ```
+			DIVIDE ( SUM ( SalesLine[Cancelled Qty] ), SUM ( SalesLine[Ordered Qty] ) )
+			```
+		formatString: 0.0%
+		displayFolder: Outbound
+
+	measure 'Days of Supply' = ```
+			VAR OnHand =
+			    CALCULATE (
+			        SUM ( InventoryWeek[On Hand Qty] ),
+			        InventoryWeek[Has Full Trailing] = TRUE (),
+			        InventoryWeek[Demand 28d] > 0
+			    )
+			VAR Demand =
+			    CALCULATE (
+			        SUM ( InventoryWeek[Demand 28d] ),
+			        InventoryWeek[Has Full Trailing] = TRUE (),
+			        InventoryWeek[Demand 28d] > 0
+			    )
+			RETURN
+			    DIVIDE ( OnHand, Demand / 28 )
+			```
+		formatString: 0.0
+		displayFolder: Inventory
+
+	measure 'Inventory Turnover' = ```
+			DIVIDE ( SUM ( InventoryWeek[COGS Value] ) * 365, 7 * SUM ( InventoryWeek[On Hand Value] ) )
+			```
+		formatString: 0.0
+		displayFolder: Inventory
+
+	measure 'Stockout Rate' = ```
+			DIVIDE (
+			    SUM ( InventoryWeek[Stockout Days] ),
+			    7 * CALCULATE ( COUNTROWS ( InventoryWeek ), InventoryWeek[Is Live] = TRUE () )
+			)
+			```
+		formatString: 0.0%
+		displayFolder: Inventory
+
+	measure 'Forecast Accuracy' = ```
+			VAR F = CALCULATETABLE ( Forecast, Forecast[Is Selected] = TRUE (), Forecast[Horizon (weeks)] = 1 )
+			VAR W = DIVIDE ( SUMX ( F, ABS ( Forecast[Forecast Qty] - Forecast[Actual Qty] ) ), SUMX ( F, Forecast[Actual Qty] ) )
+			RETURN
+			    IF ( ISBLANK ( W ), BLANK (), 1 - W )
+			```
+		formatString: 0.0%
+		displayFolder: Forecast
+
+	measure 'Forecast Bias' = ```
+			VAR F = CALCULATETABLE ( Forecast, Forecast[Is Selected] = TRUE (), Forecast[Horizon (weeks)] = 1 )
+			RETURN
+			    DIVIDE ( SUMX ( F, Forecast[Forecast Qty] - Forecast[Actual Qty] ), SUMX ( F, Forecast[Actual Qty] ) )
+			```
+		formatString: 0.0%
+		displayFolder: Forecast
+
+	measure 'Stockout Risk' = ```
+			DIVIDE ( SUM ( StockoutRisk[Risk] ), COUNTROWS ( StockoutRisk ) )
+			```
+		formatString: 0.0%
+		displayFolder: Inventory
+
+	measure 'Structural Risk' = ```
+			DIVIDE ( SUM ( StockoutRisk[Risk Structural] ), COUNTROWS ( StockoutRisk ) )
+			```
+		formatString: 0.0%
+		displayFolder: Inventory
+
+	measure 'SKU Risk Days of Supply' = ```
+			AVERAGE ( StockoutRisk[Days of Supply] )
+			```
+		formatString: 0.0
+		displayFolder: Inventory
+
+	measure 'Forecast WAPE' = ```
+			DIVIDE (
+			    SUMX ( Forecast, ABS ( Forecast[Forecast Qty] - Forecast[Actual Qty] ) ),
+			    SUM ( Forecast[Actual Qty] )
+			)
+			```
+		formatString: 0.0%
+		displayFolder: Forecast
+
+	measure 'Model Accuracy' = ```
+			VAR W = [Forecast WAPE]
+			RETURN
+			    IF ( ISBLANK ( W ), BLANK (), 1 - W )
+			```
+		formatString: 0.0%
+		displayFolder: Forecast
+
+	measure 'Actual Units' = ```
+			CALCULATE ( SUM ( Forecast[Actual Qty] ), Forecast[Is Selected] = TRUE (), Forecast[Horizon (weeks)] = 1 )
+			```
+		formatString: #,0
+		displayFolder: Forecast
+
+	measure 'Forecast Units' = ```
+			CALCULATE ( SUM ( Forecast[Forecast Qty] ), Forecast[Is Selected] = TRUE (), Forecast[Horizon (weeks)] = 1 )
+			```
+		formatString: #,0
+		displayFolder: Forecast
+
+	measure 'Selected Model' = ```
+			VAR M =
+			    CALCULATE ( SELECTEDVALUE ( Forecast[Model], "mixed" ), Forecast[Is Selected] = TRUE (), REMOVEFILTERS ( Forecast[Model] ) )
+			RETURN
+			    SWITCH (
+			        M,
+			        "exponential_smoothing", "Exp. smoothing",
+			        "moving_average_4", "Moving avg (4 wk)",
+			        "naive", "Naive",
+			        "mixed", "Mixed by class",
+			        M
+			    )
+			```
+		displayFolder: Forecast
+
+	measure SKUs = ```
+			COUNTROWS ( SkuVariability )
+			```
+		formatString: #,0
+		displayFolder: Forecast
+
+	measure 'Demand Volume Share' = ```
+			DIVIDE (
+			    SUMX ( SkuVariability, SkuVariability[Mean Weekly] * SkuVariability[Weeks] ),
+			    CALCULATE (
+			        SUMX ( SkuVariability, SkuVariability[Mean Weekly] * SkuVariability[Weeks] ),
+			        REMOVEFILTERS ( SkuVariability[ABC Class], SkuVariability[XYZ Class] )
+			    )
+			)
+			```
+		formatString: 0.0%
+		displayFolder: Forecast
+
+	measure Suppliers = ```
+			COUNTROWS ( Supplier )
+			```
+		formatString: #,0
+		displayFolder: Inbound
+
+	measure 'Problem Suppliers (estimate)' = ```
+			CALCULATE (
+			    COUNTROWS ( Supplier ),
+			    NOT Supplier[Segment (estimate)] IN { "reliable", "insufficient_data" },
+			    NOT ISBLANK ( Supplier[Segment (estimate)] )
+			)
+			```
+		formatString: #,0
+		displayFolder: Inbound
+
+	measure 'Exception Flags' = ```
+			COUNTROWS ( ExceptionFlag )
+			```
+		formatString: #,0
+		displayFolder: Logistics
+
+	measure 'Scenario Mean' = ```
+			IF ( HASONEVALUE ( ScenarioMetric[KPI] ), SUM ( ScenarioKpi[Mean] ) )
+			```
+		formatString: #,0.000
+		displayFolder: Scenarios
+
+	measure 'Scenario CI Low' = ```
+			IF ( HASONEVALUE ( ScenarioMetric[KPI] ), SUM ( ScenarioKpi[CI Low] ) )
+			```
+		formatString: #,0.000
+		displayFolder: Scenarios
+
+	measure 'Scenario CI High' = ```
+			IF ( HASONEVALUE ( ScenarioMetric[KPI] ), SUM ( ScenarioKpi[CI High] ) )
+			```
+		formatString: #,0.000
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta' = ```
+			IF ( HASONEVALUE ( ScenarioMetric[KPI] ), SUM ( ScenarioDelta[Delta Mean] ) )
+			```
+		formatString: #,0.000
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta CI Low' = ```
+			IF ( HASONEVALUE ( ScenarioMetric[KPI] ), SUM ( ScenarioDelta[Delta CI Low] ) )
+			```
+		formatString: #,0.000
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta CI High' = ```
+			IF ( HASONEVALUE ( ScenarioMetric[KPI] ), SUM ( ScenarioDelta[Delta CI High] ) )
+			```
+		formatString: #,0.000
+		displayFolder: Scenarios
+
+	measure 'Scenario Replications' = ```
+			MAX ( ScenarioKpi[Replications] )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Scenario Mean Label' = ```
+			VAR V = [Scenario Mean]
+			VAR IsRatio = SELECTEDVALUE ( ScenarioMetric[Unit] ) = "ratio"
+			RETURN
+			    IF ( ISBLANK ( V ), BLANK (), IF ( IsRatio, FORMAT ( V, "0.0%" ), FORMAT ( V, "#,0.0" ) ) )
+			```
+		displayFolder: Scenarios
+
+	measure 'Scenario CI Label' = ```
+			VAR Lo = [Scenario CI Low]
+			VAR Hi = [Scenario CI High]
+			VAR IsRatio = SELECTEDVALUE ( ScenarioMetric[Unit] ) = "ratio"
+			RETURN
+			    IF (
+			        ISBLANK ( Lo ),
+			        BLANK (),
+			        IF (
+			            IsRatio,
+			            FORMAT ( Lo, "0.0%" ) & " to " & FORMAT ( Hi, "0.0%" ),
+			            FORMAT ( Lo, "#,0.0" ) & " to " & FORMAT ( Hi, "#,0.0" )
+			        )
+			    )
+			```
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta Label' = ```
+			VAR D = [Scenario Delta]
+			VAR IsRatio = SELECTEDVALUE ( ScenarioMetric[Unit] ) = "ratio"
+			RETURN
+			    IF (
+			        ISBLANK ( D ),
+			        BLANK (),
+			        IF ( IsRatio, FORMAT ( D * 100, "+0.00;-0.00;0.00" ) & " pp", FORMAT ( D, "+#,0.00;-#,0.00;0.00" ) )
+			    )
+			```
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta CI Label' = ```
+			VAR Lo = [Scenario Delta CI Low]
+			VAR Hi = [Scenario Delta CI High]
+			VAR IsRatio = SELECTEDVALUE ( ScenarioMetric[Unit] ) = "ratio"
+			RETURN
+			    IF (
+			        ISBLANK ( Lo ),
+			        BLANK (),
+			        IF (
+			            IsRatio,
+			            FORMAT ( Lo * 100, "+0.00;-0.00;0.00" ) & " to " & FORMAT ( Hi * 100, "+0.00;-0.00;0.00" ) & " pp",
+			            FORMAT ( Lo, "+#,0.00;-#,0.00;0.00" ) & " to " & FORMAT ( Hi, "+#,0.00;-#,0.00;0.00" )
+			        )
+			    )
+			```
+		displayFolder: Scenarios
+
+	measure 'Scenario Reading' = ```
+			VAR Ex = CALCULATE ( COUNTROWS ( ScenarioDelta ), ScenarioDelta[Excludes Zero] = TRUE () ) > 0
+			RETURN
+			    IF (
+			        ISBLANK ( [Scenario Delta] ),
+			        "Baseline",
+			        IF ( Ex, "Distinguishable from the comparison", "Not distinguishable from the comparison" )
+			    )
+			```
+		displayFolder: Scenarios
+
+	measure 'Scenario Origin' = ```
+			"Data origin: " & SELECTEDVALUE ( ScenarioKpi[Data Origin], "scenario" ) & " (simulated, not observed)"
+			```
+		displayFolder: Scenarios
+
+	measure 'Scenario Baseline Label' = ```
+			CALCULATE ( [Scenario Mean Label], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "A" )
+			```
+		displayFolder: Scenarios
+
+	measure 'Distinguishable Scenarios' = ```
+			CALCULATE (
+			    COUNTROWS ( ScenarioDelta ),
+			    ScenarioDelta[Excludes Zero] = TRUE (),
+			    Scenario[Scenario Key] <> "S4_vs_S1"
+			)
+			```
+		formatString: 0
+		displayFolder: Scenarios
+
+	measure 'Mitigation Effect Label' = ```
+			CALCULATE ( [Scenario Delta Label], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "S4_vs_S1" )
+			```
+		displayFolder: Scenarios
+
+	measure 'Largest Change' = ```
+			VAR T =
+			    ADDCOLUMNS (
+			        FILTER ( VALUES ( Scenario[Scenario Key] ), Scenario[Scenario Key] <> "S4_vs_S1" ),
+			        "AbsDelta", ABS ( [Scenario Delta] )
+			    )
+			VAR Biggest = MAXX ( T, [AbsDelta] )
+			RETURN
+			    IF ( ISBLANK ( Biggest ), BLANK (), CONCATENATEX ( FILTER ( T, [AbsDelta] = Biggest ), Scenario[Scenario Key], ", " ) )
+			```
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta %' = ```
+			DIVIDE (
+			    [Scenario Delta],
+			    ABS ( CALCULATE ( [Scenario Mean], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "A" ) )
+			)
+			```
+		formatString: 0.0%
+		displayFolder: Scenarios
+
+	measure 'Data Status' = ```
+			"Synthetic data  |  "
+			    & FORMAT ( CALCULATE ( MIN ( Month[Month Start] ), REMOVEFILTERS ( Month ) ), "mmm yyyy" )
+			    & " to "
+			    & FORMAT ( CALCULATE ( MAX ( Month[Month Start] ), REMOVEFILTERS ( Month ) ), "mmm yyyy" )
+			```
+		displayFolder: Helpers
+
+	measure 'Selected Period' = ```
+			VAR M = SELECTEDVALUE ( Month[Month] )
+			RETURN
+			    IF ( ISBLANK ( M ), "Whole window", M )
+			```
+		displayFolder: Helpers
+
+	partition _Measures = m
+		mode: import
+		source =
+				#table(type table [Placeholder = Int64.Type], {{0}})

@@ -1,0 +1,425 @@
+// SDL Control: DAX measures.
+//
+// Every KPI mirrors the Python reference in src/analytics/kpis.py (docs/kpi_catalog.md,
+// docs/kpi_definitions.md). Parity gate: each measure must reproduce reports/quality/kpi_monthly_<env>.csv
+// and the by-warehouse and by-category files (validation/build_parity_query.py builds the queries).
+//
+// Conventions
+//   * Every KPI is a ratio of sums over the rows in the current filter context, never an average of
+//     ratios, except OTIF (order) and Perfect Order Rate (lines grouped into orders inside the selection)
+//     and Lead Time Variability (line-weighted mean of supplier coefficients of variation).
+//   * Each fact carries the month it is attributed to, so the Month dimension filters like the Python
+//     reference: PO lines by promised month, shipments by arrival month, sales lines by requested month,
+//     inventory by snapshot month, forecasts by target month, stockout risk by origin month.
+//   * Shipments have no category: shipment KPIs are blank when a Category filter is active, as the Python
+//     reference returns NaN.
+//   * Undefined ratios are blank, never zero. Rates are fractions; the format string shows percentages.
+//   * Forecast Accuracy, Forecast Bias and Stockout Risk read analytical estimates (data_origin =
+//     analytical_estimate); scenario measures read only ScenarioKpi and ScenarioDelta (data_origin =
+//     scenario). Neither mixes with the synthetic facts.
+//
+// Header format: "// MEASURE | name: ... | folder: ... | format: ... | kpi: key | hidden: true"
+
+// ----------------------------------------------------------------------------------- base counts
+// MEASURE | name: PO Lines | folder: Inbound | format: #,0
+PO Lines =
+COUNTROWS ( POLine )
+
+// MEASURE | name: Late PO Lines | folder: Inbound | format: #,0
+Late PO Lines =
+CALCULATE ( COUNTROWS ( POLine ), POLine[Is On Time] = FALSE () )
+
+// MEASURE | name: Shipments | folder: Logistics | format: #,0
+Shipments =
+COUNTROWS ( Shipment )
+
+// MEASURE | name: Sales Lines | folder: Outbound | format: #,0
+Sales Lines =
+COUNTROWS ( SalesLine )
+
+// MEASURE | name: Category Filtered | folder: Helpers | format: 0 | hidden: true
+Category Filtered =
+// 1 when a Category filter is active: shipment KPIs are undefined then (shipments carry no category)
+IF ( ISFILTERED ( Category[Category] ), 1, 0 )
+
+// ----------------------------------------------------------------------------------- inbound
+// MEASURE | name: OTIF (line) | folder: Inbound | format: 0.0% | kpi: otif_line
+OTIF (line) =
+DIVIDE ( CALCULATE ( COUNTROWS ( POLine ), POLine[Is OTIF] = TRUE () ), [PO Lines] )
+
+// MEASURE | name: OTIF (order) | folder: Inbound | format: 0.0% | kpi: otif_order
+OTIF (order) =
+// an order counts when every one of its lines inside the selection is on time and in full
+VAR Orders = VALUES ( POLine[PO Id] )
+VAR Good =
+    COUNTROWS (
+        FILTER ( Orders, ISEMPTY ( CALCULATETABLE ( POLine, POLine[Is OTIF] = FALSE () ) ) )
+    )
+RETURN
+    DIVIDE ( Good, COUNTROWS ( Orders ) )
+
+// MEASURE | name: On-Time Delivery | folder: Inbound | format: 0.0% | kpi: on_time_rate
+On-Time Delivery =
+DIVIDE ( CALCULATE ( COUNTROWS ( POLine ), POLine[Is On Time] = TRUE () ), [PO Lines] )
+
+// MEASURE | name: In-Full Delivery | folder: Inbound | format: 0.0% | kpi: in_full_rate
+In-Full Delivery =
+DIVIDE ( CALCULATE ( COUNTROWS ( POLine ), POLine[Is In Full] = TRUE () ), [PO Lines] )
+
+// MEASURE | name: Supplier Quantity Fill | folder: Inbound | format: 0.0% | kpi: supplier_fill_qty
+Supplier Quantity Fill =
+DIVIDE ( SUM ( POLine[Qty Within Order] ), SUM ( POLine[Ordered Qty] ) )
+
+// MEASURE | name: Supplier Lead Time | folder: Inbound | format: 0.0 | kpi: lead_time_days
+Supplier Lead Time =
+CALCULATE ( AVERAGE ( POLine[Lead Time Days] ), POLine[Is Received] = TRUE () )
+
+// MEASURE | name: Supplier Lead Time (P90) | folder: Inbound | format: 0.0 | kpi: lead_time_p90_days
+Supplier Lead Time (P90) =
+// linear interpolation between ranks, like numpy.percentile
+CALCULATE ( PERCENTILE.INC ( POLine[Lead Time Days], 0.9 ), POLine[Is Received] = TRUE () )
+
+// MEASURE | name: Lead Time Variability | folder: Inbound | format: #,0.000 | kpi: lead_time_cv
+Lead Time Variability =
+// line-weighted mean of supplier coefficients of variation; suppliers with at least 10 received lines
+VAR T =
+    FILTER (
+        ADDCOLUMNS (
+            VALUES ( POLine[Supplier Id] ),
+            "@n", CALCULATE ( COUNTROWS ( POLine ), POLine[Is Received] = TRUE () ),
+            "@m", CALCULATE ( AVERAGE ( POLine[Lead Time Days] ), POLine[Is Received] = TRUE () ),
+            "@s", CALCULATE ( STDEV.S ( POLine[Lead Time Days] ), POLine[Is Received] = TRUE () )
+        ),
+        [@n] >= 10 && [@m] > 0
+    )
+RETURN
+    DIVIDE ( SUMX ( T, [@s] / [@m] * [@n] ), SUMX ( T, [@n] ) )
+
+// MEASURE | name: Delayed Shipment Rate | folder: Logistics | format: 0.0% | kpi: delayed_shipment_rate
+Delayed Shipment Rate =
+IF (
+    [Category Filtered] = 1,
+    BLANK (),
+    DIVIDE ( CALCULATE ( COUNTROWS ( Shipment ), Shipment[Is Delayed] = TRUE () ), [Shipments] )
+)
+
+// MEASURE | name: Logistics Exception Rate | folder: Logistics | format: 0.0% | kpi: exception_rate
+Logistics Exception Rate =
+IF (
+    [Category Filtered] = 1,
+    BLANK (),
+    DIVIDE ( CALCULATE ( COUNTROWS ( Shipment ), Shipment[Has Exception] = TRUE () ), [Shipments] )
+)
+
+// MEASURE | name: Avg Supplier Delay (days) | folder: Logistics | format: 0.0
+Avg Supplier Delay (days) =
+IF ( [Category Filtered] = 1, BLANK (), AVERAGE ( Shipment[Supplier Delay Days] ) )
+
+// MEASURE | name: Avg Transit Delay (days) | folder: Logistics | format: 0.0
+Avg Transit Delay (days) =
+IF ( [Category Filtered] = 1, BLANK (), AVERAGE ( Shipment[Transit Delay Days] ) )
+
+// ----------------------------------------------------------------------------------- outbound
+// MEASURE | name: Fill Rate | folder: Outbound | format: 0.0% | kpi: fill_rate_unit
+Fill Rate =
+DIVIDE ( SUM ( SalesLine[Filled Qty] ), SUM ( SalesLine[Ordered Qty] ) )
+
+// MEASURE | name: Fill Rate (line) | folder: Outbound | format: 0.0% | kpi: fill_rate_line
+Fill Rate (line) =
+DIVIDE ( CALCULATE ( COUNTROWS ( SalesLine ), SalesLine[Is Line Filled] = TRUE () ), [Sales Lines] )
+
+// MEASURE | name: Perfect Order Rate | folder: Outbound | format: 0.0% | kpi: perfect_order_rate
+Perfect Order Rate =
+// an order counts when every one of its lines inside the selection was filled on the first pass
+VAR Orders = VALUES ( SalesLine[Sales Order Id] )
+VAR Good =
+    COUNTROWS (
+        FILTER (
+            Orders,
+            ISEMPTY ( CALCULATETABLE ( SalesLine, SalesLine[Is Line Filled] = FALSE () ) )
+        )
+    )
+RETURN
+    DIVIDE ( Good, COUNTROWS ( Orders ) )
+
+// MEASURE | name: Backorder Rate | folder: Outbound | format: 0.0% | kpi: backorder_rate
+Backorder Rate =
+DIVIDE ( SUM ( SalesLine[Backordered Qty] ), SUM ( SalesLine[Ordered Qty] ) )
+
+// MEASURE | name: Cancelled (Lost) Rate | folder: Outbound | format: 0.0% | kpi: cancelled_rate
+Cancelled (Lost) Rate =
+DIVIDE ( SUM ( SalesLine[Cancelled Qty] ), SUM ( SalesLine[Ordered Qty] ) )
+
+// ----------------------------------------------------------------------------------- inventory
+// MEASURE | name: Days of Supply | folder: Inventory | format: 0.0 | kpi: days_of_supply
+Days of Supply =
+// weeks with four weeks of history and positive trailing demand only
+VAR OnHand =
+    CALCULATE (
+        SUM ( InventoryWeek[On Hand Qty] ),
+        InventoryWeek[Has Full Trailing] = TRUE (),
+        InventoryWeek[Demand 28d] > 0
+    )
+VAR Demand =
+    CALCULATE (
+        SUM ( InventoryWeek[Demand 28d] ),
+        InventoryWeek[Has Full Trailing] = TRUE (),
+        InventoryWeek[Demand 28d] > 0
+    )
+RETURN
+    DIVIDE ( OnHand, Demand / 28 )
+
+// MEASURE | name: Inventory Turnover | folder: Inventory | format: 0.0 | kpi: inventory_turnover
+Inventory Turnover =
+DIVIDE ( SUM ( InventoryWeek[COGS Value] ) * 365, 7 * SUM ( InventoryWeek[On Hand Value] ) )
+
+// MEASURE | name: Stockout Rate | folder: Inventory | format: 0.0% | kpi: stockout_rate
+Stockout Rate =
+DIVIDE (
+    SUM ( InventoryWeek[Stockout Days] ),
+    7 * CALCULATE ( COUNTROWS ( InventoryWeek ), InventoryWeek[Is Live] = TRUE () )
+)
+
+// ----------------------------------------------------------------------------------- analytical estimates
+// MEASURE | name: Forecast Accuracy | folder: Forecast | format: 0.0% | kpi: forecast_accuracy
+Forecast Accuracy =
+// selected model, one week ahead, test weeks only (the rows of the Forecast table)
+VAR F = CALCULATETABLE ( Forecast, Forecast[Is Selected] = TRUE (), Forecast[Horizon (weeks)] = 1 )
+VAR W = DIVIDE ( SUMX ( F, ABS ( Forecast[Forecast Qty] - Forecast[Actual Qty] ) ), SUMX ( F, Forecast[Actual Qty] ) )
+RETURN
+    IF ( ISBLANK ( W ), BLANK (), 1 - W )
+
+// MEASURE | name: Forecast Bias | folder: Forecast | format: 0.0% | kpi: forecast_bias
+Forecast Bias =
+VAR F = CALCULATETABLE ( Forecast, Forecast[Is Selected] = TRUE (), Forecast[Horizon (weeks)] = 1 )
+RETURN
+    DIVIDE ( SUMX ( F, Forecast[Forecast Qty] - Forecast[Actual Qty] ), SUMX ( F, Forecast[Actual Qty] ) )
+
+// MEASURE | name: Stockout Risk | folder: Inventory | format: 0.0% | kpi: stockout_risk
+Stockout Risk =
+// mean calibrated model score over live SKU x DC x origin weeks (an estimate, not a validated probability)
+DIVIDE ( SUM ( StockoutRisk[Risk] ), COUNTROWS ( StockoutRisk ) )
+
+// MEASURE | name: Structural Risk | folder: Inventory | format: 0.0%
+Structural Risk =
+// the uncalibrated normal-demand estimate, shown to compare with the calibrated one
+DIVIDE ( SUM ( StockoutRisk[Risk Structural] ), COUNTROWS ( StockoutRisk ) )
+
+// MEASURE | name: SKU Risk Days of Supply | folder: Inventory | format: 0.0
+SKU Risk Days of Supply =
+AVERAGE ( StockoutRisk[Days of Supply] )
+
+// MEASURE | name: Forecast WAPE | folder: Forecast | format: 0.0%
+Forecast WAPE =
+// any model and horizon in the current context (for comparing models and baselines)
+DIVIDE (
+    SUMX ( Forecast, ABS ( Forecast[Forecast Qty] - Forecast[Actual Qty] ) ),
+    SUM ( Forecast[Actual Qty] )
+)
+
+// MEASURE | name: Model Accuracy | folder: Forecast | format: 0.0%
+Model Accuracy =
+VAR W = [Forecast WAPE]
+RETURN
+    IF ( ISBLANK ( W ), BLANK (), 1 - W )
+
+// MEASURE | name: Actual Units | folder: Forecast | format: #,0
+Actual Units =
+CALCULATE ( SUM ( Forecast[Actual Qty] ), Forecast[Is Selected] = TRUE (), Forecast[Horizon (weeks)] = 1 )
+
+// MEASURE | name: Forecast Units | folder: Forecast | format: #,0
+Forecast Units =
+CALCULATE ( SUM ( Forecast[Forecast Qty] ), Forecast[Is Selected] = TRUE (), Forecast[Horizon (weeks)] = 1 )
+
+// MEASURE | name: Selected Model | folder: Forecast | format: @
+Selected Model =
+VAR M =
+    CALCULATE ( SELECTEDVALUE ( Forecast[Model], "mixed" ), Forecast[Is Selected] = TRUE (), REMOVEFILTERS ( Forecast[Model] ) )
+RETURN
+    SWITCH (
+        M,
+        "exponential_smoothing", "Exp. smoothing",
+        "moving_average_4", "Moving avg (4 wk)",
+        "naive", "Naive",
+        "mixed", "Mixed by class",
+        M
+    )
+
+// MEASURE | name: SKUs | folder: Forecast | format: #,0
+SKUs =
+COUNTROWS ( SkuVariability )
+
+// MEASURE | name: Demand Volume Share | folder: Forecast | format: 0.0%
+Demand Volume Share =
+DIVIDE (
+    SUMX ( SkuVariability, SkuVariability[Mean Weekly] * SkuVariability[Weeks] ),
+    CALCULATE (
+        SUMX ( SkuVariability, SkuVariability[Mean Weekly] * SkuVariability[Weeks] ),
+        REMOVEFILTERS ( SkuVariability[ABC Class], SkuVariability[XYZ Class] )
+    )
+)
+
+// MEASURE | name: Suppliers | folder: Inbound | format: #,0
+Suppliers =
+COUNTROWS ( Supplier )
+
+// MEASURE | name: Problem Suppliers (estimate) | folder: Inbound | format: #,0
+Problem Suppliers (estimate) =
+// suppliers the segmentation does not call reliable (excludes insufficient history)
+CALCULATE (
+    COUNTROWS ( Supplier ),
+    NOT Supplier[Segment (estimate)] IN { "reliable", "insufficient_data" },
+    NOT ISBLANK ( Supplier[Segment (estimate)] )
+)
+
+// MEASURE | name: Exception Flags | folder: Logistics | format: #,0
+Exception Flags =
+COUNTROWS ( ExceptionFlag )
+
+// ----------------------------------------------------------------------------------- scenarios
+// MEASURE | name: Scenario Mean | folder: Scenarios | format: #,0.000
+Scenario Mean =
+IF ( HASONEVALUE ( ScenarioMetric[KPI] ), SUM ( ScenarioKpi[Mean] ) )
+
+// MEASURE | name: Scenario CI Low | folder: Scenarios | format: #,0.000
+Scenario CI Low =
+IF ( HASONEVALUE ( ScenarioMetric[KPI] ), SUM ( ScenarioKpi[CI Low] ) )
+
+// MEASURE | name: Scenario CI High | folder: Scenarios | format: #,0.000
+Scenario CI High =
+IF ( HASONEVALUE ( ScenarioMetric[KPI] ), SUM ( ScenarioKpi[CI High] ) )
+
+// MEASURE | name: Scenario Delta | folder: Scenarios | format: #,0.000
+Scenario Delta =
+IF ( HASONEVALUE ( ScenarioMetric[KPI] ), SUM ( ScenarioDelta[Delta Mean] ) )
+
+// MEASURE | name: Scenario Delta CI Low | folder: Scenarios | format: #,0.000
+Scenario Delta CI Low =
+IF ( HASONEVALUE ( ScenarioMetric[KPI] ), SUM ( ScenarioDelta[Delta CI Low] ) )
+
+// MEASURE | name: Scenario Delta CI High | folder: Scenarios | format: #,0.000
+Scenario Delta CI High =
+IF ( HASONEVALUE ( ScenarioMetric[KPI] ), SUM ( ScenarioDelta[Delta CI High] ) )
+
+// MEASURE | name: Scenario Replications | folder: Scenarios | format: #,0
+Scenario Replications =
+MAX ( ScenarioKpi[Replications] )
+
+// MEASURE | name: Scenario Mean Label | folder: Scenarios | format: @
+Scenario Mean Label =
+// ratios as percentages, everything else with one decimal
+VAR V = [Scenario Mean]
+VAR IsRatio = SELECTEDVALUE ( ScenarioMetric[Unit] ) = "ratio"
+RETURN
+    IF ( ISBLANK ( V ), BLANK (), IF ( IsRatio, FORMAT ( V, "0.0%" ), FORMAT ( V, "#,0.0" ) ) )
+
+// MEASURE | name: Scenario CI Label | folder: Scenarios | format: @
+Scenario CI Label =
+VAR Lo = [Scenario CI Low]
+VAR Hi = [Scenario CI High]
+VAR IsRatio = SELECTEDVALUE ( ScenarioMetric[Unit] ) = "ratio"
+RETURN
+    IF (
+        ISBLANK ( Lo ),
+        BLANK (),
+        IF (
+            IsRatio,
+            FORMAT ( Lo, "0.0%" ) & " to " & FORMAT ( Hi, "0.0%" ),
+            FORMAT ( Lo, "#,0.0" ) & " to " & FORMAT ( Hi, "#,0.0" )
+        )
+    )
+
+// MEASURE | name: Scenario Delta Label | folder: Scenarios | format: @
+Scenario Delta Label =
+// ratio KPIs change in percentage points
+VAR D = [Scenario Delta]
+VAR IsRatio = SELECTEDVALUE ( ScenarioMetric[Unit] ) = "ratio"
+RETURN
+    IF (
+        ISBLANK ( D ),
+        BLANK (),
+        IF ( IsRatio, FORMAT ( D * 100, "+0.00;-0.00;0.00" ) & " pp", FORMAT ( D, "+#,0.00;-#,0.00;0.00" ) )
+    )
+
+// MEASURE | name: Scenario Delta CI Label | folder: Scenarios | format: @
+Scenario Delta CI Label =
+VAR Lo = [Scenario Delta CI Low]
+VAR Hi = [Scenario Delta CI High]
+VAR IsRatio = SELECTEDVALUE ( ScenarioMetric[Unit] ) = "ratio"
+RETURN
+    IF (
+        ISBLANK ( Lo ),
+        BLANK (),
+        IF (
+            IsRatio,
+            FORMAT ( Lo * 100, "+0.00;-0.00;0.00" ) & " to " & FORMAT ( Hi * 100, "+0.00;-0.00;0.00" ) & " pp",
+            FORMAT ( Lo, "+#,0.00;-#,0.00;0.00" ) & " to " & FORMAT ( Hi, "+#,0.00;-#,0.00;0.00" )
+        )
+    )
+
+// MEASURE | name: Scenario Reading | folder: Scenarios | format: @
+Scenario Reading =
+// the 95% interval of the paired difference tells whether a change can be told from noise
+VAR Ex = CALCULATE ( COUNTROWS ( ScenarioDelta ), ScenarioDelta[Excludes Zero] = TRUE () ) > 0
+RETURN
+    IF (
+        ISBLANK ( [Scenario Delta] ),
+        "Baseline",
+        IF ( Ex, "Distinguishable from the comparison", "Not distinguishable from the comparison" )
+    )
+
+// MEASURE | name: Scenario Origin | folder: Scenarios | format: @
+Scenario Origin =
+"Data origin: " & SELECTEDVALUE ( ScenarioKpi[Data Origin], "scenario" ) & " (simulated, not observed)"
+
+// MEASURE | name: Scenario Baseline Label | folder: Scenarios | format: @
+Scenario Baseline Label =
+CALCULATE ( [Scenario Mean Label], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "A" )
+
+// MEASURE | name: Distinguishable Scenarios | folder: Scenarios | format: 0
+Distinguishable Scenarios =
+// scenarios whose paired 95% interval versus A excludes zero for the selected KPI
+CALCULATE (
+    COUNTROWS ( ScenarioDelta ),
+    ScenarioDelta[Excludes Zero] = TRUE (),
+    Scenario[Scenario Key] <> "S4_vs_S1"
+)
+
+// MEASURE | name: Mitigation Effect Label | folder: Scenarios | format: @
+Mitigation Effect Label =
+// S4 minus S1: the effect of three extra safety-stock days given the outage
+CALCULATE ( [Scenario Delta Label], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "S4_vs_S1" )
+
+// MEASURE | name: Largest Change | folder: Scenarios | format: @
+Largest Change =
+// key of the scenario with the largest absolute change versus A for the selected KPI
+VAR T =
+    ADDCOLUMNS (
+        FILTER ( VALUES ( Scenario[Scenario Key] ), Scenario[Scenario Key] <> "S4_vs_S1" ),
+        "AbsDelta", ABS ( [Scenario Delta] )
+    )
+VAR Biggest = MAXX ( T, [AbsDelta] )
+RETURN
+    IF ( ISBLANK ( Biggest ), BLANK (), CONCATENATEX ( FILTER ( T, [AbsDelta] = Biggest ), Scenario[Scenario Key], ", " ) )
+
+// MEASURE | name: Scenario Delta % | folder: Scenarios | format: 0.0%
+Scenario Delta % =
+// change as a share of the baseline A mean, so KPIs with different units compare
+DIVIDE (
+    [Scenario Delta],
+    ABS ( CALCULATE ( [Scenario Mean], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "A" ) )
+)
+
+// ----------------------------------------------------------------------------------- helpers
+// MEASURE | name: Data Status | folder: Helpers | format: @
+Data Status =
+"Synthetic data  |  "
+    & FORMAT ( CALCULATE ( MIN ( Month[Month Start] ), REMOVEFILTERS ( Month ) ), "mmm yyyy" )
+    & " to "
+    & FORMAT ( CALCULATE ( MAX ( Month[Month Start] ), REMOVEFILTERS ( Month ) ), "mmm yyyy" )
+
+// MEASURE | name: Selected Period | folder: Helpers | format: @
+Selected Period =
+VAR M = SELECTEDVALUE ( Month[Month] )
+RETURN
+    IF ( ISBLANK ( M ), "Whole window", M )

@@ -1,0 +1,51 @@
+table ExceptionFlag
+
+	column 'Exception Kind'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Exception Kind
+
+	column Entity
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Entity
+
+	column 'Week Start'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Week Start
+
+	column 'Year-Month'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Year-Month
+
+	column Value
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Value
+
+	column Score
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Score
+
+	column 'Data Origin'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Data Origin
+
+	partition ExceptionFlag = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\exception_flag.parquet")),
+				    Selected = Table.SelectColumns(Source, {"kind", "entity", "week", "year_month", "value", "score", "data_origin"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"kind", type text}, {"entity", type text}, {"week", type date}, {"year_month", type text}, {"value", type number}, {"score", type number}, {"data_origin", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"kind", "Exception Kind"}, {"entity", "Entity"}, {"week", "Week Start"}, {"year_month", "Year-Month"}, {"value", "Value"}, {"score", "Score"}, {"data_origin", "Data Origin"}})
+				in
+				    Renamed

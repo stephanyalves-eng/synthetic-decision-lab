@@ -1,0 +1,115 @@
+relationship 51e580a9-48ec-52df-9576-7d2c9f1a9eed
+	fromColumn: POLine.'Year-Month'
+	toColumn: Month.'Year-Month'
+
+relationship 53283b77-ce75-5f15-b5e0-7711d7f61db0
+	fromColumn: POLine.'Supplier Id'
+	toColumn: Supplier.'Supplier Id'
+
+relationship 159767b6-0d7d-5385-ada3-86cd3e392236
+	fromColumn: POLine.'Warehouse Id'
+	toColumn: Warehouse.'Warehouse Id'
+
+relationship b625df7b-12ee-505b-9d8b-e9a5063deac2
+	fromColumn: POLine.Category
+	toColumn: Category.Category
+
+relationship e35aea23-4ba7-572e-a409-aebbf9204b93
+	fromColumn: Shipment.'Year-Month'
+	toColumn: Month.'Year-Month'
+
+relationship 2e15b42d-5621-5883-ad11-de374582177f
+	fromColumn: Shipment.'Supplier Id'
+	toColumn: Supplier.'Supplier Id'
+
+relationship 100c5c31-d239-5ba2-b0eb-41253e7407d2
+	fromColumn: Shipment.'Warehouse Id'
+	toColumn: Warehouse.'Warehouse Id'
+
+relationship 41fefa4e-e33f-5f41-940d-20ec9e3dceb3
+	fromColumn: SalesLine.'Year-Month'
+	toColumn: Month.'Year-Month'
+
+relationship 5befd4ca-1018-5595-a20a-7ee9cea59578
+	fromColumn: SalesLine.'Supplier Id'
+	toColumn: Supplier.'Supplier Id'
+
+relationship cc22cbf4-11a8-5248-a6ad-fa0622b16fe8
+	fromColumn: SalesLine.'Warehouse Id'
+	toColumn: Warehouse.'Warehouse Id'
+
+relationship 7bd1911f-ac18-59f1-ac60-1644f12de2d3
+	fromColumn: SalesLine.Category
+	toColumn: Category.Category
+
+relationship 5b33264b-4d0a-52f2-bddf-693165d2ddc1
+	fromColumn: InventoryWeek.'Year-Month'
+	toColumn: Month.'Year-Month'
+
+relationship 7fbc952e-0c95-599e-a4f5-2453c8a45a91
+	fromColumn: InventoryWeek.'Supplier Id'
+	toColumn: Supplier.'Supplier Id'
+
+relationship 8c49125c-b2f1-5fd5-a800-af949f08c360
+	fromColumn: InventoryWeek.'Warehouse Id'
+	toColumn: Warehouse.'Warehouse Id'
+
+relationship 6af969ac-3e8c-5336-b670-7c3ebdc127de
+	fromColumn: InventoryWeek.Category
+	toColumn: Category.Category
+
+relationship d07c413b-8f77-5622-a0c7-8ad6a9a5f5d4
+	fromColumn: Forecast.'Year-Month'
+	toColumn: Month.'Year-Month'
+
+relationship cbebff07-aa7c-566c-b203-529427aedc5e
+	fromColumn: Forecast.'Supplier Id'
+	toColumn: Supplier.'Supplier Id'
+
+relationship f5a4e64f-e172-5fcf-a068-c746b8632772
+	fromColumn: Forecast.'Warehouse Id'
+	toColumn: Warehouse.'Warehouse Id'
+
+relationship 59780bbb-8b6e-5e94-8790-8c3a76c640a7
+	fromColumn: Forecast.Category
+	toColumn: Category.Category
+
+relationship 723b93c9-0cab-58c6-ba0c-c947207a911e
+	fromColumn: StockoutRisk.'Year-Month'
+	toColumn: Month.'Year-Month'
+
+relationship d651aee7-1467-5dce-a866-838c7d3af4ca
+	fromColumn: StockoutRisk.'Supplier Id'
+	toColumn: Supplier.'Supplier Id'
+
+relationship 54323b7d-1f02-5708-990c-69a0b7df0d1e
+	fromColumn: StockoutRisk.'Warehouse Id'
+	toColumn: Warehouse.'Warehouse Id'
+
+relationship c01e6302-1381-597e-ba87-8550ea882a2b
+	fromColumn: StockoutRisk.Category
+	toColumn: Category.Category
+
+relationship 89f736fa-0a81-52a4-9ee5-1f0d0c74d5ab
+	fromColumn: ExceptionFlag.'Year-Month'
+	toColumn: Month.'Year-Month'
+
+relationship a48d84cb-a730-5e3d-a0dc-c85f0f7868d6
+	fromColumn: SkuVariability.Category
+	toColumn: Category.Category
+
+relationship da911b5e-deee-592e-9d07-daf1404da9fe
+	fromColumn: ScenarioKpi.'Scenario Key'
+	toColumn: Scenario.'Scenario Key'
+
+relationship 5120803f-ddff-5ad1-bd5d-93c8def95e64
+	fromColumn: ScenarioKpi.'Kpi Key'
+	toColumn: ScenarioMetric.'Kpi Key'
+
+relationship ea7e2ef3-dcaa-5025-8df9-1512fdfcd20d
+	fromColumn: ScenarioDelta.'Scenario Key'
+	toColumn: Scenario.'Scenario Key'
+
+relationship 28270b0c-a9c3-5c60-a244-f96c23fc2dbf
+	fromColumn: ScenarioDelta.'Kpi Key'
+	toColumn: ScenarioMetric.'Kpi Key'

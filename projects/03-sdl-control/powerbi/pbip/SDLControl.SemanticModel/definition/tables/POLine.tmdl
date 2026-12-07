@@ -1,0 +1,107 @@
+table POLine
+
+	column 'PO Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: PO Id
+
+	column 'Line No'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Line No
+
+	column 'Supplier Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Supplier Id
+
+	column 'Warehouse Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Warehouse Id
+
+	column Category
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Category
+
+	column 'Year-Month'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Year-Month
+
+	column 'Promised Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Promised Date
+
+	column 'Received Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Received Date
+
+	column 'Ordered Qty'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ordered Qty
+
+	column 'Qty Within Order'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Qty Within Order
+
+	column 'Is Received'
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: Is Received
+
+	column 'Lead Time Days'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Lead Time Days
+
+	column 'Is On Time'
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: Is On Time
+
+	column 'Is In Full'
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: Is In Full
+
+	column 'Is OTIF'
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: Is OTIF
+
+	partition POLine = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\po_line_fact.parquet")),
+				    Kept = Table.SelectRows(Source, each [in_scope] = true),
+				    Selected = Table.SelectColumns(Kept, {"po_id", "line_no", "supplier_id", "warehouse_id", "category", "year_month", "promised_date", "received_date", "ordered_qty", "qty_within_order", "is_received", "lead_time_days", "is_on_time", "is_in_full", "is_otif"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"po_id", Int64.Type}, {"line_no", Int64.Type}, {"supplier_id", Int64.Type}, {"warehouse_id", Int64.Type}, {"category", type text}, {"year_month", type text}, {"promised_date", type date}, {"received_date", type date}, {"ordered_qty", type number}, {"qty_within_order", type number}, {"is_received", type logical}, {"lead_time_days", type number}, {"is_on_time", type logical}, {"is_in_full", type logical}, {"is_otif", type logical}}),
+				    Renamed = Table.RenameColumns(Typed, {{"po_id", "PO Id"}, {"line_no", "Line No"}, {"supplier_id", "Supplier Id"}, {"warehouse_id", "Warehouse Id"}, {"category", "Category"}, {"year_month", "Year-Month"}, {"promised_date", "Promised Date"}, {"received_date", "Received Date"}, {"ordered_qty", "Ordered Qty"}, {"qty_within_order", "Qty Within Order"}, {"is_received", "Is Received"}, {"lead_time_days", "Lead Time Days"}, {"is_on_time", "Is On Time"}, {"is_in_full", "Is In Full"}, {"is_otif", "Is OTIF"}})
+				in
+				    Renamed

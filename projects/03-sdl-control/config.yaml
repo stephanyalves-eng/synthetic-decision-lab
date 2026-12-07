@@ -8,13 +8,152 @@ project:
 
 generation:
   seed: 20260103
+  # 52 whole ISO weeks (Mon 2024-12-30 to Sun 2025-12-28 = ISO weeks 1 to 52 of 2025), so weekly
+  # demand history and Sunday snapshots need no partial week. base.yaml defaults to 24 months.
+  start_date: "2024-12-30"
+  end_date: "2025-12-28"
 
 # Demo-mode entity counts. Real counts = GenerationConfig.count(<value>), so
 # dev (scale 0.01), demo (1.0) and stress (10.0) all derive from here.
+# Warehouses are structural (the 4 distribution centers under `warehouses` below, the same in every
+# mode); suppliers, SKUs and volumes scale. Counts are targets: the generator calibrates volumes and
+# the contract tests allow a tolerance (docs/data_dictionary.md, "Volumes").
 entities_demo:
   suppliers: 500
   skus: 3000
   warehouses: 4
-  orders: 200000
-  logistics_events: 400000
-  demand_observations: 150000
+  purchase_orders: 200000      # the "orders" of the project spec: inbound orders to suppliers
+  logistics_events: 400000     # shipment events (2 milestones per shipment plus exceptions)
+  demand_observations: 150000  # weekly SKU x DC demand rows (about 3,000 SKUs x 52 weeks)
+  sales_orders: 120000         # outbound customer orders (header); added in M1, not in the spec
+  sales_order_lines: 400000    # outbound order lines; added in M1, not in the spec
+
+# Distribution centers (structural). demand_share sums to 1 and decides how SKUs are assigned a home DC.
+warehouses:
+  - {warehouse_id: 1, name: "DC North", demand_share: 0.30}
+  - {warehouse_id: 2, name: "DC South", demand_share: 0.25}
+  - {warehouse_id: 3, name: "DC East", demand_share: 0.25}
+  - {warehouse_id: 4, name: "DC West", demand_share: 0.20}
+
+# Hidden supplier delivery profiles (ground truth, never a feature). Shares are assumptions.
+supplier_profiles:
+  reliable: 0.60
+  erratic: 0.15          # lead time varies a lot, mean close to promise
+  chronically_late: 0.15 # mean lead time above promise
+  short_shipper: 0.10    # often ships less than ordered
+
+# Delivery behaviour behind each profile (all assumptions). p_delay: chance a PO leaves the supplier
+# late; mean_delay_days: mean of that delay when it happens; transit_sigma: log-spread of the transit
+# time; short_prob: chance a line is shipped short, by short_frac of its quantity.
+supplier_behavior:
+  reliable: {p_delay: 0.08, mean_delay_days: 1.5, transit_sigma: 0.02, short_prob: 0.02, short_frac: [0.05, 0.20]}
+  erratic: {p_delay: 0.30, mean_delay_days: 4.0, transit_sigma: 0.12, short_prob: 0.05, short_frac: [0.05, 0.30]}
+  chronically_late: {p_delay: 0.50, mean_delay_days: 3.5, transit_sigma: 0.05, short_prob: 0.04, short_frac: [0.05, 0.25]}
+  short_shipper: {p_delay: 0.10, mean_delay_days: 1.5, transit_sigma: 0.03, short_prob: 0.30, short_frac: [0.10, 0.50]}
+
+# Supply side of the world (assumptions, not benchmarks).
+supply:
+  pre_window_days: 90            # warm-up before the window; its open POs enter the window as pipeline
+  prep_fraction: 0.30            # share of the promised lead time spent preparing the shipment
+  dock_lag_prob: 0.25            # chance the goods are received one day after arrival
+  mode_mix: {road: 0.55, ocean: 0.30, air: 0.15}
+  lead_days_by_mode: {road: [6, 14], ocean: [28, 45], air: [3, 6]}
+  size_mix: {small: 0.50, medium: 0.35, large: 0.15}
+  size_weight: {small: 1.0, medium: 3.0, large: 8.0}   # how many SKUs a supplier gets, relatively
+  customs_prob: {road: 0.0, ocean: 0.05, air: 0.03}
+  customs_extra_days: [2, 6]
+  reroute_prob: 0.01
+  reroute_extra_days: [2, 4]
+  damage_prob: 0.01              # per shipment
+  damage_frac: [0.05, 0.25]
+  over_delivery: {prob: 0.01, frac: 0.05}
+
+# Demand side. Sales order lines arrive as a Poisson process per SKU and day; line size is
+# mu / lines-per-day so a SKU's mean daily demand is mu.
+demand:
+  mu_median: 6.0
+  mu_sigma: 1.0
+  mu_clip: [0.3, 200.0]
+  abc_volume_cut: [0.80, 0.95]       # A = top SKUs up to 80% of volume, B up to 95%
+  lines_per_day: {A: 0.62, B: 0.23, C: 0.062}
+  lines_sigma: 0.25
+  seasonal_amplitude: 0.15           # peak month differs by category
+  dow_factors: [1.00, 1.05, 1.05, 1.05, 1.10, 0.80, 0.60]   # Mon..Sun, rescaled to mean 1
+  noise_shape: 6.0                   # gamma shape of day-level multiplier on the line rate
+  launch_share: 0.04                 # SKUs launched inside the window
+  categories: 8
+  unit_cost_median: 12.0
+  unit_cost_sigma: 0.6
+  price_markup: [1.2, 1.6]
+  segment_mix: {retail: 0.50, wholesale: 0.30, online: 0.20}
+
+# Replenishment policy used by the generator: order up to S when inventory position <= s. The
+# planner assumes the PROMISED lead time, so real delays cause stockouts (the causal chain).
+replenishment:
+  safety_days_base: 4.0
+  safety_lead_fraction: 0.25
+  safety_lines: 3.0                  # typical customer lines kept as extra safety stock
+  order_cycle_days: 0.8              # S - s in days of planned demand; calibrated to the PO count
+  planning_noise_sigma: 0.15         # planner's error on the true mean demand
+  backorder_patience_days: 14        # unmet demand older than this is cancelled (lost)
+  shrink_prob: 0.003                 # per SKU-day chance of a small inventory adjustment
+  shrink_fraction: 0.01
+
+# Injected disruption classes (labels go to data/ground_truth). Counts are demo counts.
+control_anomalies:
+  supplier_outage: {count: 3, days: [10, 21]}
+  lane_congestion: {count: 2, days: [7, 14], extra_transit_days: [4, 10]}
+  demand_spike: {count: 3, days: [14, 28], multiplier: [1.8, 3.0]}
+
+# Business-rule parameters shared by definitions, SQL, DAX and tests (docs/kpi_definitions.md).
+kpi:
+  on_time_tolerance_days: 0      # received_date <= promised_date + tolerance
+  in_full_tolerance: 0.0         # received_qty >= ordered_qty * (1 - tolerance)
+  dos_trailing_days: 28          # Days of Supply uses trailing average daily demand
+  stockout_horizon_days: 14      # window of the Stockout Risk estimate
+  lead_time_min_orders: 10       # minimum closed orders for a supplier lead time variability value
+
+# Forecasting protocol (chronological split; no random split anywhere).
+forecast:
+  history_weeks: 52
+  test_weeks: 12                 # last 12 weeks are the test period
+  horizon_weeks: 4               # forecasts are made up to this many weeks ahead of the origin
+
+# Scenario runs (hypothetical, data_origin = scenario). Every run is a fresh simulation with the
+# injected anomalies switched off and the scenario's own disruptions on; replication r uses the
+# seed base + r * seed_step for every scenario (approximately paired, see docs/model_card.md).
+scenario_runs:
+  scale: 0.1                 # fraction of the demo network (about 300 SKUs, 50 suppliers)
+  replications: 4
+  seed_step: 101
+  baseline: A
+  disruption_start_day: 120  # window day on which every scenario disruption starts
+
+scenarios:
+  A:
+    name: "Baseline"
+    description: "No disruption; the planning policy as configured."
+  S1:
+    name: "Supplier outage"
+    description: "The 5 suppliers with most SKUs cannot ship for 21 days."
+    disruptions: [{kind: supplier_outage, days: 21, severity: 21, top_n_suppliers: 5}]
+  S2:
+    name: "Lane congestion"
+    description: "All DCs receive 8 extra transit days on goods departing in a 14-day window."
+    disruptions: [{kind: lane_congestion, days: 14, severity: 8}]
+  S3:
+    name: "Demand spike"
+    description: "Demand of two categories is 2.5 times higher for 21 days."
+    disruptions: [{kind: demand_spike, days: 21, severity: 2.5, categories: ["Category 1", "Category 2"]}]
+  S4:
+    name: "Outage with mitigation"
+    description: "S1 plus 3 extra days of safety stock in the planning policy."
+    disruptions: [{kind: supplier_outage, days: 21, severity: 21, top_n_suppliers: 5}]
+    replenishment: {safety_days_base: 7.0}
+  S5:
+    name: "Combined"
+    description: "S1, S2 and S3 together."
+    disruptions:
+      - {kind: supplier_outage, days: 21, severity: 21, top_n_suppliers: 5}
+      - {kind: lane_congestion, days: 14, severity: 8}
+      - {kind: demand_spike, days: 21, severity: 2.5, categories: ["Category 1", "Category 2"]}

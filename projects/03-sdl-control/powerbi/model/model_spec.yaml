@@ -1,0 +1,302 @@
+# SDL Control: Power BI semantic model specification.
+#
+# Validated statically by tests/integration/test_control_powerbi_spec.py (columns exist in the
+# generated Parquet, keys unique, relationships resolve, DAX references exist). DAX results are
+# checked against the Python KPI reference in validation/ (VALIDATION_LOG.md records what was run).
+#
+# Star schema. Every fact carries the month it is attributed to (`year_month`: promised month for
+# PO lines, arrival month for shipments, requested month for sales lines, snapshot month for
+# inventory weeks, target month for forecasts, origin month for stockout risk), so the Month
+# dimension filters exactly as the Python reference does. Dimensions: Month, Supplier (with the
+# segment estimate), Warehouse, Category. Facts: POLine, Shipment, SalesLine, InventoryWeek (synthetic
+# facts); Forecast, StockoutRisk, ExceptionFlag, SkuVariability (analytical estimates, tagged);
+# ScenarioKpi and ScenarioDelta (simulated, data_origin = scenario), related only to Scenario and
+# ScenarioMetric. Ground-truth tables (gt_*) are never loaded.
+model:
+  name: SDL Control
+  culture: en-US
+  data_root_parameter: DataRoot      # absolute path of projects/03-sdl-control/data
+  measures_table: _Measures
+  synthetic_notice: "Synthetic data for portfolio demonstration. Not a real supply chain."
+
+tables:
+  - name: Month
+    kind: dimension
+    layer: raw
+    file: dim_calendar
+    custom: month_from_calendar
+    columns:
+      - {name: Year-Month,  type: text, key: true, derived: true}
+      - {name: Month,       type: text, derived: true, sort_by: Month Start}
+      - {name: Month Start, type: date, derived: true}
+    notes: One row per calendar month of the window (dim_calendar rows with in_window = true).
+
+  - name: Supplier
+    kind: dimension
+    layer: raw
+    file: dim_supplier
+    custom: supplier_merge_segment
+    columns:
+      - {source: supplier_id,        name: Supplier Id,        type: int,  key: true, hidden: true}
+      - {source: supplier_name,      name: Supplier,           type: text}
+      - {source: region,             name: Region,             type: text}
+      - {source: supplier_size,      name: Supplier Size,      type: text}
+      - {source: shipping_mode,      name: Shipping Mode,      type: text}
+      - {source: promised_lead_days, name: Promised Lead Days, type: int}
+      - {name: Segment (estimate),   type: text, derived: true, from: supplier_segment.segment, nullable: true}
+
+  - name: Warehouse
+    kind: dimension
+    layer: raw
+    file: dim_warehouse
+    columns:
+      - {source: warehouse_id,   name: Warehouse Id, type: int,  key: true, hidden: true}
+      - {source: warehouse_name, name: Warehouse,    type: text}
+      - {source: region,         name: DC Region,    type: text}
+
+  - name: Category
+    kind: dimension
+    layer: raw
+    file: dim_sku
+    custom: category_distinct
+    columns:
+      - {name: Category, type: text, key: true, derived: true}
+
+  - name: Scenario
+    kind: dimension
+    layer: static
+    custom: scenario_static
+    columns:
+      - {name: Scenario Key,   type: text, key: true, derived: true}
+      - {name: Scenario,       type: text, derived: true, sort_by: Scenario Order}
+      - {name: Description,    type: text, derived: true}
+      - {name: Scenario Order, type: int,  derived: true, hidden: true}
+    notes: Generated from config.yaml (scenarios) plus the S4_vs_S1 comparison. A is the baseline.
+
+  - name: ScenarioMetric
+    kind: dimension
+    layer: static
+    custom: metric_static
+    columns:
+      - {name: Kpi Key,   type: text, key: true, derived: true, hidden: true}
+      - {name: KPI,       type: text, derived: true, sort_by: KPI Order}
+      - {name: Unit,      type: text, derived: true}
+      - {name: KPI Order, type: int,  derived: true, hidden: true}
+    notes: The KEY_KPIS of src/simulation/scenarios.py with names and units from the KPI registry.
+
+  - name: POLine
+    kind: fact
+    layer: curated
+    file: po_line_fact
+    grain: purchase-order line promised inside the window
+    row_filter: in_scope
+    columns:
+      - {source: po_id,            name: PO Id,            type: int, hidden: true}
+      - {source: line_no,          name: Line No,          type: int, hidden: true}
+      - {source: supplier_id,      name: Supplier Id,      type: int, hidden: true}
+      - {source: warehouse_id,     name: Warehouse Id,     type: int, hidden: true}
+      - {source: category,         name: Category,         type: text, hidden: true}
+      - {source: year_month,       name: Year-Month,       type: text, hidden: true}
+      - {source: promised_date,    name: Promised Date,    type: date}
+      - {source: received_date,    name: Received Date,    type: date, nullable: true}
+      - {source: ordered_qty,      name: Ordered Qty,      type: decimal, hidden: true}
+      - {source: qty_within_order, name: Qty Within Order, type: decimal, hidden: true}
+      - {source: is_received,      name: Is Received,      type: bool, hidden: true}
+      - {source: lead_time_days,   name: Lead Time Days,   type: decimal, nullable: true, hidden: true}
+      - {source: is_on_time,       name: Is On Time,       type: bool, hidden: true}
+      - {source: is_in_full,       name: Is In Full,       type: bool, hidden: true}
+      - {source: is_otif,          name: Is OTIF,          type: bool, hidden: true}
+
+  - name: Shipment
+    kind: fact
+    layer: curated
+    file: shipment_fact
+    grain: arrived shipment (one per purchase order)
+    row_filter: is_arrived
+    columns:
+      - {source: shipment_id,         name: Shipment Id,         type: int, key: true, hidden: true}
+      - {source: supplier_id,         name: Supplier Id,         type: int, hidden: true}
+      - {source: warehouse_id,        name: Warehouse Id,        type: int, hidden: true}
+      - {source: carrier_mode,        name: Carrier Mode,        type: text}
+      - {source: year_month,          name: Year-Month,          type: text, hidden: true}
+      - {source: supplier_delay_days, name: Supplier Delay Days, type: decimal, hidden: true}
+      - {source: transit_delay_days,  name: Transit Delay Days,  type: decimal, hidden: true}
+      - {source: is_delayed,          name: Is Delayed,          type: bool, hidden: true}
+      - {source: has_exception,       name: Has Exception,       type: bool, hidden: true}
+
+  - name: SalesLine
+    kind: fact
+    layer: curated
+    file: sales_line_fact
+    grain: customer order line
+    columns:
+      - {source: sales_order_id,  name: Sales Order Id,  type: int, hidden: true}
+      - {source: line_no,         name: Line No,         type: int, hidden: true}
+      - {source: supplier_id,     name: Supplier Id,     type: int, hidden: true}
+      - {source: warehouse_id,    name: Warehouse Id,    type: int, hidden: true}
+      - {source: category,        name: Category,        type: text, hidden: true}
+      - {source: year_month,      name: Year-Month,      type: text, hidden: true}
+      - {source: ordered_qty,     name: Ordered Qty,     type: decimal, hidden: true}
+      - {source: filled_qty,      name: Filled Qty,      type: decimal, hidden: true}
+      - {source: backordered_qty, name: Backordered Qty, type: decimal, hidden: true}
+      - {source: cancelled_qty,   name: Cancelled Qty,   type: decimal, hidden: true}
+      - {source: is_line_filled,  name: Is Line Filled,  type: bool, hidden: true}
+
+  - name: InventoryWeek
+    kind: fact
+    layer: curated
+    file: sku_dc_week
+    grain: SKU x DC x week (Sunday snapshot)
+    columns:
+      - {source: sku_id,            name: SKU Id,            type: int, hidden: true}
+      - {source: supplier_id,       name: Supplier Id,       type: int, hidden: true}
+      - {source: warehouse_id,      name: Warehouse Id,      type: int, hidden: true}
+      - {source: category,          name: Category,          type: text, hidden: true}
+      - {source: abc_class,         name: ABC Class,         type: text}
+      - {source: year_month,        name: Year-Month,        type: text, hidden: true}
+      - {source: snapshot_date,     name: Snapshot Date,     type: date}
+      - {source: on_hand_qty,       name: On Hand Qty,       type: decimal, hidden: true}
+      - {source: on_hand_value,     name: On Hand Value,     type: decimal, hidden: true}
+      - {source: cogs_value,        name: COGS Value,        type: decimal, hidden: true}
+      - {source: stockout_days,     name: Stockout Days,     type: decimal, hidden: true}
+      - {source: is_live,           name: Is Live,           type: bool, hidden: true}
+      - {source: demand_28d,        name: Demand 28d,        type: decimal, hidden: true}
+      - {source: has_full_trailing, name: Has Full Trailing, type: bool, hidden: true}
+
+  - name: Forecast
+    kind: fact
+    layer: curated
+    file: demand_forecast
+    grain: SKU x DC x origin week x target week x model (test period only)
+    columns:
+      - {source: sku_id,          name: SKU Id,          type: int, hidden: true}
+      - {source: supplier_id,     name: Supplier Id,     type: int, hidden: true}
+      - {source: warehouse_id,    name: Warehouse Id,    type: int, hidden: true}
+      - {source: category,        name: Category,        type: text, hidden: true}
+      - {source: abc_class,       name: ABC Class,       type: text}
+      - {source: year_month,      name: Year-Month,      type: text, hidden: true}
+      - {source: target_week_key, name: Target Week,     type: int}
+      - {source: horizon_weeks,   name: Horizon (weeks), type: int}
+      - {source: model,           name: Model,           type: text}
+      - {source: forecast_qty,    name: Forecast Qty,    type: decimal, hidden: true}
+      - {source: actual_qty,      name: Actual Qty,      type: decimal, hidden: true}
+      - {source: is_selected,     name: Is Selected,     type: bool, hidden: true}
+      - {source: data_origin,     name: Data Origin,     type: text}
+
+  - name: StockoutRisk
+    kind: fact
+    layer: curated
+    file: stockout_risk
+    grain: live SKU x DC x weekly origin
+    columns:
+      - {source: sku_id,          name: SKU Id,          type: int}
+      - {source: supplier_id,     name: Supplier Id,     type: int, hidden: true}
+      - {source: warehouse_id,    name: Warehouse Id,    type: int, hidden: true}
+      - {source: category,        name: Category,        type: text, hidden: true}
+      - {source: year_month,      name: Year-Month,      type: text, hidden: true}
+      - {source: origin_date,     name: Origin Date,     type: date}
+      - {source: days_of_supply,  name: Days of Supply,  type: decimal, nullable: true, hidden: true}
+      - {source: risk,            name: Risk,            type: decimal, hidden: true}
+      - {source: risk_structural, name: Risk Structural, type: decimal, hidden: true}
+      - {source: data_origin,     name: Data Origin,     type: text}
+
+  - name: ExceptionFlag
+    kind: fact
+    layer: curated
+    file: exception_flag
+    grain: flagged entity x week (rules on observed data)
+    columns:
+      - {source: kind,        name: Exception Kind, type: text}
+      - {source: entity,      name: Entity,         type: text}
+      - {source: week,        name: Week Start,     type: date}
+      - {source: year_month,  name: Year-Month,     type: text, hidden: true}
+      - {source: value,       name: Value,          type: decimal, hidden: true}
+      - {source: score,       name: Score,          type: decimal, hidden: true}
+      - {source: data_origin, name: Data Origin,    type: text}
+
+  - name: SkuVariability
+    kind: fact
+    layer: curated
+    file: sku_variability
+    grain: SKU (whole window)
+    columns:
+      - {source: sku_id,      name: SKU Id,      type: int, key: true, hidden: true}
+      - {source: category,    name: Category,    type: text, hidden: true}
+      - {source: abc_class,   name: ABC Class,   type: text}
+      - {source: xyz,         name: XYZ Class,   type: text}
+      - {source: mean_weekly, name: Mean Weekly, type: decimal, hidden: true}
+      - {source: weeks,       name: Weeks,       type: int, hidden: true}
+      - {source: cv,          name: CV,          type: decimal, nullable: true, hidden: true}
+
+  - name: ScenarioKpi
+    kind: fact
+    layer: curated
+    file: scenario_kpi
+    grain: scenario x KPI (replication summary)
+    columns:
+      - {source: scenario_key, name: Scenario Key, type: text, hidden: true}
+      - {source: kpi,          name: Kpi Key,      type: text, hidden: true}
+      - {source: n,            name: Replications, type: int}
+      - {source: mean,         name: Mean,         type: decimal, hidden: true}
+      - {source: std,          name: Std Dev,      type: decimal, hidden: true}
+      - {source: ci_low,       name: CI Low,       type: decimal, hidden: true}
+      - {source: ci_high,      name: CI High,      type: decimal, hidden: true}
+      - {source: data_origin,  name: Data Origin,  type: text}
+
+  - name: ScenarioDelta
+    kind: fact
+    layer: curated
+    file: scenario_delta
+    grain: scenario x KPI (paired difference versus baseline; S4_vs_S1 versus S1)
+    columns:
+      - {source: scenario_key,  name: Scenario Key,  type: text, hidden: true}
+      - {source: kpi,           name: Kpi Key,       type: text, hidden: true}
+      - {source: n,             name: Pairs,         type: int}
+      - {source: delta_mean,    name: Delta Mean,    type: decimal, hidden: true}
+      - {source: ci_low,        name: Delta CI Low,  type: decimal, hidden: true}
+      - {source: ci_high,       name: Delta CI High, type: decimal, hidden: true}
+      - {source: excludes_zero, name: Excludes Zero, type: bool}
+      - {source: baseline_mean, name: Baseline Mean, type: decimal, hidden: true}
+      - {source: data_origin,   name: Data Origin,   type: text}
+
+# from (many side) -> to (one side). All single-direction, many-to-one.
+# allow_unmatched: shipments that arrived during the warm-up have an arrival month before the window;
+# they belong to no Month row and are counted only when no month is selected, as in the Python reference.
+relationships:
+  - {from: POLine.Year-Month,          to: Month.Year-Month}
+  - {from: POLine.Supplier Id,         to: Supplier.Supplier Id}
+  - {from: POLine.Warehouse Id,        to: Warehouse.Warehouse Id}
+  - {from: POLine.Category,            to: Category.Category}
+  - {from: Shipment.Year-Month,        to: Month.Year-Month, allow_unmatched: true}
+  - {from: Shipment.Supplier Id,       to: Supplier.Supplier Id}
+  - {from: Shipment.Warehouse Id,      to: Warehouse.Warehouse Id}
+  - {from: SalesLine.Year-Month,       to: Month.Year-Month}
+  - {from: SalesLine.Supplier Id,      to: Supplier.Supplier Id}
+  - {from: SalesLine.Warehouse Id,     to: Warehouse.Warehouse Id}
+  - {from: SalesLine.Category,         to: Category.Category}
+  - {from: InventoryWeek.Year-Month,   to: Month.Year-Month}
+  - {from: InventoryWeek.Supplier Id,  to: Supplier.Supplier Id}
+  - {from: InventoryWeek.Warehouse Id, to: Warehouse.Warehouse Id}
+  - {from: InventoryWeek.Category,     to: Category.Category}
+  - {from: Forecast.Year-Month,        to: Month.Year-Month}
+  - {from: Forecast.Supplier Id,       to: Supplier.Supplier Id}
+  - {from: Forecast.Warehouse Id,      to: Warehouse.Warehouse Id}
+  - {from: Forecast.Category,          to: Category.Category}
+  - {from: StockoutRisk.Year-Month,    to: Month.Year-Month}
+  - {from: StockoutRisk.Supplier Id,   to: Supplier.Supplier Id}
+  - {from: StockoutRisk.Warehouse Id,  to: Warehouse.Warehouse Id}
+  - {from: StockoutRisk.Category,      to: Category.Category}
+  - {from: ExceptionFlag.Year-Month,   to: Month.Year-Month, allow_unmatched: true}
+  - {from: SkuVariability.Category,    to: Category.Category}
+  - {from: ScenarioKpi.Scenario Key,   to: Scenario.Scenario Key}
+  - {from: ScenarioKpi.Kpi Key,        to: ScenarioMetric.Kpi Key}
+  - {from: ScenarioDelta.Scenario Key, to: Scenario.Scenario Key}
+  - {from: ScenarioDelta.Kpi Key,      to: ScenarioMetric.Kpi Key}
+
+hierarchies: []
+
+# Deliberately not loaded: the raw transaction tables (their curated facts are loaded), dim_sku_dc,
+# inventory_ledger and shipment_event (reconciled in Python; not used by any page), demand_history
+# (equals the weekly demand in InventoryWeek), supplier_segment (merged into Supplier),
+# scenario_run (replication detail), and every gt_* ground-truth table.
+excluded_sources: [purchase_order, purchase_order_line, shipment, shipment_event, sales_order, sales_order_line, inventory_ledger, inventory_snapshot, demand_history, dim_sku_dc, supplier_segment, scenario_run, gt_supplier_profile, gt_injected_disruption]

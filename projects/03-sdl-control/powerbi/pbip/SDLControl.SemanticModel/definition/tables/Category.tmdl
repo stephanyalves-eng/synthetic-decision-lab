@@ -1,0 +1,18 @@
+table Category
+
+	column Category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Category
+
+	partition Category = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\raw\dim_sku.parquet")),
+				    Categories = Table.Distinct(Table.SelectColumns(Source, {"category"})),
+				    Typed = Table.TransformColumnTypes(Categories, {{"category", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"category", "Category"}}),
+				    Result = Table.Sort(Renamed, {{"Category", Order.Ascending}})
+				in
+				    Result

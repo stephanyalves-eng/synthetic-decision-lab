@@ -1,5 +1,93 @@
 # Changelog
 
+## [0.30.0] - 2026-12-07: SDL Control M6 (findings and publication documents)
+### Added
+- `projects/03-sdl-control/src/analytics/build_executive_summary.py` writes `reports/executive/executive_summary.md`: KPIs from the curated tables, model results by re-running the M4 evaluation on the saved dataset (about 5 s), scenario results from the CSVs (CTRL-13).
+- `reports/executive/a3_improvement_report.md` (late supplier deliveries and service protection; the action plan is labelled illustrative), `assets/publication/case_study.md` and `linkedin_post_draft.md` (drafts, not posted). Project README rewritten in the SDL Flow structure with the eight Desktop captures.
+- `tests/integration/test_control_publication.py` (11): figures quoted in the README, A3, case study and post are in the summary; the summary equals a fresh render; each document says "synthetic"; the drafts say they are drafts.
+- PROJECT_SPEC acceptance criteria ticked, each with its test.
+
+### Findings (demo data; estimates and simulations labelled as such)
+- OTIF 74.0%, mostly lateness (on-time 79.2%, in-full 93.4%). Chronically late and erratic suppliers (an estimated segment) carry 31.6% of lines and 68.0% of late lines; the four DCs are within 3.4 points of OTIF. Category 8 has a 76.4% fill rate with normal supplier OTIF, and all six demand-spike flags. Three extra days of safety stock, given a supplier outage, recover +2.10 pp of fill rate (+1.56 to +2.64) at +2.90 days of supply.
+
+### Not verified
+- A real phone, screen reader, the owner's review of the pages and documents. The owner published the report (Publish to web); Home and Global Control Tower of the published copy were opened and match Python, the other pages were not.
+
+## [0.29.0] - 2026-12-07: SDL Control M5 (Power BI)
+### Added
+- `projects/03-sdl-control/powerbi/`: star-schema spec (6 dimensions, 10 fact tables, 29 active relationships), 60 DAX measures (the 21 registry KPIs by name), generated Power Query, theme from the design-system tokens, seven pages plus Home with phone layouts, generated PBIP (CTRL-11, CTRL-12).
+- Parity queries for five groups (whole window, month, warehouse, category, first 20 suppliers) and `run_parity.ps1`; `build_dataset.py` writes the whole-window and supplier-sample references.
+- Home cover image supplied by the owner (`assets/brand/control-hero-original.png`, blended by `build_cover.py`).
+- `tests/integration/test_control_powerbi_spec.py` (54 tests). `powerbi/README.md`, `validation/VALIDATION_LOG.md`, `DESIGN_QA_CHECKLIST.md`, eight real Desktop captures in `powerbi/screenshots/`.
+
+### Verified in Power BI Desktop (demo data)
+- Row counts equal the Python dataset; all five parity queries agree with the Python reference to 5e-7; shipment KPIs blank under a category filter as required.
+
+### Fixed (found by opening the report)
+- Month labels blank (timestamp typed as date in Power Query), suppliers without orders shown as "(Blank)" (now `no_orders`), scrolling category charts, clipped footer and notes, truncated model card; phone layout of Home, Methodology and slicers.
+
+### Changed
+- `scenarios.paired_deltas` adds `baseline_mean` itself.
+
+### Not verified
+- A real phone, publication (M6), the owner's review. A first Desktop refresh reported a cyclic-reference error that did not recur; cause not found.
+
+## [0.28.0] - 2026-12-07: SDL Control M4 (analytics, stockout risk, scenarios)
+### Added
+- `src/analytics/supplier_analysis.py`: supplier segmentation, late-delivery risk model with as-of features, exception detection, each against a simple baseline and the hidden truth (CTRL-09).
+- `src/analytics/demand_analysis.py`: ABC x XYZ, naive / moving average / exponential smoothing with a chronological split; model and smoothing constant chosen on validation weeks (CTRL-18).
+- `src/analytics/stockout_risk.py`: 14-day stockout probability from state known at each weekly origin, logistic recalibration fitted before the test period.
+- `src/simulation/scenarios.py`: six scenarios (baseline, supplier outage, lane congestion, demand spike, outage with mitigation, combined), replicated, `data_origin = scenario`, paired differences with 95% intervals (CTRL-19). Config sections `scenario_runs`, `scenarios`; the generator accepts `scenario_disruptions`.
+- KPI registry grows to 21: Forecast Accuracy, Forecast Bias, Stockout Risk (NaN when the analytical tables are absent). `build_dataset.py` writes the analytical tables, `reports/evaluation/evaluation_<env>.md` and the KPI references including them. `docs/model_card.md` written.
+- Tests: `test_control_analytics_units.py` (6) and `test_control_analytics.py` integration (6): no-future perturbation of forecasts, as-of supplier features, truncation of stockout risk, calibration blind to test outcomes, scenario tags.
+
+### Changed
+- The generator draws the departure jitter on every day (so scenarios share the random stream); this moves the seed stream. Dev and demo pins re-set (demo: 205,925 POs, 420,721 shipment events, 679,666 ledger rows; dev: 1,925 POs).
+
+### Demo results (assumption-driven; see docs/model_card.md)
+- Supplier segmentation 93.4% four-class agreement; the late-risk model does not beat the supplier's own late rate (AUC 0.784 vs 0.783); outage detection finds 1 of 3 windows; exponential smoothing WAPE 0.62 vs naive 0.78 one week ahead; stockout risk ranks as well as low days of supply (AUC 0.836 vs 0.835) with a better Brier (0.063 vs 0.085 for a constant) after recalibration.
+
+### Not verified
+- The rules and the generator share an author, so agreement with the truth is weak evidence. Eight injected windows are too few for detection rates. Scenario pairing is approximate. DAX parity and Power BI are M5.
+
+## [0.27.0] - 2026-12-07: SDL Control M3 (curated layer, KPIs)
+### Added
+- `sql/10_staging.sql`, `sql/20_curated.sql`, `src/transformations/curated.py`: DuckDB builds `po_line_fact`, `shipment_fact`, `sales_line_fact`, `sku_dc_week` (CTRL-07). 15 reconciliation checks against the raw tables; the quality report now has 118 checks.
+- `src/analytics/kpis.py`: registry of 18 KPIs (10 inbound, 5 outbound, 3 inventory) with a reference implementation each, monthly and by-warehouse and by-category values written to `reports/quality/` (the DAX parity target for M5), generated `docs/kpi_catalog.md` (CTRL-08).
+- Tests: `test_control_kpis.py` (12, hand-computed fixture incl. the worked examples of the definition sheet), `test_control_curated.py` (5, independent pandas rebuild of OTIF, fill, turnover and days of supply from raw). Full suite 408 passed in 5m45s, ruff check and format clean.
+
+### Changed
+- Definitions sheet corrected: order-level OTIF, perfect order rate and line fill rate are **not** bounded by their line-level companions (a counter-example exists); only OTIF <= on-time and OTIF <= in-full, and fill + backorder + cancelled = 1, are guaranteed. The planned `supplier_month` table was dropped.
+
+### Not verified
+- Stockout Risk and Forecast Accuracy are not in the registry yet (M4 analytical outputs). DAX parity and Power BI are M5. Inventory turnover (about 21 per year in the demo) and days of supply (about 17) reflect the generator's lean-stock assumptions, not any benchmark.
+
+## [0.26.0] - 2026-12-07: SDL Control M2 (generator, contracts, quality)
+### Added
+- `src/generation/generator.py`: one daily replenishment simulation (vectorized over SKUs) produces 13 raw tables: suppliers, SKUs, POs and lines, shipments and events, sales orders and lines, inventory ledger, weekly snapshots, weekly demand. Hidden supplier profiles and 8 injected disruptions go to `data/ground_truth` (CTRL-03, 04, 05, 17).
+- `src/generation/contracts.py`: 103 checks, including exact reconciliation of the ledger to every weekly snapshot (on hand, on order, backorder), fill + backorder + cancelled = ordered, demand history = sales lines (CTRL-06, 16).
+- `build_dataset.py`, quality reports in `reports/quality/`.
+- Tests: `test_control_generator.py` (16), `test_control_generator_units.py` (3), `test_control_pinned.py` (2) (CTRL-10). Full suite 391 passed, ruff clean (18 minutes on this machine).
+
+### Changed
+- Window is 52 whole ISO weeks, 2024-12-30 to 2025-12-28, with a 90-day warm-up; `dim_calendar` has 454 rows. Config gained `supplier_behavior`, `supply`, `demand`, `replenishment`. Docs updated to match.
+
+### Demo result (assumption-driven, not real)
+- 205,891 POs (197,285 placed in the window), 420,448 shipment events, 400,312 sales lines, 153,161 demand rows. On-time 79%, in-full 93%, OTIF 74%, first-pass fill 92%.
+
+### Not verified
+- No KPI is computed through the curated layer yet (M3). Cancellation of purchase orders, split shipments and transfers are not modelled. Parameters were tuned to the volume targets, not calibrated to anything real.
+
+## [0.25.0] - 2026-12-07: SDL Control M1 (definitions, entity model, config)
+### Added
+- SDL Control `docs/kpi_definitions.md`: inbound (OTIF, on-time, in-full, lead time, variability) and outbound (fill rate, backorder) definitions at line and order level, inventory, forecast and logistics terms, and the causal chain, written before any code (CTRL-15).
+- SDL Control `docs/data_dictionary.md` (ERD, 16 raw tables, 2 ground-truth tables, curated and scenario design) and `docs/assumptions.md` (CTRL-01).
+- SDL Control `config.yaml`: 12-month window, 4 DCs, entity counts (`orders` renamed `purchase_orders`; `sales_orders` and `sales_order_lines` added), supplier profile shares, disruption classes, KPI parameters, forecast protocol (CTRL-02).
+- `tests/unit/test_control_config.py`: 10 tests. Full suite 370 tests: 369 passed at first run, the one failure (spec wording check) fixed, ruff clean.
+
+### Not verified
+- No data, KPI, forecast, simulation or Power BI asset exists yet. Volumes, profile shares and policy parameters are assumptions, not calibrated to anything real.
+
 ## [0.24.0] - 2026-12-07: SDL Flow M6 (README, A3 report, case study, release review)
 ### Added
 - `src/analytics/build_executive_summary.py` writes `reports/executive/executive_summary.md` from the curated tables, raw dimensions and scenario CSVs.

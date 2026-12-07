@@ -1,0 +1,2 @@
+otif_line,otif_order,on_time_rate,in_full_rate,supplier_fill_qty,lead_time_days,lead_time_p90_days,lead_time_cv,delayed_shipment_rate,exception_rate,fill_rate_unit,fill_rate_line,perfect_order_rate,backorder_rate,cancelled_rate,days_of_supply,inventory_turnover,stockout_rate,forecast_accuracy,forecast_bias,stockout_risk
+0.740245,0.728452,0.792342,0.934484,0.985135,16.438760,39.000000,0.171583,0.061314,0.072442,0.921805,0.918229,0.778078,0.071786,0.006409,16.665996,21.053046,0.018637,0.375820,0.023303,0.096218

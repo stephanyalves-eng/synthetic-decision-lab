@@ -1,0 +1,1353 @@
+{
+  "project": "03-sdl-control",
+  "passed": true,
+  "n_checks": 118,
+  "n_failed_errors": 0,
+  "n_warnings": 0,
+  "results": [
+    {
+      "name": "primary_key_unique",
+      "table": "dim_calendar",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "date_key"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_warehouse",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "warehouse_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_warehouse",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_supplier",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "supplier_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_supplier",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_supplier",
+      "passed": true,
+      "message": "promised_lead_days within [1, None]",
+      "severity": "error",
+      "details": {
+        "column": "promised_lead_days",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "dim_supplier",
+      "passed": true,
+      "message": "shipping_mode uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "shipping_mode",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "dim_supplier",
+      "passed": true,
+      "message": "supplier_size uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "supplier_size",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_sku",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "sku_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_sku",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "dim_sku",
+      "passed": true,
+      "message": "primary_supplier_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "primary_supplier_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_sku",
+      "passed": true,
+      "message": "unit_cost within [0.01, None]",
+      "severity": "error",
+      "details": {
+        "column": "unit_cost",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_sku",
+      "passed": true,
+      "message": "unit_price within [0.01, None]",
+      "severity": "error",
+      "details": {
+        "column": "unit_price",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "dim_sku",
+      "passed": true,
+      "message": "abc_class uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "abc_class",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_sku_dc",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "sku_id",
+          "warehouse_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "dim_sku_dc",
+      "passed": true,
+      "message": "sku_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "sku_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "dim_sku_dc",
+      "passed": true,
+      "message": "warehouse_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "warehouse_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_sku_dc",
+      "passed": true,
+      "message": "reorder_point_days within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "reorder_point_days",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_sku_dc",
+      "passed": true,
+      "message": "safety_stock_days within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "safety_stock_days",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "purchase_order",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "po_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "purchase_order",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "purchase_order",
+      "passed": true,
+      "message": "supplier_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "supplier_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "purchase_order",
+      "passed": true,
+      "message": "warehouse_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "warehouse_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "purchase_order",
+      "passed": true,
+      "message": "line_count within [1, None]",
+      "severity": "error",
+      "details": {
+        "column": "line_count",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "purchase_order",
+      "passed": true,
+      "message": "po_date <= promised_date",
+      "severity": "error",
+      "details": {
+        "earlier": "po_date",
+        "later": "promised_date",
+        "violations": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "purchase_order",
+      "passed": true,
+      "message": "status uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "status",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "purchase_order_line",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "po_id",
+          "line_no"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "purchase_order_line",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "purchase_order_line",
+      "passed": true,
+      "message": "po_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "po_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "purchase_order_line",
+      "passed": true,
+      "message": "sku_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "sku_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "purchase_order_line",
+      "passed": true,
+      "message": "ordered_qty within [1, None]",
+      "severity": "error",
+      "details": {
+        "column": "ordered_qty",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "purchase_order_line",
+      "passed": true,
+      "message": "received_qty within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "received_qty",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "shipment",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "shipment_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "shipment",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "shipment",
+      "passed": true,
+      "message": "po_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "po_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "shipment",
+      "passed": true,
+      "message": "planned_transit_days within [1, None]",
+      "severity": "error",
+      "details": {
+        "column": "planned_transit_days",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "shipment",
+      "passed": true,
+      "message": "dock_lag_days within [0, 1]",
+      "severity": "error",
+      "details": {
+        "column": "dock_lag_days",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "shipment",
+      "passed": true,
+      "message": "ready_date <= departure_date",
+      "severity": "error",
+      "details": {
+        "earlier": "ready_date",
+        "later": "departure_date",
+        "violations": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "shipment",
+      "passed": true,
+      "message": "departure_date <= arrival_date",
+      "severity": "error",
+      "details": {
+        "earlier": "departure_date",
+        "later": "arrival_date",
+        "violations": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "shipment",
+      "passed": true,
+      "message": "carrier_mode uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "carrier_mode",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "shipment_event",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "event_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "shipment_event",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "shipment_event",
+      "passed": true,
+      "message": "shipment_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "shipment_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "shipment_event",
+      "passed": true,
+      "message": "event_type uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "event_type",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "sales_order",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "sales_order_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "sales_order",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "sales_order",
+      "passed": true,
+      "message": "warehouse_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "warehouse_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "sales_order",
+      "passed": true,
+      "message": "line_count within [1, None]",
+      "severity": "error",
+      "details": {
+        "column": "line_count",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "sales_order",
+      "passed": true,
+      "message": "customer_segment uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "customer_segment",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "sales_order_line",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "sales_order_id",
+          "line_no"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "sales_order_line",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "sales_order_line",
+      "passed": true,
+      "message": "sales_order_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "sales_order_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "sales_order_line",
+      "passed": true,
+      "message": "sku_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "sku_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "sales_order_line",
+      "passed": true,
+      "message": "ordered_qty within [1, None]",
+      "severity": "error",
+      "details": {
+        "column": "ordered_qty",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "sales_order_line",
+      "passed": true,
+      "message": "filled_qty_first_pass within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "filled_qty_first_pass",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "sales_order_line",
+      "passed": true,
+      "message": "backordered_qty within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "backordered_qty",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "sales_order_line",
+      "passed": true,
+      "message": "cancelled_qty within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "cancelled_qty",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "sales_order_line",
+      "passed": true,
+      "message": "cleared_backorder_qty within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "cleared_backorder_qty",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "sales_order_line",
+      "passed": true,
+      "message": "requested_date <= backorder_cleared_date",
+      "severity": "error",
+      "details": {
+        "earlier": "requested_date",
+        "later": "backorder_cleared_date",
+        "violations": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "inventory_ledger",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "movement_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "inventory_ledger",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "inventory_ledger",
+      "passed": true,
+      "message": "sku_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "sku_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "inventory_ledger",
+      "passed": true,
+      "message": "warehouse_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "warehouse_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "inventory_ledger",
+      "passed": true,
+      "message": "movement_type uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "movement_type",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "inventory_snapshot",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "sku_id",
+          "warehouse_id",
+          "week_key"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "inventory_snapshot",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "inventory_snapshot",
+      "passed": true,
+      "message": "sku_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "sku_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "inventory_snapshot",
+      "passed": true,
+      "message": "on_hand_qty within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "on_hand_qty",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "inventory_snapshot",
+      "passed": true,
+      "message": "on_order_qty within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "on_order_qty",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "inventory_snapshot",
+      "passed": true,
+      "message": "backorder_qty within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "backorder_qty",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "demand_history",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "sku_id",
+          "warehouse_id",
+          "week_key"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "demand_history",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "demand_history",
+      "passed": true,
+      "message": "sku_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "sku_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "demand_history",
+      "passed": true,
+      "message": "ordered_qty within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "ordered_qty",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "demand_history",
+      "passed": true,
+      "message": "stockout_days within [0, 7]",
+      "severity": "error",
+      "details": {
+        "column": "stockout_days",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "po_line_count",
+      "table": "purchase_order",
+      "passed": true,
+      "message": "line_count equals the number of lines of every PO",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "po_line_promised_date",
+      "table": "purchase_order_line",
+      "passed": true,
+      "message": "every line carries its PO's promised date",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "sales_line_count",
+      "table": "sales_order",
+      "passed": true,
+      "message": "line_count equals the number of lines of every sales order",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "received_iff_quantity",
+      "table": "purchase_order_line",
+      "passed": true,
+      "message": "a line has a received date exactly when it received quantity",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "received_after_arrival",
+      "table": "purchase_order_line",
+      "passed": true,
+      "message": "received date = arrival date + dock lag",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "no_receipt_without_arrival",
+      "table": "purchase_order_line",
+      "passed": true,
+      "message": "no line is received before its shipment arrived",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "po_status",
+      "table": "purchase_order",
+      "passed": true,
+      "message": "PO status follows its lines",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "planned_arrival",
+      "table": "shipment",
+      "passed": true,
+      "message": "planned arrival = departure + planned transit",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "departed_event",
+      "table": "shipment_event",
+      "passed": true,
+      "message": "a departed event exists exactly when the shipment departed",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "arrived_event",
+      "table": "shipment_event",
+      "passed": true,
+      "message": "an arrived event exists exactly when the shipment arrived",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "delay_event_exact",
+      "table": "shipment_event",
+      "passed": true,
+      "message": "delay events exist exactly for shipments more than 1 day late",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "event_within_transit",
+      "table": "shipment_event",
+      "passed": true,
+      "message": "exception events fall between departure and arrival",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "fill_backorder_cancel_identity",
+      "table": "sales_order_line",
+      "passed": true,
+      "message": "filled + backordered + cancelled = ordered on every line",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "cleared_within_backordered",
+      "table": "sales_order_line",
+      "passed": true,
+      "message": "cleared backorder never exceeds backordered quantity",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "backorder_clearance_date",
+      "table": "sales_order_line",
+      "passed": true,
+      "message": "a clearance date exists exactly for fully cleared backorders",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "demand_history_equals_sales",
+      "table": "demand_history",
+      "passed": true,
+      "message": "weekly demand equals the sum of sales order lines",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "ledger_receipts",
+      "table": "inventory_ledger",
+      "passed": true,
+      "message": "ledger receipts equal received quantities of the PO lines",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "ledger_issues_first_pass",
+      "table": "inventory_ledger",
+      "passed": true,
+      "message": "first-pass issues equal filled quantities",
+      "severity": "error",
+      "details": {
+        "ledger": -10181674,
+        "sales": 10181674
+      }
+    },
+    {
+      "name": "ledger_issues_backorder",
+      "table": "inventory_ledger",
+      "passed": true,
+      "message": "backorder issues equal cleared backorder quantities",
+      "severity": "error",
+      "details": {
+        "ledger": -788124,
+        "sales": 788124
+      }
+    },
+    {
+      "name": "balance_never_negative",
+      "table": "inventory_ledger",
+      "passed": true,
+      "message": "stock on hand never goes below zero",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "snapshot_reconciliation",
+      "table": "inventory_snapshot",
+      "passed": true,
+      "message": "opening + ledger movements = on-hand balance in every snapshot",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "snapshot_on_order",
+      "table": "inventory_snapshot",
+      "passed": true,
+      "message": "on-order quantity equals open PO lines at the snapshot date",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "snapshot_backorder",
+      "table": "inventory_snapshot",
+      "passed": true,
+      "message": "open backorder equals shortfall - cleared - cancelled at the snapshot date",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "volume_vs_target",
+      "table": "purchase_orders",
+      "passed": true,
+      "message": "197,320 vs target 200,000 (+1.3%)",
+      "severity": "warning",
+      "details": {
+        "actual": 197320,
+        "target": 200000,
+        "relative_gap": 0.0134
+      }
+    },
+    {
+      "name": "volume_vs_target",
+      "table": "logistics_events",
+      "passed": true,
+      "message": "420,721 vs target 400,000 (+5.2%)",
+      "severity": "warning",
+      "details": {
+        "actual": 420721,
+        "target": 400000,
+        "relative_gap": 0.0518025
+      }
+    },
+    {
+      "name": "volume_vs_target",
+      "table": "demand_observations",
+      "passed": true,
+      "message": "153,161 vs target 150,000 (+2.1%)",
+      "severity": "warning",
+      "details": {
+        "actual": 153161,
+        "target": 150000,
+        "relative_gap": 0.021073333333333333
+      }
+    },
+    {
+      "name": "volume_vs_target",
+      "table": "sales_orders",
+      "passed": true,
+      "message": "120,101 vs target 120,000 (+0.1%)",
+      "severity": "warning",
+      "details": {
+        "actual": 120101,
+        "target": 120000,
+        "relative_gap": 0.0008416666666666667
+      }
+    },
+    {
+      "name": "volume_vs_target",
+      "table": "sales_order_lines",
+      "passed": true,
+      "message": "400,312 vs target 400,000 (+0.1%)",
+      "severity": "warning",
+      "details": {
+        "actual": 400312,
+        "target": 400000,
+        "relative_gap": 0.00078
+      }
+    },
+    {
+      "name": "curated_reconciles",
+      "table": "po_line_fact",
+      "passed": true,
+      "message": "row counts reconcile (271,867)",
+      "severity": "error",
+      "details": {
+        "curated": 271867.0,
+        "raw": 271867.0
+      }
+    },
+    {
+      "name": "curated_reconciles",
+      "table": "po_line_fact",
+      "passed": true,
+      "message": "ordered units reconcile (11,642,622)",
+      "severity": "error",
+      "details": {
+        "curated": 11642622.0,
+        "raw": 11642622.0
+      }
+    },
+    {
+      "name": "curated_reconciles",
+      "table": "po_line_fact",
+      "passed": true,
+      "message": "received units reconcile (11,022,109)",
+      "severity": "error",
+      "details": {
+        "curated": 11022109.0,
+        "raw": 11022109.0
+      }
+    },
+    {
+      "name": "curated_reconciles",
+      "table": "po_line_fact",
+      "passed": true,
+      "message": "received lines reconcile (260,357)",
+      "severity": "error",
+      "details": {
+        "curated": 260357.0,
+        "raw": 260357.0
+      }
+    },
+    {
+      "name": "curated_reconciles",
+      "table": "shipment_fact",
+      "passed": true,
+      "message": "row counts reconcile (205,925)",
+      "severity": "error",
+      "details": {
+        "curated": 205925.0,
+        "raw": 205925.0
+      }
+    },
+    {
+      "name": "curated_reconciles",
+      "table": "shipment_fact",
+      "passed": true,
+      "message": "arrived shipments reconcile (197,330)",
+      "severity": "error",
+      "details": {
+        "curated": 197330.0,
+        "raw": 197330.0
+      }
+    },
+    {
+      "name": "curated_reconciles",
+      "table": "sales_line_fact",
+      "passed": true,
+      "message": "row counts reconcile (400,312)",
+      "severity": "error",
+      "details": {
+        "curated": 400312.0,
+        "raw": 400312.0
+      }
+    },
+    {
+      "name": "curated_reconciles",
+      "table": "sales_line_fact",
+      "passed": true,
+      "message": "ordered units reconcile (11,045,367)",
+      "severity": "error",
+      "details": {
+        "curated": 11045367.0,
+        "raw": 11045367.0
+      }
+    },
+    {
+      "name": "curated_reconciles",
+      "table": "sales_line_fact",
+      "passed": true,
+      "message": "filled units reconcile (10,181,674)",
+      "severity": "error",
+      "details": {
+        "curated": 10181674.0,
+        "raw": 10181674.0
+      }
+    },
+    {
+      "name": "curated_reconciles",
+      "table": "sales_line_fact",
+      "passed": true,
+      "message": "backordered units reconcile (792,904)",
+      "severity": "error",
+      "details": {
+        "curated": 792904.0,
+        "raw": 792904.0
+      }
+    },
+    {
+      "name": "curated_reconciles",
+      "table": "sales_line_fact",
+      "passed": true,
+      "message": "cancelled units reconcile (70,789)",
+      "severity": "error",
+      "details": {
+        "curated": 70789.0,
+        "raw": 70789.0
+      }
+    },
+    {
+      "name": "curated_reconciles",
+      "table": "sku_dc_week",
+      "passed": true,
+      "message": "row counts reconcile (156,000)",
+      "severity": "error",
+      "details": {
+        "curated": 156000.0,
+        "raw": 156000.0
+      }
+    },
+    {
+      "name": "curated_reconciles",
+      "table": "sku_dc_week",
+      "passed": true,
+      "message": "on-hand units reconcile (27,603,184)",
+      "severity": "error",
+      "details": {
+        "curated": 27603184.0,
+        "raw": 27603184.0
+      }
+    },
+    {
+      "name": "curated_reconciles",
+      "table": "sku_dc_week",
+      "passed": true,
+      "message": "weekly demand units reconcile (11,045,367)",
+      "severity": "error",
+      "details": {
+        "curated": 11045367.0,
+        "raw": 11045367.0
+      }
+    },
+    {
+      "name": "curated_reconciles",
+      "table": "sku_dc_week",
+      "passed": true,
+      "message": "COGS units (first-pass fills + cleared backorders) reconcile (10,969,798)",
+      "severity": "error",
+      "details": {
+        "curated": 10969798.0,
+        "raw": 10969798.0
+      }
+    }
+  ]
+}

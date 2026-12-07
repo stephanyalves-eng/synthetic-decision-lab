@@ -1,0 +1,69 @@
+table Shipment
+
+	column 'Shipment Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Shipment Id
+
+	column 'Supplier Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Supplier Id
+
+	column 'Warehouse Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Warehouse Id
+
+	column 'Carrier Mode'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Carrier Mode
+
+	column 'Year-Month'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Year-Month
+
+	column 'Supplier Delay Days'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Supplier Delay Days
+
+	column 'Transit Delay Days'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Transit Delay Days
+
+	column 'Is Delayed'
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: Is Delayed
+
+	column 'Has Exception'
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: Has Exception
+
+	partition Shipment = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\shipment_fact.parquet")),
+				    Kept = Table.SelectRows(Source, each [is_arrived] = true),
+				    Selected = Table.SelectColumns(Kept, {"shipment_id", "supplier_id", "warehouse_id", "carrier_mode", "year_month", "supplier_delay_days", "transit_delay_days", "is_delayed", "has_exception"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"shipment_id", Int64.Type}, {"supplier_id", Int64.Type}, {"warehouse_id", Int64.Type}, {"carrier_mode", type text}, {"year_month", type text}, {"supplier_delay_days", type number}, {"transit_delay_days", type number}, {"is_delayed", type logical}, {"has_exception", type logical}}),
+				    Renamed = Table.RenameColumns(Typed, {{"shipment_id", "Shipment Id"}, {"supplier_id", "Supplier Id"}, {"warehouse_id", "Warehouse Id"}, {"carrier_mode", "Carrier Mode"}, {"year_month", "Year-Month"}, {"supplier_delay_days", "Supplier Delay Days"}, {"transit_delay_days", "Transit Delay Days"}, {"is_delayed", "Is Delayed"}, {"has_exception", "Has Exception"}})
+				in
+				    Renamed

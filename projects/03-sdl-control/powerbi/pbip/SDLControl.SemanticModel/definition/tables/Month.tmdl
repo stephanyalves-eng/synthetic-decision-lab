@@ -1,0 +1,32 @@
+table Month
+
+	column 'Year-Month'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Year-Month
+
+	column Month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month Start'
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Month Start
+
+	partition Month = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\raw\dim_calendar.parquet")),
+				    InWindow = Table.SelectRows(Source, each [in_window] = true),
+				    Months = Table.Group(InWindow, {"year_month"}, {{"Month Start", each Date.From(List.Min([date])), type date}}),
+				    Labeled = Table.AddColumn(Months, "Month", each Date.ToText([Month Start], [Format = "MMM yy", Culture = "en-US"]), type text),
+				    Renamed = Table.RenameColumns(Labeled, {{"year_month", "Year-Month"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"Year-Month", type text}}),
+				    Result = Table.SelectColumns(Typed, {"Year-Month", "Month", "Month Start"})
+				in
+				    Result

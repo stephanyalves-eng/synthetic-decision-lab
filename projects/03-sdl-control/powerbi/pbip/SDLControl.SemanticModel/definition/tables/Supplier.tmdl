@@ -1,0 +1,54 @@
+table Supplier
+
+	column 'Supplier Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Supplier Id
+
+	column Supplier
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Supplier
+
+	column Region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Region
+
+	column 'Supplier Size'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Supplier Size
+
+	column 'Shipping Mode'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Shipping Mode
+
+	column 'Promised Lead Days'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Promised Lead Days
+
+	column 'Segment (estimate)'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Segment (estimate)
+
+	partition Supplier = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\raw\dim_supplier.parquet")),
+				    Selected = Table.SelectColumns(Source, {"supplier_id", "supplier_name", "region", "supplier_size", "shipping_mode", "promised_lead_days"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"supplier_id", Int64.Type}, {"supplier_name", type text}, {"region", type text}, {"supplier_size", type text}, {"shipping_mode", type text}, {"promised_lead_days", Int64.Type}}),
+				    Renamed = Table.RenameColumns(Typed, {{"supplier_id", "Supplier Id"}, {"supplier_name", "Supplier"}, {"region", "Region"}, {"supplier_size", "Supplier Size"}, {"shipping_mode", "Shipping Mode"}, {"promised_lead_days", "Promised Lead Days"}}),
+				    Segment = Table.RenameColumns(Table.SelectColumns(Parquet.Document(File.Contents(DataRoot & "\curated\supplier_segment.parquet")), {"supplier_id", "segment"}), {{"supplier_id", "Segment Supplier Id"}, {"segment", "Segment (estimate)"}}),
+				    Joined = Table.ExpandTableColumn(Table.NestedJoin(Renamed, {"Supplier Id"}, Segment, {"Segment Supplier Id"}, "J", JoinKind.LeftOuter), "J", {"Segment (estimate)"}),
+				    Result = Table.TransformColumnTypes(Joined, {{"Segment (estimate)", type text}}),
+				    Filled = Table.ReplaceValue(Result, null, "no_orders", Replacer.ReplaceValue, {"Segment (estimate)"})
+				in
+				    Filled

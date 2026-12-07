@@ -1,0 +1,90 @@
+table Forecast
+
+	column 'SKU Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: SKU Id
+
+	column 'Supplier Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Supplier Id
+
+	column 'Warehouse Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Warehouse Id
+
+	column Category
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Category
+
+	column 'ABC Class'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ABC Class
+
+	column 'Year-Month'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Year-Month
+
+	column 'Target Week'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Target Week
+
+	column 'Horizon (weeks)'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Horizon (weeks)
+
+	column Model
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Model
+
+	column 'Forecast Qty'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Forecast Qty
+
+	column 'Actual Qty'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Actual Qty
+
+	column 'Is Selected'
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: Is Selected
+
+	column 'Data Origin'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Data Origin
+
+	partition Forecast = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\demand_forecast.parquet")),
+				    Selected = Table.SelectColumns(Source, {"sku_id", "supplier_id", "warehouse_id", "category", "abc_class", "year_month", "target_week_key", "horizon_weeks", "model", "forecast_qty", "actual_qty", "is_selected", "data_origin"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"sku_id", Int64.Type}, {"supplier_id", Int64.Type}, {"warehouse_id", Int64.Type}, {"category", type text}, {"abc_class", type text}, {"year_month", type text}, {"target_week_key", Int64.Type}, {"horizon_weeks", Int64.Type}, {"model", type text}, {"forecast_qty", type number}, {"actual_qty", type number}, {"is_selected", type logical}, {"data_origin", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"sku_id", "SKU Id"}, {"supplier_id", "Supplier Id"}, {"warehouse_id", "Warehouse Id"}, {"category", "Category"}, {"abc_class", "ABC Class"}, {"year_month", "Year-Month"}, {"target_week_key", "Target Week"}, {"horizon_weeks", "Horizon (weeks)"}, {"model", "Model"}, {"forecast_qty", "Forecast Qty"}, {"actual_qty", "Actual Qty"}, {"is_selected", "Is Selected"}, {"data_origin", "Data Origin"}})
+				in
+				    Renamed

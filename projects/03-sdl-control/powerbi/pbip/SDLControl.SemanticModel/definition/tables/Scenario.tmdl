@@ -1,0 +1,43 @@
+table Scenario
+
+	column 'Scenario Key'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Scenario Key
+
+	column Scenario
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Scenario
+		sortByColumn: 'Scenario Order'
+
+	column Description
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Description
+
+	column 'Scenario Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Scenario Order
+
+	partition Scenario = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Scenario Key" = text, Scenario = text, Description = text, #"Scenario Order" = Int64.Type],
+				        {
+				            {"A", "A Baseline", "No disruption; the planning policy as configured.", 1},
+				            {"S1", "S1 Supplier outage", "The 5 suppliers with most SKUs cannot ship for 21 days.", 2},
+				            {"S2", "S2 Lane congestion", "All DCs receive 8 extra transit days on goods departing in a 14-day window.", 3},
+				            {"S3", "S3 Demand spike", "Demand of two categories is 2.5 times higher for 21 days.", 4},
+				            {"S4", "S4 Outage with mitigation", "S1 plus 3 extra days of safety stock in the planning policy.", 5},
+				            {"S5", "S5 Combined", "S1, S2 and S3 together.", 6},
+				            {"S4_vs_S1", "S4_vs_S1 Mitigation effect", "S4 minus S1: three extra safety-stock days, given the outage.", 7}
+				        }
+				    )
+				in
+				    Source

@@ -1,0 +1,157 @@
+# SDL Control: report page and visual specification. Source of the generated report pages.
+#
+# build_pages.py turns this file into the PBIR pages in pbip/SDLControl.Report. Layout is checked
+# statically (bounds, overlaps, fields exist, alt text) by tests/integration/test_control_powerbi_spec.py.
+# What was opened and inspected in Power BI Desktop is recorded in validation/VALIDATION_LOG.md.
+#
+# Canvas 1280 x 720 (16:9), 20 px margins, cards with a 1 px border (brand rules in
+# docs/design-system/README.md). Theme: powerbi/themes/sdl-control-theme.json. Standard frame
+# (templates/powerbi-standard-layout): title band y 0-56 | navigation y 58-88 | slicers y 100-158 |
+# KPI row y 164-242 | primary y 252-456 | secondary y 468-684 | footer y 686-718.
+# Extra keys the generator understands: top_n and order_by (real top-N visual filters and sorting),
+# visual_filter ("Measure = value"), title_measure, heading (textbox), mode ("dropdown single-select").
+# Color is never the only encoding: tables and labels carry the numbers.
+canvas: {width: 1280, height: 720}
+footer_text: "Synthetic data, not a real supply chain. Segments, flags, forecasts and stockout risk are model estimates; scenarios are simulations. See Methodology."
+
+pages:
+  - id: control_tower
+    title: Global Control Tower
+    question: "Is the network serving customers, is stock healthy, and where is risk building?"
+    decisions: ["Decide which area (suppliers, logistics, inventory) needs attention first", "Spot a DC or category drifting away from the network"]
+    visuals:
+      - {id: title, type: textbox, text: Global Control Tower, pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice and the period covered"}
+      - {id: f_month, type: slicer, title: Month, columns: ["Month[Month]"], mode: dropdown, pos: [20, 100, 240, 58], alt: "Month slicer, no selection means the whole window"}
+      - {id: f_dc, type: slicer, title: Distribution center, columns: ["Warehouse[Warehouse]"], mode: dropdown, pos: [272, 100, 240, 58], alt: Distribution center slicer}
+      - {id: f_cat, type: slicer, title: Category, columns: ["Category[Category]"], mode: dropdown, pos: [524, 100, 240, 58], alt: "Category slicer; shipment KPIs are blank when a category is selected because shipments carry no category"}
+      - {id: k_otif, type: card, title: Supplier OTIF (line), measures: ["OTIF (line)"], pos: [20, 164, 238, 78], alt: "Share of purchase-order lines received on time and in full, by promised month"}
+      - {id: k_fill, type: card, title: Customer fill rate, measures: ["Fill Rate"], pos: [270, 164, 238, 78], alt: "Units shipped on the first pass over units ordered by customers"}
+      - {id: k_dos, type: card, title: Days of supply, measures: ["Days of Supply"], pos: [520, 164, 238, 78], alt: "On-hand units over trailing 28-day average daily demand"}
+      - {id: k_so, type: card, title: Stockout rate, measures: ["Stockout Rate"], pos: [770, 164, 238, 78], alt: Share of SKU-days with unmet demand}
+      - {id: k_risk, type: card, title: Stockout risk (estimate), measures: ["Stockout Risk"], pos: [1020, 164, 238, 78], alt: "Average modelled probability of a stockout day in the next 14 days; a model estimate, not a validated probability"}
+      - {id: p_trend, type: lineChart, title: "Inbound OTIF, on-time and in-full by month", columns: ["Month[Month]"], measures: ["OTIF (line)", "On-Time Delivery", "In-Full Delivery"], tooltip_measures: ["PO Lines"], pos: [20, 252, 620, 204], alt: "Line chart of supplier OTIF, on-time and in-full rates by promised month"}
+      - {id: p_dc, type: clusteredBarChart, title: "Fill, backorder and lost-sale rate by DC", columns: ["Warehouse[Warehouse]"], measures: ["Fill Rate", "Backorder Rate", "Cancelled (Lost) Rate"], tooltip_measures: ["Sales Lines"], pos: [652, 252, 608, 204], alt: "Bar chart of customer fill rate, backorder rate and cancelled (lost) rate for each distribution center"}
+      - {id: s_out, type: lineChart, title: Fill rate and stockout rate by month, columns: ["Month[Month]"], measures: ["Fill Rate", "Stockout Rate"], pos: [20, 468, 400, 216], alt: Line chart of customer fill rate and stockout rate by month}
+      - {id: s_cat, type: clusteredColumnChart, title: Stockout risk by category (estimate), columns: ["Category[Category]"], measures: ["Stockout Risk"], tooltip_measures: ["Stockout Rate"], pos: [432, 468, 400, 216], alt: "Bar chart of the average modelled stockout risk for each category"}
+      - {id: s_seg, type: clusteredColumnChart, title: Suppliers by segment (estimate), columns: ["Supplier[Segment (estimate)]"], measures: ["Suppliers"], order_by: Suppliers, pos: [844, 468, 416, 216], alt: "Bar chart of the number of suppliers in each behaviour segment from the segmentation rules"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: supplier_performance
+    title: Supplier Delivery Performance
+    question: "Which suppliers deliver late or short, and is it a pattern or noise?"
+    decisions: ["Choose which suppliers need a delivery intervention", "Separate chronic lateness from erratic behaviour"]
+    visuals:
+      - {id: title, type: textbox, text: Supplier Delivery Performance, pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice and the period covered"}
+      - {id: f_month, type: slicer, title: Month, columns: ["Month[Month]"], mode: dropdown, pos: [20, 100, 240, 58], alt: "Month slicer, no selection means the whole window"}
+      - {id: f_dc, type: slicer, title: Distribution center, columns: ["Warehouse[Warehouse]"], mode: dropdown, pos: [272, 100, 240, 58], alt: Distribution center slicer}
+      - {id: f_seg, type: slicer, title: Segment (estimate), columns: ["Supplier[Segment (estimate)]"], mode: dropdown, pos: [524, 100, 240, 58], alt: Supplier segment slicer}
+      - {id: k_ontime, type: card, title: On-time delivery, measures: ["On-Time Delivery"], pos: [20, 164, 238, 78], alt: Share of purchase-order lines received by the promised date}
+      - {id: k_infull, type: card, title: In-full delivery, measures: ["In-Full Delivery"], pos: [270, 164, 238, 78], alt: Share of purchase-order lines received in full}
+      - {id: k_otif_o, type: card, title: OTIF (order), measures: ["OTIF (order)"], pos: [520, 164, 238, 78], alt: "Share of purchase orders whose lines in the selection were all on time and in full"}
+      - {id: k_lead, type: card, title: Lead time (days), measures: ["Supplier Lead Time"], pos: [770, 164, 238, 78], alt: Mean days from order to receipt for received lines}
+      - {id: k_cv, type: card, title: Lead time variability, measures: ["Lead Time Variability"], pos: [1020, 164, 238, 78], alt: "Line-weighted coefficient of variation of supplier lead times, suppliers with at least 10 received lines"}
+      - {id: p_seg, type: clusteredColumnChart, title: On-time and in-full by segment (estimate), columns: ["Supplier[Segment (estimate)]"], measures: ["On-Time Delivery", "In-Full Delivery"], tooltip_measures: ["PO Lines"], pos: [20, 252, 620, 204], alt: "Bar chart of on-time and in-full rates for each supplier segment"}
+      - {id: p_trend, type: lineChart, title: "Lead time by month, mean and P90 (days)", columns: ["Month[Month]"], measures: ["Supplier Lead Time", "Supplier Lead Time (P90)"], pos: [652, 252, 608, 204], alt: "Line chart of mean and 90th percentile supplier lead time by promised month"}
+      - {id: s_worst, type: tableEx, title: Suppliers with the most late lines (top 15), columns: ["Supplier[Supplier]", "Supplier[Segment (estimate)]"], measures: ["Late PO Lines", "PO Lines", "On-Time Delivery", "In-Full Delivery", "Supplier Lead Time"], top_n: 15, order_by: Late PO Lines, pos: [20, 468, 820, 216], alt: "Table of the fifteen suppliers with the most late purchase-order lines, with their segment (a model estimate), on-time, in-full and lead time"}
+      - {id: s_mode, type: clusteredBarChart, title: On-time delivery by shipping mode, columns: ["Supplier[Shipping Mode]"], measures: ["On-Time Delivery"], tooltip_measures: ["Supplier Lead Time"], pos: [852, 468, 408, 216], alt: Bar chart of on-time delivery for each shipping mode}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: logistics_exceptions
+    title: Logistics Exceptions
+    question: "Where and when do shipments arrive late, and which weeks did the rules flag?"
+    decisions: ["Decide which lane or DC to escalate", "Check whether a flagged week was an outage, congestion or a demand spike"]
+    visuals:
+      - {id: title, type: textbox, text: Logistics Exceptions, pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice and the period covered"}
+      - {id: f_month, type: slicer, title: Month, columns: ["Month[Month]"], mode: dropdown, pos: [20, 100, 240, 58], alt: "Month slicer, no selection means the whole window"}
+      - {id: f_dc, type: slicer, title: Distribution center, columns: ["Warehouse[Warehouse]"], mode: dropdown, pos: [272, 100, 240, 58], alt: Distribution center slicer}
+      - {id: f_carrier, type: slicer, title: Carrier mode, columns: ["Shipment[Carrier Mode]"], mode: dropdown, pos: [524, 100, 240, 58], alt: Carrier mode slicer}
+      - {id: k_delay, type: card, title: Delayed shipments, measures: ["Delayed Shipment Rate"], pos: [20, 164, 238, 78], alt: Share of arrived shipments more than one day after the planned arrival}
+      - {id: k_exc, type: card, title: Exception rate, measures: ["Logistics Exception Rate"], pos: [270, 164, 238, 78], alt: Share of arrived shipments with at least one exception event}
+      - {id: k_ship, type: card, title: Shipments arrived, measures: ["Shipments"], pos: [520, 164, 238, 78], alt: Number of arrived shipments in the selection}
+      - {id: k_sdel, type: card, title: Supplier delay (days), measures: ["Avg Supplier Delay (days)"], pos: [770, 164, 238, 78], alt: Mean days between ready date and departure}
+      - {id: k_tdel, type: card, title: Transit delay (days), measures: ["Avg Transit Delay (days)"], pos: [1020, 164, 238, 78], alt: Mean extra transit days over the plan}
+      - {id: p_trend, type: lineChart, title: Delayed shipments and exceptions by month, columns: ["Month[Month]"], measures: ["Delayed Shipment Rate", "Logistics Exception Rate"], tooltip_measures: ["Shipments"], pos: [20, 252, 620, 204], alt: Line chart of delayed shipment rate and exception rate by arrival month}
+      - {id: p_dc, type: clusteredBarChart, title: Delayed shipment rate by DC, columns: ["Warehouse[Warehouse]"], measures: ["Delayed Shipment Rate"], tooltip_measures: ["Avg Transit Delay (days)", "Shipments"], pos: [652, 252, 608, 204], alt: Bar chart of the delayed shipment rate for each distribution center}
+      - {id: s_mode, type: clusteredColumnChart, title: Supplier and transit delay by carrier mode (days), columns: ["Shipment[Carrier Mode]"], measures: ["Avg Supplier Delay (days)", "Avg Transit Delay (days)"], pos: [20, 468, 400, 216], alt: "Bar chart of mean supplier delay and transit delay in days for each carrier mode"}
+      - {id: s_flags, type: clusteredColumnChart, title: Weeks flagged by the rules (estimate), columns: ["ExceptionFlag[Exception Kind]"], measures: ["Exception Flags"], order_by: Exception Flags, pos: [432, 468, 400, 216], alt: "Bar chart of the number of weeks flagged by each exception rule; flags are rule outputs, not confirmed incidents"}
+      - {id: s_table, type: tableEx, title: Flagged weeks (rules on observed data), columns: ["ExceptionFlag[Week Start]", "ExceptionFlag[Exception Kind]", "ExceptionFlag[Entity]"], measures: ["Exception Flags"], pos: [844, 468, 416, 216], alt: "Table of flagged weeks with the rule and the supplier, DC or category it flagged"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: inventory_health
+    title: Inventory Health
+    question: "Is stock in the right place, and where is a stockout likely in the next two weeks?"
+    decisions: ["Decide where to expedite or rebalance stock", "Check whether high cover hides stockouts in some categories"]
+    visuals:
+      - {id: title, type: textbox, text: Inventory Health, pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice and the period covered"}
+      - {id: f_month, type: slicer, title: Month, columns: ["Month[Month]"], mode: dropdown, pos: [20, 100, 240, 58], alt: "Month slicer, no selection means the whole window"}
+      - {id: f_dc, type: slicer, title: Distribution center, columns: ["Warehouse[Warehouse]"], mode: dropdown, pos: [272, 100, 240, 58], alt: Distribution center slicer}
+      - {id: f_cat, type: slicer, title: Category, columns: ["Category[Category]"], mode: dropdown, pos: [524, 100, 240, 58], alt: Category slicer}
+      - {id: k_dos, type: card, title: Days of supply, measures: ["Days of Supply"], pos: [20, 164, 238, 78], alt: "On-hand units over trailing 28-day average daily demand"}
+      - {id: k_turn, type: card, title: Inventory turnover (per year), measures: ["Inventory Turnover"], pos: [270, 164, 238, 78], alt: Annualized cost of goods sold over inventory value}
+      - {id: k_so, type: card, title: Stockout rate, measures: ["Stockout Rate"], pos: [520, 164, 238, 78], alt: Share of SKU-days with unmet demand}
+      - {id: k_risk, type: card, title: Stockout risk (estimate), measures: ["Stockout Risk"], pos: [770, 164, 238, 78], alt: "Average modelled probability of a stockout day in the next 14 days; a model estimate"}
+      - {id: k_bo, type: card, title: Backorder rate, measures: ["Backorder Rate"], pos: [1020, 164, 238, 78], alt: Units backordered over units ordered by customers}
+      - {id: p_trend, type: lineChart, title: Days of supply by month, columns: ["Month[Month]"], measures: ["Days of Supply"], tooltip_measures: ["Inventory Turnover"], pos: [20, 252, 620, 204], alt: Line chart of days of supply by snapshot month}
+      - {id: p_risk, type: lineChart, title: "Stockout rate (fact) and stockout risk (estimate) by month", columns: ["Month[Month]"], measures: ["Stockout Rate", "Stockout Risk"], tooltip_measures: ["Structural Risk"], pos: [652, 252, 608, 204], alt: "Line chart comparing the observed stockout rate with the modelled stockout risk by month"}
+      - {id: s_cat, type: clusteredColumnChart, title: Days of supply by category, columns: ["Category[Category]"], measures: ["Days of Supply"], tooltip_measures: ["Inventory Turnover", "Stockout Rate"], pos: [20, 468, 400, 216], alt: Bar chart of days of supply for each category}
+      - {id: s_abc, type: clusteredColumnChart, title: Stockout rate by ABC class, columns: ["InventoryWeek[ABC Class]"], measures: ["Stockout Rate"], tooltip_measures: ["Days of Supply"], pos: [432, 468, 400, 216], alt: Bar chart of the stockout rate for ABC classes A, B and C}
+      - {id: s_sku, type: tableEx, title: Highest stockout risk (top 15 SKUs), columns: ["StockoutRisk[SKU Id]", "Warehouse[Warehouse]"], measures: ["Stockout Risk", "SKU Risk Days of Supply"], top_n: 15, order_by: Stockout Risk, pos: [844, 468, 416, 216], alt: "Table of the fifteen SKUs with the highest average modelled stockout risk in the selection, with their DC and days of supply"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: demand_forecasting
+    title: Demand Forecasting
+    question: "How good is the demand forecast against simple baselines, and where is it weakest?"
+    decisions: ["Decide where safety stock should rely less on the forecast", "Judge whether the chosen model beats the baselines"]
+    visuals:
+      - {id: title, type: textbox, text: Demand Forecasting, pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice and the period covered"}
+      - {id: f_month, type: slicer, title: Month (target week), columns: ["Month[Month]"], mode: dropdown, pos: [20, 100, 240, 58], alt: "Month slicer for the forecast target week; only the last 12 weeks are test weeks"}
+      - {id: f_dc, type: slicer, title: Distribution center, columns: ["Warehouse[Warehouse]"], mode: dropdown, pos: [272, 100, 240, 58], alt: Distribution center slicer}
+      - {id: f_cat, type: slicer, title: Category, columns: ["Category[Category]"], mode: dropdown, pos: [524, 100, 240, 58], alt: Category slicer}
+      - {id: k_acc, type: card, title: Forecast accuracy (1 - WAPE), measures: ["Forecast Accuracy"], pos: [20, 164, 238, 78], alt: "One minus weighted absolute percentage error of the selected model, one week ahead, test weeks"}
+      - {id: k_bias, type: card, title: Forecast bias, measures: ["Forecast Bias"], pos: [270, 164, 238, 78], alt: "Signed relative error of the forecast; positive means over-forecasting"}
+      - {id: k_model, type: card, title: Selected model, measures: ["Selected Model"], pos: [520, 164, 238, 78], alt: Forecast model chosen on the validation weeks before the test period}
+      - {id: k_act, type: card, title: Actual units (test weeks), measures: ["Actual Units"], pos: [770, 164, 238, 78], alt: Units demanded in the target weeks of the selection}
+      - {id: k_fc, type: card, title: Forecast units (test weeks), measures: ["Forecast Units"], pos: [1020, 164, 238, 78], alt: Units forecast one week ahead for the same weeks}
+      - {id: p_trend, type: lineChart, title: "Actual and forecast units by target week (one week ahead)", columns: ["Forecast[Target Week]"], measures: ["Actual Units", "Forecast Units"], pos: [20, 252, 620, 204], alt: "Line chart of actual and forecast units for each test week"}
+      - {id: p_models, type: clusteredBarChart, title: "Accuracy by model and horizon (1 to 4 weeks ahead)", columns: ["Forecast[Model]", "Forecast[Horizon (weeks)]"], measures: ["Model Accuracy"], pos: [652, 252, 608, 204], alt: "Bar chart of forecast accuracy of the naive, moving average and exponential smoothing models for horizons of one to four weeks"}
+      - {id: s_abc, type: clusteredColumnChart, title: Forecast accuracy by ABC class, columns: ["Forecast[ABC Class]"], measures: ["Forecast Accuracy"], tooltip_measures: ["Forecast Bias"], pos: [20, 468, 400, 216], alt: Bar chart of forecast accuracy for ABC classes A, B and C}
+      - {id: s_xyz, type: clusteredBarChart, title: Demand volume by ABC and XYZ class, columns: ["SkuVariability[ABC Class]", "SkuVariability[XYZ Class]"], measures: ["Demand Volume Share"], tooltip_measures: ["SKUs"], pos: [432, 468, 400, 216], alt: "Bar chart of the share of demand volume in each ABC and XYZ class; XYZ is the weekly demand variability"}
+      - {id: s_cat, type: clusteredColumnChart, title: Forecast accuracy by category, columns: ["Category[Category]"], measures: ["Forecast Accuracy"], tooltip_measures: ["Forecast Bias"], pos: [844, 468, 416, 216], alt: Bar chart of forecast accuracy for each category}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: disruption_scenarios
+    title: Supply Disruption Scenarios
+    question: "How far does a disruption push fill rate and stockouts, and does extra safety stock help?"
+    decisions: ["Judge which disruption the network is least prepared for", "Decide whether more safety stock is worth testing"]
+    visuals:
+      - {id: title, type: textbox, text: Supply Disruption Scenarios, pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice and the period covered"}
+      - {id: f_kpi, type: slicer, title: KPI, columns: ["ScenarioMetric[KPI]"], mode: dropdown single-select, pos: [20, 100, 300, 58], alt: "KPI slicer, one KPI is always selected"}
+      - {id: m_note, type: textbox, text: "Scenario results are simulations (data_origin = scenario), not observed facts: a 10% network, 95% t intervals, changes paired with baseline A (S4_vs_S1 with S1). Hover a bar for its name.", pos: [332, 100, 928, 58]}
+      - {id: k_base, type: card, title: Baseline A, measures: ["Scenario Baseline Label"], pos: [20, 164, 238, 78], alt: Mean of the selected KPI in the baseline scenario}
+      - {id: k_reps, type: card, title: Replications per scenario, measures: ["Scenario Replications"], pos: [270, 164, 238, 78], alt: Number of simulated years per scenario}
+      - {id: k_dist, type: card, title: Distinguishable from A, measures: ["Distinguishable Scenarios"], pos: [520, 164, 238, 78], alt: Scenarios whose paired 95% interval versus A excludes zero for the selected KPI}
+      - {id: k_big, type: card, title: Largest change versus A, measures: ["Largest Change"], pos: [770, 164, 238, 78], alt: Scenario with the largest absolute change versus baseline for the selected KPI}
+      - {id: k_mitig, type: card, title: Mitigation (S4 minus S1), measures: ["Mitigation Effect Label"], pos: [1020, 164, 238, 78], alt: "Change of the selected KPI from three extra safety-stock days, given the supplier outage"}
+      - {id: p_mean, type: clusteredColumnChart, title: Scenario mean (selected KPI), columns: ["Scenario[Scenario Key]"], measures: ["Scenario Mean"], tooltip_measures: ["Scenario CI Label"], tooltip_columns: ["Scenario[Scenario]", "Scenario[Description]"], pos: [20, 252, 620, 204], alt: Bar chart of the mean of the selected KPI for each scenario}
+      - {id: p_delta, type: clusteredColumnChart, title: Change versus the comparison (selected KPI), columns: ["Scenario[Scenario Key]"], measures: ["Scenario Delta"], tooltip_measures: ["Scenario Delta Label", "Scenario Delta CI Label", "Scenario Reading"], tooltip_columns: ["Scenario[Scenario]", "Scenario[Description]"], pos: [652, 252, 608, 204], alt: "Bar chart of the paired change of the selected KPI for each scenario versus baseline A, and S4 versus S1"}
+      - {id: s_ci, type: clusteredColumnChart, title: "Change with its 95% interval (lower bound, change, upper bound)", columns: ["Scenario[Scenario Key]"], measures: ["Scenario Delta CI Low", "Scenario Delta", "Scenario Delta CI High"], tooltip_columns: ["Scenario[Scenario]", "Scenario[Description]"], pos: [20, 468, 820, 216], alt: "Bar chart of the lower bound, the mean and the upper bound of the paired change for each scenario; a scenario whose bounds are on both sides of zero cannot be told from noise"}
+      - {id: s_pct, type: clusteredColumnChart, title: Change as % of baseline A, columns: ["Scenario[Scenario Key]"], measures: ["Scenario Delta %"], tooltip_columns: ["Scenario[Scenario]", "Scenario[Description]"], pos: [852, 468, 408, 216], alt: Bar chart of the change as a share of the baseline mean for each scenario}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: methodology
+    title: "Methodology & Definitions"
+    question: "How are KPIs defined, and what are the limits?"
+    decisions: []
+    visuals:
+      - {id: title, type: textbox, text: "Methodology & Definitions", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice and the period covered"}
+      - {id: m_data, type: textbox, heading: Data and network model, text: "All data is synthetic: 500 suppliers with hidden behaviour profiles, 3,000 SKUs in 4 distribution centers, simulated day by day for 52 ISO weeks (2024-12-30 to 2025-12-28) with a fixed seed. Reorder-point replenishment plans with the promised lead time; supplier delays, short shipments and 8 injected disruptions change when stock arrives.\nStock rises only on the received date, so a late shipment can cause a stockout, a backorder and a lower fill rate. Unmet demand waits up to 14 days, then is cancelled.", pos: [20, 104, 610, 330]}
+      - {id: m_kpi, type: textbox, heading: KPI definitions, text: "Every KPI is a ratio of sums, never an average of ratios. Inbound KPIs count PO lines by promised month; outbound KPIs count sales lines by requested month; inventory KPIs use the Sunday snapshot. OTIF (order) and Perfect Order Rate group lines into orders inside the selection.\nDays of supply = on hand over trailing 28-day average daily demand. Shipments carry no category, so shipment KPIs are blank under a Category filter. Definitions: docs/kpi_definitions.md and docs/kpi_catalog.md.", pos: [650, 104, 610, 330]}
+      - {id: m_limits, type: textbox, heading: Limitations, text: "All data is synthetic, so results are not findings about a real supply chain.\nSegments, exception flags, forecasts and stockout risk are model estimates checked against a simulated truth by their author: agreement is weak evidence. Stockout risk is a calibrated score, not a validated probability; late-risk and forecast models were compared with simple baselines, and the report says where they do not beat them.\nScenarios re-simulate a 10% network: means over replications with 95% t intervals, approximately paired. Costs are not modelled. Details: docs/model_card.md.", pos: [20, 442, 1240, 242]}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}

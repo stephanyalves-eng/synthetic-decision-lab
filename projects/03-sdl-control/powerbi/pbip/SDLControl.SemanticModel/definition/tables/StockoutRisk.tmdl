@@ -1,0 +1,73 @@
+table StockoutRisk
+
+	column 'SKU Id'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: SKU Id
+
+	column 'Supplier Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Supplier Id
+
+	column 'Warehouse Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Warehouse Id
+
+	column Category
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Category
+
+	column 'Year-Month'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Year-Month
+
+	column 'Origin Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Origin Date
+
+	column 'Days of Supply'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Days of Supply
+
+	column Risk
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Risk
+
+	column 'Risk Structural'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Risk Structural
+
+	column 'Data Origin'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Data Origin
+
+	partition StockoutRisk = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\stockout_risk.parquet")),
+				    Selected = Table.SelectColumns(Source, {"sku_id", "supplier_id", "warehouse_id", "category", "year_month", "origin_date", "days_of_supply", "risk", "risk_structural", "data_origin"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"sku_id", Int64.Type}, {"supplier_id", Int64.Type}, {"warehouse_id", Int64.Type}, {"category", type text}, {"year_month", type text}, {"origin_date", type date}, {"days_of_supply", type number}, {"risk", type number}, {"risk_structural", type number}, {"data_origin", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"sku_id", "SKU Id"}, {"supplier_id", "Supplier Id"}, {"warehouse_id", "Warehouse Id"}, {"category", "Category"}, {"year_month", "Year-Month"}, {"origin_date", "Origin Date"}, {"days_of_supply", "Days of Supply"}, {"risk", "Risk"}, {"risk_structural", "Risk Structural"}, {"data_origin", "Data Origin"}})
+				in
+				    Renamed

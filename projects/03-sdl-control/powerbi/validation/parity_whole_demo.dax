@@ -1,0 +1,53 @@
+EVALUATE
+VAR Ref = DATATABLE ( "r_row", STRING, "otif_line", DOUBLE, "otif_order", DOUBLE, "on_time_rate", DOUBLE, "in_full_rate", DOUBLE, "supplier_fill_qty", DOUBLE, "lead_time_days", DOUBLE, "lead_time_p90_days", DOUBLE, "lead_time_cv", DOUBLE, "delayed_shipment_rate", DOUBLE, "exception_rate", DOUBLE, "fill_rate_unit", DOUBLE, "fill_rate_line", DOUBLE, "perfect_order_rate", DOUBLE, "backorder_rate", DOUBLE, "cancelled_rate", DOUBLE, "days_of_supply", DOUBLE, "inventory_turnover", DOUBLE, "stockout_rate", DOUBLE, "forecast_accuracy", DOUBLE, "forecast_bias", DOUBLE, "stockout_risk", DOUBLE, {
+    { "all", 0.740245, 0.728452, 0.792342, 0.934484, 0.985135, 16.43876, 39.0, 0.171583, 0.061314, 0.072442, 0.921805, 0.918229, 0.778078, 0.071786, 0.006409, 16.665996, 21.053046, 0.018637, 0.37582, 0.023303, 0.096218 }
+} )
+VAR T = ADDCOLUMNS (
+    Ref,
+    "m_otif_line", [OTIF (line)],
+    "m_otif_order", [OTIF (order)],
+    "m_on_time_rate", [On-Time Delivery],
+    "m_in_full_rate", [In-Full Delivery],
+    "m_supplier_fill_qty", [Supplier Quantity Fill],
+    "m_lead_time_days", [Supplier Lead Time],
+    "m_lead_time_p90_days", [Supplier Lead Time (P90)],
+    "m_lead_time_cv", [Lead Time Variability],
+    "m_delayed_shipment_rate", [Delayed Shipment Rate],
+    "m_exception_rate", [Logistics Exception Rate],
+    "m_fill_rate_unit", [Fill Rate],
+    "m_fill_rate_line", [Fill Rate (line)],
+    "m_perfect_order_rate", [Perfect Order Rate],
+    "m_backorder_rate", [Backorder Rate],
+    "m_cancelled_rate", [Cancelled (Lost) Rate],
+    "m_days_of_supply", [Days of Supply],
+    "m_inventory_turnover", [Inventory Turnover],
+    "m_stockout_rate", [Stockout Rate],
+    "m_forecast_accuracy", [Forecast Accuracy],
+    "m_forecast_bias", [Forecast Bias],
+    "m_stockout_risk", [Stockout Risk]
+)
+RETURN
+ROW (
+    "rows", COUNTROWS ( T ),
+    "maxdiff_otif_line", MAXX ( T, IF ( [otif_line] = -999, IF ( ISBLANK ( [m_otif_line] ), 0, 1 ), ABS ( [m_otif_line] - [otif_line] ) ) ),
+    "maxdiff_otif_order", MAXX ( T, IF ( [otif_order] = -999, IF ( ISBLANK ( [m_otif_order] ), 0, 1 ), ABS ( [m_otif_order] - [otif_order] ) ) ),
+    "maxdiff_on_time_rate", MAXX ( T, IF ( [on_time_rate] = -999, IF ( ISBLANK ( [m_on_time_rate] ), 0, 1 ), ABS ( [m_on_time_rate] - [on_time_rate] ) ) ),
+    "maxdiff_in_full_rate", MAXX ( T, IF ( [in_full_rate] = -999, IF ( ISBLANK ( [m_in_full_rate] ), 0, 1 ), ABS ( [m_in_full_rate] - [in_full_rate] ) ) ),
+    "maxdiff_supplier_fill_qty", MAXX ( T, IF ( [supplier_fill_qty] = -999, IF ( ISBLANK ( [m_supplier_fill_qty] ), 0, 1 ), ABS ( [m_supplier_fill_qty] - [supplier_fill_qty] ) ) ),
+    "maxdiff_lead_time_days", MAXX ( T, IF ( [lead_time_days] = -999, IF ( ISBLANK ( [m_lead_time_days] ), 0, 1 ), ABS ( [m_lead_time_days] - [lead_time_days] ) ) ),
+    "maxdiff_lead_time_p90_days", MAXX ( T, IF ( [lead_time_p90_days] = -999, IF ( ISBLANK ( [m_lead_time_p90_days] ), 0, 1 ), ABS ( [m_lead_time_p90_days] - [lead_time_p90_days] ) ) ),
+    "maxdiff_lead_time_cv", MAXX ( T, IF ( [lead_time_cv] = -999, IF ( ISBLANK ( [m_lead_time_cv] ), 0, 1 ), ABS ( [m_lead_time_cv] - [lead_time_cv] ) ) ),
+    "maxdiff_delayed_shipment_rate", MAXX ( T, IF ( [delayed_shipment_rate] = -999, IF ( ISBLANK ( [m_delayed_shipment_rate] ), 0, 1 ), ABS ( [m_delayed_shipment_rate] - [delayed_shipment_rate] ) ) ),
+    "maxdiff_exception_rate", MAXX ( T, IF ( [exception_rate] = -999, IF ( ISBLANK ( [m_exception_rate] ), 0, 1 ), ABS ( [m_exception_rate] - [exception_rate] ) ) ),
+    "maxdiff_fill_rate_unit", MAXX ( T, IF ( [fill_rate_unit] = -999, IF ( ISBLANK ( [m_fill_rate_unit] ), 0, 1 ), ABS ( [m_fill_rate_unit] - [fill_rate_unit] ) ) ),
+    "maxdiff_fill_rate_line", MAXX ( T, IF ( [fill_rate_line] = -999, IF ( ISBLANK ( [m_fill_rate_line] ), 0, 1 ), ABS ( [m_fill_rate_line] - [fill_rate_line] ) ) ),
+    "maxdiff_perfect_order_rate", MAXX ( T, IF ( [perfect_order_rate] = -999, IF ( ISBLANK ( [m_perfect_order_rate] ), 0, 1 ), ABS ( [m_perfect_order_rate] - [perfect_order_rate] ) ) ),
+    "maxdiff_backorder_rate", MAXX ( T, IF ( [backorder_rate] = -999, IF ( ISBLANK ( [m_backorder_rate] ), 0, 1 ), ABS ( [m_backorder_rate] - [backorder_rate] ) ) ),
+    "maxdiff_cancelled_rate", MAXX ( T, IF ( [cancelled_rate] = -999, IF ( ISBLANK ( [m_cancelled_rate] ), 0, 1 ), ABS ( [m_cancelled_rate] - [cancelled_rate] ) ) ),
+    "maxdiff_days_of_supply", MAXX ( T, IF ( [days_of_supply] = -999, IF ( ISBLANK ( [m_days_of_supply] ), 0, 1 ), ABS ( [m_days_of_supply] - [days_of_supply] ) ) ),
+    "maxdiff_inventory_turnover", MAXX ( T, IF ( [inventory_turnover] = -999, IF ( ISBLANK ( [m_inventory_turnover] ), 0, 1 ), ABS ( [m_inventory_turnover] - [inventory_turnover] ) ) ),
+    "maxdiff_stockout_rate", MAXX ( T, IF ( [stockout_rate] = -999, IF ( ISBLANK ( [m_stockout_rate] ), 0, 1 ), ABS ( [m_stockout_rate] - [stockout_rate] ) ) ),
+    "maxdiff_forecast_accuracy", MAXX ( T, IF ( [forecast_accuracy] = -999, IF ( ISBLANK ( [m_forecast_accuracy] ), 0, 1 ), ABS ( [m_forecast_accuracy] - [forecast_accuracy] ) ) ),
+    "maxdiff_forecast_bias", MAXX ( T, IF ( [forecast_bias] = -999, IF ( ISBLANK ( [m_forecast_bias] ), 0, 1 ), ABS ( [m_forecast_bias] - [forecast_bias] ) ) ),
+    "maxdiff_stockout_risk", MAXX ( T, IF ( [stockout_risk] = -999, IF ( ISBLANK ( [m_stockout_risk] ), 0, 1 ), ABS ( [m_stockout_risk] - [stockout_risk] ) ) )
+)

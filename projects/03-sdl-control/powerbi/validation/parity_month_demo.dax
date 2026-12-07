@@ -1,0 +1,107 @@
+EVALUATE
+VAR Ref = DATATABLE ( "r_ym", STRING, "otif_line", DOUBLE, "otif_order", DOUBLE, "on_time_rate", DOUBLE, "in_full_rate", DOUBLE, "supplier_fill_qty", DOUBLE, "lead_time_days", DOUBLE, "lead_time_p90_days", DOUBLE, "lead_time_cv", DOUBLE, "delayed_shipment_rate", DOUBLE, "exception_rate", DOUBLE, "fill_rate_unit", DOUBLE, "fill_rate_line", DOUBLE, "perfect_order_rate", DOUBLE, "backorder_rate", DOUBLE, "cancelled_rate", DOUBLE, "days_of_supply", DOUBLE, "inventory_turnover", DOUBLE, "stockout_rate", DOUBLE, "forecast_accuracy", DOUBLE, "forecast_bias", DOUBLE, "stockout_risk", DOUBLE, {
+    { "2024-12", 0.673759, 0.671214, 0.715299, 0.942249, 0.982266, 17.346505, 40.4, 0.09357, 0.04359, 0.05641, 0.95175, 0.949291, 0.839311, 0.044843, 0.003407, -999, -999, -999, -999, -999, -999 },
+    { "2025-01", 0.744217, 0.733857, 0.799553, 0.934379, 0.98607, 16.475264, 39.0, 0.14309, 0.047883, 0.059336, 0.952821, 0.95697, 0.864696, 0.046157, 0.001022, 17.61596, 20.124474, 0.011435, -999, -999, 0.087587 },
+    { "2025-02", 0.757983, 0.747212, 0.808466, 0.938228, 0.987151, 16.377424, 39.0, 0.146495, 0.048633, 0.058155, 0.955077, 0.949792, 0.842951, 0.043746, 0.001177, 17.88301, 19.508994, 0.014076, -999, -999, 0.089983 },
+    { "2025-03", 0.746121, 0.732381, 0.801403, 0.933104, 0.986044, 16.353294, 39.0, 0.145416, 0.052185, 0.063721, 0.951063, 0.944039, 0.825253, 0.047978, 0.000959, 17.755453, 20.325139, 0.014453, -999, -999, 0.090965 },
+    { "2025-04", 0.744276, 0.733009, 0.797777, 0.935052, 0.985576, 16.457332, 39.0, 0.149461, 0.052661, 0.064003, 0.950683, 0.944621, 0.827796, 0.047535, 0.001781, 17.17391, 20.650301, 0.014439, -999, -999, 0.091687 },
+    { "2025-05", 0.749541, 0.735573, 0.802086, 0.936669, 0.987109, 16.289352, 39.0, 0.146482, 0.04853, 0.060172, 0.93499, 0.931917, 0.793306, 0.063658, 0.001351, 16.010651, 22.309222, 0.019427, -999, -999, 0.10161 },
+    { "2025-06", 0.749059, 0.738696, 0.797836, 0.939087, 0.986669, 16.676811, 40.0, 0.180131, 0.049684, 0.061713, 0.954328, 0.947855, 0.838302, 0.045131, 0.00054, 17.080986, 20.434598, 0.014442, -999, -999, 0.092478 },
+    { "2025-07", 0.701629, 0.68775, 0.753052, 0.933509, 0.986179, 16.787228, 40.0, 0.223294, 0.111635, 0.122321, 0.942101, 0.9342, 0.799159, 0.057132, 0.000768, 17.034661, 20.994082, 0.018099, -999, -999, 0.095643 },
+    { "2025-08", 0.74805, 0.735764, 0.802729, 0.934394, 0.985985, 16.488665, 39.0, 0.14603, 0.059082, 0.0699, 0.947418, 0.944954, 0.828778, 0.051885, 0.000697, 17.34207, 20.379486, 0.015177, -999, -999, 0.090006 },
+    { "2025-09", 0.705119, 0.69456, 0.755301, 0.935652, 0.986316, 16.654202, 39.0, 0.19349, 0.10181, 0.113532, 0.931571, 0.921377, 0.767702, 0.066552, 0.001877, 16.533277, 21.519439, 0.018443, -999, -999, 0.097405 },
+    { "2025-10", 0.740834, 0.729207, 0.790966, 0.938962, 0.986502, 15.930783, 39.0, 0.148022, 0.06389, 0.074656, 0.710007, 0.711925, 0.390379, 0.240411, 0.049583, 11.813932, 28.90556, 0.059888, 0.36628, -0.117717, 0.13654 },
+    { "2025-11", 0.752931, 0.742055, 0.804355, 0.936535, 0.986862, 16.962881, 40.0, 0.141742, 0.050564, 0.06214, 0.955597, 0.950383, 0.844813, 0.043447, 0.000955, 17.327921, 19.57208, 0.014552, 0.369952, 0.09663, 0.091374 },
+    { "2025-12", 0.74954, 0.737175, 0.801463, 0.915899, 0.969221, 15.742114, 38.0, 0.140952, 0.046762, 0.056907, 0.956037, 0.95439, 0.855834, 0.043531, 0.000431, 18.19605, 19.57218, 0.012405, 0.392261, 0.064865, 0.087274 }
+} )
+VAR T = ADDCOLUMNS (
+    Ref,
+    "m_otif_line", CALCULATE ( [OTIF (line)],
+        FILTER ( ALL ( Month[Year-Month] ), Month[Year-Month] = [r_ym] )
+    ),
+    "m_otif_order", CALCULATE ( [OTIF (order)],
+        FILTER ( ALL ( Month[Year-Month] ), Month[Year-Month] = [r_ym] )
+    ),
+    "m_on_time_rate", CALCULATE ( [On-Time Delivery],
+        FILTER ( ALL ( Month[Year-Month] ), Month[Year-Month] = [r_ym] )
+    ),
+    "m_in_full_rate", CALCULATE ( [In-Full Delivery],
+        FILTER ( ALL ( Month[Year-Month] ), Month[Year-Month] = [r_ym] )
+    ),
+    "m_supplier_fill_qty", CALCULATE ( [Supplier Quantity Fill],
+        FILTER ( ALL ( Month[Year-Month] ), Month[Year-Month] = [r_ym] )
+    ),
+    "m_lead_time_days", CALCULATE ( [Supplier Lead Time],
+        FILTER ( ALL ( Month[Year-Month] ), Month[Year-Month] = [r_ym] )
+    ),
+    "m_lead_time_p90_days", CALCULATE ( [Supplier Lead Time (P90)],
+        FILTER ( ALL ( Month[Year-Month] ), Month[Year-Month] = [r_ym] )
+    ),
+    "m_lead_time_cv", CALCULATE ( [Lead Time Variability],
+        FILTER ( ALL ( Month[Year-Month] ), Month[Year-Month] = [r_ym] )
+    ),
+    "m_delayed_shipment_rate", CALCULATE ( [Delayed Shipment Rate],
+        FILTER ( ALL ( Month[Year-Month] ), Month[Year-Month] = [r_ym] )
+    ),
+    "m_exception_rate", CALCULATE ( [Logistics Exception Rate],
+        FILTER ( ALL ( Month[Year-Month] ), Month[Year-Month] = [r_ym] )
+    ),
+    "m_fill_rate_unit", CALCULATE ( [Fill Rate],
+        FILTER ( ALL ( Month[Year-Month] ), Month[Year-Month] = [r_ym] )
+    ),
+    "m_fill_rate_line", CALCULATE ( [Fill Rate (line)],
+        FILTER ( ALL ( Month[Year-Month] ), Month[Year-Month] = [r_ym] )
+    ),
+    "m_perfect_order_rate", CALCULATE ( [Perfect Order Rate],
+        FILTER ( ALL ( Month[Year-Month] ), Month[Year-Month] = [r_ym] )
+    ),
+    "m_backorder_rate", CALCULATE ( [Backorder Rate],
+        FILTER ( ALL ( Month[Year-Month] ), Month[Year-Month] = [r_ym] )
+    ),
+    "m_cancelled_rate", CALCULATE ( [Cancelled (Lost) Rate],
+        FILTER ( ALL ( Month[Year-Month] ), Month[Year-Month] = [r_ym] )
+    ),
+    "m_days_of_supply", CALCULATE ( [Days of Supply],
+        FILTER ( ALL ( Month[Year-Month] ), Month[Year-Month] = [r_ym] )
+    ),
+    "m_inventory_turnover", CALCULATE ( [Inventory Turnover],
+        FILTER ( ALL ( Month[Year-Month] ), Month[Year-Month] = [r_ym] )
+    ),
+    "m_stockout_rate", CALCULATE ( [Stockout Rate],
+        FILTER ( ALL ( Month[Year-Month] ), Month[Year-Month] = [r_ym] )
+    ),
+    "m_forecast_accuracy", CALCULATE ( [Forecast Accuracy],
+        FILTER ( ALL ( Month[Year-Month] ), Month[Year-Month] = [r_ym] )
+    ),
+    "m_forecast_bias", CALCULATE ( [Forecast Bias],
+        FILTER ( ALL ( Month[Year-Month] ), Month[Year-Month] = [r_ym] )
+    ),
+    "m_stockout_risk", CALCULATE ( [Stockout Risk],
+        FILTER ( ALL ( Month[Year-Month] ), Month[Year-Month] = [r_ym] )
+    )
+)
+RETURN
+ROW (
+    "rows", COUNTROWS ( T ),
+    "maxdiff_otif_line", MAXX ( T, IF ( [otif_line] = -999, IF ( ISBLANK ( [m_otif_line] ), 0, 1 ), ABS ( [m_otif_line] - [otif_line] ) ) ),
+    "maxdiff_otif_order", MAXX ( T, IF ( [otif_order] = -999, IF ( ISBLANK ( [m_otif_order] ), 0, 1 ), ABS ( [m_otif_order] - [otif_order] ) ) ),
+    "maxdiff_on_time_rate", MAXX ( T, IF ( [on_time_rate] = -999, IF ( ISBLANK ( [m_on_time_rate] ), 0, 1 ), ABS ( [m_on_time_rate] - [on_time_rate] ) ) ),
+    "maxdiff_in_full_rate", MAXX ( T, IF ( [in_full_rate] = -999, IF ( ISBLANK ( [m_in_full_rate] ), 0, 1 ), ABS ( [m_in_full_rate] - [in_full_rate] ) ) ),
+    "maxdiff_supplier_fill_qty", MAXX ( T, IF ( [supplier_fill_qty] = -999, IF ( ISBLANK ( [m_supplier_fill_qty] ), 0, 1 ), ABS ( [m_supplier_fill_qty] - [supplier_fill_qty] ) ) ),
+    "maxdiff_lead_time_days", MAXX ( T, IF ( [lead_time_days] = -999, IF ( ISBLANK ( [m_lead_time_days] ), 0, 1 ), ABS ( [m_lead_time_days] - [lead_time_days] ) ) ),
+    "maxdiff_lead_time_p90_days", MAXX ( T, IF ( [lead_time_p90_days] = -999, IF ( ISBLANK ( [m_lead_time_p90_days] ), 0, 1 ), ABS ( [m_lead_time_p90_days] - [lead_time_p90_days] ) ) ),
+    "maxdiff_lead_time_cv", MAXX ( T, IF ( [lead_time_cv] = -999, IF ( ISBLANK ( [m_lead_time_cv] ), 0, 1 ), ABS ( [m_lead_time_cv] - [lead_time_cv] ) ) ),
+    "maxdiff_delayed_shipment_rate", MAXX ( T, IF ( [delayed_shipment_rate] = -999, IF ( ISBLANK ( [m_delayed_shipment_rate] ), 0, 1 ), ABS ( [m_delayed_shipment_rate] - [delayed_shipment_rate] ) ) ),
+    "maxdiff_exception_rate", MAXX ( T, IF ( [exception_rate] = -999, IF ( ISBLANK ( [m_exception_rate] ), 0, 1 ), ABS ( [m_exception_rate] - [exception_rate] ) ) ),
+    "maxdiff_fill_rate_unit", MAXX ( T, IF ( [fill_rate_unit] = -999, IF ( ISBLANK ( [m_fill_rate_unit] ), 0, 1 ), ABS ( [m_fill_rate_unit] - [fill_rate_unit] ) ) ),
+    "maxdiff_fill_rate_line", MAXX ( T, IF ( [fill_rate_line] = -999, IF ( ISBLANK ( [m_fill_rate_line] ), 0, 1 ), ABS ( [m_fill_rate_line] - [fill_rate_line] ) ) ),
+    "maxdiff_perfect_order_rate", MAXX ( T, IF ( [perfect_order_rate] = -999, IF ( ISBLANK ( [m_perfect_order_rate] ), 0, 1 ), ABS ( [m_perfect_order_rate] - [perfect_order_rate] ) ) ),
+    "maxdiff_backorder_rate", MAXX ( T, IF ( [backorder_rate] = -999, IF ( ISBLANK ( [m_backorder_rate] ), 0, 1 ), ABS ( [m_backorder_rate] - [backorder_rate] ) ) ),
+    "maxdiff_cancelled_rate", MAXX ( T, IF ( [cancelled_rate] = -999, IF ( ISBLANK ( [m_cancelled_rate] ), 0, 1 ), ABS ( [m_cancelled_rate] - [cancelled_rate] ) ) ),
+    "maxdiff_days_of_supply", MAXX ( T, IF ( [days_of_supply] = -999, IF ( ISBLANK ( [m_days_of_supply] ), 0, 1 ), ABS ( [m_days_of_supply] - [days_of_supply] ) ) ),
+    "maxdiff_inventory_turnover", MAXX ( T, IF ( [inventory_turnover] = -999, IF ( ISBLANK ( [m_inventory_turnover] ), 0, 1 ), ABS ( [m_inventory_turnover] - [inventory_turnover] ) ) ),
+    "maxdiff_stockout_rate", MAXX ( T, IF ( [stockout_rate] = -999, IF ( ISBLANK ( [m_stockout_rate] ), 0, 1 ), ABS ( [m_stockout_rate] - [stockout_rate] ) ) ),
+    "maxdiff_forecast_accuracy", MAXX ( T, IF ( [forecast_accuracy] = -999, IF ( ISBLANK ( [m_forecast_accuracy] ), 0, 1 ), ABS ( [m_forecast_accuracy] - [forecast_accuracy] ) ) ),
+    "maxdiff_forecast_bias", MAXX ( T, IF ( [forecast_bias] = -999, IF ( ISBLANK ( [m_forecast_bias] ), 0, 1 ), ABS ( [m_forecast_bias] - [forecast_bias] ) ) ),
+    "maxdiff_stockout_risk", MAXX ( T, IF ( [stockout_risk] = -999, IF ( ISBLANK ( [m_stockout_risk] ), 0, 1 ), ABS ( [m_stockout_risk] - [stockout_risk] ) ) )
+)

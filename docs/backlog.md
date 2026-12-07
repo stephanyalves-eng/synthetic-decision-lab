@@ -64,25 +64,29 @@ Priority order follows the blueprint: SDL Risk first, then Flow, Control, Perfor
 
 ## SDL Control (03-sdl-control, P1, phase 4)
 
-- [ ] **CTRL-01** Entity model, ERD (Mermaid) and data dictionary _(in: docs/data_dictionary.md, assets/diagrams)_
-- [ ] **CTRL-02** Config: entity counts for dev/demo/stress via GenerationConfig.count() _(in: config.yaml)_
-- [ ] **CTRL-03** Dimension and entity generators on SeedFactory streams _(in: src/generation)_
-- [ ] **CTRL-04** Causal business rules applied before noise _(in: src/generation)_
-- [ ] **CTRL-05** Anomaly classes and separate ground-truth labels _(in: src/generation, data/ground_truth)_
-- [ ] **CTRL-06** Table contracts (PK, FK, chronology, ranges, units, reconciliation) _(in: tests, data-quality)_
-- [ ] **CTRL-07** Raw -> staging -> curated SQL (DuckDB) with tests _(in: sql, src/transformations)_
-- [ ] **CTRL-08** KPI registry with definitions, grain and verification tests _(in: docs/kpi_catalog.md, src/analytics)_
-- [ ] **CTRL-09** Analytical modules with baselines and documented limitations _(in: src/analytics, docs/model_card.md)_
-- [ ] **CTRL-10** Reproducibility test: same config and seed => identical content _(in: tests)_
-- [ ] **CTRL-11** Star-schema model spec, DAX measures, Power Query, theme (needs brand tokens) _(in: powerbi/)_
-- [ ] **CTRL-12** Wireframes and visual spec; build PBIP only if Power BI Desktop tooling is verified _(in: powerbi/, assets)_
-- [ ] **CTRL-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(in: reports/executive, assets/publication)_
+- [x] **CTRL-01** Entity model, ERD (Mermaid) and data dictionary _(in: docs/data_dictionary.md, assets/diagrams)_ _(done 2026-12-07, M1)_
+- [x] **CTRL-02** Config: entity counts for dev/demo/stress via GenerationConfig.count() _(in: config.yaml)_ _(done 2026-12-07, M1)_
+- [x] **CTRL-03** Dimension and entity generators on SeedFactory streams _(in: src/generation)_ _(done 2026-12-07, M2: src/generation/generator.py on SeedFactory streams; demo 205,891 POs, 400,312 sales lines)_
+- [x] **CTRL-04** Causal business rules applied before noise _(in: src/generation)_ _(done 2026-12-07, M2: delay -> receipt date -> availability -> backorder chain applied in the daily simulation before noise; see docs/assumptions.md)_
+- [x] **CTRL-05** Anomaly classes and separate ground-truth labels _(in: src/generation, data/ground_truth)_ _(done 2026-12-07, M2: 3 supplier outages, 2 lane congestions, 3 demand spikes plus 4 hidden supplier profiles in data/ground_truth; visible-in-data tests)_
+- [x] **CTRL-06** Table contracts (PK, FK, chronology, ranges, units, reconciliation) _(in: tests, data-quality)_ _(done 2026-12-07, M2: 103 contract and reconciliation checks, negative test proves they can fail)_
+- [x] **CTRL-07** Raw -> staging -> curated SQL (DuckDB) with tests _(in: sql, src/transformations)_ _(done 2026-12-07, M3: DuckDB SQL in sql/, 4 curated tables reconcile with raw (15 checks))_
+- [x] **CTRL-08** KPI registry with definitions, grain and verification tests _(in: docs/kpi_catalog.md, src/analytics)_ _(done 2026-12-07, M3: 18 KPIs with hand-computed fixture tests, independent rebuild from raw, generated catalog; Stockout Risk and Forecast Accuracy come with M4)_
+- [x] **CTRL-09** Analytical modules with baselines and documented limitations _(in: src/analytics, docs/model_card.md)_ _(done 2026-12-07, M4: segmentation, late risk, exceptions, forecast, stockout risk; model card with results and limitations)_
+- [x] **CTRL-10** Reproducibility test: same config and seed => identical content _(in: tests)_ _(done 2026-12-07, M2: same seed identical tables, other seed differs; dev and demo aggregates pinned)_
+- [x] **CTRL-11** Star-schema model spec, DAX measures, Power Query, theme (needs brand tokens) _(in: powerbi/)_ _(done 2026-12-07, M5: 60 measures, 21 KPIs; DAX parity with Python to 5e-7 in Power BI Desktop)_
+- [x] **CTRL-12** Wireframes and visual spec; build PBIP only if Power BI Desktop tooling is verified _(in: powerbi/, assets)_ _(done 2026-12-07, M5: generated PBIP, seven pages plus Home inspected in Desktop, phone preview reviewed, eight captures)_
+- [x] **CTRL-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(in: reports/executive, assets/publication)_ _(done 2026-12-07, M6: generated executive summary, A3 report, case study and post drafts, README; publication test)_
 - [ ] **CTRL-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md)_
-- [ ] **CTRL-15** Definition sheet for OTIF/fill rate/backorder (line vs order level)
-- [ ] **CTRL-16** Inventory movement ledger reconciling to snapshots
-- [ ] **CTRL-17** Shipment delay -> availability -> stockout causal chain
-- [ ] **CTRL-18** Forecast baseline vs candidate with chronological split
-- [ ] **CTRL-19** Disruption scenarios tagged data_origin=scenario
+- [x] **CTRL-15** Definition sheet for OTIF/fill rate/backorder (line vs order level) _(done 2026-12-07, M1)_
+- [x] **CTRL-16** Inventory movement ledger reconciling to snapshots _(done 2026-12-07, M2: ledger rebuilds every weekly snapshot exactly (on hand, on order, backorder))_
+- [x] **CTRL-17** Shipment delay -> availability -> stockout causal chain _(done 2026-12-07, M2: tests/integration/test_control_generator.py: stockout rate in the gap of a late shipment is more than 1.5x outside)_
+- [x] **CTRL-18** Forecast baseline vs candidate with chronological split _(done 2026-12-07, M4: exponential smoothing WAPE 0.62 vs naive 0.78 one week ahead; tests alter the future)_
+- [x] **CTRL-19** Disruption scenarios tagged data_origin=scenario _(done 2026-12-07, M4: 6 scenarios, 4 replications, paired deltas with 95% intervals)_
+- [ ] **CTRL-20** Owner review of the eight report pages and the M6 documents (A3, case study, post draft) _(open 2026-12-07; the report was published by the owner on 2026-12-07)_
+- [ ] **CTRL-21** Check the phone layouts on a real phone in the Power BI mobile app; month line charts scroll sideways at phone width in the Desktop preview _(open 2026-12-07)_
+- [ ] **CTRL-22** Find the cause of the "cyclic reference" error on the first Desktop refresh (did not recur; XMLA refresh loads cleanly) _(open 2026-12-07)_
+- [ ] **CTRL-23** Screen-reader test of the report (alt text and tab order are checked statically only) _(open 2026-12-07)_
 
 ## SDL Performance (04-sdl-performance, P1, phase 5)
 
