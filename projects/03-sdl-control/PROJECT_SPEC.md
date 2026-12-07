@@ -12,7 +12,7 @@
 
 ## Status
 
-**Not started** when this specification was written (Phase 1); it records the original scope. M1 to M6 are done (2026-12-07): definitions ([docs/kpi_definitions.md](docs/kpi_definitions.md)), entity model and ERD ([docs/data_dictionary.md](docs/data_dictionary.md)), assumptions, configuration, the generator, contracts and a generated demo dataset, the curated layer and 18 KPIs verified against hand-computed fixtures, supplier and demand analytics with baselines, stockout risk and disruption scenarios ([docs/model_card.md](docs/model_card.md)), and the Power BI report (generated PBIP, DAX parity with Python verified in Desktop, [powerbi/README.md](powerbi/README.md)). M6 (findings, executive summary, A3 report, case study and post drafts, README) is done; the release checklist review is in RELEASE_CHECKLIST.md. Current status is in the README.
+**Not started** when this specification was written (Phase 1); it records the original scope. M1 to M6 are done (2026-12-07): definitions ([docs/kpi_definitions.md](docs/kpi_definitions.md)), entity model and ERD ([docs/data_dictionary.md](docs/data_dictionary.md)), assumptions, configuration, the generator, contracts and a generated demo dataset, the curated layer and 18 KPIs verified against hand-computed fixtures, supplier and demand analytics with baselines, stockout risk and disruption scenarios ([docs/model_card.md](docs/model_card.md)), and the Power BI report (generated PBIP, DAX parity with Python verified in Desktop, [powerbi/README.md](powerbi/README.md)). M6 (findings, executive summary, A3 report, case study and post drafts, README) is done; the release checklist passed 13 of 13 on 2026-12-07 (RELEASE_CHECKLIST.md). Current status is in the README.
 
 ## Business objective
 

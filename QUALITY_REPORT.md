@@ -242,3 +242,4 @@ Test split: unit (framework primitives), integration (generate -> validate -> pe
 - Published copy (owner, Publish to web) opened: Home and Global Control Tower match the Python values; the other pages of the published copy were not opened.
 - Not verified: a real phone, screen reader, the owner's review (CTRL-20 to CTRL-23).
 - Full suite in the project venv after the last change: 485 passed in 2m19s; ruff check and format clean.
+- Release review 13 of 13: CI green on Python 3.11 and 3.12 for 55d8d33 (same content as 175aa3a, whose push created no run) (https://github.com/stephanyalves-eng/synthetic-decision-lab/actions/runs/47928209479).

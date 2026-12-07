@@ -4,7 +4,7 @@ Part of **SIGNAL & STRUCTURE | Synthetic Decision Lab**.
 
 > **All data in this project is synthetic.** The suppliers, SKUs, distribution centres and orders are simulated; no real company is described. Segments, flags, forecasts and stockout risk are analytical estimates. Scenario results are simulations, not forecasts. The truth used to score the analytics comes from the same generator that made the data.
 
-**Status: M6 in progress (2026-12-07).** The generator, curated layer, 21 KPIs, analytics, disruption scenarios, an eight-page Power BI report checked in Power BI Desktop, and the publication documents exist. The release checklist review is in [RELEASE_CHECKLIST.md](../../RELEASE_CHECKLIST.md). Open gaps are in [docs/backlog.md](../../docs/backlog.md).
+**Status: release checklist passed (13 of 13), 2026-12-07; evidence in [RELEASE_CHECKLIST.md](../../RELEASE_CHECKLIST.md).** The generator, curated layer, 21 KPIs, analytics, disruption scenarios, an eight-page Power BI report checked in Power BI Desktop and published, and the publication documents exist. Open gaps are in [docs/backlog.md](../../docs/backlog.md).
 
 **Live report (public, synthetic data):** [open in Power BI](https://app.powerbi.com/view?r=eyJrIjoiNjQ1NzI3OTUtMzk3MS00MjNmLWFiMTMtMjUzYjAzMDI5OWJlIiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9). Published by the owner with Publish to web on 2026-12-07, so anyone with the link can view it. In a phone browser the web viewer shows the desktop layout scaled down; the phone layouts are for the Power BI mobile app.
 

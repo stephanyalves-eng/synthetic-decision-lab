@@ -77,7 +77,7 @@ Priority order follows the blueprint: SDL Risk first, then Flow, Control, Perfor
 - [x] **CTRL-11** Star-schema model spec, DAX measures, Power Query, theme (needs brand tokens) _(in: powerbi/)_ _(done 2026-12-07, M5: 60 measures, 21 KPIs; DAX parity with Python to 5e-7 in Power BI Desktop)_
 - [x] **CTRL-12** Wireframes and visual spec; build PBIP only if Power BI Desktop tooling is verified _(in: powerbi/, assets)_ _(done 2026-12-07, M5: generated PBIP, seven pages plus Home inspected in Desktop, phone preview reviewed, eight captures)_
 - [x] **CTRL-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(in: reports/executive, assets/publication)_ _(done 2026-12-07, M6: generated executive summary, A3 report, case study and post drafts, README; publication test)_
-- [ ] **CTRL-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md)_
+- [x] **CTRL-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md)_ _(done 2026-12-07: 13 of 13, CI green on 55d8d33)_
 - [x] **CTRL-15** Definition sheet for OTIF/fill rate/backorder (line vs order level) _(done 2026-12-07, M1)_
 - [x] **CTRL-16** Inventory movement ledger reconciling to snapshots _(done 2026-12-07, M2: ledger rebuilds every weekly snapshot exactly (on hand, on order, backorder))_
 - [x] **CTRL-17** Shipment delay -> availability -> stockout causal chain _(done 2026-12-07, M2: tests/integration/test_control_generator.py: stockout rate in the gap of a late shipment is more than 1.5x outside)_

@@ -22,7 +22,7 @@ A project may be marked completed only when every box is checked with evidence. 
 |---|---|---|---|
 | 01-sdl-risk | 2026-11-22 | Review below | **Checklist passed** (13 of 13) |
 | 02-sdl-flow | 2026-12-07 | Review: 02-sdl-flow below | **Checklist passed** (13 of 13) |
-| 03-sdl-control | 2026-12-07 | Review: 03-sdl-control below | 12 of 13 at review; item 13 (CI) pending the push |
+| 03-sdl-control | 2026-12-07 | Review: 03-sdl-control below | **Checklist passed** (13 of 13) |
 
 ## Review: 01-sdl-risk (2026-11-22)
 
@@ -86,4 +86,6 @@ Checked item by item. A tick needs evidence from a run in this review or one cit
 | 10 | Limitations and debt | Done | README, A3 section 8, `docs/model_card.md`, `docs/backlog.md` (CTRL-20 to CTRL-23), QUALITY_REPORT. |
 | 11 | No fabricated results | Done | Every figure traces to a run; estimates and simulations labelled; the A3 plan is labelled illustrative and its untested action says so. |
 | 12 | CHANGELOG, DECISIONS, QUALITY_REPORT | Done | Updated for M6 (0.30.0, ADR-027). |
-| 13 | CI green | Pending | Owner approved commit and push on 2026-12-07; result recorded after the run. |
+| 13 | CI green | Done | Push of commit 175aa3a to main created no workflow run (GitHub status operational; cause unknown); an empty commit 55d8d33 with the same content re-triggered it: lint, format, unit, integration and regression green on Python 3.11 (3m41s) and 3.12 (2m17s) (https://github.com/stephanyalves-eng/synthetic-decision-lab/actions/runs/47928209479). |
+
+**Result: checklist passed 2026-12-07 (13 of 13).** Known gaps stay in docs/backlog.md (CTRL-20 owner review, CTRL-21 real phone, CTRL-22 cyclic-reference cause, CTRL-23 screen reader).
