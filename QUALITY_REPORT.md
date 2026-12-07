@@ -202,4 +202,4 @@ Test split: unit (framework primitives), integration (generate -> validate -> pe
 ## SDL Flow M6 (2026-12-07)
 - Full suite 360 passed, ruff check and format clean; the same 360 pass in a fresh Python 3.12 venv installed from `requirements-lock.txt`.
 - Publication test (7): quoted figures are in the executive summary, which equals a fresh render; each document says the data is synthetic.
-- Release review: 12 of 13. Open: CI (nothing committed; Python 3.11 not run). Not verified: a real phone, screen reader, the published copy after the last layout changes.
+- Release review: 13 of 13; CI green on Python 3.11 and 3.12 for commit dd5d8d5. Not verified: a real phone, screen reader. The owner reported republishing on 2026-12-07; the published copy was not re-inspected.

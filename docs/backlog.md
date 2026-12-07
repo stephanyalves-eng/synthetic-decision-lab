@@ -55,7 +55,7 @@ Priority order follows the blueprint: SDL Risk first, then Flow, Control, Perfor
 - [x] **FLOW-12** Visual spec (`report/pages.yaml`) and generated PBIP (built, opened and inspected in Desktop: FLOW-20) _(in: powerbi/, assets)_
 - [x] **FLOW-20** (done in Desktop: all pages, phone preview, 8 screenshots; follow-up: test on a real phone, republish) Inspect every page and phone layout in Power BI Desktop, record in VALIDATION_LOG.md and DESIGN_QA_CHECKLIST.md, add real screenshots (parity already passed)
 - [x] **FLOW-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(in: reports/executive, assets/publication)_
-- [ ] **FLOW-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md)_
+- [x] **FLOW-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md)_
 - [x] **FLOW-15** Write the OEE/MTBF/MTTR definition sheet before any code _(projects/02-sdl-flow/docs/kpi_definitions.md, 2026-12-06)_
 - [x] **FLOW-16** Routing-valid flow generator with station-to-station quantity reconciliation _(done 2026-12-06: routing-valid flow with station-to-station reconciliation, checked on every order)_
 - [x] **FLOW-17** Wear -> cycle time/failure causal model _(done 2026-12-06: machine-level wear model with PM reset; unit-tested in test_flow_plant.py)_

@@ -7,7 +7,7 @@
 - `tests/integration/test_flow_publication.py` (7): numbers quoted in the documents exist in the summary; documents say "synthetic"; the summary equals a fresh render.
 ### Changed
 - Project README rewritten (status, headline numbers, quick start, checks, limitations); stale statuses in PROJECT_SPEC, model card and assumptions updated.
-- RELEASE_CHECKLIST: review of 02-sdl-flow, 12 of 13 (CI not run: nothing committed). Desktop version recorded (2.160.1151.0).
+- RELEASE_CHECKLIST: review of 02-sdl-flow, 13 of 13 (CI green on 3.11 and 3.12, commit dd5d8d5). Desktop version recorded (2.160.1151.0).
 ### Verified
 - Fresh Python 3.12 venv from `requirements-lock.txt`: 360 tests pass, ruff clean; 360 pass in the project venv, ruff check and format clean.
 

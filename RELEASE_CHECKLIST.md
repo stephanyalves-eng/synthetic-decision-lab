@@ -21,6 +21,7 @@ A project may be marked completed only when every box is checked with evidence. 
 | Project | Date | Evidence | Result |
 |---|---|---|---|
 | 01-sdl-risk | 2026-11-22 | Review below | **Checklist passed** (13 of 13) |
+| 02-sdl-flow | 2026-12-07 | Review: 02-sdl-flow below | **Checklist passed** (13 of 13) |
 
 ## Review: 01-sdl-risk (2026-11-22)
 
@@ -62,6 +63,6 @@ Checked item by item. A tick needs evidence from a run in this review or one cit
 | 10 | Limitations and debt | Done | README, A3 section 8, `docs/model_card.md`, `docs/backlog.md`, QUALITY_REPORT. |
 | 11 | No fabricated results | Done | Every figure traces to a run; scenario results are labelled simulations; the A3 plan (owners, dates, targets) is labelled illustrative. |
 | 12 | CHANGELOG, DECISIONS, QUALITY_REPORT | Done | Updated for M6 (0.24.0, ADR-021). |
-| 13 | CI green | **Open** | Nothing of project 2 is committed, so CI has never run on it. Lint, format and the full suite pass locally (360 tests); CI also tests Python 3.11, which was not run. Needs a commit and push by the owner. |
+| 13 | CI green | Done | Push of commit dd5d8d5 to main: lint, format, unit, integration and regression green on Python 3.11 (2m5s) and 3.12 (1m48s) (https://github.com/stephanyalves-eng/synthetic-decision-lab/actions/runs/47740910588). |
 
-**Result: 12 of 13; not signed off.** The project is not marked complete until item 13 is green (and republishing the report is recommended). No sign-off row is added.
+**Result: checklist passed 2026-12-07 (13 of 13).** Known gaps stay in docs/backlog.md (real-phone check of the mobile layouts, screen-reader testing; the report was republished by the owner on 2026-12-07).

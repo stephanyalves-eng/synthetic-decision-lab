@@ -4,9 +4,9 @@ Part of **SIGNAL & STRUCTURE | Synthetic Decision Lab**.
 
 > **All data in this project is synthetic.** The plant, its lines, machines and orders are simulated; no real factory is described. Scenario results are simulations, not forecasts, and the bottleneck reference comes from the same generator that made the data.
 
-**Status: M6 documents written; release checklist review in [RELEASE_CHECKLIST.md](../../RELEASE_CHECKLIST.md).** The simulation, curated layer, 17 KPIs, bottleneck analysis, scenario runs and an eight-page Power BI report exist and were opened in Power BI Desktop. The project is not marked complete until that review passes; open gaps are in [docs/backlog.md](../../docs/backlog.md).
+**Status: release checklist passed (13 of 13), 2026-12-07; evidence in [RELEASE_CHECKLIST.md](../../RELEASE_CHECKLIST.md).** The simulation, curated layer, 17 KPIs, bottleneck analysis, scenario runs and an eight-page Power BI report exist and were opened in Power BI Desktop. Open gaps are in [docs/backlog.md](../../docs/backlog.md).
 
-**Live report (public, synthetic data):** [open in Power BI](https://app.powerbi.com/view?r=eyJrIjoiMjY4Y2M1MjktZDFmNy00MjZmLWEzZjgtNTM2ZWUwYTYxNTY4IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9). Published with Publish to web, so anyone with the link can view it. In a phone browser the web viewer shows the desktop layout scaled down; the phone layouts are for the Power BI mobile app. The published copy may lag the repository until the owner republishes.
+**Live report (public, synthetic data):** [open in Power BI](https://app.powerbi.com/view?r=eyJrIjoiMjY4Y2M1MjktZDFmNy00MjZmLWEzZjgtNTM2ZWUwYTYxNTY4IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9). Published with Publish to web, so anyone with the link can view it. In a phone browser the web viewer shows the desktop layout scaled down; the phone layouts are for the Power BI mobile app. The owner republished the report on 2026-12-07 after the last layout changes (reported by the owner; the published copy was not re-inspected here).
 
 ## Report preview
 

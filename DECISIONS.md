@@ -92,5 +92,5 @@ Scenario results (`data_origin = scenario`) load into two tables related only to
 **Why:** Hashes can change with pandas serialization behavior without any real drift.
 
 ## ADR-021: SDL Flow publication numbers are generated and tested, not typed (2026-12-07)
-**Decision:** The executive summary is generated from the pipeline outputs; the A3 report, case study and post draft quote it by hand, and a test fails if a quoted figure is not in the summary or the summary differs from a fresh render. The project is not signed off while CI has not run.
+**Decision:** The executive summary is generated from the pipeline outputs; the A3 report, case study and post draft quote it by hand, and a test fails if a quoted figure is not in the summary or the summary differs from a fresh render. Signed off 2026-12-07 after CI went green.
 **Why:** Documents written by hand drift from the data; a check keeps them traceable (checklist item 9). Publication drafts stay unposted until the owner decides.

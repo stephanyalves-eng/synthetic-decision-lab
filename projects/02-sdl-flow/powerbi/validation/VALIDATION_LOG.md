@@ -41,5 +41,5 @@ Reviewed the mobile preview of every page; fixed the month axis, bar chart heigh
 
 ## Not checked
 
-- The phone layouts on a real phone (the Desktop mobile preview was reviewed for all pages). Republishing: the published copy may lag the last layout changes.
+- The phone layouts on a real phone (the Desktop mobile preview was reviewed for all pages). The owner reported republishing the report on 2026-12-07 after the last layout changes; the published copy was not re-inspected.
 - Desktop version was not recorded.

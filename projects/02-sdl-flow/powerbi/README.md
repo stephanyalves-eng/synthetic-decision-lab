@@ -43,4 +43,4 @@ Pages: Manufacturing Executive Overview, OEE & Loss Analysis, Bottleneck Investi
 
 ## Not verified
 
-The phone layouts on a real phone (the Desktop preview was checked page by page). The published copy until the owner republishes. Screenshots in `screenshots/` are real Desktop captures.
+The phone layouts on a real phone (the Desktop preview was checked page by page). The owner republished the report on 2026-12-07 (reported, not re-inspected). Screenshots in `screenshots/` are real Desktop captures.
