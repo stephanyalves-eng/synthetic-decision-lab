@@ -1,0 +1,153 @@
+# SDL Flow: report page and visual specification. Source of the generated report pages.
+#
+# build_pages.py turns this file into the PBIR pages in pbip/SDLFlow.Report. Layout is checked
+# statically (bounds, overlaps, fields exist, alt text) by tests/integration/test_flow_powerbi_spec.py.
+# What was opened and inspected in Power BI Desktop is recorded in validation/VALIDATION_LOG.md.
+#
+# Canvas 1280 x 720 (16:9), 20 px margins, cards with a 1 px border (brand rules in
+# docs/design-system/README.md). Theme: powerbi/themes/sdl-flow-theme.json. Standard frame
+# (templates/powerbi-standard-layout): title band y 0-56 | navigation y 58-88 | slicers y 100-158 |
+# KPI row y 164-242 | primary y 252-456 | secondary y 468-684 | footer y 692-716.
+# Extra keys the generator understands: top_n and order_by (real top-N visual filters and sorting),
+# visual_filter ("Measure = value"), title_measure, heading (textbox), mode ("dropdown single-select").
+# Color is never the only encoding: tables and labels carry the numbers.
+canvas: {width: 1280, height: 720}
+footer_text: "Synthetic data for portfolio demonstration. Simulated plant, not a real factory. Scenario results are simulations, not observed facts. Methodology and definitions: see the Methodology page."
+
+pages:
+  - id: executive_overview
+    title: Manufacturing Executive Overview
+    question: "How is the plant performing, where is output lost, and which line needs attention?"
+    decisions: ["Prioritize improvement effort by line", "Decide where to look for lost capacity"]
+    visuals:
+      - {id: title, type: textbox, text: Manufacturing Executive Overview, pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice and the period covered"}
+      - {id: f_month, type: slicer, title: Month, columns: ["Date[Year-Month]"], mode: dropdown, pos: [20, 100, 240, 58], alt: "Month slicer, no selection means the whole window"}
+      - {id: f_line, type: slicer, title: Line, columns: ["Line[Line]"], mode: dropdown, pos: [272, 100, 240, 58], alt: Line slicer}
+      - {id: k_oee, type: card, title: OEE, measures: ["OEE"], pos: [20, 164, 238, 78], alt: "Overall equipment effectiveness: share of planned production time that produced good units at ideal speed"}
+      - {id: k_thr, type: card, title: Units per line-hour, measures: ["Throughput per Line-Hour"], pos: [270, 164, 238, 78], alt: Good units leaving the last station per scheduled line-hour}
+      - {id: k_lead, type: card, title: Lead time (hours), measures: ["Lead Time (h)"], pos: [520, 164, 238, 78], alt: Mean hours from release to completion for orders completed in the period}
+      - {id: k_ontime, type: card, title: On-time orders, measures: ["On-Time Rate"], pos: [770, 164, 238, 78], alt: Share of orders due in the period that were completed by the due date}
+      - {id: k_scrap, type: card, title: Scrap rate, measures: ["Scrap Rate"], pos: [1020, 164, 238, 78], alt: Scrapped units over all units processed}
+      - {id: p_trend, type: lineChart, title: OEE and Equipment OEE by month, columns: ["Date[Month]"], measures: ["OEE", "Equipment OEE"], tooltip_measures: ["Availability", "Performance", "Quality"], pos: [20, 252, 620, 204], alt: Line chart of OEE and Equipment OEE by month}
+      - {id: p_line, type: clusteredBarChart, title: OEE by line, columns: ["Line[Line]"], measures: ["OEE"], tooltip_measures: ["Equipment OEE", "Throughput per Line-Hour"], pos: [652, 252, 608, 204], alt: Bar chart of OEE for each production line}
+      - {id: s_loss, type: clusteredColumnChart, title: Where planned time is lost (share of PPT), columns: ["Loss[Loss]"], measures: ["Loss Share of PPT"], order_by: Loss Minutes, pos: [20, 468, 400, 216], alt: "Bar chart of the share of planned production time lost to each loss category, largest first"}
+      - {id: s_station, type: clusteredBarChart, title: OEE by station, columns: ["Machine[Station]"], measures: ["OEE"], tooltip_measures: ["Equipment OEE", "Starved Share", "Blocked Share"], pos: [432, 468, 400, 216], alt: Bar chart of OEE for each station in flow order}
+      - {id: s_table, type: clusteredBarChart, title: "Lines compared: OEE, first pass yield, on-time", columns: ["Line[Line]"], measures: ["OEE", "First Pass Yield", "On-Time Rate"], tooltip_measures: ["Throughput per Line-Hour"], pos: [844, 468, 416, 216], alt: "Bar chart comparing OEE, first pass yield and on-time rate for each line"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: oee_losses
+    title: "OEE & Loss Analysis"
+    question: "Is OEE lost to availability, speed or quality, and which losses are largest?"
+    decisions: ["Choose which loss category to attack first", "Separate flow losses from equipment losses"]
+    visuals:
+      - {id: title, type: textbox, text: "OEE & Loss Analysis", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice and the period covered"}
+      - {id: f_month, type: slicer, title: Month, columns: ["Date[Year-Month]"], mode: dropdown, pos: [20, 100, 240, 58], alt: "Month slicer, no selection means the whole window"}
+      - {id: f_line, type: slicer, title: Line, columns: ["Line[Line]"], mode: dropdown, pos: [272, 100, 240, 58], alt: Line slicer}
+      - {id: f_station, type: slicer, title: Station, columns: ["Machine[Station]"], mode: dropdown, pos: [524, 100, 240, 58], alt: Station slicer}
+      - {id: k_oee, type: card, title: OEE, measures: ["OEE"], pos: [20, 164, 238, 78], alt: Overall equipment effectiveness}
+      - {id: k_avail, type: card, title: Availability, measures: ["Availability"], pos: [270, 164, 238, 78], alt: Share of planned production time the machine was running}
+      - {id: k_perf, type: card, title: Performance, measures: ["Performance"], pos: [520, 164, 238, 78], alt: "Ideal processing time over operating time, capped at 100%"}
+      - {id: k_qual, type: card, title: Quality, measures: ["Quality"], pos: [770, 164, 238, 78], alt: "Good share of what was processed, weighted by ideal processing time"}
+      - {id: k_eoee, type: card, title: Equipment OEE, measures: ["Equipment OEE"], pos: [1020, 164, 238, 78], alt: OEE with starved and blocked time removed from planned production time}
+      - {id: p_trend, type: lineChart, title: "Availability, performance and quality by month", columns: ["Date[Month]"], measures: ["Availability", "Performance", "Quality"], tooltip_measures: ["OEE"], pos: [20, 252, 620, 204], alt: "Line chart of availability, performance and quality by month"}
+      - {id: p_pareto, type: clusteredColumnChart, title: "Loss Pareto: planned minutes lost by category", columns: ["Loss[Loss]"], measures: ["Loss Minutes"], order_by: Loss Minutes, tooltip_measures: ["Loss Share of PPT"], pos: [652, 252, 608, 204], alt: "Bar chart of the minutes of planned production time lost to each category, largest first"}
+      - {id: s_station, type: clusteredBarChart, title: OEE and Equipment OEE by station, columns: ["Machine[Station]"], measures: ["OEE", "Equipment OEE"], pos: [20, 468, 400, 216], alt: Bar chart comparing OEE and Equipment OEE for each station}
+      - {id: s_machine, type: tableEx, title: Machines, columns: ["Machine[Machine]", "Machine[Station]"], measures: ["OEE", "Availability", "Equipment Availability", "Performance", "Quality", "Scrap Rate", "Capacity Utilization"], order_by: OEE, pos: [432, 468, 828, 216], alt: Table of OEE and its components for each machine}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: bottleneck
+    title: Bottleneck Investigation
+    question: "Which station holds each line back, and does the flow evidence agree with utilization?"
+    decisions: ["Choose where capacity or a helper operator would pay off", "Do not treat the busiest station as the bottleneck without flow evidence"]
+    visuals:
+      - {id: title, type: textbox, text: Bottleneck Investigation, pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice and the period covered"}
+      - {id: f_month, type: slicer, title: Month, columns: ["Date[Year-Month]"], mode: dropdown, pos: [20, 100, 240, 58], alt: "Month slicer, no selection means the whole window"}
+      - {id: f_line, type: slicer, title: Line, columns: ["Line[Line]"], mode: dropdown, pos: [272, 100, 240, 58], alt: Line slicer}
+      - {id: k_flow, type: card, title: Flow-rule bottleneck, measures: ["Flow Rule Station"], pos: [20, 164, 238, 78], alt: "Station with the highest blocking and starvation score, pick one line for a clean reading"}
+      - {id: k_util, type: card, title: Utilization-rule bottleneck, measures: ["Utilization Rule Station"], pos: [270, 164, 238, 78], alt: "Station with the highest utilization, the naive baseline"}
+      - {id: k_starved, type: card, title: Starved (share of PPT), measures: ["Starved Share"], pos: [520, 164, 238, 78], alt: Share of planned production time machines waited for work}
+      - {id: k_blocked, type: card, title: Blocked (share of PPT), measures: ["Blocked Share"], pos: [770, 164, 238, 78], alt: Share of planned production time machines were held by a full buffer}
+      - {id: k_wait, type: card, title: Queue wait (hours), measures: ["Avg Queue Wait (h)"], pos: [1020, 164, 238, 78], alt: Mean hours a job waits for a machine after it is ready}
+      - {id: p_shares, type: clusteredColumnChart, title: "Utilization, starved and blocked time by station", columns: ["Machine[Station]"], measures: ["Utilization", "Starved Share", "Blocked Share"], pos: [20, 252, 720, 204], alt: "Bar chart of utilization, starved share and blocked share for each station"}
+      - {id: p_score, type: clusteredBarChart, title: Flow score by station, columns: ["Machine[Station]"], measures: ["Flow Score"], tooltip_measures: ["Avg Queue Wait (h)"], pos: [752, 252, 508, 204], alt: "Bar chart of the blocking and starvation score for each station, highest is the likely bottleneck"}
+      - {id: s_table, type: clusteredBarChart, title: "Flow score by station, one bar per line", columns: ["Machine[Station]", "Line[Line]"], measures: ["Flow Score"], tooltip_measures: ["Utilization", "Starved Share", "Blocked Share", "Avg Queue Wait (h)"], pos: [20, 468, 820, 216], alt: "Bar chart of the flow score of each station, one bar per line, highest is the likely bottleneck"}
+      - {id: s_trend, type: lineChart, title: Starved and blocked share by month, columns: ["Date[Month]"], measures: ["Starved Share", "Blocked Share"], pos: [852, 468, 408, 216], alt: Line chart of starved and blocked share of planned production time by month}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: downtime
+    title: "Downtime & Maintenance"
+    question: "What stops the machines, how often, and for how long?"
+    decisions: ["Decide where reliability work or preventive maintenance would help", "Separate planned from unplanned downtime"]
+    visuals:
+      - {id: title, type: textbox, text: "Downtime & Maintenance", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice and the period covered"}
+      - {id: f_month, type: slicer, title: Month, columns: ["Date[Year-Month]"], mode: dropdown, pos: [20, 100, 240, 58], alt: "Month slicer, no selection means the whole window"}
+      - {id: f_line, type: slicer, title: Line, columns: ["Line[Line]"], mode: dropdown, pos: [272, 100, 240, 58], alt: Line slicer}
+      - {id: f_station, type: slicer, title: Station, columns: ["Machine[Station]"], mode: dropdown, pos: [524, 100, 240, 58], alt: Station slicer}
+      - {id: k_fail, type: card, title: Failures, measures: ["Failures"], pos: [20, 164, 238, 78], alt: Equipment failures in the selection}
+      - {id: k_mtbf, type: card, title: MTBF (operating hours), measures: ["MTBF (h)"], pos: [270, 164, 238, 78], alt: "Operating hours per equipment failure, blank when there is no failure"}
+      - {id: k_mttr, type: card, title: MTTR (minutes), measures: ["MTTR (min)"], pos: [520, 164, 238, 78], alt: Mean minutes per equipment failure}
+      - {id: k_unplanned, type: card, title: Unplanned downtime (hours), measures: ["Unplanned Downtime Hours"], pos: [770, 164, 238, 78], alt: "Hours of unplanned downtime events: failures, minor stops, starved and blocked"}
+      - {id: k_setup, type: card, title: Average setup (minutes), measures: ["Avg Setup (min)"], pos: [1020, 164, 238, 78], alt: Mean changeover minutes per changeover}
+      - {id: p_cat, type: clusteredBarChart, title: Downtime hours by category, columns: ["DowntimeEvent[Category]"], measures: ["Downtime Hours"], order_by: Downtime Hours, tooltip_measures: ["Downtime Events", "Avg Downtime (min)"], pos: [20, 252, 620, 204], alt: Bar chart of downtime hours by category}
+      - {id: p_fail, type: lineChart, title: Failures by month, columns: ["Date[Month]"], measures: ["Failures"], tooltip_measures: ["MTBF (h)", "MTTR (min)"], pos: [652, 252, 608, 204], alt: Line chart of equipment failures by month}
+      - {id: s_cause, type: clusteredColumnChart, title: "Downtime hours by cause code (top 8)", columns: ["DowntimeEvent[Cause Code]"], measures: ["Downtime Hours"], top_n: 8, exclude_blank: True, order_by: Downtime Hours, pos: [20, 468, 400, 216], alt: Bar chart of downtime hours for the eight largest cause codes}
+      - {id: s_machine, type: clusteredColumnChart, title: Machines with the most failures (top 10), columns: ["Machine[Machine]"], measures: ["Failures"], top_n: 10, order_by: Failures, tooltip_measures: ["MTBF (h)", "MTTR (min)"], pos: [432, 468, 420, 216], alt: Bar chart of the ten machines with the most failures}
+      - {id: s_maint, type: clusteredBarChart, title: Maintenance events by type, columns: ["MaintenanceEvent[Type]"], measures: ["Maintenance Events"], order_by: Maintenance Events, pos: [864, 468, 396, 216], alt: Bar chart of preventive and corrective maintenance events}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: capacity_simulation
+    title: Capacity Simulation
+    question: "What would a change in capacity, setups, reliability or demand do, and can the effect be told from noise?"
+    decisions: ["Choose which investment to test further", "Judge whether a simulated gain is larger than the noise"]
+    visuals:
+      - {id: title, type: textbox, text: Capacity Simulation, pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice and the period covered"}
+      - {id: f_kpi, type: slicer, title: KPI, columns: ["ScenarioMetric[KPI]"], mode: dropdown single-select, pos: [20, 100, 300, 58], alt: "KPI slicer, one KPI is always selected"}
+      - {id: m_note, type: textbox, text: "Scenario results are simulations (data_origin = scenario), not observed facts: means over replications with 95% t intervals, changes paired against baseline A. Hover a bar for the scenario name.", pos: [332, 100, 928, 58]}
+      - {id: k_base, type: card, title: Baseline A, measures: ["Scenario Baseline Label"], pos: [20, 164, 238, 78], alt: Mean of the selected KPI in the baseline scenario}
+      - {id: k_reps, type: card, title: Replications per scenario, measures: ["Scenario Replications"], pos: [270, 164, 238, 78], alt: Number of simulated years per scenario}
+      - {id: k_dist, type: card, title: Distinguishable from A, measures: ["Distinguishable Scenarios"], pos: [520, 164, 238, 78], alt: Scenarios whose paired 95% interval excludes zero for the selected KPI}
+      - {id: k_big, type: card, title: Largest change versus A, measures: ["Largest Change"], pos: [770, 164, 238, 78], alt: Scenario with the largest absolute change versus baseline for the selected KPI}
+      - {id: a_origin, type: card, title: Data origin, measures: ["Scenario Origin"], pos: [1020, 164, 238, 78], alt: Reminder that scenario results are simulated}
+      - {id: p_mean, type: clusteredColumnChart, title: Scenario mean (selected KPI), columns: ["Scenario[Scenario Key]"], measures: ["Scenario Mean"], tooltip_measures: ["Scenario CI Label"], tooltip_columns: ["Scenario[Scenario]", "Scenario[Description]"], pos: [20, 252, 620, 204], alt: Bar chart of the mean of the selected KPI for each scenario}
+      - {id: p_delta, type: clusteredColumnChart, title: Change versus baseline (selected KPI), columns: ["Scenario[Scenario Key]"], measures: ["Scenario Delta"], tooltip_measures: ["Scenario Delta Label", "Scenario Delta CI Label", "Scenario Reading"], tooltip_columns: ["Scenario[Scenario]", "Scenario[Description]"], pos: [652, 252, 608, 204], alt: Bar chart of the paired change versus baseline for each scenario}
+      - {id: s_ci, type: clusteredColumnChart, title: "Change versus baseline with its 95% interval (lower bound, change, upper bound)", columns: ["Scenario[Scenario Key]"], measures: ["Scenario Delta CI Low", "Scenario Delta", "Scenario Delta CI High"], tooltip_columns: ["Scenario[Scenario]", "Scenario[Description]"], pos: [20, 468, 820, 216], alt: "Bar chart of the lower bound, the mean and the upper bound of the paired change versus baseline for each scenario; a scenario whose bounds are on both sides of zero cannot be told from noise"}
+      - {id: s_pct, type: clusteredColumnChart, title: Change versus baseline (% of baseline), columns: ["Scenario[Scenario Key]"], measures: ["Scenario Delta %"], tooltip_columns: ["Scenario[Scenario]", "Scenario[Description]"], pos: [852, 468, 408, 216], alt: Bar chart of the change versus baseline as a share of the baseline mean for each scenario}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: line_detail
+    title: Production Line Detail
+    question: "How is one line doing, and which of its machines drive the result?"
+    decisions: ["Pick the line and machine to investigate", "Check that a plant-level story holds on each line"]
+    visuals:
+      - {id: title, type: textbox, text: Production Line Detail, pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice and the period covered"}
+      - {id: f_month, type: slicer, title: Month, columns: ["Date[Year-Month]"], mode: dropdown, pos: [20, 100, 240, 58], alt: "Month slicer, no selection means the whole window"}
+      - {id: f_line, type: slicer, title: Line, columns: ["Line[Line]"], mode: dropdown single-select, pos: [272, 100, 240, 58], alt: "Line slicer, one line is always selected"}
+      - {id: a_line, type: card, title: Line, measures: ["Selected Line"], pos: [524, 100, 736, 58], alt: Name of the selected line}
+      - {id: k_oee, type: card, title: OEE, measures: ["OEE"], pos: [20, 164, 238, 78], alt: Overall equipment effectiveness of the selected line}
+      - {id: k_thr, type: card, title: Units per line-hour, measures: ["Throughput per Line-Hour"], pos: [270, 164, 238, 78], alt: Good units per scheduled line-hour}
+      - {id: k_wip, type: card, title: Work in process (units), measures: ["WIP (units)"], pos: [520, 164, 238, 78], alt: "Units released and not yet finished, daily average"}
+      - {id: k_lead, type: card, title: Lead time (hours), measures: ["Lead Time (h)"], pos: [770, 164, 238, 78], alt: Mean hours from release to completion}
+      - {id: k_plan, type: card, title: Plan adherence, measures: ["Plan Adherence"], pos: [1020, 164, 238, 78], alt: "Good quantity capped at the plan, over planned quantity, for orders due in the period"}
+      - {id: p_trend, type: lineChart, title: OEE and Equipment OEE by month, columns: ["Date[Month]"], measures: ["OEE", "Equipment OEE"], tooltip_measures: ["Availability", "Performance", "Quality"], pos: [20, 252, 620, 204], alt: Line chart of OEE and Equipment OEE by month for the selected line}
+      - {id: p_wip, type: lineChart, title: Work in process by month (units), columns: ["Date[Month]"], measures: ["WIP (units)"], tooltip_measures: ["Throughput per Line-Hour", "Lead Time (h)"], pos: [652, 252, 608, 204], alt: Line chart of work in process by month for the selected line}
+      - {id: s_station, type: clusteredBarChart, title: OEE by station, columns: ["Machine[Station]"], measures: ["OEE"], tooltip_measures: ["Starved Share", "Blocked Share"], pos: [20, 468, 400, 216], alt: Bar chart of OEE for each station of the selected line}
+      - {id: s_machine, type: clusteredColumnChart, title: OEE and availability by machine, columns: ["Machine[Machine]"], measures: ["OEE", "Availability"], tooltip_measures: ["Scrap Rate", "Failures", "MTBF (h)", "MTTR (min)"], pos: [432, 468, 828, 216], alt: Bar chart of OEE and availability for each machine of the selected line}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: methodology
+    title: "Methodology & Definitions"
+    question: "How are KPIs defined, and what are the limits?"
+    decisions: []
+    visuals:
+      - {id: title, type: textbox, text: "Methodology & Definitions", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice and the period covered"}
+      - {id: m_data, type: textbox, heading: Data and plant model, text: "All data is synthetic: a three-line plant (20 machines, 5 station types) simulated minute by minute with a discrete-event model, one year, a fixed seed. Every minute of every machine is exactly one of setup, run or a downtime category.\nPlanned production time excludes breaks and planned maintenance. Starved (waiting for work) and blocked (buffer full) minutes count against availability, so plant OEE looks low while Equipment OEE shows what the machines do when they have work.", pos: [20, 104, 610, 330]}
+      - {id: m_kpi, type: textbox, heading: KPI definitions, text: "OEE = Availability x Performance x Quality. Quality is weighted by ideal processing time so the three factors multiply to ideal good time over planned time. Every KPI is a ratio of sums, never an average of ratios.\nMTBF and MTTR count equipment failures only and are blank with no failure. Order KPIs are attributed to the completion month (yield, lead time) or due month (plan adherence, on-time) and exist at plant or line level only.\nThe bottleneck pages compare a flow rule (blocked upstream plus starved downstream) with the naive highest-utilization rule. Definitions: docs/kpi_definitions.md and docs/kpi_catalog.md.", pos: [650, 104, 610, 330]}
+      - {id: m_limits, type: textbox, heading: Limitations, text: "All data is synthetic and the plant is a model, so results are not findings about a real factory.\nScenario results are simulations: means over replications with 95% t intervals and paired differences versus baseline. They are analytical estimates, not validated forecasts, and they do not model cost.\nThe model has no rework loop, no material shortages and one product mix; capacity changes cannot be read as a business case.\nUtilization alone is not accepted as bottleneck evidence. Details and limits: docs/model_card.md.", pos: [20, 442, 1240, 242]}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}

@@ -1,0 +1,76 @@
+relationship 1e805715-1ceb-5178-9513-9b6763f86be1
+	fromColumn: Machine.'Line Id'
+	toColumn: Line.'Line Id'
+
+relationship 3b16aa47-0333-551b-9aff-04610a126506
+	fromColumn: MachinePeriod.'Machine Id'
+	toColumn: Machine.'Machine Id'
+
+relationship 4e626f4b-21bd-5385-bb43-01366ae4d987
+	fromColumn: MachinePeriod.'Date Key'
+	toColumn: Date.'Date Key'
+
+relationship d041dd01-f03d-54a8-b347-804d96d47365
+	fromColumn: LineDay.'Line Id'
+	toColumn: Line.'Line Id'
+
+relationship c9f4cf60-b38d-5bf5-9766-7fb80ada8d9f
+	fromColumn: LineDay.'Date Key'
+	toColumn: Date.'Date Key'
+
+relationship 5044d74d-7b16-5364-8eb2-da2e4b165774
+	fromColumn: OrderFlow.'Line Id'
+	toColumn: Line.'Line Id'
+
+relationship 1f6c25e2-6898-5cf6-8349-9dc10b7916fc
+	fromColumn: OrderFlow.'Product Id'
+	toColumn: Product.'Product Id'
+
+relationship 74c14689-ffe1-521c-b012-51b3daae9bc9
+	fromColumn: OrderFlow.'Completed Date'
+	toColumn: Date.Date
+
+relationship 3596345a-216f-5f95-a8c2-3c2d8c452f16
+	isActive: false
+	fromColumn: OrderFlow.'Due Date'
+	toColumn: Date.Date
+
+relationship b96c86a7-b197-5714-a14b-9113d1850468
+	fromColumn: ProductionEvent.'Machine Id'
+	toColumn: Machine.'Machine Id'
+
+relationship 4c4267c4-99fe-5c92-9236-c3b604cdebeb
+	fromColumn: ProductionEvent.'Start Date'
+	toColumn: Date.Date
+
+relationship cc291f98-e05f-5752-9846-6c2e43a44ac6
+	fromColumn: DowntimeEvent.'Machine Id'
+	toColumn: Machine.'Machine Id'
+
+relationship 1a79b24f-4eba-55a4-8a1a-5f0cada502c9
+	fromColumn: DowntimeEvent.'Start Date'
+	toColumn: Date.Date
+
+relationship a263f1db-1252-5092-bef1-09aae9414cf6
+	fromColumn: MaintenanceEvent.'Machine Id'
+	toColumn: Machine.'Machine Id'
+
+relationship 3f012fe6-05c5-5fa0-b12c-7bca9868168f
+	fromColumn: MaintenanceEvent.'Start Date'
+	toColumn: Date.Date
+
+relationship 9f89f0d6-8940-5a2f-9159-bdc52a03405c
+	fromColumn: ScenarioKpi.'Scenario Key'
+	toColumn: Scenario.'Scenario Key'
+
+relationship a25896a7-3756-5884-a8e5-0c1e6af1ca92
+	fromColumn: ScenarioKpi.'Kpi Key'
+	toColumn: ScenarioMetric.'Kpi Key'
+
+relationship d00e33ea-7625-5780-bd85-0fb5d1270d68
+	fromColumn: ScenarioDelta.'Scenario Key'
+	toColumn: Scenario.'Scenario Key'
+
+relationship ed59d7f8-9b60-5291-b0d1-ac7d63eb8dc4
+	fromColumn: ScenarioDelta.'Kpi Key'
+	toColumn: ScenarioMetric.'Kpi Key'

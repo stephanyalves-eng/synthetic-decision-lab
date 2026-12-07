@@ -1,0 +1,21 @@
+EVALUATE
+VAR Ref = DATATABLE ( "r_loss", STRING, "loss_minutes", DOUBLE, {
+    { "Starved", 3991034.63685 },
+    { "Speed loss", 442741.872266 },
+    { "Blocked", 367380.519405 },
+    { "Setup", 365715.810629 },
+    { "Equipment failure", 358235.74342 },
+    { "Scrap", 84082.879167 },
+    { "Minor stops", 31441.622995 }
+} )
+VAR T = ADDCOLUMNS (
+    Ref,
+    "m_loss_minutes", CALCULATE ( [Loss Minutes],
+        FILTER ( ALL ( Loss[Loss] ), Loss[Loss] = [r_loss] )
+    )
+)
+RETURN
+ROW (
+    "rows", COUNTROWS ( T ),
+    "maxdiff_loss_minutes", MAXX ( T, IF ( [loss_minutes] = -999, IF ( ISBLANK ( [m_loss_minutes] ), 0, 1 ), ABS ( [m_loss_minutes] - [loss_minutes] ) ) )
+)

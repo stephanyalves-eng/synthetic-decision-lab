@@ -1,0 +1,1039 @@
+{
+  "project": "02-sdl-flow",
+  "passed": true,
+  "n_checks": 90,
+  "n_failed_errors": 0,
+  "n_warnings": 0,
+  "results": [
+    {
+      "name": "primary_key_unique",
+      "table": "dim_calendar",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "date_key"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_shift",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "shift_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_shift",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_production_line",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "line_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_production_line",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_work_center",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "work_center_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_work_center",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "dim_work_center",
+      "passed": true,
+      "message": "line_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "line_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_work_center",
+      "passed": true,
+      "message": "operators_per_shift within [1, None]",
+      "severity": "error",
+      "details": {
+        "column": "operators_per_shift",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_work_center",
+      "passed": true,
+      "message": "buffer_capacity_jobs within [1, None]",
+      "severity": "error",
+      "details": {
+        "column": "buffer_capacity_jobs",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "dim_work_center",
+      "passed": true,
+      "message": "station_type uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "station_type",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_machine",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "machine_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_machine",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "dim_machine",
+      "passed": true,
+      "message": "work_center_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "work_center_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_machine",
+      "passed": true,
+      "message": "nominal_cycle_factor within [1.0, None]",
+      "severity": "error",
+      "details": {
+        "column": "nominal_cycle_factor",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_routing",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "routing_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_routing",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_routing_step",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "routing_id",
+          "step_seq"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_routing_step",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "dim_routing_step",
+      "passed": true,
+      "message": "routing_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "routing_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "dim_routing_step",
+      "passed": true,
+      "message": "station_type uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "station_type",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_product",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "product_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_product",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "dim_product",
+      "passed": true,
+      "message": "routing_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "routing_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_product",
+      "passed": true,
+      "message": "ideal_ct_multiplier within [0.01, None]",
+      "severity": "error",
+      "details": {
+        "column": "ideal_ct_multiplier",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "production_order",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "order_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "production_order",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "production_order",
+      "passed": true,
+      "message": "product_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "product_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "production_order",
+      "passed": true,
+      "message": "line_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "line_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "production_order",
+      "passed": true,
+      "message": "planned_qty within [1, None]",
+      "severity": "error",
+      "details": {
+        "column": "planned_qty",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "production_order",
+      "passed": true,
+      "message": "release_ts <= due_ts",
+      "severity": "error",
+      "details": {
+        "earlier": "release_ts",
+        "later": "due_ts",
+        "violations": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "production_order",
+      "passed": true,
+      "message": "release_ts <= completed_ts",
+      "severity": "error",
+      "details": {
+        "earlier": "release_ts",
+        "later": "completed_ts",
+        "violations": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "production_order",
+      "passed": true,
+      "message": "status uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "status",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "production_event",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "event_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "production_event",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "production_event",
+      "passed": true,
+      "message": "order_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "order_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "production_event",
+      "passed": true,
+      "message": "machine_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "machine_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "production_event",
+      "passed": true,
+      "message": "shift_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "shift_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "production_event",
+      "passed": true,
+      "message": "qty_in within [1, None]",
+      "severity": "error",
+      "details": {
+        "column": "qty_in",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "production_event",
+      "passed": true,
+      "message": "qty_good within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "qty_good",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "production_event",
+      "passed": true,
+      "message": "qty_scrap within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "qty_scrap",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "production_event",
+      "passed": true,
+      "message": "setup_minutes within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "setup_minutes",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "production_event",
+      "passed": true,
+      "message": "run_minutes within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "run_minutes",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "production_event",
+      "passed": true,
+      "message": "interruption_minutes within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "interruption_minutes",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "production_event",
+      "passed": true,
+      "message": "ready_ts <= start_ts",
+      "severity": "error",
+      "details": {
+        "earlier": "ready_ts",
+        "later": "start_ts",
+        "violations": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "production_event",
+      "passed": true,
+      "message": "start_ts <= end_ts",
+      "severity": "error",
+      "details": {
+        "earlier": "start_ts",
+        "later": "end_ts",
+        "violations": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "downtime_event",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "downtime_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "downtime_event",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "downtime_event",
+      "passed": true,
+      "message": "machine_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "machine_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "downtime_event",
+      "passed": true,
+      "message": "duration_minutes within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "duration_minutes",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "downtime_event",
+      "passed": true,
+      "message": "start_ts <= end_ts",
+      "severity": "error",
+      "details": {
+        "earlier": "start_ts",
+        "later": "end_ts",
+        "violations": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "downtime_event",
+      "passed": true,
+      "message": "category uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "category",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "maintenance_event",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "maintenance_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "maintenance_event",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "maintenance_event",
+      "passed": true,
+      "message": "machine_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "machine_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "maintenance_event",
+      "passed": true,
+      "message": "downtime_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "downtime_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "maintenance_event",
+      "passed": true,
+      "message": "start_ts <= end_ts",
+      "severity": "error",
+      "details": {
+        "earlier": "start_ts",
+        "later": "end_ts",
+        "violations": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "maintenance_event",
+      "passed": true,
+      "message": "type uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "type",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "quality_inspection",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "inspection_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "quality_inspection",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "quality_inspection",
+      "passed": true,
+      "message": "event_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "event_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "quality_inspection",
+      "passed": true,
+      "message": "inspected_qty within [1, None]",
+      "severity": "error",
+      "details": {
+        "column": "inspected_qty",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "quality_inspection",
+      "passed": true,
+      "message": "defect_qty within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "defect_qty",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "qty_balance",
+      "table": "production_event",
+      "passed": true,
+      "message": "good + scrap = quantity in",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "station_reconciliation",
+      "table": "production_event",
+      "passed": true,
+      "message": "quantity in of each step equals good quantity of the previous step",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "release_quantity",
+      "table": "production_event",
+      "passed": true,
+      "message": "first step receives the planned quantity",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "routing_valid",
+      "table": "production_event",
+      "passed": true,
+      "message": "every order follows its routing in order",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "machine_on_order_line",
+      "table": "production_event",
+      "passed": true,
+      "message": "events run on machines of the order's line",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "step_chronology",
+      "table": "production_event",
+      "passed": true,
+      "message": "a step never starts before the previous step ends",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "machine_no_overlap",
+      "table": "production_event",
+      "passed": true,
+      "message": "no machine runs two jobs at once",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "job_time_partition",
+      "table": "production_event",
+      "passed": true,
+      "message": "job span = setup + run + interruptions",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "performance_not_above_one",
+      "table": "production_event",
+      "passed": true,
+      "message": "no job runs faster than its ideal cycle time",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "defects_within_inspected",
+      "table": "quality_inspection",
+      "passed": true,
+      "message": "defects never exceed inspected quantity",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "planned_flag",
+      "table": "downtime_event",
+      "passed": true,
+      "message": "is_planned agrees with category",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "flow_loss_has_no_equipment_cause",
+      "table": "downtime_event",
+      "passed": true,
+      "message": "starved and blocked rows carry no equipment cause code",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "downtime_no_overlap",
+      "table": "downtime_event",
+      "passed": true,
+      "message": "downtime rows of a machine never overlap",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "machine_time_partition",
+      "table": "downtime_event",
+      "passed": true,
+      "message": "setup + run + downtime = scheduled time for every machine",
+      "severity": "error",
+      "details": {
+        "max_abs_gap_minutes": 1.1641532182693481e-10,
+        "scheduled_minutes": 525600.0
+      }
+    },
+    {
+      "name": "maintenance_links_downtime",
+      "table": "maintenance_event",
+      "passed": true,
+      "message": "preventive events link to planned maintenance and corrective ones to failures",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "reconciliation",
+      "table": "maintenance_event",
+      "passed": true,
+      "message": "corrective maintenance vs failures reconciles",
+      "severity": "error",
+      "details": {
+        "parts_total": 16.0,
+        "whole_total": 16.0,
+        "diff": 0.0
+      }
+    },
+    {
+      "name": "reconciliation",
+      "table": "machine_period",
+      "passed": true,
+      "message": "run minutes vs production events reconciles",
+      "severity": "error",
+      "details": {
+        "parts_total": 45969.26587741359,
+        "whole_total": 45969.265877478836,
+        "diff": -6.524351192638278e-08
+      }
+    },
+    {
+      "name": "reconciliation",
+      "table": "machine_period",
+      "passed": true,
+      "message": "setup minutes vs production events reconciles",
+      "severity": "error",
+      "details": {
+        "parts_total": 3319.9590969864057,
+        "whole_total": 3319.9590969864057,
+        "diff": 0.0
+      }
+    },
+    {
+      "name": "reconciliation",
+      "table": "machine_period",
+      "passed": true,
+      "message": "good units vs production events reconciles",
+      "severity": "error",
+      "details": {
+        "parts_total": 53381.0,
+        "whole_total": 53381.0,
+        "diff": 0.0
+      }
+    },
+    {
+      "name": "reconciliation",
+      "table": "machine_period",
+      "passed": true,
+      "message": "scrap units vs production events reconciles",
+      "severity": "error",
+      "details": {
+        "parts_total": 696.0,
+        "whole_total": 696.0,
+        "diff": 0.0
+      }
+    },
+    {
+      "name": "reconciliation",
+      "table": "machine_period",
+      "passed": true,
+      "message": "failures vs downtime rows reconciles",
+      "severity": "error",
+      "details": {
+        "parts_total": 16.0,
+        "whole_total": 16.0,
+        "diff": 0.0
+      }
+    },
+    {
+      "name": "reconciliation",
+      "table": "machine_period",
+      "passed": true,
+      "message": "scheduled minutes vs calendar reconciles",
+      "severity": "error",
+      "details": {
+        "parts_total": 10512000.0,
+        "whole_total": 10512000.0,
+        "diff": 0.0
+      }
+    },
+    {
+      "name": "reconciliation",
+      "table": "order_flow",
+      "passed": true,
+      "message": "orders vs production_order reconciles",
+      "severity": "error",
+      "details": {
+        "parts_total": 60.0,
+        "whole_total": 60.0,
+        "diff": 0.0
+      }
+    },
+    {
+      "name": "reconciliation",
+      "table": "line_day",
+      "passed": true,
+      "message": "units out vs order_flow reconciles",
+      "severity": "error",
+      "details": {
+        "parts_total": 11497.0,
+        "whole_total": 11497.0,
+        "diff": 0.0
+      }
+    },
+    {
+      "name": "operating_time_not_negative",
+      "table": "machine_period",
+      "passed": true,
+      "message": "no machine-day has negative run time",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "planned_time_positive",
+      "table": "machine_period",
+      "passed": true,
+      "message": "planned production time is positive everywhere",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "wip_not_negative",
+      "table": "line_day",
+      "passed": true,
+      "message": "work in process is never negative",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    }
+  ]
+}

@@ -1,5 +1,89 @@
 # Changelog
 
+## [0.24.0] - 2026-12-07: SDL Flow M6 (README, A3 report, case study, release review)
+### Added
+- `src/analytics/build_executive_summary.py` writes `reports/executive/executive_summary.md` from the curated tables, raw dimensions and scenario CSVs.
+- `reports/executive/a3_improvement_report.md` (Line 3), `assets/publication/case_study.md` and `linkedin_post_draft.md` (drafts, not posted), `docs/architecture.md` rewritten with pipeline and ERD diagrams.
+- `tests/integration/test_flow_publication.py` (7): numbers quoted in the documents exist in the summary; documents say "synthetic"; the summary equals a fresh render.
+### Changed
+- Project README rewritten (status, headline numbers, quick start, checks, limitations); stale statuses in PROJECT_SPEC, model card and assumptions updated.
+- RELEASE_CHECKLIST: review of 02-sdl-flow, 12 of 13 (CI not run: nothing committed). Desktop version recorded (2.160.1151.0).
+### Verified
+- Fresh Python 3.12 venv from `requirements-lock.txt`: 360 tests pass, ruff clean; 360 pass in the project venv, ruff check and format clean.
+
+## [0.23.0] - 2026-12-07: SDL Flow M5 (Power BI model and report, inspected in Desktop)
+### Added
+- `projects/02-sdl-flow/powerbi/`: model spec (16 tables, 19 relationships), 66 DAX measures (17 KPIs mirroring `kpis.py`), generated Power Query, theme from tokens only, 7 pages plus Home with phone layouts, generators and the committed PBIP.
+- Parity queries (`validation/build_parity_query.py`): plant, by line, by station, flow (utilization, shares, flow score, queue wait) and loss minutes against the Python reference files; new reference `reports/quality/station_flow_demo.csv` (`flow_analysis.station_flow_reference`).
+- Tests: `tests/integration/test_flow_powerbi_spec.py` (51).
+### Verified in Power BI Desktop (owner opened the model)
+- Row counts equal the Python dataset; all five parity queries agree with the Python reference (largest difference 5e-7). `validation/run_parity.ps1` runs them.
+### Fixed
+- `Scenario Reading` failed (MAX on a Boolean); parity query columns collided with model columns (now prefixed `r_`); `build_tmdl.py` removes stale visuals.
+### Changed
+- Small tables replaced by charts; Home page carries the owner-supplied image.
+### Desktop inspection
+- All eight pages and the phone layout preview of every page were inspected in Power BI Desktop; eight real captures are in `projects/02-sdl-flow/powerbi/screenshots/`; the owner published the report (link in the project README).
+- Fixed after inspection: Line slicer forced to Line 1 on every page (single-select slicer now has its own sync group), charts that scrolled or hid categories (now columns), clipped footer, Methodology boxes, Executive card title, month axis on phones (short month names), taller phone bar charts.
+### Not done
+- Test on a real phone; republish after the last layout changes.
+
+## [0.22.0] - 2026-12-06: SDL Flow M4 (scenarios A to F)
+### Added
+- Scenario runner (`src/simulation/scenarios.py`, `run_scenarios.py`): 9 scenarios (A baseline, B changeover, C reliability, D1 to D3 capacity at ASSEMBLE, MACHINE, TEST, E1 and E2 operators, F demand +20%), 10 replications each in the demo, paired differences with 95% t intervals, tables `scenario_run`, `scenario_kpi`, `scenario_delta` tagged `data_origin = scenario`, report `reports/evaluation/scenarios_demo.md`.
+- Plant engine: operators per station (concurrency cap, helper speed-up), `FlowGenerator.simulate()` with replication seeds and added machines. Facts and pinned values are unchanged.
+- Tests (302 in total): operators in the plant (2), scenario integration (7: definitions, tags, reproducibility, confidence interval, paired deltas, baseline vs facts, capacity and labour effects). Event-log contracts pass in all 9 scenarios.
+
+### Fixed
+- `order_flow` dropped orders that had no production event yet (invisible in the facts, visible when a scenario is overloaded); it now keeps them and WIP counts them.
+
+### Results (demo, lead time vs baseline, 95% CI)
+- Capacity at ASSEMBLE -7.8 h (-9.1 to -6.5), on-time +7.3 pp; at MACHINE or TEST no distinguishable effect. Reliability -5.2 h, changeover -2.5 h (not cost-equalised). Helper at ASSEMBLE -3.0 h (assumed gain). Moving an operator off MACHINE: +336 h. Demand +20%: +54 h, on-time -35 pp. OEE falls 5.5 points when a machine is added.
+
+### Not verified
+- No cost model; helper gain is an assumption; no real plant is represented. Power BI page 5 and DAX parity are M5.
+
+## [0.21.0] - 2026-12-06: SDL Flow M3 (curated layer, KPIs, analysis)
+### Added
+- DuckDB curated layer (`sql/10_staging.sql`, `sql/20_curated.sql`, `src/transformations/curated.py`): `machine_period` (7,300 machine-days), `order_flow`, `line_day`. 11 reconciliation checks against the raw tables; the quality report now has 90 checks, all pass (dev and demo).
+- KPI registry `src/analytics/kpis.py` with 17 KPIs, hand-computed fixture tests and a generated `docs/kpi_catalog.md` (a test fails if it drifts). Reference monthly CSVs (plant, by line, by station) in `reports/quality/` are the future DAX parity target.
+- `src/analytics/flow_analysis.py`: OEE loss waterfall and Pareto, station flow shares, blocking-starvation bottleneck rule scored against the utilization baseline and the hidden truth; report in `reports/evaluation/`. `docs/model_card.md` written.
+- 19 new tests (293 total, ruff clean).
+
+### Changed
+- Quality is ideal-time-weighted (equals good/total for one product) so that Availability x Performance x Quality equals ideal time of good units / planned production time exactly; the plain count ratio differed by 0.08 points. Added Equipment OEE (excluding starved and blocked time) as a companion KPI. Both are in `docs/kpi_definitions.md`.
+
+### Results (demo, whole window)
+- OEE 42.4% (Availability 47.8%, Performance 90.5%, Quality 98.0%); Equipment OEE 76.4%. Starved time is 40.7% of planned production time, the largest loss; the plant is not saturated, only its assembly stations are.
+- Both bottleneck rules find ASSEMBLE on all three lines (utilization 36 of 36 line-months, flow rule 35 of 36). The baseline is not beaten; stated in the model card.
+
+### Not verified
+- The flow rule has not been tested where utilization and the true bottleneck differ. DAX parity and Power BI are M5.
+
+## [0.20.0] - 2026-12-06: SDL Flow M2 (generator, contracts, quality)
+### Added
+- SDL Flow SimPy plant engine (`src/simulation/plant.py`) and generator (`src/generation/generator.py`): 12 raw tables and 2 ground-truth tables. Demo (seed 20260102): 6,000 orders, 26,915 production events, 59,439 downtime rows, 4,817 maintenance events; generation takes about 1.5 s.
+- Causal model: run hours since preventive maintenance -> wear -> cycle time, failure hazard and scrap; changeovers by family step; starvation and blocking from finite buffers; seasonal demand; 9 injected anomalies with labels in `data/ground_truth`.
+- `contracts.py` (79 checks incl. routing validity, station-to-station quantity reconciliation, no overlap, job and machine time partition), `build_dataset.py` and quality reports `reports/quality/quality_report_{dev,demo}.md`.
+- 22 tests: plant engine on tiny plants with known answers, generator integration (contracts, negative test, reproducibility, causality, anomalies, leakage guard) and pinned demo aggregates. Full suite 274 passed, ruff clean.
+- `docs/assumptions.md` (generator assumptions, causal rules, limitations); data dictionary updated to the generated tables.
+
+### Changed
+- Plant now runs 24/7 (was Mon to Fri in M1) so no job straddles a weekend. Amends ADR-017: the fact generator is the SimPy engine itself, not a separate scheduler.
+
+### Not verified
+- No KPI is computed yet (M3). Cycle times, failure rates and load targets are assumptions; demo load is about 80% effective on the busiest stations and about 8% of orders finish late, which is a result of the assumptions, not a calibration to anything real.
+
+## [0.19.0] - 2026-12-06: SDL Flow M1 (definitions, entity model, config)
+### Added
+- SDL Flow `docs/kpi_definitions.md`: time hierarchy, OEE, MTBF, MTTR, flow KPIs and the bottleneck rule, written before any code (FLOW-15).
+- SDL Flow `docs/data_dictionary.md`: entity model, ERD and table rules (design only; nothing is generated yet) (FLOW-01).
+- SDL Flow `config.yaml`: 12-month window, plant topology (3 lines, 15 stations, 20 machines, 3 shifts), 4 product families and 3 routings (FLOW-02).
+- `tests/unit/test_flow_config.py`: 10 tests on topology, shifts, routings and mode scaling. Full suite 252 passed, ruff clean.
+
+### Not verified
+- No data, KPI, simulation or Power BI asset exists yet. The nominal cycle times and the shift calendar are plant assumptions, not calibrated to anything.
+
 ## [0.18.3] - 2026-12-06: tested in the Power BI mobile app
 ### Verified (reported by the owner, not observed by the assistant)
 - The republished report opens without problems in the Power BI mobile app, and the Home title shows both lines.

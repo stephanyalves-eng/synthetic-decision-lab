@@ -68,5 +68,8 @@ known-first-party = ["sdl"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["E501"]
+# long KPI definition strings and report text read better unwrapped
+"projects/02-sdl-flow/src/analytics/*.py" = ["E501"]
+"projects/02-sdl-flow/src/simulation/*.py" = ["E501"]
 "projects/*/powerbi/build_powerquery.py" = ["E501"]
 "projects/*/powerbi/build_chrome.py" = ["E501"]  # M-code string templates

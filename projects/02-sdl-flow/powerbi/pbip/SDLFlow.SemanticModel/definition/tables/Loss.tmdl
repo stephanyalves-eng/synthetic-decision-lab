@@ -1,0 +1,32 @@
+table Loss
+
+	column Loss
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Loss
+		sortByColumn: 'Loss Order'
+
+	column 'Loss Order'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Loss Order
+
+	partition Loss = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [Loss = text, #"Loss Order" = Int64.Type],
+				        {
+				            {"Starved", 1},
+				            {"Blocked", 2},
+				            {"Equipment failure", 3},
+				            {"Minor stops", 4},
+				            {"Setup", 5},
+				            {"Speed loss", 6},
+				            {"Scrap", 7}
+				        }
+				    )
+				in
+				    Source

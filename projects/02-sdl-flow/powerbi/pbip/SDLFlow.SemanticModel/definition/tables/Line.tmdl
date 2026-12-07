@@ -1,0 +1,24 @@
+table Line
+
+	column 'Line Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Line Id
+
+	column Line
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Line
+
+	partition Line = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\raw\dim_production_line.parquet")),
+				    Selected = Table.SelectColumns(Source, {"line_id", "line_name"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"line_id", Int64.Type}, {"line_name", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"line_id", "Line Id"}, {"line_name", "Line"}})
+				in
+				    Renamed

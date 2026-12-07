@@ -177,3 +177,29 @@ Test split: unit (framework primitives), integration (generate -> validate -> pe
 - CI actions moved to Node 24 versions (checkout v7, setup-python v7); first run on them (commit e63d057) passed on Python 3.11 and 3.12 with no annotations (https://github.com/stephanyalves-eng/synthetic-decision-lab/actions/runs/47711726914).
 - Owner reported (2026-12-06) that the republished report opens without problems in the Power BI mobile app and the Home title shows both lines. **Still not verified:** the other pages in the app, Due Diligence and Findings & Remediation phone views.
 - Band hysteresis margin kept at 2 after a public-data comparison (ADR-016 follow-up); no public supplier band data exists, so this is a directional check only.
+
+## SDL Flow M1 (2026-12-06)
+
+`pytest` on Python 3.12: **252 passed** (10 new in `test_flow_config.py`). `ruff check` and `ruff format --check` clean. Only configuration and documents exist; no Flow data, KPI or model has been run.
+
+## SDL Flow M2 (2026-12-06)
+
+`pytest` on Python 3.12: **274 passed**. `ruff check` and `ruff format --check` clean. `build_dataset.py --env dev` and `--env demo`: **79 checks, 0 errors** (reports in `projects/02-sdl-flow/reports/quality/`). Setup + run + downtime equals scheduled time for every machine (gap under 0.5 min). No KPI, analysis or Power BI asset exists yet.
+
+## SDL Flow M3 (2026-12-06)
+
+`pytest` on Python 3.12: **293 passed**, `ruff check` and `ruff format --check` clean. `build_dataset.py --env dev` and `--env demo`: **90 checks, 0 errors**, including curated-vs-raw reconciliation (run minutes, setup, good, scrap, failures, scheduled time, orders, units out). KPIs are tested against a hand-computed fixture (ratio of sums, not mean of ratios; zero failures gives NaN). Bottleneck rules scored against the hidden truth: utilization 36/36 line-months, flow rule 35/36 (demo).
+
+## SDL Flow M4 (2026-12-06)
+
+`pytest` on Python 3.12: **302 passed**; `ruff check` and `ruff format --check` clean. `run_scenarios.py --env demo`: 90 runs (9 scenarios x 10 replications) in about 3 minutes. Event-log contracts pass in 9 of 9 scenarios (replication 0). Scenario A against the facts: OEE +0.3%, availability +0.2%, throughput +0.1%, MTBF +0.3%, lead time -4.9%, WIP -5.3% (facts include injected anomalies). Same seed reproduces identical results (tested). Pinned fact aggregates are unchanged.
+
+## SDL Flow M5 (2026-12-07)
+- Static: 51 Power BI specification tests pass; the committed PBIP, Power Query and theme equal what the generators write; the TMDL loads offline in the modeling tools (16 tables, 66 measures, 19 relationships).
+- Power BI Desktop (owner opened the model): row counts equal Python; five parity queries agree with the Python reference to 5e-7 (plant, line, station, flow, loss). A failing measure (`Scenario Reading`) was found and fixed.
+- Inspected in Desktop (owner and Claude through computer use): all eight pages, slicer sync, phone layout preview of every page, eight real captures. Full suite 353 passed after the last layout changes. Not verified: a real phone, and the published copy after the last changes. Recorded in `powerbi/validation/VALIDATION_LOG.md`.
+
+## SDL Flow M6 (2026-12-07)
+- Full suite 360 passed, ruff check and format clean; the same 360 pass in a fresh Python 3.12 venv installed from `requirements-lock.txt`.
+- Publication test (7): quoted figures are in the executive summary, which equals a fresh render; each document says the data is synthetic.
+- Release review: 12 of 13. Open: CI (nothing committed; Python 3.11 not run). Not verified: a real phone, screen reader, the published copy after the last layout changes.

@@ -1,0 +1,453 @@
+// SDL Flow: DAX measures.
+//
+// Every KPI mirrors the Python reference in src/analytics/kpis.py (see docs/kpi_catalog.md and
+// docs/kpi_definitions.md). Parity gate: each measure must reproduce reports/quality/kpi_monthly_<env>.csv,
+// the by-line and by-station files (validation/build_parity_query.py builds the query).
+//
+// Conventions
+//   * Every KPI is a ratio of sums over the rows in the current filter context, never an average of
+//     ratios. Month, Line, Station and Machine filters therefore recompute the ratio correctly at any level.
+//   * Selecting no month means the whole window (2025), like the Python reference with month = None.
+//   * Order KPIs (first pass yield, lead time, plan adherence, on-time) and line KPIs (throughput, WIP)
+//     exist only at plant or line level: when a Station or Machine filter is active they return blank,
+//     as the Python reference returns NaN. Orders are attributed to their completion month (yield, lead
+//     time) or due month (plan adherence, on-time) through the Date relationships of OrderFlow.
+//   * Undefined ratios (for example MTBF with no failure) are blank, never zero or infinite.
+//   * Rates are fractions; the format string shows them as percentages.
+//   * Scenario measures read only the ScenarioKpi and ScenarioDelta tables, which hold simulated results
+//     (data_origin = scenario). They never mix with the observed facts above.
+//
+// Header format: "// MEASURE | name: ... | folder: ... | format: ... | kpi: key | hidden: true"
+
+// ----------------------------------------------------------------------------------- base sums
+// MEASURE | name: PPT Min | folder: Helpers | format: #,0 | hidden: true
+PPT Min =
+SUM ( MachinePeriod[PPT Min] )
+
+// MEASURE | name: Operating Min | folder: Helpers | format: #,0 | hidden: true
+Operating Min =
+SUM ( MachinePeriod[Operating Min] )
+
+// MEASURE | name: Ideal Min | folder: Helpers | format: #,0 | hidden: true
+Ideal Min =
+SUM ( MachinePeriod[Ideal Min] )
+
+// MEASURE | name: Ideal Good Min | folder: Helpers | format: #,0 | hidden: true
+Ideal Good Min =
+SUM ( MachinePeriod[Ideal Good Min] )
+
+// MEASURE | name: Starved Min | folder: Helpers | format: #,0 | hidden: true
+Starved Min =
+SUM ( MachinePeriod[Starved Min] )
+
+// MEASURE | name: Blocked Min | folder: Helpers | format: #,0 | hidden: true
+Blocked Min =
+SUM ( MachinePeriod[Blocked Min] )
+
+// MEASURE | name: Failure Min | folder: Helpers | format: #,0 | hidden: true
+Failure Min =
+SUM ( MachinePeriod[Failure Min] )
+
+// MEASURE | name: Minor Stop Min | folder: Helpers | format: #,0 | hidden: true
+Minor Stop Min =
+SUM ( MachinePeriod[Minor Stop Min] )
+
+// MEASURE | name: Setup Min | folder: Helpers | format: #,0 | hidden: true
+Setup Min =
+SUM ( MachinePeriod[Setup Min] )
+
+// MEASURE | name: Is Line Level | folder: Helpers | format: 0 | hidden: true
+Is Line Level =
+// 1 when no Station or Machine filter is active: order and line KPIs exist only at plant or line level
+IF ( ISFILTERED ( Machine[Station] ) || ISFILTERED ( Machine[Machine] ), 0, 1 )
+
+// ----------------------------------------------------------------------------------- OEE
+// MEASURE | name: Availability | folder: OEE | format: 0.0% | kpi: availability
+Availability =
+DIVIDE ( [Operating Min], [PPT Min] )
+
+// MEASURE | name: Performance | folder: OEE | format: 0.0% | kpi: performance
+Performance =
+VAR Ratio = DIVIDE ( [Ideal Min], [Operating Min] )
+RETURN
+    IF ( ISBLANK ( Ratio ), BLANK (), MIN ( 1, Ratio ) )
+
+// MEASURE | name: Quality | folder: OEE | format: 0.0% | kpi: quality
+Quality =
+DIVIDE ( [Ideal Good Min], [Ideal Min] )
+
+// MEASURE | name: OEE | folder: OEE | format: 0.0% | kpi: oee
+OEE =
+VAR A = [Availability]
+VAR P = [Performance]
+VAR Q = [Quality]
+RETURN
+    IF ( ISBLANK ( A ) || ISBLANK ( P ) || ISBLANK ( Q ), BLANK (), A * P * Q )
+
+// MEASURE | name: Equipment Availability | folder: OEE | format: 0.0% | kpi: availability_equipment
+Equipment Availability =
+DIVIDE ( [Operating Min], [PPT Min] - [Starved Min] - [Blocked Min] )
+
+// MEASURE | name: Equipment OEE | folder: OEE | format: 0.0% | kpi: oee_equipment
+Equipment OEE =
+VAR A = [Equipment Availability]
+VAR P = [Performance]
+VAR Q = [Quality]
+RETURN
+    IF ( ISBLANK ( A ) || ISBLANK ( P ) || ISBLANK ( Q ), BLANK (), A * P * Q )
+
+// MEASURE | name: Capacity Utilization | folder: Capacity | format: 0.0% | kpi: capacity_utilization
+Capacity Utilization =
+DIVIDE ( [Ideal Min], [PPT Min] )
+
+// ----------------------------------------------------------------------------------- quality
+// MEASURE | name: Scrap Rate | folder: Quality | format: 0.0% | kpi: scrap_rate
+Scrap Rate =
+DIVIDE ( SUM ( MachinePeriod[Scrap Count] ), SUM ( MachinePeriod[Total Count] ) )
+
+// MEASURE | name: First Pass Yield | folder: Quality | format: 0.0% | kpi: first_pass_yield
+First Pass Yield =
+IF (
+    [Is Line Level] = 0,
+    BLANK (),
+    CALCULATE (
+        DIVIDE ( SUM ( OrderFlow[Final Good] ), SUM ( OrderFlow[Planned Qty] ) ),
+        OrderFlow[Status] = "completed"
+    )
+)
+
+// ----------------------------------------------------------------------------------- reliability
+// MEASURE | name: Failures | folder: Reliability | format: #,0
+Failures =
+SUM ( MachinePeriod[Failure Count] )
+
+// MEASURE | name: MTBF (h) | folder: Reliability | format: 0.0 | kpi: mtbf_hours
+MTBF (h) =
+DIVIDE ( [Operating Min] / 60, [Failures] )
+
+// MEASURE | name: MTTR (min) | folder: Reliability | format: 0.0 | kpi: mttr_minutes
+MTTR (min) =
+DIVIDE ( SUM ( MachinePeriod[Failure Minutes] ), [Failures] )
+
+// ----------------------------------------------------------------------------------- flow
+// MEASURE | name: Changeovers | folder: Flow | format: #,0
+Changeovers =
+SUM ( MachinePeriod[Setup Count] )
+
+// MEASURE | name: Avg Setup (min) | folder: Flow | format: 0.0 | kpi: avg_setup_minutes
+Avg Setup (min) =
+DIVIDE ( [Setup Min], [Changeovers] )
+
+// MEASURE | name: Throughput per Line-Hour | folder: Flow | format: 0.0 | kpi: throughput_per_line_hour
+Throughput per Line-Hour =
+IF (
+    [Is Line Level] = 0,
+    BLANK (),
+    DIVIDE (
+        SUM ( LineDay[Good Units Out] ),
+        DISTINCTCOUNT ( LineDay[Line Id] ) * DISTINCTCOUNT ( LineDay[Date Key] ) * 24
+    )
+)
+
+// MEASURE | name: WIP (units) | folder: Flow | format: #,0 | kpi: wip_units
+WIP (units) =
+IF (
+    [Is Line Level] = 0,
+    BLANK (),
+    DIVIDE ( SUM ( LineDay[WIP Units] ), DISTINCTCOUNT ( LineDay[Date Key] ) )
+)
+
+// MEASURE | name: Lead Time (h) | folder: Flow | format: 0.0 | kpi: lead_time_hours
+Lead Time (h) =
+IF (
+    [Is Line Level] = 0,
+    BLANK (),
+    CALCULATE ( AVERAGE ( OrderFlow[Lead Time Hours] ), OrderFlow[Status] = "completed" )
+)
+
+// ----------------------------------------------------------------------------------- plan
+// MEASURE | name: Plan Adherence | folder: Plan | format: 0.0% | kpi: plan_adherence
+Plan Adherence =
+IF (
+    [Is Line Level] = 0,
+    BLANK (),
+    CALCULATE (
+        DIVIDE ( SUM ( OrderFlow[Attained Qty] ), SUM ( OrderFlow[Planned Qty] ) ),
+        USERELATIONSHIP ( OrderFlow[Due Date], 'Date'[Date] )
+    )
+)
+
+// MEASURE | name: On-Time Rate | folder: Plan | format: 0.0% | kpi: on_time_rate
+On-Time Rate =
+IF (
+    [Is Line Level] = 0,
+    BLANK (),
+    CALCULATE (
+        DIVIDE (
+            CALCULATE ( COUNTROWS ( OrderFlow ), OrderFlow[On Time] = TRUE () ),
+            COUNTROWS ( OrderFlow )
+        ),
+        USERELATIONSHIP ( OrderFlow[Due Date], 'Date'[Date] )
+    )
+)
+
+// ----------------------------------------------------------------------------------- losses
+// MEASURE | name: Loss Minutes | folder: Losses | format: #,0
+Loss Minutes =
+// the Loss table is disconnected: each row picks its own minutes (docs/kpi_definitions.md, section 4)
+SWITCH (
+    SELECTEDVALUE ( Loss[Loss] ),
+    "Starved", [Starved Min],
+    "Blocked", [Blocked Min],
+    "Equipment failure", [Failure Min],
+    "Minor stops", [Minor Stop Min],
+    "Setup", [Setup Min],
+    "Speed loss", [Operating Min] - [Ideal Min],
+    "Scrap", [Ideal Min] - [Ideal Good Min]
+)
+
+// MEASURE | name: Loss Share of PPT | folder: Losses | format: 0.0%
+Loss Share of PPT =
+DIVIDE ( [Loss Minutes], [PPT Min] )
+
+// MEASURE | name: Top Loss | folder: Losses | format: @
+Top Loss =
+// the largest loss category in the current selection
+VAR T =
+    ADDCOLUMNS ( VALUES ( Loss[Loss] ), "LossMin", [Loss Minutes] )
+VAR Biggest = MAXX ( T, [LossMin] )
+RETURN
+    CONCATENATEX ( FILTER ( T, [LossMin] = Biggest ), Loss[Loss], ", " )
+
+// ----------------------------------------------------------------------------------- bottleneck
+// MEASURE | name: Utilization | folder: Bottleneck | format: 0.0%
+Utilization =
+DIVIDE ( SUM ( MachinePeriod[Work Min] ), [PPT Min] )
+
+// MEASURE | name: Starved Share | folder: Bottleneck | format: 0.0%
+Starved Share =
+DIVIDE ( [Starved Min], [PPT Min] )
+
+// MEASURE | name: Blocked Share | folder: Bottleneck | format: 0.0%
+Blocked Share =
+DIVIDE ( [Blocked Min], [PPT Min] )
+
+// MEASURE | name: Flow Score | folder: Bottleneck | format: 0.0%
+Flow Score =
+// blocked share of the station upstream + starved share of the station downstream
+// - own starved and blocked shares (src/analytics/flow_analysis.py); one station at a time
+VAR Pos = SELECTEDVALUE ( Machine[Flow Position] )
+VAR UpBlocked =
+    CALCULATE (
+        [Blocked Share],
+        REMOVEFILTERS ( Machine[Station] ),
+        Machine[Flow Position] = Pos - 1
+    )
+VAR DownStarved =
+    CALCULATE (
+        [Starved Share],
+        REMOVEFILTERS ( Machine[Station] ),
+        Machine[Flow Position] = Pos + 1
+    )
+RETURN
+    IF (
+        ISBLANK ( Pos ),
+        BLANK (),
+        UpBlocked + DownStarved - [Starved Share] - [Blocked Share]
+    )
+
+// MEASURE | name: Flow Rule Station | folder: Bottleneck | format: @
+Flow Rule Station =
+// station with the highest flow score in the current selection (pick one line for a clean reading)
+VAR T =
+    ADDCOLUMNS ( VALUES ( Machine[Station] ), "Score", [Flow Score] )
+VAR Best = MAXX ( T, [Score] )
+RETURN
+    CONCATENATEX ( FILTER ( T, [Score] = Best ), Machine[Station], ", " )
+
+// MEASURE | name: Utilization Rule Station | folder: Bottleneck | format: @
+Utilization Rule Station =
+// the naive baseline: the station with the highest utilization
+VAR T =
+    ADDCOLUMNS ( VALUES ( Machine[Station] ), "Util", [Utilization] )
+VAR Best = MAXX ( T, [Util] )
+RETURN
+    CONCATENATEX ( FILTER ( T, [Util] = Best ), Machine[Station], ", " )
+
+// MEASURE | name: Avg Queue Wait (h) | folder: Bottleneck | format: 0.0
+Avg Queue Wait (h) =
+AVERAGE ( ProductionEvent[Wait Hours] )
+
+// ----------------------------------------------------------------------------------- downtime
+// MEASURE | name: Downtime Hours | folder: Downtime | format: #,0
+Downtime Hours =
+DIVIDE ( SUM ( DowntimeEvent[Duration Minutes] ), 60 )
+
+// MEASURE | name: Unplanned Downtime Hours | folder: Downtime | format: #,0
+Unplanned Downtime Hours =
+CALCULATE ( [Downtime Hours], DowntimeEvent[Is Planned] = FALSE () )
+
+// MEASURE | name: Downtime Events | folder: Downtime | format: #,0
+Downtime Events =
+COUNTROWS ( DowntimeEvent )
+
+// MEASURE | name: Avg Downtime (min) | folder: Downtime | format: 0.0
+Avg Downtime (min) =
+DIVIDE ( SUM ( DowntimeEvent[Duration Minutes] ), [Downtime Events] )
+
+// MEASURE | name: Preventive Maintenance Events | folder: Downtime | format: #,0
+Preventive Maintenance Events =
+CALCULATE ( COUNTROWS ( MaintenanceEvent ), MaintenanceEvent[Type] = "preventive" )
+
+// MEASURE | name: Corrective Maintenance Events | folder: Downtime | format: #,0
+Corrective Maintenance Events =
+CALCULATE ( COUNTROWS ( MaintenanceEvent ), MaintenanceEvent[Type] = "corrective" )
+
+// ----------------------------------------------------------------------------------- scenarios
+// MEASURE | name: Scenario Mean | folder: Scenarios | format: #,0.000
+Scenario Mean =
+IF ( HASONEVALUE ( ScenarioMetric[KPI] ), SUM ( ScenarioKpi[Mean] ) )
+
+// MEASURE | name: Scenario CI Low | folder: Scenarios | format: #,0.000
+Scenario CI Low =
+IF ( HASONEVALUE ( ScenarioMetric[KPI] ), SUM ( ScenarioKpi[CI Low] ) )
+
+// MEASURE | name: Scenario CI High | folder: Scenarios | format: #,0.000
+Scenario CI High =
+IF ( HASONEVALUE ( ScenarioMetric[KPI] ), SUM ( ScenarioKpi[CI High] ) )
+
+// MEASURE | name: Scenario Delta | folder: Scenarios | format: #,0.000
+Scenario Delta =
+IF ( HASONEVALUE ( ScenarioMetric[KPI] ), SUM ( ScenarioDelta[Delta Mean] ) )
+
+// MEASURE | name: Scenario Delta CI Low | folder: Scenarios | format: #,0.000
+Scenario Delta CI Low =
+IF ( HASONEVALUE ( ScenarioMetric[KPI] ), SUM ( ScenarioDelta[Delta CI Low] ) )
+
+// MEASURE | name: Scenario Delta CI High | folder: Scenarios | format: #,0.000
+Scenario Delta CI High =
+IF ( HASONEVALUE ( ScenarioMetric[KPI] ), SUM ( ScenarioDelta[Delta CI High] ) )
+
+// MEASURE | name: Scenario Replications | folder: Scenarios | format: #,0
+Scenario Replications =
+MAX ( ScenarioKpi[Replications] )
+
+// MEASURE | name: Scenario Mean Label | folder: Scenarios | format: @
+Scenario Mean Label =
+// ratios as percentages, everything else with one decimal
+VAR V = [Scenario Mean]
+VAR IsRatio = SELECTEDVALUE ( ScenarioMetric[Unit] ) = "ratio"
+RETURN
+    IF ( ISBLANK ( V ), BLANK (), IF ( IsRatio, FORMAT ( V, "0.0%" ), FORMAT ( V, "#,0.0" ) ) )
+
+// MEASURE | name: Scenario CI Label | folder: Scenarios | format: @
+Scenario CI Label =
+VAR Lo = [Scenario CI Low]
+VAR Hi = [Scenario CI High]
+VAR IsRatio = SELECTEDVALUE ( ScenarioMetric[Unit] ) = "ratio"
+RETURN
+    IF (
+        ISBLANK ( Lo ),
+        BLANK (),
+        IF (
+            IsRatio,
+            FORMAT ( Lo, "0.0%" ) & " to " & FORMAT ( Hi, "0.0%" ),
+            FORMAT ( Lo, "#,0.0" ) & " to " & FORMAT ( Hi, "#,0.0" )
+        )
+    )
+
+// MEASURE | name: Scenario Delta Label | folder: Scenarios | format: @
+Scenario Delta Label =
+// ratio KPIs change in percentage points
+VAR D = [Scenario Delta]
+VAR IsRatio = SELECTEDVALUE ( ScenarioMetric[Unit] ) = "ratio"
+RETURN
+    IF (
+        ISBLANK ( D ),
+        BLANK (),
+        IF ( IsRatio, FORMAT ( D * 100, "+0.0;-0.0;0.0" ) & " pp", FORMAT ( D, "+#,0.0;-#,0.0;0.0" ) )
+    )
+
+// MEASURE | name: Scenario Delta CI Label | folder: Scenarios | format: @
+Scenario Delta CI Label =
+VAR Lo = [Scenario Delta CI Low]
+VAR Hi = [Scenario Delta CI High]
+VAR IsRatio = SELECTEDVALUE ( ScenarioMetric[Unit] ) = "ratio"
+RETURN
+    IF (
+        ISBLANK ( Lo ),
+        BLANK (),
+        IF (
+            IsRatio,
+            FORMAT ( Lo * 100, "+0.0;-0.0;0.0" ) & " to " & FORMAT ( Hi * 100, "+0.0;-0.0;0.0" ) & " pp",
+            FORMAT ( Lo, "+#,0.0;-#,0.0;0.0" ) & " to " & FORMAT ( Hi, "+#,0.0;-#,0.0;0.0" )
+        )
+    )
+
+// MEASURE | name: Scenario Reading | folder: Scenarios | format: @
+Scenario Reading =
+// the 95% interval of the paired difference tells whether a change can be told from noise
+VAR Ex = CALCULATE ( COUNTROWS ( ScenarioDelta ), ScenarioDelta[Excludes Zero] = TRUE () ) > 0
+RETURN
+    IF (
+        ISBLANK ( [Scenario Delta] ),
+        "Baseline",
+        IF ( Ex, "Distinguishable from baseline", "Not distinguishable from baseline" )
+    )
+
+// MEASURE | name: Scenario Origin | folder: Scenarios | format: @
+Scenario Origin =
+"Data origin: " & SELECTEDVALUE ( ScenarioKpi[Data Origin], "scenario" ) & " (simulated, not observed)"
+
+// ----------------------------------------------------------------------------------- helpers
+// MEASURE | name: Data Status | folder: Helpers | format: @
+Data Status =
+"Synthetic data  |  "
+    & FORMAT ( CALCULATE ( MIN ( 'Date'[Date] ), REMOVEFILTERS ( 'Date' ) ), "mmm yyyy" )
+    & " to "
+    & FORMAT ( CALCULATE ( MAX ( 'Date'[Date] ), REMOVEFILTERS ( 'Date' ) ), "mmm yyyy" )
+
+// MEASURE | name: Selected Line | folder: Helpers | format: @
+Selected Line =
+SELECTEDVALUE ( Line[Line], "All lines" )
+
+// MEASURE | name: Selected Period | folder: Helpers | format: @
+Selected Period =
+VAR M = SELECTEDVALUE ( 'Date'[Year-Month] )
+RETURN
+    IF ( ISBLANK ( M ), "Whole window", M )
+
+// MEASURE | name: Machine Count | folder: Helpers | format: #,0
+Machine Count =
+COUNTROWS ( Machine )
+
+// MEASURE | name: Maintenance Events | folder: Downtime | format: #,0
+Maintenance Events =
+COUNTROWS ( MaintenanceEvent )
+
+// ----------------------------------------------------------------------------------- scenario cards
+// MEASURE | name: Scenario Baseline Label | folder: Scenarios | format: @
+Scenario Baseline Label =
+CALCULATE ( [Scenario Mean Label], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "A" )
+
+// MEASURE | name: Distinguishable Scenarios | folder: Scenarios | format: 0
+Distinguishable Scenarios =
+// scenarios whose paired 95% interval excludes zero for the selected KPI
+CALCULATE ( COUNTROWS ( ScenarioDelta ), ScenarioDelta[Excludes Zero] = TRUE () )
+
+// MEASURE | name: Largest Change | folder: Scenarios | format: @
+Largest Change =
+// key of the scenario with the largest absolute change versus baseline for the selected KPI
+VAR T =
+    ADDCOLUMNS ( VALUES ( Scenario[Scenario Key] ), "AbsDelta", ABS ( [Scenario Delta] ) )
+VAR Biggest = MAXX ( T, [AbsDelta] )
+RETURN
+    IF ( ISBLANK ( Biggest ), BLANK (), CONCATENATEX ( FILTER ( T, [AbsDelta] = Biggest ), Scenario[Scenario Key], ", " ) )
+
+// MEASURE | name: Scenario Delta % | folder: Scenarios | format: 0.0%
+Scenario Delta % =
+// change versus baseline as a share of the baseline mean, so KPIs with different units compare
+DIVIDE (
+    [Scenario Delta],
+    ABS ( CALCULATE ( [Scenario Mean], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "A" ) )
+)

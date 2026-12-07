@@ -1,0 +1,258 @@
+# SDL Flow: Power BI semantic model specification.
+#
+# Validated statically by tests/integration/test_flow_powerbi_spec.py (columns exist in the generated
+# Parquet, relationship keys are unique and resolve, DAX references exist). The DAX results are
+# checked against the Python KPI reference in validation/ (see VALIDATION_LOG.md for what was run).
+#
+# Star schema. Dimensions: Date, Line, Machine (line and station attributes), Product, Loss (static),
+# Scenario and ScenarioMetric (static). Facts: MachinePeriod (machine x day), LineDay (line x day),
+# OrderFlow (order), ProductionEvent, DowntimeEvent, MaintenanceEvent, and the two scenario tables
+# (ScenarioKpi, ScenarioDelta), which hold simulated results (data_origin = scenario) and are kept
+# apart from the observed facts: they relate only to Scenario and ScenarioMetric, never to Date,
+# Line or Machine. Ground-truth tables (gt_*) are never loaded.
+model:
+  name: SDL Flow
+  culture: en-US
+  data_root_parameter: DataRoot      # absolute path of projects/02-sdl-flow/data
+  measures_table: _Measures
+  synthetic_notice: "Synthetic data for portfolio demonstration. Not a real plant."
+
+tables:
+  - name: Date
+    kind: dimension
+    layer: raw
+    file: dim_calendar
+    mark_as_date_table: Date
+    columns:
+      - {source: date_key,   name: Date Key,     type: int,  key: true, hidden: true}
+      - {source: date,       name: Date,         type: date, key: true}
+      - {source: year,       name: Year,         type: int}
+      - {source: quarter,    name: Quarter,      type: int}
+      - {source: month,      name: Month Number, type: int}
+      - {source: month_name, name: Month,        type: text, sort_by: Month Number}
+      - {source: year_month, name: Year-Month,   type: text}
+
+  - name: Line
+    kind: dimension
+    layer: raw
+    file: dim_production_line
+    columns:
+      - {source: line_id,   name: Line Id, type: int,  key: true, hidden: true}
+      - {source: line_name, name: Line,    type: text}
+
+  - name: Machine
+    kind: dimension
+    layer: raw
+    file: dim_machine
+    custom: machine_merge_work_center
+    columns:
+      - {source: machine_id,   name: Machine Id,   type: int,  key: true, hidden: true}
+      - {source: machine_name, name: Machine,      type: text}
+      - {source: work_center_id, name: Work Center Id, type: int, hidden: true}
+      - {name: Line Id,        type: int,  derived: true, from: dim_work_center.line_id, hidden: true}
+      - {name: Station,        type: text, derived: true, from: dim_work_center.station_type, sort_by: Flow Position}
+      - {name: Flow Position,  type: int,  derived: true, from: dim_work_center.flow_position}
+      - {name: Operators per Shift, type: int, derived: true, from: dim_work_center.operators_per_shift}
+      - {name: Buffer Capacity Jobs, type: int, derived: true, from: dim_work_center.buffer_capacity_jobs}
+
+  - name: Product
+    kind: dimension
+    layer: raw
+    file: dim_product
+    columns:
+      - {source: product_id,   name: Product Id, type: int,  key: true, hidden: true}
+      - {source: product_name, name: Product,    type: text}
+      - {source: family_code,  name: Family,     type: text}
+      - {source: routing_id,   name: Routing,    type: text}
+
+  - name: Loss
+    kind: dimension
+    layer: static
+    custom: loss_static
+    columns:
+      - {name: Loss,       type: text, key: true, derived: true, sort_by: Loss Order}
+      - {name: Loss Order, type: int,  derived: true}
+    notes: >
+      Disconnected table of the seven loss categories of planned production time. The measure
+      Loss Minutes picks the matching minutes for each row, so one bar chart shows the Pareto.
+
+  - name: Scenario
+    kind: dimension
+    layer: static
+    custom: scenario_static
+    columns:
+      - {name: Scenario Key,   type: text, key: true, derived: true, hidden: true}
+      - {name: Scenario,       type: text, derived: true, sort_by: Scenario Order}
+      - {name: Description,    type: text, derived: true}
+      - {name: Scenario Order, type: int,  derived: true, hidden: true}
+    notes: Generated from config.yaml (scenarios). Scenario A is the baseline.
+
+  - name: ScenarioMetric
+    kind: dimension
+    layer: static
+    custom: metric_static
+    columns:
+      - {name: Kpi Key, type: text, key: true, derived: true, hidden: true}
+      - {name: KPI,     type: text, derived: true, sort_by: KPI Order}
+      - {name: Unit,    type: text, derived: true}
+      - {name: KPI Order, type: int, derived: true, hidden: true}
+    notes: Generated from the KPI registry (src/analytics/kpis.py) plus the unfinished-order share.
+
+  - name: MachinePeriod
+    kind: fact
+    layer: curated
+    file: machine_period
+    grain: machine x day
+    columns:
+      - {source: machine_id,      name: Machine Id,      type: int, hidden: true}
+      - {source: date_key,        name: Date Key,        type: int, hidden: true}
+      - {source: ppt_min,         name: PPT Min,         type: decimal, hidden: true}
+      - {source: operating_min,   name: Operating Min,   type: decimal, hidden: true}
+      - {source: work_min,        name: Work Min,        type: decimal, hidden: true}
+      - {source: ideal_min,       name: Ideal Min,       type: decimal, hidden: true}
+      - {source: ideal_good_min,  name: Ideal Good Min,  type: decimal, hidden: true}
+      - {source: setup_min,       name: Setup Min,       type: decimal, hidden: true}
+      - {source: setup_count,     name: Setup Count,     type: int,     hidden: true}
+      - {source: min_failure,     name: Failure Min,     type: decimal, hidden: true}
+      - {source: min_minor_stop,  name: Minor Stop Min,  type: decimal, hidden: true}
+      - {source: min_starved,     name: Starved Min,     type: decimal, hidden: true}
+      - {source: min_blocked,     name: Blocked Min,     type: decimal, hidden: true}
+      - {source: failure_count,   name: Failure Count,   type: int,     hidden: true}
+      - {source: failure_minutes, name: Failure Minutes, type: decimal, hidden: true}
+      - {source: total_count,     name: Total Count,     type: decimal, hidden: true}
+      - {source: good_count,      name: Good Count,      type: decimal, hidden: true}
+      - {source: scrap_count,     name: Scrap Count,     type: decimal, hidden: true}
+
+  - name: LineDay
+    kind: fact
+    layer: curated
+    file: line_day
+    grain: line x day
+    columns:
+      - {source: line_id,         name: Line Id,         type: int, hidden: true}
+      - {source: date_key,        name: Date Key,        type: int, hidden: true}
+      - {source: wip_units,       name: WIP Units,       type: decimal, hidden: true}
+      - {source: orders_in_wip,   name: Orders In WIP,   type: int, hidden: true}
+      - {source: good_units_out,  name: Good Units Out,  type: decimal, hidden: true}
+      - {source: orders_completed, name: Orders Completed, type: int, hidden: true}
+
+  - name: OrderFlow
+    kind: fact
+    layer: curated
+    file: order_flow
+    grain: production order
+    columns:
+      - {source: order_id,        name: Order Id,        type: int, key: true, hidden: true}
+      - {source: line_id,         name: Line Id,         type: int, hidden: true}
+      - {source: product_id,      name: Product Id,      type: int, hidden: true}
+      - {source: status,          name: Status,          type: text}
+      - {source: completed_ts,    name: Completed Date,  type: date, nullable: true}
+      - {source: due_ts,          name: Due Date,        type: date}
+      - {source: planned_qty,     name: Planned Qty,     type: int, hidden: true}
+      - {source: final_good,      name: Final Good,      type: int, hidden: true}
+      - {source: attained_qty,    name: Attained Qty,    type: int, hidden: true}
+      - {source: lead_time_hours, name: Lead Time Hours, type: decimal, nullable: true, hidden: true}
+      - {source: queue_wait_hours, name: Queue Wait Hours, type: decimal, nullable: true, hidden: true}
+      - {source: on_time,         name: On Time,         type: bool}
+
+  - name: ProductionEvent
+    kind: fact
+    layer: raw
+    file: production_event
+    grain: job step on a machine
+    custom: queue_wait
+    columns:
+      - {source: event_id,   name: Event Id,   type: int, key: true, hidden: true}
+      - {source: machine_id, name: Machine Id, type: int, hidden: true}
+      - {source: start_ts,   name: Start Date, type: date}
+      - {source: wait_hours, name: Wait Hours, type: decimal, computed: true, hidden: true}
+
+  - name: DowntimeEvent
+    kind: fact
+    layer: raw
+    file: downtime_event
+    grain: downtime event
+    columns:
+      - {source: downtime_id,      name: Downtime Id,      type: int, key: true, hidden: true}
+      - {source: machine_id,       name: Machine Id,       type: int, hidden: true}
+      - {source: start_ts,         name: Start Date,       type: date}
+      - {source: category,         name: Category,         type: text}
+      - {source: cause_code,       name: Cause Code,       type: text, nullable: true}
+      - {source: is_planned,       name: Is Planned,       type: bool}
+      - {source: duration_minutes, name: Duration Minutes, type: decimal, hidden: true}
+
+  - name: MaintenanceEvent
+    kind: fact
+    layer: raw
+    file: maintenance_event
+    grain: maintenance event
+    columns:
+      - {source: maintenance_id, name: Maintenance Id, type: int, key: true, hidden: true}
+      - {source: machine_id,     name: Machine Id,     type: int, hidden: true}
+      - {source: start_ts,       name: Start Date,     type: date}
+      - {source: type,           name: Type,           type: text}
+
+  - name: ScenarioKpi
+    kind: fact
+    layer: curated
+    file: scenario_kpi
+    grain: scenario x KPI (replication summary)
+    columns:
+      - {source: scenario_key, name: Scenario Key, type: text, hidden: true}
+      - {source: kpi,          name: Kpi Key,      type: text, hidden: true}
+      - {source: n,            name: Replications, type: int}
+      - {source: mean,         name: Mean,         type: decimal, hidden: true}
+      - {source: std,          name: Std Dev,      type: decimal, hidden: true}
+      - {source: ci_low,       name: CI Low,       type: decimal, hidden: true}
+      - {source: ci_high,      name: CI High,      type: decimal, hidden: true}
+      - {source: data_origin,  name: Data Origin,  type: text}
+
+  - name: ScenarioDelta
+    kind: fact
+    layer: curated
+    file: scenario_delta
+    grain: scenario x KPI (paired difference versus baseline)
+    columns:
+      - {source: scenario_key,   name: Scenario Key,   type: text, hidden: true}
+      - {source: kpi,            name: Kpi Key,        type: text, hidden: true}
+      - {source: n,              name: Pairs,          type: int}
+      - {source: delta_mean,     name: Delta Mean,     type: decimal, hidden: true}
+      - {source: ci_low,         name: Delta CI Low,   type: decimal, hidden: true}
+      - {source: ci_high,        name: Delta CI High,  type: decimal, hidden: true}
+      - {source: excludes_zero,  name: Excludes Zero,  type: bool}
+      - {source: baseline_mean,  name: Baseline Mean,  type: decimal, hidden: true}
+      - {source: data_origin,    name: Data Origin,    type: text}
+
+# from (many side) -> to (one side). All single-direction, many-to-one.
+# allow_unmatched: orders still open at the end of the window have no completion date and a few
+# due dates fall after the calendar; they show under a blank date and are included when no date is
+# selected, exactly as in the Python reference.
+relationships:
+  - {from: Machine.Line Id,                 to: Line.Line Id}
+  - {from: MachinePeriod.Machine Id,        to: Machine.Machine Id}
+  - {from: MachinePeriod.Date Key,          to: Date.Date Key}
+  - {from: LineDay.Line Id,                 to: Line.Line Id}
+  - {from: LineDay.Date Key,                to: Date.Date Key}
+  - {from: OrderFlow.Line Id,               to: Line.Line Id}
+  - {from: OrderFlow.Product Id,            to: Product.Product Id}
+  - {from: OrderFlow.Completed Date,        to: Date.Date, allow_unmatched: true}
+  - {from: OrderFlow.Due Date,              to: Date.Date, active: false, allow_unmatched: true}
+  - {from: ProductionEvent.Machine Id,      to: Machine.Machine Id}
+  - {from: ProductionEvent.Start Date,      to: Date.Date, allow_unmatched: true}
+  - {from: DowntimeEvent.Machine Id,        to: Machine.Machine Id}
+  - {from: DowntimeEvent.Start Date,        to: Date.Date, allow_unmatched: true}
+  - {from: MaintenanceEvent.Machine Id,     to: Machine.Machine Id}
+  - {from: MaintenanceEvent.Start Date,     to: Date.Date, allow_unmatched: true}
+  - {from: ScenarioKpi.Scenario Key,        to: Scenario.Scenario Key}
+  - {from: ScenarioKpi.Kpi Key,             to: ScenarioMetric.Kpi Key}
+  - {from: ScenarioDelta.Scenario Key,      to: Scenario.Scenario Key}
+  - {from: ScenarioDelta.Kpi Key,           to: ScenarioMetric.Kpi Key}
+
+hierarchies:
+  - {table: Date, name: Calendar, levels: [Year, Quarter, Month]}
+  - {table: Machine, name: Station and Machine, levels: [Station, Machine]}
+
+# Deliberately not loaded: dim_shift, dim_routing and dim_routing_step (not used by any page),
+# quality_inspection (order yield comes from OrderFlow), scenario_run (replication detail; the
+# summaries are loaded), and every gt_* ground-truth table.
+excluded_sources: [dim_shift, dim_routing, dim_routing_step, quality_inspection, scenario_run, gt_machine_profile, gt_injected_anomaly]

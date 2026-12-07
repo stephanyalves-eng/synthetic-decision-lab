@@ -1,0 +1,550 @@
+table _Measures
+
+	column Placeholder
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	measure 'PPT Min' = ```
+			SUM ( MachinePeriod[PPT Min] )
+			```
+		formatString: #,0
+		displayFolder: Helpers
+		isHidden
+
+	measure 'Operating Min' = ```
+			SUM ( MachinePeriod[Operating Min] )
+			```
+		formatString: #,0
+		displayFolder: Helpers
+		isHidden
+
+	measure 'Ideal Min' = ```
+			SUM ( MachinePeriod[Ideal Min] )
+			```
+		formatString: #,0
+		displayFolder: Helpers
+		isHidden
+
+	measure 'Ideal Good Min' = ```
+			SUM ( MachinePeriod[Ideal Good Min] )
+			```
+		formatString: #,0
+		displayFolder: Helpers
+		isHidden
+
+	measure 'Starved Min' = ```
+			SUM ( MachinePeriod[Starved Min] )
+			```
+		formatString: #,0
+		displayFolder: Helpers
+		isHidden
+
+	measure 'Blocked Min' = ```
+			SUM ( MachinePeriod[Blocked Min] )
+			```
+		formatString: #,0
+		displayFolder: Helpers
+		isHidden
+
+	measure 'Failure Min' = ```
+			SUM ( MachinePeriod[Failure Min] )
+			```
+		formatString: #,0
+		displayFolder: Helpers
+		isHidden
+
+	measure 'Minor Stop Min' = ```
+			SUM ( MachinePeriod[Minor Stop Min] )
+			```
+		formatString: #,0
+		displayFolder: Helpers
+		isHidden
+
+	measure 'Setup Min' = ```
+			SUM ( MachinePeriod[Setup Min] )
+			```
+		formatString: #,0
+		displayFolder: Helpers
+		isHidden
+
+	measure 'Is Line Level' = ```
+			IF ( ISFILTERED ( Machine[Station] ) || ISFILTERED ( Machine[Machine] ), 0, 1 )
+			```
+		formatString: 0
+		displayFolder: Helpers
+		isHidden
+
+	measure Availability = ```
+			DIVIDE ( [Operating Min], [PPT Min] )
+			```
+		formatString: 0.0%
+		displayFolder: OEE
+
+	measure Performance = ```
+			VAR Ratio = DIVIDE ( [Ideal Min], [Operating Min] )
+			RETURN
+			    IF ( ISBLANK ( Ratio ), BLANK (), MIN ( 1, Ratio ) )
+			```
+		formatString: 0.0%
+		displayFolder: OEE
+
+	measure Quality = ```
+			DIVIDE ( [Ideal Good Min], [Ideal Min] )
+			```
+		formatString: 0.0%
+		displayFolder: OEE
+
+	measure OEE = ```
+			VAR A = [Availability]
+			VAR P = [Performance]
+			VAR Q = [Quality]
+			RETURN
+			    IF ( ISBLANK ( A ) || ISBLANK ( P ) || ISBLANK ( Q ), BLANK (), A * P * Q )
+			```
+		formatString: 0.0%
+		displayFolder: OEE
+
+	measure 'Equipment Availability' = ```
+			DIVIDE ( [Operating Min], [PPT Min] - [Starved Min] - [Blocked Min] )
+			```
+		formatString: 0.0%
+		displayFolder: OEE
+
+	measure 'Equipment OEE' = ```
+			VAR A = [Equipment Availability]
+			VAR P = [Performance]
+			VAR Q = [Quality]
+			RETURN
+			    IF ( ISBLANK ( A ) || ISBLANK ( P ) || ISBLANK ( Q ), BLANK (), A * P * Q )
+			```
+		formatString: 0.0%
+		displayFolder: OEE
+
+	measure 'Capacity Utilization' = ```
+			DIVIDE ( [Ideal Min], [PPT Min] )
+			```
+		formatString: 0.0%
+		displayFolder: Capacity
+
+	measure 'Scrap Rate' = ```
+			DIVIDE ( SUM ( MachinePeriod[Scrap Count] ), SUM ( MachinePeriod[Total Count] ) )
+			```
+		formatString: 0.0%
+		displayFolder: Quality
+
+	measure 'First Pass Yield' = ```
+			IF (
+			    [Is Line Level] = 0,
+			    BLANK (),
+			    CALCULATE (
+			        DIVIDE ( SUM ( OrderFlow[Final Good] ), SUM ( OrderFlow[Planned Qty] ) ),
+			        OrderFlow[Status] = "completed"
+			    )
+			)
+			```
+		formatString: 0.0%
+		displayFolder: Quality
+
+	measure Failures = ```
+			SUM ( MachinePeriod[Failure Count] )
+			```
+		formatString: #,0
+		displayFolder: Reliability
+
+	measure 'MTBF (h)' = ```
+			DIVIDE ( [Operating Min] / 60, [Failures] )
+			```
+		formatString: 0.0
+		displayFolder: Reliability
+
+	measure 'MTTR (min)' = ```
+			DIVIDE ( SUM ( MachinePeriod[Failure Minutes] ), [Failures] )
+			```
+		formatString: 0.0
+		displayFolder: Reliability
+
+	measure Changeovers = ```
+			SUM ( MachinePeriod[Setup Count] )
+			```
+		formatString: #,0
+		displayFolder: Flow
+
+	measure 'Avg Setup (min)' = ```
+			DIVIDE ( [Setup Min], [Changeovers] )
+			```
+		formatString: 0.0
+		displayFolder: Flow
+
+	measure 'Throughput per Line-Hour' = ```
+			IF (
+			    [Is Line Level] = 0,
+			    BLANK (),
+			    DIVIDE (
+			        SUM ( LineDay[Good Units Out] ),
+			        DISTINCTCOUNT ( LineDay[Line Id] ) * DISTINCTCOUNT ( LineDay[Date Key] ) * 24
+			    )
+			)
+			```
+		formatString: 0.0
+		displayFolder: Flow
+
+	measure 'WIP (units)' = ```
+			IF (
+			    [Is Line Level] = 0,
+			    BLANK (),
+			    DIVIDE ( SUM ( LineDay[WIP Units] ), DISTINCTCOUNT ( LineDay[Date Key] ) )
+			)
+			```
+		formatString: #,0
+		displayFolder: Flow
+
+	measure 'Lead Time (h)' = ```
+			IF (
+			    [Is Line Level] = 0,
+			    BLANK (),
+			    CALCULATE ( AVERAGE ( OrderFlow[Lead Time Hours] ), OrderFlow[Status] = "completed" )
+			)
+			```
+		formatString: 0.0
+		displayFolder: Flow
+
+	measure 'Plan Adherence' = ```
+			IF (
+			    [Is Line Level] = 0,
+			    BLANK (),
+			    CALCULATE (
+			        DIVIDE ( SUM ( OrderFlow[Attained Qty] ), SUM ( OrderFlow[Planned Qty] ) ),
+			        USERELATIONSHIP ( OrderFlow[Due Date], 'Date'[Date] )
+			    )
+			)
+			```
+		formatString: 0.0%
+		displayFolder: Plan
+
+	measure 'On-Time Rate' = ```
+			IF (
+			    [Is Line Level] = 0,
+			    BLANK (),
+			    CALCULATE (
+			        DIVIDE (
+			            CALCULATE ( COUNTROWS ( OrderFlow ), OrderFlow[On Time] = TRUE () ),
+			            COUNTROWS ( OrderFlow )
+			        ),
+			        USERELATIONSHIP ( OrderFlow[Due Date], 'Date'[Date] )
+			    )
+			)
+			```
+		formatString: 0.0%
+		displayFolder: Plan
+
+	measure 'Loss Minutes' = ```
+			SWITCH (
+			    SELECTEDVALUE ( Loss[Loss] ),
+			    "Starved", [Starved Min],
+			    "Blocked", [Blocked Min],
+			    "Equipment failure", [Failure Min],
+			    "Minor stops", [Minor Stop Min],
+			    "Setup", [Setup Min],
+			    "Speed loss", [Operating Min] - [Ideal Min],
+			    "Scrap", [Ideal Min] - [Ideal Good Min]
+			)
+			```
+		formatString: #,0
+		displayFolder: Losses
+
+	measure 'Loss Share of PPT' = ```
+			DIVIDE ( [Loss Minutes], [PPT Min] )
+			```
+		formatString: 0.0%
+		displayFolder: Losses
+
+	measure 'Top Loss' = ```
+			VAR T =
+			    ADDCOLUMNS ( VALUES ( Loss[Loss] ), "LossMin", [Loss Minutes] )
+			VAR Biggest = MAXX ( T, [LossMin] )
+			RETURN
+			    CONCATENATEX ( FILTER ( T, [LossMin] = Biggest ), Loss[Loss], ", " )
+			```
+		displayFolder: Losses
+
+	measure Utilization = ```
+			DIVIDE ( SUM ( MachinePeriod[Work Min] ), [PPT Min] )
+			```
+		formatString: 0.0%
+		displayFolder: Bottleneck
+
+	measure 'Starved Share' = ```
+			DIVIDE ( [Starved Min], [PPT Min] )
+			```
+		formatString: 0.0%
+		displayFolder: Bottleneck
+
+	measure 'Blocked Share' = ```
+			DIVIDE ( [Blocked Min], [PPT Min] )
+			```
+		formatString: 0.0%
+		displayFolder: Bottleneck
+
+	measure 'Flow Score' = ```
+			VAR Pos = SELECTEDVALUE ( Machine[Flow Position] )
+			VAR UpBlocked =
+			    CALCULATE (
+			        [Blocked Share],
+			        REMOVEFILTERS ( Machine[Station] ),
+			        Machine[Flow Position] = Pos - 1
+			    )
+			VAR DownStarved =
+			    CALCULATE (
+			        [Starved Share],
+			        REMOVEFILTERS ( Machine[Station] ),
+			        Machine[Flow Position] = Pos + 1
+			    )
+			RETURN
+			    IF (
+			        ISBLANK ( Pos ),
+			        BLANK (),
+			        UpBlocked + DownStarved - [Starved Share] - [Blocked Share]
+			    )
+			```
+		formatString: 0.0%
+		displayFolder: Bottleneck
+
+	measure 'Flow Rule Station' = ```
+			VAR T =
+			    ADDCOLUMNS ( VALUES ( Machine[Station] ), "Score", [Flow Score] )
+			VAR Best = MAXX ( T, [Score] )
+			RETURN
+			    CONCATENATEX ( FILTER ( T, [Score] = Best ), Machine[Station], ", " )
+			```
+		displayFolder: Bottleneck
+
+	measure 'Utilization Rule Station' = ```
+			VAR T =
+			    ADDCOLUMNS ( VALUES ( Machine[Station] ), "Util", [Utilization] )
+			VAR Best = MAXX ( T, [Util] )
+			RETURN
+			    CONCATENATEX ( FILTER ( T, [Util] = Best ), Machine[Station], ", " )
+			```
+		displayFolder: Bottleneck
+
+	measure 'Avg Queue Wait (h)' = ```
+			AVERAGE ( ProductionEvent[Wait Hours] )
+			```
+		formatString: 0.0
+		displayFolder: Bottleneck
+
+	measure 'Downtime Hours' = ```
+			DIVIDE ( SUM ( DowntimeEvent[Duration Minutes] ), 60 )
+			```
+		formatString: #,0
+		displayFolder: Downtime
+
+	measure 'Unplanned Downtime Hours' = ```
+			CALCULATE ( [Downtime Hours], DowntimeEvent[Is Planned] = FALSE () )
+			```
+		formatString: #,0
+		displayFolder: Downtime
+
+	measure 'Downtime Events' = ```
+			COUNTROWS ( DowntimeEvent )
+			```
+		formatString: #,0
+		displayFolder: Downtime
+
+	measure 'Avg Downtime (min)' = ```
+			DIVIDE ( SUM ( DowntimeEvent[Duration Minutes] ), [Downtime Events] )
+			```
+		formatString: 0.0
+		displayFolder: Downtime
+
+	measure 'Preventive Maintenance Events' = ```
+			CALCULATE ( COUNTROWS ( MaintenanceEvent ), MaintenanceEvent[Type] = "preventive" )
+			```
+		formatString: #,0
+		displayFolder: Downtime
+
+	measure 'Corrective Maintenance Events' = ```
+			CALCULATE ( COUNTROWS ( MaintenanceEvent ), MaintenanceEvent[Type] = "corrective" )
+			```
+		formatString: #,0
+		displayFolder: Downtime
+
+	measure 'Scenario Mean' = ```
+			IF ( HASONEVALUE ( ScenarioMetric[KPI] ), SUM ( ScenarioKpi[Mean] ) )
+			```
+		formatString: #,0.000
+		displayFolder: Scenarios
+
+	measure 'Scenario CI Low' = ```
+			IF ( HASONEVALUE ( ScenarioMetric[KPI] ), SUM ( ScenarioKpi[CI Low] ) )
+			```
+		formatString: #,0.000
+		displayFolder: Scenarios
+
+	measure 'Scenario CI High' = ```
+			IF ( HASONEVALUE ( ScenarioMetric[KPI] ), SUM ( ScenarioKpi[CI High] ) )
+			```
+		formatString: #,0.000
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta' = ```
+			IF ( HASONEVALUE ( ScenarioMetric[KPI] ), SUM ( ScenarioDelta[Delta Mean] ) )
+			```
+		formatString: #,0.000
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta CI Low' = ```
+			IF ( HASONEVALUE ( ScenarioMetric[KPI] ), SUM ( ScenarioDelta[Delta CI Low] ) )
+			```
+		formatString: #,0.000
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta CI High' = ```
+			IF ( HASONEVALUE ( ScenarioMetric[KPI] ), SUM ( ScenarioDelta[Delta CI High] ) )
+			```
+		formatString: #,0.000
+		displayFolder: Scenarios
+
+	measure 'Scenario Replications' = ```
+			MAX ( ScenarioKpi[Replications] )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Scenario Mean Label' = ```
+			VAR V = [Scenario Mean]
+			VAR IsRatio = SELECTEDVALUE ( ScenarioMetric[Unit] ) = "ratio"
+			RETURN
+			    IF ( ISBLANK ( V ), BLANK (), IF ( IsRatio, FORMAT ( V, "0.0%" ), FORMAT ( V, "#,0.0" ) ) )
+			```
+		displayFolder: Scenarios
+
+	measure 'Scenario CI Label' = ```
+			VAR Lo = [Scenario CI Low]
+			VAR Hi = [Scenario CI High]
+			VAR IsRatio = SELECTEDVALUE ( ScenarioMetric[Unit] ) = "ratio"
+			RETURN
+			    IF (
+			        ISBLANK ( Lo ),
+			        BLANK (),
+			        IF (
+			            IsRatio,
+			            FORMAT ( Lo, "0.0%" ) & " to " & FORMAT ( Hi, "0.0%" ),
+			            FORMAT ( Lo, "#,0.0" ) & " to " & FORMAT ( Hi, "#,0.0" )
+			        )
+			    )
+			```
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta Label' = ```
+			VAR D = [Scenario Delta]
+			VAR IsRatio = SELECTEDVALUE ( ScenarioMetric[Unit] ) = "ratio"
+			RETURN
+			    IF (
+			        ISBLANK ( D ),
+			        BLANK (),
+			        IF ( IsRatio, FORMAT ( D * 100, "+0.0;-0.0;0.0" ) & " pp", FORMAT ( D, "+#,0.0;-#,0.0;0.0" ) )
+			    )
+			```
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta CI Label' = ```
+			VAR Lo = [Scenario Delta CI Low]
+			VAR Hi = [Scenario Delta CI High]
+			VAR IsRatio = SELECTEDVALUE ( ScenarioMetric[Unit] ) = "ratio"
+			RETURN
+			    IF (
+			        ISBLANK ( Lo ),
+			        BLANK (),
+			        IF (
+			            IsRatio,
+			            FORMAT ( Lo * 100, "+0.0;-0.0;0.0" ) & " to " & FORMAT ( Hi * 100, "+0.0;-0.0;0.0" ) & " pp",
+			            FORMAT ( Lo, "+#,0.0;-#,0.0;0.0" ) & " to " & FORMAT ( Hi, "+#,0.0;-#,0.0;0.0" )
+			        )
+			    )
+			```
+		displayFolder: Scenarios
+
+	measure 'Scenario Reading' = ```
+			VAR Ex = CALCULATE ( COUNTROWS ( ScenarioDelta ), ScenarioDelta[Excludes Zero] = TRUE () ) > 0
+			RETURN
+			    IF (
+			        ISBLANK ( [Scenario Delta] ),
+			        "Baseline",
+			        IF ( Ex, "Distinguishable from baseline", "Not distinguishable from baseline" )
+			    )
+			```
+		displayFolder: Scenarios
+
+	measure 'Scenario Origin' = ```
+			"Data origin: " & SELECTEDVALUE ( ScenarioKpi[Data Origin], "scenario" ) & " (simulated, not observed)"
+			```
+		displayFolder: Scenarios
+
+	measure 'Data Status' = ```
+			"Synthetic data  |  "
+			    & FORMAT ( CALCULATE ( MIN ( 'Date'[Date] ), REMOVEFILTERS ( 'Date' ) ), "mmm yyyy" )
+			    & " to "
+			    & FORMAT ( CALCULATE ( MAX ( 'Date'[Date] ), REMOVEFILTERS ( 'Date' ) ), "mmm yyyy" )
+			```
+		displayFolder: Helpers
+
+	measure 'Selected Line' = ```
+			SELECTEDVALUE ( Line[Line], "All lines" )
+			```
+		displayFolder: Helpers
+
+	measure 'Selected Period' = ```
+			VAR M = SELECTEDVALUE ( 'Date'[Year-Month] )
+			RETURN
+			    IF ( ISBLANK ( M ), "Whole window", M )
+			```
+		displayFolder: Helpers
+
+	measure 'Machine Count' = ```
+			COUNTROWS ( Machine )
+			```
+		formatString: #,0
+		displayFolder: Helpers
+
+	measure 'Maintenance Events' = ```
+			COUNTROWS ( MaintenanceEvent )
+			```
+		formatString: #,0
+		displayFolder: Downtime
+
+	measure 'Scenario Baseline Label' = ```
+			CALCULATE ( [Scenario Mean Label], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "A" )
+			```
+		displayFolder: Scenarios
+
+	measure 'Distinguishable Scenarios' = ```
+			CALCULATE ( COUNTROWS ( ScenarioDelta ), ScenarioDelta[Excludes Zero] = TRUE () )
+			```
+		formatString: 0
+		displayFolder: Scenarios
+
+	measure 'Largest Change' = ```
+			VAR T =
+			    ADDCOLUMNS ( VALUES ( Scenario[Scenario Key] ), "AbsDelta", ABS ( [Scenario Delta] ) )
+			VAR Biggest = MAXX ( T, [AbsDelta] )
+			RETURN
+			    IF ( ISBLANK ( Biggest ), BLANK (), CONCATENATEX ( FILTER ( T, [AbsDelta] = Biggest ), Scenario[Scenario Key], ", " ) )
+			```
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta %' = ```
+			DIVIDE (
+			    [Scenario Delta],
+			    ABS ( CALCULATE ( [Scenario Mean], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "A" ) )
+			)
+			```
+		formatString: 0.0%
+		displayFolder: Scenarios
+
+	partition _Measures = m
+		mode: import
+		source =
+				#table(type table [Placeholder = Int64.Type], {{0}})

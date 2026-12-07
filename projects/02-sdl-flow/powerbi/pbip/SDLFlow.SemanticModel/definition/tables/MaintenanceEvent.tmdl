@@ -1,0 +1,37 @@
+table MaintenanceEvent
+
+	column 'Maintenance Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Maintenance Id
+
+	column 'Machine Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Machine Id
+
+	column 'Start Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Start Date
+
+	column Type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Type
+
+	partition MaintenanceEvent = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\raw\maintenance_event.parquet")),
+				    Selected = Table.SelectColumns(Source, {"maintenance_id", "machine_id", "start_ts", "type"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"maintenance_id", Int64.Type}, {"machine_id", Int64.Type}, {"start_ts", type date}, {"type", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"maintenance_id", "Maintenance Id"}, {"machine_id", "Machine Id"}, {"start_ts", "Start Date"}, {"type", "Type"}})
+				in
+				    Renamed

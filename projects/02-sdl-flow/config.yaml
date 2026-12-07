@@ -8,12 +8,134 @@ project:
 
 generation:
   seed: 20260102
+  # 12-month window (the blueprint scope for this project); base.yaml defaults to 24 months.
+  start_date: "2025-01-01"
+  end_date: "2025-12-31"
 
 # Demo-mode entity counts. Real counts = GenerationConfig.count(<value>), so
 # dev (scale 0.01), demo (1.0) and stress (10.0) all derive from here.
+# The plant topology (lines, stations, machines, shifts) is structural, not volume: it is
+# defined under `plant` below and is the same in every mode. Only products and production
+# orders scale. Machines in `entities_demo` is a cross-check against `plant` (see tests).
 entities_demo:
   production_lines: 3
   machines: 20
   shifts: 3
   products: 40
   production_orders: 6000
+
+# Plant topology (docs/data_dictionary.md). Each line is a serial flow of stations
+# (work centers); a station has one or more parallel machines.
+plant:
+  station_types: [CUT, MACHINE, ASSEMBLE, TEST, PACK]   # canonical flow order
+  # Nominal ideal cycle time per unit in seconds at a station type (before product-family
+  # multiplier). Nominal values for the synthetic plant, not benchmarks.
+  ideal_cycle_seconds: {CUT: 30, MACHINE: 55, ASSEMBLE: 70, TEST: 40, PACK: 25}
+  lines:
+    - {line_id: 1, name: "Line 1", machines_per_station: [1, 2, 2, 1, 1]}
+    - {line_id: 2, name: "Line 2", machines_per_station: [1, 2, 2, 1, 1]}
+    - {line_id: 3, name: "Line 3", machines_per_station: [1, 2, 1, 1, 1]}
+  shifts:
+    - {shift_id: 1, name: "Shift A", start: "06:00", hours: 8}
+    - {shift_id: 2, name: "Shift B", start: "14:00", hours: 8}
+    - {shift_id: 3, name: "Shift C", start: "22:00", hours: 8}
+  # The plant runs 24 hours, 7 days a week with 3 shifts (changed from Mon-Fri during M2 so no job
+  # ever straddles a weekend closure; see DECISIONS.md ADR-017).
+  working_days: [Mon, Tue, Wed, Thu, Fri, Sat, Sun]
+
+# Product families and routings. A routing is an ordered list of station types and must
+# respect the canonical flow order (skipping stations is allowed, going back is not).
+product_families:
+  - {code: F1, name: "Family 1", routing: R1, ideal_ct_multiplier: 1.00, eligible_lines: [1, 2, 3]}
+  - {code: F2, name: "Family 2", routing: R2, ideal_ct_multiplier: 1.15, eligible_lines: [1, 2]}
+  - {code: F3, name: "Family 3", routing: R3, ideal_ct_multiplier: 0.90, eligible_lines: [2, 3]}
+  - {code: F4, name: "Family 4", routing: R1, ideal_ct_multiplier: 1.30, eligible_lines: [1, 3]}
+routings:
+  R1: [CUT, MACHINE, ASSEMBLE, TEST, PACK]
+  R2: [CUT, MACHINE, ASSEMBLE, PACK]
+  R3: [MACHINE, ASSEMBLE, TEST, PACK]
+
+# Process model (all values are synthetic assumptions, not benchmarks). Used by
+# src/simulation/plant.py, which both generates the fact tables and, with overrides, runs scenarios.
+process:
+  buffer_jobs: 3                    # jobs a station queue holds before upstream machines are blocked
+  break_minutes: 30                 # one planned break per shift for every machine
+  break_start_minute_of_day: [120, 600, 1080]   # 02:00, 10:00, 18:00
+  pm_interval_run_hours: 240        # preventive maintenance after this many run hours
+  pm_minutes_median: 180
+  pm_sigma: 0.2
+  failure:
+    base_rate_per_hour_median: 0.02 # per run hour at no wear (MTBF about 50 h)
+    rate_sigma: 0.35                # spread across machines
+    wear_gain: 2.5                  # hazard multiplier 1 + gain * wear^2
+    mttr_minutes_median: 70
+    mttr_sigma: 0.5
+  minor_stop: {rate_per_hour: 0.10, mean_minutes: 4.0}
+  wear: {cycle_gain: 0.12, scrap_gain: 1.0, cap: 1.5, rate_sigma: 0.3}
+  machine_cycle_factor: [1.00, 1.06]   # >= 1 so performance can never exceed 1
+  cycle_noise_sigma: 0.04
+  scrap_base: {CUT: 0.012, MACHINE: 0.015, ASSEMBLE: 0.010, TEST: 0.008, PACK: 0.004}
+  scrap_family_multiplier: {F1: 1.0, F2: 0.9, F3: 1.2, F4: 1.4}
+  scrap_machine_sigma: 0.25
+  shift_cycle_factor: [1.00, 1.01, 1.04]
+  shift_scrap_factor: [1.00, 1.00, 1.20]
+  setup: {base_minutes: 12.0, per_family_step: 5.0, sigma: 0.25}
+  demand:
+    target_nominal_load: {1: 0.60, 2: 0.55, 3: 0.64}   # bottleneck load at ideal speed, by line
+    seasonal_amplitude: 0.12
+    peak_month: 10
+    batch_units_range: [200, 500]   # product standard batch, before per-line load scaling
+    size_jitter: [0.8, 1.2]
+    tail_days: 7                    # no releases in the last days so most orders finish
+    due_factor: 4.0                 # due = release + max(48 h, factor * nominal processing time)
+  inspection: {sample_fraction: 0.10, full_at: TEST}
+  helper_gain: 0.06                 # cycle-time reduction per extra operator per machine (scenarios only)
+
+# Injected anomalies (labels go to data/ground_truth, never to model features).
+flow_anomalies:
+  failure_burst: {count: 4, days: [3, 5], hazard_multiplier: 6.0}
+  scrap_drift: {count: 3, days: [20, 30], peak_multiplier: 3.0}
+  degraded_shift: {count: 2, days: [10, 14], cycle_multiplier: 1.12, scrap_multiplier: 2.0}
+
+# What-if scenarios (SimPy plant engine, no injected anomalies). Results are hypotheticals tagged
+# data_origin = scenario and never mixed with the synthetic facts. Overrides: `process` is merged
+# into the process parameters, `add_machines` appends a machine to a station of a line,
+# `operators` sets operators per "line:station" (default one per machine).
+scenario_runs:
+  replications: {dev: 3, demo: 10, stress: 3}
+  confidence: 0.95
+  baseline: A
+scenarios:
+  A: {name: "Baseline", description: "Current plant, no anomalies injected."}
+  B:
+    name: "Changeover reduction"
+    description: "Setup minutes halved (base and per family step), as with SMED."
+    process: {setup: {base_minutes: 6.0, per_family_step: 2.5}}
+  C:
+    name: "Reliability investment"
+    description: "Failure rate halved and repairs 30% shorter at every machine."
+    process: {failure: {base_rate_per_hour_median: 0.01, mttr_minutes_median: 49}}
+  D1:
+    name: "Add capacity at ASSEMBLE"
+    description: "One more machine (and operator) at ASSEMBLE on every line."
+    add_machines: [[1, ASSEMBLE], [2, ASSEMBLE], [3, ASSEMBLE]]
+  D2:
+    name: "Add capacity at MACHINE"
+    description: "One more machine (and operator) at MACHINE on every line."
+    add_machines: [[1, MACHINE], [2, MACHINE], [3, MACHINE]]
+  D3:
+    name: "Add capacity at TEST"
+    description: "One more machine (and operator) at TEST on every line."
+    add_machines: [[1, TEST], [2, TEST], [3, TEST]]
+  E1:
+    name: "Helper operator at ASSEMBLE"
+    description: "One extra operator per line at ASSEMBLE (+3 headcount); speeds the station by helper_gain per extra operator per machine."
+    operators: {"1:ASSEMBLE": 3, "2:ASSEMBLE": 3, "3:ASSEMBLE": 2}
+  E2:
+    name: "Move one operator from MACHINE to ASSEMBLE"
+    description: "Headcount unchanged: one operator per line moves from MACHINE (two machines, now one operator) to ASSEMBLE as a helper."
+    operators: {"1:ASSEMBLE": 3, "2:ASSEMBLE": 3, "3:ASSEMBLE": 2, "1:MACHINE": 1, "2:MACHINE": 1, "3:MACHINE": 1}
+  F:
+    name: "Demand growth"
+    description: "Order volume up 20% (nominal load of every line x1.2)."
+    process: {demand: {target_nominal_load: {1: 0.72, 2: 0.66, 3: 0.768}}}

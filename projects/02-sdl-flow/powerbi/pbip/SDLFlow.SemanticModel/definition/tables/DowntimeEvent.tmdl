@@ -1,0 +1,53 @@
+table DowntimeEvent
+
+	column 'Downtime Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Downtime Id
+
+	column 'Machine Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Machine Id
+
+	column 'Start Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Start Date
+
+	column Category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Category
+
+	column 'Cause Code'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Cause Code
+
+	column 'Is Planned'
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: Is Planned
+
+	column 'Duration Minutes'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Duration Minutes
+
+	partition DowntimeEvent = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\raw\downtime_event.parquet")),
+				    Selected = Table.SelectColumns(Source, {"downtime_id", "machine_id", "start_ts", "category", "cause_code", "is_planned", "duration_minutes"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"downtime_id", Int64.Type}, {"machine_id", Int64.Type}, {"start_ts", type date}, {"category", type text}, {"cause_code", type text}, {"is_planned", type logical}, {"duration_minutes", type number}}),
+				    Renamed = Table.RenameColumns(Typed, {{"downtime_id", "Downtime Id"}, {"machine_id", "Machine Id"}, {"start_ts", "Start Date"}, {"category", "Category"}, {"cause_code", "Cause Code"}, {"is_planned", "Is Planned"}, {"duration_minutes", "Duration Minutes"}})
+				in
+				    Renamed

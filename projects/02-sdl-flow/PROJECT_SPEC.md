@@ -12,7 +12,7 @@
 
 ## Status
 
-**Not started.** Only the scaffold and this specification exist (Phase 1). No dataset has been generated, no KPI has been verified and no Power BI asset exists.
+**Not started** when this specification was written (Phase 1); it records the original scope. Milestones M1 to M6 are built (definitions, entity model, plant config, generator, contracts, curated layer, KPIs, analysis, scenarios, Power BI report, documents); the release checklist review decides whether it counts as complete. Current status is in the README and RELEASE_CHECKLIST.md.
 
 ## Business objective
 
@@ -83,19 +83,19 @@ ProductionLine, Machine, WorkCenter, Product, Routing, ProductionOrder, Producti
 
 ## Acceptance criteria
 
-- [ ] Material flow follows valid routings.
-- [ ] Production quantities reconcile between stations.
-- [ ] Event timestamps are physically plausible.
-- [ ] Simulation outputs are reproducible under a fixed seed.
-- [ ] Replicated simulation results include variability and uncertainty.
+- [x] Material flow follows valid routings.
+- [x] Production quantities reconcile between stations.
+- [x] Event timestamps are physically plausible.
+- [x] Simulation outputs are reproducible under a fixed seed.
+- [x] Replicated simulation results include variability and uncertainty.
 - [ ] The final report includes an A3 improvement case.
 
 ## Implementation backlog
 
 See [docs/backlog.md](../../docs/backlog.md) (section SDL Flow). Project-specific items:
 
-- [ ] Write the OEE/MTBF/MTTR definition sheet before any code
-- [ ] Routing-valid flow generator with station-to-station quantity reconciliation
-- [ ] Wear -> cycle time/failure causal model
-- [ ] SimPy model with replications, CI reporting and scenarios A-F
+- [x] Write the OEE/MTBF/MTTR definition sheet before any code (docs/kpi_definitions.md)
+- [x] Routing-valid flow generator with station-to-station quantity reconciliation
+- [x] Wear -> cycle time/failure causal model
+- [x] SimPy model with replications, CI reporting and scenarios A-F
 - [ ] A3 improvement report from implemented pipeline outputs

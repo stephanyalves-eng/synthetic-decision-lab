@@ -1,0 +1,46 @@
+table Scenario
+
+	column 'Scenario Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Scenario Key
+
+	column Scenario
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Scenario
+		sortByColumn: 'Scenario Order'
+
+	column Description
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Description
+
+	column 'Scenario Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Scenario Order
+
+	partition Scenario = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [Scenario Key = text, Scenario = text, Description = text, #"Scenario Order" = Int64.Type],
+				        {
+				            {"A", "A Baseline", "Current plant, no anomalies injected.", 1},
+				            {"B", "B Changeover reduction", "Setup minutes halved (base and per family step), as with SMED.", 2},
+				            {"C", "C Reliability investment", "Failure rate halved and repairs 30% shorter at every machine.", 3},
+				            {"D1", "D1 Add capacity at ASSEMBLE", "One more machine (and operator) at ASSEMBLE on every line.", 4},
+				            {"D2", "D2 Add capacity at MACHINE", "One more machine (and operator) at MACHINE on every line.", 5},
+				            {"D3", "D3 Add capacity at TEST", "One more machine (and operator) at TEST on every line.", 6},
+				            {"E1", "E1 Helper operator at ASSEMBLE", "One extra operator per line at ASSEMBLE (+3 headcount); speeds the station by helper_gain per extra operator per machine.", 7},
+				            {"E2", "E2 Move one operator from MACHINE to ASSEMBLE", "Headcount unchanged: one operator per line moves from MACHINE (two machines, now one operator) to ASSEMBLE as a helper.", 8},
+				            {"F", "F Demand growth", "Order volume up 20% (nominal load of every line x1.2).", 9}
+				        }
+				    )
+				in
+				    Source

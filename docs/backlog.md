@@ -41,25 +41,26 @@ Priority order follows the blueprint: SDL Risk first, then Flow, Control, Perfor
 
 ## SDL Flow (02-sdl-flow, P1, phase 3)
 
-- [ ] **FLOW-01** Entity model, ERD (Mermaid) and data dictionary _(in: docs/data_dictionary.md, assets/diagrams)_
-- [ ] **FLOW-02** Config: entity counts for dev/demo/stress via GenerationConfig.count() _(in: config.yaml)_
-- [ ] **FLOW-03** Dimension and entity generators on SeedFactory streams _(in: src/generation)_
-- [ ] **FLOW-04** Causal business rules applied before noise _(in: src/generation)_
-- [ ] **FLOW-05** Anomaly classes and separate ground-truth labels _(in: src/generation, data/ground_truth)_
-- [ ] **FLOW-06** Table contracts (PK, FK, chronology, ranges, units, reconciliation) _(in: tests, data-quality)_
-- [ ] **FLOW-07** Raw -> staging -> curated SQL (DuckDB) with tests _(in: sql, src/transformations)_
-- [ ] **FLOW-08** KPI registry with definitions, grain and verification tests _(in: docs/kpi_catalog.md, src/analytics)_
-- [ ] **FLOW-09** Analytical modules with baselines and documented limitations _(in: src/analytics, docs/model_card.md)_
-- [ ] **FLOW-10** Reproducibility test: same config and seed => identical content _(in: tests)_
-- [ ] **FLOW-11** Star-schema model spec, DAX measures, Power Query, theme (needs brand tokens) _(in: powerbi/)_
-- [ ] **FLOW-12** Wireframes and visual spec; build PBIP only if Power BI Desktop tooling is verified _(in: powerbi/, assets)_
-- [ ] **FLOW-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(in: reports/executive, assets/publication)_
+- [x] **FLOW-01** Entity model, ERD (Mermaid) and data dictionary _(in: docs/data_dictionary.md; design only, to be updated to match the generated tables after M2)_
+- [x] **FLOW-02** Config: entity counts for dev/demo/stress via GenerationConfig.count() _(in: config.yaml; plant topology fixed in all modes, only products and orders scale; tests/unit/test_flow_config.py)_
+- [x] **FLOW-03** Dimension and entity generators on SeedFactory streams _(in: src/generation)_ _(done 2026-12-06: src/generation/generator.py on SeedFactory streams; demo 6,000 orders, 26,915 production events)_
+- [x] **FLOW-04** Causal business rules applied before noise _(in: src/generation)_ _(done 2026-12-06: wear -> cycle time, failures, scrap applied inside the engine before noise; see docs/assumptions.md)_
+- [x] **FLOW-05** Anomaly classes and separate ground-truth labels _(in: src/generation, data/ground_truth)_ _(done 2026-12-06: 4 failure bursts, 3 scrap drifts, 2 degraded shifts in data/ground_truth; visible-in-data test)_
+- [x] **FLOW-06** Table contracts (PK, FK, chronology, ranges, units, reconciliation) _(in: tests, data-quality)_ _(done 2026-12-06: 79 contract and reconciliation checks, negative test proves they can fail)_
+- [x] **FLOW-07** Raw -> staging -> curated SQL (DuckDB) with tests _(in: sql, src/transformations)_ _(done 2026-12-06: DuckDB SQL in sql/, curated machine_period, order_flow, line_day reconcile with raw (11 checks))_
+- [x] **FLOW-08** KPI registry with definitions, grain and verification tests _(in: docs/kpi_catalog.md, src/analytics)_ _(done 2026-12-06: 17 KPIs with hand-computed fixture tests and generated catalog)_
+- [x] **FLOW-09** Analytical modules with baselines and documented limitations _(in: src/analytics, docs/model_card.md)_ _(done 2026-12-06: loss waterfall/Pareto and bottleneck rules vs utilization baseline vs ground truth; model_card.md)_
+- [x] **FLOW-10** Reproducibility test: same config and seed => identical content _(in: tests)_ _(done 2026-12-06: same seed identical frames, other seed differs; demo aggregates pinned in tests/regression/test_flow_pinned.py)_
+- [x] **FLOW-11** Star-schema model spec, DAX measures, Power Query, theme (DAX parity verified in Desktop 2026-12-07, largest difference 5e-7) _(in: powerbi/)_
+- [x] **FLOW-12** Visual spec (`report/pages.yaml`) and generated PBIP (built, opened and inspected in Desktop: FLOW-20) _(in: powerbi/, assets)_
+- [x] **FLOW-20** (done in Desktop: all pages, phone preview, 8 screenshots; follow-up: test on a real phone, republish) Inspect every page and phone layout in Power BI Desktop, record in VALIDATION_LOG.md and DESIGN_QA_CHECKLIST.md, add real screenshots (parity already passed)
+- [x] **FLOW-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(in: reports/executive, assets/publication)_
 - [ ] **FLOW-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md)_
-- [ ] **FLOW-15** Write the OEE/MTBF/MTTR definition sheet before any code
-- [ ] **FLOW-16** Routing-valid flow generator with station-to-station quantity reconciliation
-- [ ] **FLOW-17** Wear -> cycle time/failure causal model
-- [ ] **FLOW-18** SimPy model with replications, CI reporting and scenarios A-F
-- [ ] **FLOW-19** A3 improvement report from implemented pipeline outputs
+- [x] **FLOW-15** Write the OEE/MTBF/MTTR definition sheet before any code _(projects/02-sdl-flow/docs/kpi_definitions.md, 2026-12-06)_
+- [x] **FLOW-16** Routing-valid flow generator with station-to-station quantity reconciliation _(done 2026-12-06: routing-valid flow with station-to-station reconciliation, checked on every order)_
+- [x] **FLOW-17** Wear -> cycle time/failure causal model _(done 2026-12-06: machine-level wear model with PM reset; unit-tested in test_flow_plant.py)_
+- [x] **FLOW-18** SimPy model with replications, CI reporting and scenarios A-F _(done 2026-12-06: 9 scenarios, 10 replications, paired 95% CI, A within 0.3% of facts on OEE; src/simulation/)_
+- [x] **FLOW-19** A3 improvement report from implemented pipeline outputs
 
 ## SDL Control (03-sdl-control, P1, phase 4)
 

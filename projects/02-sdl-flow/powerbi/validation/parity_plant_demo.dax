@@ -1,0 +1,90 @@
+EVALUATE
+VAR Ref = DATATABLE ( "r_ym", STRING, "oee", DOUBLE, "availability", DOUBLE, "performance", DOUBLE, "quality", DOUBLE, "oee_equipment", DOUBLE, "availability_equipment", DOUBLE, "capacity_utilization", DOUBLE, "scrap_rate", DOUBLE, "mtbf_hours", DOUBLE, "mttr_minutes", DOUBLE, "avg_setup_minutes", DOUBLE, "first_pass_yield", DOUBLE, "throughput_per_line_hour", DOUBLE, "wip_units", DOUBLE, "lead_time_hours", DOUBLE, "plan_adherence", DOUBLE, "on_time_rate", DOUBLE, {
+    { "2025-01", 0.430026, 0.48186, 0.909518, 0.981212, 0.774657, 0.868031, 0.43826, 0.017076, 17.770225, 80.32404, 21.276595, 0.926261, 42.197581, 4387.580645, 27.863578, 0.926057, 0.913655 },
+    { "2025-02", 0.415885, 0.467444, 0.907558, 0.980324, 0.76799, 0.863201, 0.424232, 0.018002, 17.058068, 78.853929, 22.309755, 0.922598, 41.393353, 4440.071429, 35.828486, 0.923169, 0.890443 },
+    { "2025-03", 0.37262, 0.42152, 0.902123, 0.979901, 0.757331, 0.856718, 0.380263, 0.018088, 15.596122, 77.072239, 21.719533, 0.921831, 37.602599, 2612.967742, 21.125809, 0.921214, 1.0 },
+    { "2025-04", 0.35323, 0.396318, 0.908495, 0.981052, 0.764191, 0.857407, 0.360053, 0.017315, 17.739476, 82.157348, 21.697393, 0.925875, 35.598611, 2421.233333, 19.869468, 0.926027, 1.0 },
+    { "2025-05", 0.399042, 0.449026, 0.906726, 0.980101, 0.768139, 0.864357, 0.407144, 0.018023, 18.311936, 77.543741, 22.084121, 0.921689, 40.017473, 3139.322581, 23.111016, 0.921601, 0.987013 },
+    { "2025-06", 0.413466, 0.468044, 0.901549, 0.97986, 0.760172, 0.860515, 0.421965, 0.018255, 17.071515, 78.048042, 22.038521, 0.921235, 40.578704, 3401.8, 25.811825, 0.921083, 0.981405 },
+    { "2025-07", 0.426466, 0.479452, 0.907286, 0.980381, 0.764379, 0.859349, 0.435, 0.017751, 18.17037, 82.780916, 22.116488, 0.922981, 42.421147, 3776.548387, 26.613095, 0.923486, 0.944 },
+    { "2025-08", 0.478376, 0.542294, 0.90003, 0.980117, 0.760678, 0.862315, 0.488081, 0.018072, 16.630123, 79.348111, 21.357611, 0.922779, 47.119624, 5138.645161, 30.559056, 0.922644, 0.908932 },
+    { "2025-09", 0.460291, 0.518241, 0.905852, 0.980491, 0.767955, 0.864639, 0.46945, 0.017802, 18.219033, 76.324044, 21.893087, 0.92219, 45.267593, 4079.533333, 28.664926, 0.92199, 0.952741 },
+    { "2025-10", 0.48658, 0.550251, 0.902039, 0.980321, 0.760703, 0.860243, 0.496348, 0.017876, 16.795076, 79.276358, 21.246331, 0.923144, 48.438172, 4832.290323, 29.31812, 0.922966, 0.933665 },
+    { "2025-11", 0.486863, 0.547853, 0.906817, 0.979994, 0.763335, 0.858958, 0.496803, 0.018044, 17.823754, 80.960166, 22.09026, 0.921647, 48.188889, 6845.866667, 42.167257, 0.921424, 0.777778 },
+    { "2025-12", 0.367693, 0.413448, 0.909246, 0.978099, 0.761194, 0.855916, 0.375927, 0.019312, 17.122326, 82.630329, 22.677783, 0.915593, 36.551523, 5418.580645, 49.822957, 0.916349, 0.733781 }
+} )
+VAR T = ADDCOLUMNS (
+    Ref,
+    "m_oee", CALCULATE ( [OEE],
+        FILTER ( ALL ( 'Date'[Year-Month] ), [r_ym] = "ALL" || 'Date'[Year-Month] = [r_ym] )
+    ),
+    "m_availability", CALCULATE ( [Availability],
+        FILTER ( ALL ( 'Date'[Year-Month] ), [r_ym] = "ALL" || 'Date'[Year-Month] = [r_ym] )
+    ),
+    "m_performance", CALCULATE ( [Performance],
+        FILTER ( ALL ( 'Date'[Year-Month] ), [r_ym] = "ALL" || 'Date'[Year-Month] = [r_ym] )
+    ),
+    "m_quality", CALCULATE ( [Quality],
+        FILTER ( ALL ( 'Date'[Year-Month] ), [r_ym] = "ALL" || 'Date'[Year-Month] = [r_ym] )
+    ),
+    "m_oee_equipment", CALCULATE ( [Equipment OEE],
+        FILTER ( ALL ( 'Date'[Year-Month] ), [r_ym] = "ALL" || 'Date'[Year-Month] = [r_ym] )
+    ),
+    "m_availability_equipment", CALCULATE ( [Equipment Availability],
+        FILTER ( ALL ( 'Date'[Year-Month] ), [r_ym] = "ALL" || 'Date'[Year-Month] = [r_ym] )
+    ),
+    "m_capacity_utilization", CALCULATE ( [Capacity Utilization],
+        FILTER ( ALL ( 'Date'[Year-Month] ), [r_ym] = "ALL" || 'Date'[Year-Month] = [r_ym] )
+    ),
+    "m_scrap_rate", CALCULATE ( [Scrap Rate],
+        FILTER ( ALL ( 'Date'[Year-Month] ), [r_ym] = "ALL" || 'Date'[Year-Month] = [r_ym] )
+    ),
+    "m_mtbf_hours", CALCULATE ( [MTBF (h)],
+        FILTER ( ALL ( 'Date'[Year-Month] ), [r_ym] = "ALL" || 'Date'[Year-Month] = [r_ym] )
+    ),
+    "m_mttr_minutes", CALCULATE ( [MTTR (min)],
+        FILTER ( ALL ( 'Date'[Year-Month] ), [r_ym] = "ALL" || 'Date'[Year-Month] = [r_ym] )
+    ),
+    "m_avg_setup_minutes", CALCULATE ( [Avg Setup (min)],
+        FILTER ( ALL ( 'Date'[Year-Month] ), [r_ym] = "ALL" || 'Date'[Year-Month] = [r_ym] )
+    ),
+    "m_first_pass_yield", CALCULATE ( [First Pass Yield],
+        FILTER ( ALL ( 'Date'[Year-Month] ), [r_ym] = "ALL" || 'Date'[Year-Month] = [r_ym] )
+    ),
+    "m_throughput_per_line_hour", CALCULATE ( [Throughput per Line-Hour],
+        FILTER ( ALL ( 'Date'[Year-Month] ), [r_ym] = "ALL" || 'Date'[Year-Month] = [r_ym] )
+    ),
+    "m_wip_units", CALCULATE ( [WIP (units)],
+        FILTER ( ALL ( 'Date'[Year-Month] ), [r_ym] = "ALL" || 'Date'[Year-Month] = [r_ym] )
+    ),
+    "m_lead_time_hours", CALCULATE ( [Lead Time (h)],
+        FILTER ( ALL ( 'Date'[Year-Month] ), [r_ym] = "ALL" || 'Date'[Year-Month] = [r_ym] )
+    ),
+    "m_plan_adherence", CALCULATE ( [Plan Adherence],
+        FILTER ( ALL ( 'Date'[Year-Month] ), [r_ym] = "ALL" || 'Date'[Year-Month] = [r_ym] )
+    ),
+    "m_on_time_rate", CALCULATE ( [On-Time Rate],
+        FILTER ( ALL ( 'Date'[Year-Month] ), [r_ym] = "ALL" || 'Date'[Year-Month] = [r_ym] )
+    )
+)
+RETURN
+ROW (
+    "rows", COUNTROWS ( T ),
+    "maxdiff_oee", MAXX ( T, IF ( [oee] = -999, IF ( ISBLANK ( [m_oee] ), 0, 1 ), ABS ( [m_oee] - [oee] ) ) ),
+    "maxdiff_availability", MAXX ( T, IF ( [availability] = -999, IF ( ISBLANK ( [m_availability] ), 0, 1 ), ABS ( [m_availability] - [availability] ) ) ),
+    "maxdiff_performance", MAXX ( T, IF ( [performance] = -999, IF ( ISBLANK ( [m_performance] ), 0, 1 ), ABS ( [m_performance] - [performance] ) ) ),
+    "maxdiff_quality", MAXX ( T, IF ( [quality] = -999, IF ( ISBLANK ( [m_quality] ), 0, 1 ), ABS ( [m_quality] - [quality] ) ) ),
+    "maxdiff_oee_equipment", MAXX ( T, IF ( [oee_equipment] = -999, IF ( ISBLANK ( [m_oee_equipment] ), 0, 1 ), ABS ( [m_oee_equipment] - [oee_equipment] ) ) ),
+    "maxdiff_availability_equipment", MAXX ( T, IF ( [availability_equipment] = -999, IF ( ISBLANK ( [m_availability_equipment] ), 0, 1 ), ABS ( [m_availability_equipment] - [availability_equipment] ) ) ),
+    "maxdiff_capacity_utilization", MAXX ( T, IF ( [capacity_utilization] = -999, IF ( ISBLANK ( [m_capacity_utilization] ), 0, 1 ), ABS ( [m_capacity_utilization] - [capacity_utilization] ) ) ),
+    "maxdiff_scrap_rate", MAXX ( T, IF ( [scrap_rate] = -999, IF ( ISBLANK ( [m_scrap_rate] ), 0, 1 ), ABS ( [m_scrap_rate] - [scrap_rate] ) ) ),
+    "maxdiff_mtbf_hours", MAXX ( T, IF ( [mtbf_hours] = -999, IF ( ISBLANK ( [m_mtbf_hours] ), 0, 1 ), ABS ( [m_mtbf_hours] - [mtbf_hours] ) ) ),
+    "maxdiff_mttr_minutes", MAXX ( T, IF ( [mttr_minutes] = -999, IF ( ISBLANK ( [m_mttr_minutes] ), 0, 1 ), ABS ( [m_mttr_minutes] - [mttr_minutes] ) ) ),
+    "maxdiff_avg_setup_minutes", MAXX ( T, IF ( [avg_setup_minutes] = -999, IF ( ISBLANK ( [m_avg_setup_minutes] ), 0, 1 ), ABS ( [m_avg_setup_minutes] - [avg_setup_minutes] ) ) ),
+    "maxdiff_first_pass_yield", MAXX ( T, IF ( [first_pass_yield] = -999, IF ( ISBLANK ( [m_first_pass_yield] ), 0, 1 ), ABS ( [m_first_pass_yield] - [first_pass_yield] ) ) ),
+    "maxdiff_throughput_per_line_hour", MAXX ( T, IF ( [throughput_per_line_hour] = -999, IF ( ISBLANK ( [m_throughput_per_line_hour] ), 0, 1 ), ABS ( [m_throughput_per_line_hour] - [throughput_per_line_hour] ) ) ),
+    "maxdiff_wip_units", MAXX ( T, IF ( [wip_units] = -999, IF ( ISBLANK ( [m_wip_units] ), 0, 1 ), ABS ( [m_wip_units] - [wip_units] ) ) ),
+    "maxdiff_lead_time_hours", MAXX ( T, IF ( [lead_time_hours] = -999, IF ( ISBLANK ( [m_lead_time_hours] ), 0, 1 ), ABS ( [m_lead_time_hours] - [lead_time_hours] ) ) ),
+    "maxdiff_plan_adherence", MAXX ( T, IF ( [plan_adherence] = -999, IF ( ISBLANK ( [m_plan_adherence] ), 0, 1 ), ABS ( [m_plan_adherence] - [plan_adherence] ) ) ),
+    "maxdiff_on_time_rate", MAXX ( T, IF ( [on_time_rate] = -999, IF ( ISBLANK ( [m_on_time_rate] ), 0, 1 ), ABS ( [m_on_time_rate] - [on_time_rate] ) ) )
+)

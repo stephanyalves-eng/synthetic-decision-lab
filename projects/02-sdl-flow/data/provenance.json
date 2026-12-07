@@ -1,0 +1,83 @@
+{
+  "config_fingerprint": "59761c93963e0ca3",
+  "dataset_version": "0.1.0",
+  "generated_at": "2026-12-07T00:38:19+00:00",
+  "mode": "demo",
+  "project": "02-sdl-flow",
+  "seed": 20260102,
+  "synthetic_notice": "Synthetic data. Not real company, supplier, customer or financial data.",
+  "tables": {
+    "dim_calendar": {
+      "rows": 365,
+      "sha256": "8015bcbc21ad851d5faad7e344d512c81bb4cbfac84c9054e6ffafd7f78e8dce"
+    },
+    "dim_machine": {
+      "rows": 20,
+      "sha256": "deca50b1e74219604cc005b338858cf25e4b8fbd89d948508707e236dbc31dce"
+    },
+    "dim_product": {
+      "rows": 40,
+      "sha256": "f00dad321728192836046dfb166bf47e851fa8e7daf5ea6e706793835ac65dbd"
+    },
+    "dim_production_line": {
+      "rows": 3,
+      "sha256": "a52f8c30b4646e078a643bf6e5309008b09c60c7746a3193d7032ac45c9f7e89"
+    },
+    "dim_routing": {
+      "rows": 3,
+      "sha256": "3983659ce12fcc7f7522ed6dfd638aca052e38df50fa6584fbdbdde7a4e8ee40"
+    },
+    "dim_routing_step": {
+      "rows": 13,
+      "sha256": "b14132c4d775b2130595b3738eb88eb33d30107a3670d82d81acad37916b54da"
+    },
+    "dim_shift": {
+      "rows": 3,
+      "sha256": "60d03cbbf1db4b6770890a7871c322bc74ede10fd05c9ff173755279f93ee5ef"
+    },
+    "dim_work_center": {
+      "rows": 15,
+      "sha256": "36a8953651ed675afba078c9c95bb19ac869722efc2ebb46908bbbf5d7fb710c"
+    },
+    "downtime_event": {
+      "rows": 59439,
+      "sha256": "cdcf268e1867485be132764417950c85aae7e632aaf64a7a554252882beb0bae"
+    },
+    "gt_injected_anomaly": {
+      "rows": 9,
+      "sha256": "47004aae5d53f9e7a58509f44321f8e4be72d9fb76ca0f7f056ef837de378c6f"
+    },
+    "gt_machine_profile": {
+      "rows": 20,
+      "sha256": "b10f9059c7b09efb0ef425e37e105e55020cdffabaca677d5f908b9e19482df3"
+    },
+    "line_day": {
+      "rows": 1095,
+      "sha256": "2812809c831e25fc8e9639442737a96ff255ad45891adc6c0d4d133c1eec6b1d"
+    },
+    "machine_period": {
+      "rows": 7300,
+      "sha256": "99aa56a1274c8e8155fe5a859b688adb071857a96cabc375b5990b64e8a44bcb"
+    },
+    "maintenance_event": {
+      "rows": 4817,
+      "sha256": "7741ebfcf5be659b8758a3af574e63e1e46040a67f0859cd041499979c0dac69"
+    },
+    "order_flow": {
+      "rows": 6000,
+      "sha256": "4dcaaa4d6ba0d4b52bf015d04b73bc2c079d9a87cf6a5df281ced8d5b3b7b84e"
+    },
+    "production_event": {
+      "rows": 26915,
+      "sha256": "1e5af5995d1ff56e02d2b0ce298092991702b37e63904b1bacdcee7eb8748347"
+    },
+    "production_order": {
+      "rows": 6000,
+      "sha256": "19ecb11ead757a542e844aa04d053bf555f4dddea8e2395735d3d24a7de35e0f"
+    },
+    "quality_inspection": {
+      "rows": 26915,
+      "sha256": "b61d175d3a396529369d0432763a18aeca3882df5a4aefaf80d2b2b922aaf559"
+    }
+  }
+}
