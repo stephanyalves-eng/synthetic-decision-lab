@@ -67,3 +67,8 @@ The owner supplied a cover image. After `build_cover.py` and regeneration, the H
 ### Phone layout (Desktop mobile view)
 
 Home, Overview, Model Performance and Investigation Triage looked at. Titles are not clipped, slicers show their dropdown, KPI cards are one per row. Fixed: the Home data line had an inner scrollbar (taller box) and the eight-category bar chart scrolled (phone bar charts 340 px). Known limit: on the 320 px phone width the column charts with six to nine categories and several series (methods, scheme classes) shorten their axis labels; the full names are in the tooltips and on the desktop layout.
+
+### Filter row (2026-12-08, later)
+
+Owner request: the filter row left empty space on four pages. Fraud Risk Overview and Case Resolution (three filters) get a short note in the free space, as Model Performance and Investigation Triage already have; Exception Monitoring and Transaction Investigation (four filters) get wider filters (301 px) across the row. Checked in Desktop after refresh: the Case Resolution note first wrapped to three lines and scrolled, so it was shortened; every note now fits in two lines. Phone layout of Case Resolution: the note shows in full. Screenshots 02, 03, 04 and 06 retaken.
+

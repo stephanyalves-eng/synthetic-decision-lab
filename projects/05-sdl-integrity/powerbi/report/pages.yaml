@@ -23,6 +23,7 @@ pages:
       - {id: f_year, type: slicer, title: Year, columns: ["Month[Year]"], mode: dropdown, pos: [20, 100, 240, 58], alt: "Year slicer, no selection means 2024 and 2025"}
       - {id: f_month, type: slicer, title: Month, columns: ["Month[Month]"], mode: dropdown, pos: [272, 100, 240, 58], alt: "Month slicer, no selection means every month of the selected years"}
       - {id: f_cat, type: slicer, title: Spend category, columns: ["Category[Category]"], mode: dropdown, pos: [524, 100, 240, 58], alt: "Spend category slicer"}
+      - {id: m_note, type: textbox, text: "Rule alerts on synthetic data are suspicions, not fraud findings. The filters apply to every visual on this page.", pos: [776, 100, 484, 58]}
       - {id: k_ai, type: card, title: "Alerted invoices", measures: ["Alerted Invoices"], pos: [20, 164, 238, 78], alt: "Invoices with at least one rule hit of their own, of their purchase order or of their payment"}
       - {id: k_rate, type: card, title: "Alert rate", measures: ["Alert Rate"], pos: [270, 164, 238, 78], alt: "Share of invoices that are alerted"}
       - {id: k_aiv, type: card, title: "Alerted invoice value (CU)", measures: ["Alerted Invoice Value"], pos: [520, 164, 238, 78], alt: "Amount of the alerted invoices, in currency units"}
@@ -42,10 +43,10 @@ pages:
     visuals:
       - {id: title, type: textbox, text: "Exception Monitoring", pos: [0, 0, 1280, 56]}
       - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
-      - {id: f_year, type: slicer, title: Year, columns: ["Month[Year]"], mode: dropdown, pos: [20, 100, 240, 58], alt: "Year slicer, no selection means 2024 and 2025"}
-      - {id: f_month, type: slicer, title: Month, columns: ["Month[Month]"], mode: dropdown, pos: [272, 100, 240, 58], alt: "Month slicer, no selection means every month of the selected years"}
-      - {id: f_cat, type: slicer, title: Spend category, columns: ["Category[Category]"], mode: dropdown, pos: [524, 100, 240, 58], alt: "Spend category slicer"}
-      - {id: f_fam, type: slicer, title: Rule family, columns: ["Rule[Family]"], mode: dropdown, pos: [776, 100, 240, 58], alt: "Rule family slicer; it filters the alert visuals only"}
+      - {id: f_year, type: slicer, title: Year, columns: ["Month[Year]"], mode: dropdown, pos: [20, 100, 301, 58], alt: "Year slicer, no selection means 2024 and 2025"}
+      - {id: f_month, type: slicer, title: Month, columns: ["Month[Month]"], mode: dropdown, pos: [333, 100, 301, 58], alt: "Month slicer, no selection means every month of the selected years"}
+      - {id: f_cat, type: slicer, title: Spend category, columns: ["Category[Category]"], mode: dropdown, pos: [646, 100, 301, 58], alt: "Spend category slicer"}
+      - {id: f_fam, type: slicer, title: Rule family, columns: ["Rule[Family]"], mode: dropdown, pos: [959, 100, 301, 58], alt: "Rule family slicer; it filters the alert visuals only"}
       - {id: k_alerts, type: card, title: "Alerts", measures: ["Alerts"], pos: [20, 164, 238, 78], alt: "Rule alerts raised, one per rule and document"}
       - {id: k_umv, type: card, title: "Unmatched invoice value (CU)", measures: ["Unmatched Invoice Value"], pos: [270, 164, 238, 78], alt: "Amount of PO invoices billed above what was received beyond tolerance, or with nothing received"}
       - {id: k_umr, type: card, title: "Unmatched invoice rate", measures: ["Unmatched Invoice Rate"], pos: [520, 164, 238, 78], alt: "Unmatched invoice value as a share of the value of PO invoices"}
@@ -65,10 +66,10 @@ pages:
     visuals:
       - {id: title, type: textbox, text: "Transaction Investigation", pos: [0, 0, 1280, 56]}
       - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
-      - {id: f_year, type: slicer, title: Year, columns: ["Month[Year]"], mode: dropdown, pos: [20, 100, 240, 58], alt: "Year slicer, no selection means 2024 and 2025"}
-      - {id: f_month, type: slicer, title: Month, columns: ["Month[Month]"], mode: dropdown, pos: [272, 100, 240, 58], alt: "Month slicer, no selection means every month of the selected years"}
-      - {id: f_cat, type: slicer, title: Spend category, columns: ["Category[Category]"], mode: dropdown, pos: [524, 100, 240, 58], alt: "Spend category slicer"}
-      - {id: f_tier, type: slicer, title: Risk tier, columns: ["Invoice[Risk Tier]"], mode: dropdown, pos: [776, 100, 240, 58], alt: "Risk tier slicer: the highest severity among the invoice's rule hits, or no alert"}
+      - {id: f_year, type: slicer, title: Year, columns: ["Month[Year]"], mode: dropdown, pos: [20, 100, 301, 58], alt: "Year slicer, no selection means 2024 and 2025"}
+      - {id: f_month, type: slicer, title: Month, columns: ["Month[Month]"], mode: dropdown, pos: [333, 100, 301, 58], alt: "Month slicer, no selection means every month of the selected years"}
+      - {id: f_cat, type: slicer, title: Spend category, columns: ["Category[Category]"], mode: dropdown, pos: [646, 100, 301, 58], alt: "Spend category slicer"}
+      - {id: f_tier, type: slicer, title: Risk tier, columns: ["Invoice[Risk Tier]"], mode: dropdown, pos: [959, 100, 301, 58], alt: "Risk tier slicer: the highest severity among the invoice's rule hits, or no alert"}
       - {id: k_inv, type: card, title: "Invoices", measures: ["Invoices"], pos: [20, 164, 238, 78], alt: "Invoices posted in the selection"}
       - {id: k_ai, type: card, title: "Alerted invoices", measures: ["Alerted Invoices"], pos: [270, 164, 238, 78], alt: "Invoices with at least one rule hit"}
       - {id: k_high, type: card, title: "High-tier invoices", measures: ["High-Tier Invoices"], pos: [520, 164, 238, 78], alt: "Invoices whose highest rule severity is high"}
@@ -109,6 +110,7 @@ pages:
       - {id: f_year, type: slicer, title: Year, columns: ["Month[Year]"], mode: dropdown, pos: [20, 100, 240, 58], alt: "Year slicer, no selection means 2024 and 2025"}
       - {id: f_month, type: slicer, title: Month, columns: ["Month[Month]"], mode: dropdown, pos: [272, 100, 240, 58], alt: "Month slicer; cases opened count by opening month, closed cases by closing month, the backlog is taken at the last selected month end"}
       - {id: f_cat, type: slicer, title: Spend category, columns: ["Category[Category]"], mode: dropdown, pos: [524, 100, 240, 58], alt: "Spend category slicer, by the category of the reviewed invoice"}
+      - {id: m_note, type: textbox, text: "Company case log. Opened cases by opening month, closed cases by closing month, backlog at month end.", pos: [776, 100, 484, 58]}
       - {id: k_open, type: card, title: "Cases opened", measures: ["Cases Opened"], pos: [20, 164, 238, 78], alt: "Investigation cases opened by the synthetic company, from sample audits and hotline tips"}
       - {id: k_closed, type: card, title: "Cases closed", measures: ["Cases Closed"], pos: [270, 164, 238, 78], alt: "Investigation cases closed in the selection"}
       - {id: k_back, type: card, title: "Investigation backlog", measures: ["Investigation Backlog"], pos: [520, 164, 238, 78], alt: "Cases open at the end of the selection"}

@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.40.3] - 2026-12-08: SDL Integrity published
+### Added
+- Public Publish to web link for the report (published by the owner) in the project README, case study and LinkedIn draft (INTG-21). The published copy was opened: Home with the cover image, Overview with the new filter row and the same card values as Desktop.
+
+## [0.40.2] - 2026-12-08: SDL Integrity filter row
+### Changed
+- The filter row no longer leaves empty space: Fraud Risk Overview and Case Resolution get a short context note beside their three filters (as on Model Performance and Investigation Triage); Exception Monitoring and Transaction Investigation spread their four filters across the row. Owner request; checked in Desktop, four screenshots retaken.
+
 ## [0.40.1] - 2026-12-08: SDL Integrity Home cover image
 ### Added
 - The owner's cover image on the SDL Integrity Home page: `powerbi/build_cover.py` (copied from project 4) blends it into the Ivory 2 canvas; the image box keeps its aspect. Checked in Desktop on the desktop and phone layouts; Home screenshot retaken.

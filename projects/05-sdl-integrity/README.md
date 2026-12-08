@@ -6,6 +6,8 @@ Part of **SIGNAL & STRUCTURE | Synthetic Decision Lab**.
 
 **Status: M6 done (2026-12-08); release review 13 of 13 in [RELEASE_CHECKLIST.md](../../RELEASE_CHECKLIST.md), CI green.** The generator, curated layer and rules, 21 KPIs, detection models, triage scenarios, an eight-page Power BI report checked in Power BI Desktop, and the publication documents exist. Open gaps are in [docs/backlog.md](../../docs/backlog.md).
 
+**Live report (public, synthetic data):** [open in Power BI](https://app.powerbi.com/view?r=eyJrIjoiNzIzYjJiMGMtZDc5Ny00YmM4LThmOGEtYjkyYmU5YTJkYWUwIiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9)
+
 ## Report preview
 
 ![Home page](powerbi/screenshots/01-home.jpg)

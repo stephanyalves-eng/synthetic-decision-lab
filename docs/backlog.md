@@ -135,7 +135,7 @@ Priority order follows the blueprint: SDL Risk first, then Flow, Control, Perfor
 - [x] **INTG-18** Rules vs Isolation Forest comparison report _(done 2026-12-08, M4: evaluation and triage scenario reports (T1 to T5))_
 - [ ] **INTG-19** Owner review of the eight report pages and the M6 documents (A3, case study, post draft) _(2026-12-08: checked by Claude in Desktop only)_
 - [ ] **INTG-20** Check the phone layouts on a real phone and the report with a screen reader; Model Performance column-chart labels at phone width _(2026-12-08: Desktop mobile view only, four pages looked at)_
-- [ ] **INTG-21** Publish the report (owner, Publish to web) and add the link to the README, case study and post draft
+- [x] **INTG-21** Publish the report (owner, Publish to web) and add the link to the README, case study and post draft _(2026-12-08)_
 
 ## SDL Quality (06-sdl-quality, P2, phase 6)
 

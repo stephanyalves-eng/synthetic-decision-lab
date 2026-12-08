@@ -2,7 +2,7 @@
 
 *DRAFT, not published. Synthetic data throughout; the company, its suppliers and its schemes are simulated. Money is in currency units (CU). An alert is a suspicion, not a finding of fraud.*
 
-**Live report:** not published yet.
+**Live report:** [Power BI, public link](https://app.powerbi.com/view?r=eyJrIjoiNzIzYjJiMGMtZDc5Ny00YmM4LThmOGEtYjkyYmU5YTJkYWUwIiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9) (synthetic data).
 
 ## The problem
 

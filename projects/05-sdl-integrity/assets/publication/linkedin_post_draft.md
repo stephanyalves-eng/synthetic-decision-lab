@@ -16,8 +16,10 @@ In a simulated investigation queue, working the rule alerts by severity found 78
 
 An alert is a suspicion, not fraud, and the schemes and the rules have the same author, so these numbers are an upper bound on what rules could do on a real ledger.
 
+Live report (synthetic data): https://app.powerbi.com/view?r=eyJrIjoiNzIzYjJiMGMtZDc5Ny00YmM4LThmOGEtYjkyYmU5YTJkYWUwIiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9
+
 #InternalControl #FraudDetection #ProcureToPay #PowerBI #SyntheticData
 
 ---
 
-*Image: Fraud Risk Overview page (`powerbi/screenshots/02-fraud-risk-overview.jpg`) or the Home page. Add the live report link once the owner publishes it.*
+*Image: Fraud Risk Overview page (`powerbi/screenshots/02-fraud-risk-overview.jpg`) or the Home page.*

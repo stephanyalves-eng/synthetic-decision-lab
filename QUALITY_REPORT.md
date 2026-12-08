@@ -312,3 +312,9 @@ Test split: unit (framework primitives), integration (generate -> validate -> pe
 ## SDL Integrity Home cover image (2026-12-08)
 - The owner's cover image was added to Home (blended into Ivory 2 by `build_cover.py`), the PBIP regenerated, and the Home page reopened in Power BI Desktop 2.160.1233.0 on the desktop and phone layouts: no overlap, no cropping. The spec tests pass (58).
 
+## SDL Integrity filter row (2026-12-08)
+- Notes beside the three filters on Overview and Case Resolution, wider filters on Exception Monitoring and Transaction Investigation. Seen in Desktop: the first Case Resolution note scrolled (three lines) and was shortened; all notes fit. Spec tests pass (58).
+
+
+## SDL Integrity published (2026-12-08)
+- The owner published the report (Publish to web). The public link was opened: Home shows the cover image; Overview shows the new filter row and the same card values as Desktop (alert rate 5.38%, 83 M, 129 M, 841). The link is in the README, case study and post draft (INTG-21).
