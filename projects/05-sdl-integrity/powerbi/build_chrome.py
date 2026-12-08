@@ -268,7 +268,7 @@ def home_page() -> dict:
             _spec(
                 "h_hero_image",
                 "image",
-                [700, 60, 580, 243],
+                [740, 60, 530, 244],  # the image aspect (1672 x 771)
                 res=HERO_RES,
                 alt="Cover illustration supplied by the project owner",
             )

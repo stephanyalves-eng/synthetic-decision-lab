@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.40.1] - 2026-12-08: SDL Integrity Home cover image
+### Added
+- The owner's cover image on the SDL Integrity Home page: `powerbi/build_cover.py` (copied from project 4) blends it into the Ivory 2 canvas; the image box keeps its aspect. Checked in Desktop on the desktop and phone layouts; Home screenshot retaken.
+
 ## [0.40.0] - 2026-12-08: SDL Integrity M6 (publication documents, release review)
 ### Added
 - `projects/05-sdl-integrity/src/analytics/build_executive_summary.py`: generates `reports/executive/executive_summary.md` from the KPI reference files, case log, evaluation and scenario outputs (never the ground truth); asserts the facts its sentences state.

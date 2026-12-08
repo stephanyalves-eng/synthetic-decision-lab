@@ -34,6 +34,8 @@ Pages: Fraud Risk Overview, Exception Monitoring, Transaction Investigation, Mod
 
 ## Design decisions
 
+- Home cover image: supplied by the owner (2026-12-08, WebP converted once to `assets/brand/integrity-hero-original.png`). `build_cover.py` crops the empty margin above the drawing, moves the cream background to the Ivory 2 canvas token and fades the edges into it (`integrity-hero-blended.png`), as in project 4. The image box keeps the picture's aspect (530 x 244).
+
 - Case has an opening and a closing date and is not related to Month. The case measures read the Month selection: opened cases by opening month, closed cases (resolution time, finding rate) by closing month, the backlog at the last selected month end; without a Month filter every case counts, as `kpis.select` does.
 - ModelScore (one row per invoice) is filtered through Invoice, so Month, Category and Supplier reach the anomaly score without a second path. Supplier is not related to Category.
 - Model KPIs read ModelEvaluation for one method and one split (the test months by default); they are blank under a period, category or supplier filter, as in Python, because the evaluation is per split.
@@ -48,4 +50,3 @@ Pages: Fraud Risk Overview, Exception Monitoring, Transaction Investigation, Mod
 
 - A screen reader (alt text and tab order are checked by tests only) and a real phone (the phone layout was seen in the Desktop preview).
 - Phone layout: Model Performance column charts with many categories shorten their axis labels at 320 px; the tooltips carry the full names.
-- The Home page has no cover picture; it is laid out without one unless the owner supplies it.

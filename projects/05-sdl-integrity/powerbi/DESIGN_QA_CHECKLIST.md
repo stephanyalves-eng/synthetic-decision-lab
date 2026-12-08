@@ -24,7 +24,7 @@ Desktop version: Power BI Desktop 2.160.1233.0 (the installed Store package, rea
 - [x] Alt text and tab order (static tests only; no screen reader was used)
 - [x] Synthetic-data footer visible on every page; estimates say "estimate"; triage results labelled as simulated; no text calls an alert fraud
 - [x] Methodology page states the limits
-- [x] Home: no cover picture unless the owner supplies one
+- [x] Home: the cover picture is the owner's (supplied 2026-12-08, blended into Ivory 2 by `build_cover.py`); checked on the desktop and phone layouts
 
 ## Phone layout (Desktop mobile preview, not a phone)
 - [x] Every page has a phone layout; titles not clipped; slicers show their dropdown (Home, Overview, Model Performance and Triage looked at; the rest checked by the static test)

@@ -60,6 +60,10 @@ Card values on the pages (display-rounded, e.g. 14K) agree with the Python outpu
 
 Screenshots: `screenshots/01-home.jpg` to `08-methodology.jpg`.
 
+### Home cover image (2026-12-08, later)
+
+The owner supplied a cover image. After `build_cover.py` and regeneration, the Home page was opened again in Desktop (refresh, apply changes): the image keeps its proportions, the cream edge blends into the canvas, and it does not overlap the title, intro or the data-origin boxes. Phone layout: the image sits full width below the intro text without cropping. `screenshots/01-home.jpg` retaken.
+
 ### Phone layout (Desktop mobile view)
 
 Home, Overview, Model Performance and Investigation Triage looked at. Titles are not clipped, slicers show their dropdown, KPI cards are one per row. Fixed: the Home data line had an inner scrollbar (taller box) and the eight-category bar chart scrolled (phone bar charts 340 px). Known limit: on the 320 px phone width the column charts with six to nine categories and several series (methods, scheme classes) shorten their axis labels; the full names are in the tooltips and on the desktop layout.

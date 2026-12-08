@@ -6,8 +6,8 @@
     "y": 112,
     "z": 5,
     "height": 64,
-    "width": 1240,
-    "tabOrder": 32
+    "width": 660,
+    "tabOrder": 33
   },
   "visual": {
     "visualType": "textbox",
@@ -22,7 +22,7 @@
                     "value": "Which payments deserve a second look?",
                     "textStyle": {
                       "fontFamily": "Newsreader",
-                      "fontSize": "28pt",
+                      "fontSize": "24pt",
                       "color": "#06402B"
                     }
                   }

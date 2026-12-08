@@ -211,6 +211,11 @@
           "type": "Image"
         },
         {
+          "name": "integrity-hero.png",
+          "path": "integrity-hero.png",
+          "type": "Image"
+        },
+        {
           "name": "sa-monogram-forest.svg",
           "path": "sa-monogram-forest.svg",
           "type": "Image"

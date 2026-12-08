@@ -309,3 +309,6 @@ Test split: unit (framework primitives), integration (generate -> validate -> pe
 - CI run 48130062996 on a4c1c5a: test (3.11) and test (3.12) passed. Release checklist 13 of 13.
 - Not verified: a real phone, a screen reader, the owner's review.
 
+## SDL Integrity Home cover image (2026-12-08)
+- The owner's cover image was added to Home (blended into Ivory 2 by `build_cover.py`), the PBIP regenerated, and the Home page reopened in Power BI Desktop 2.160.1233.0 on the desktop and phone layouts: no overlap, no cropping. The spec tests pass (58).
+
