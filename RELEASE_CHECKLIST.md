@@ -24,7 +24,7 @@ A project may be marked completed only when every box is checked with evidence. 
 | 02-sdl-flow | 2026-12-07 | Review: 02-sdl-flow below | **Checklist passed** (13 of 13) |
 | 03-sdl-control | 2026-12-07 | Review: 03-sdl-control below | **Checklist passed** (13 of 13) |
 | 04-sdl-performance | 2026-12-08 | Review: 04-sdl-performance below | **13 of 13** (CI run 47991360477 on 3ab94a1) |
-| 05-sdl-integrity | 2026-12-08 | Review: 05-sdl-integrity below | **12 of 13** (CI waits for a push) |
+| 05-sdl-integrity | 2026-12-08 | Review: 05-sdl-integrity below | **13 of 13** (CI run 48130062996 on a4c1c5a) |
 
 ## Review: 01-sdl-risk (2026-11-22)
 
