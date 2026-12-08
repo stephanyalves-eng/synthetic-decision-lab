@@ -79,7 +79,7 @@ The build also runs the analytics and the scenarios. Then follow "Open it" in [p
 - One of four segment elasticities misses the truth (Distributors), and the price scenarios depend on these estimates.
 - Scenario sizes are assumptions; there is no capacity limit or competitor reaction. Scenario intervals are narrow because the scenarios share their random draws.
 - Fixed costs are not allocated to segments or products, so P&L KPIs are blank under a segment or product filter.
-- Phone layouts were checked in Desktop's mobile view only (the P&L table scrolls sideways at phone width); screen-reader use is untested. Checked in Power BI Desktop 2.160.1233.0. The owner has not reviewed the report or the DS 2.0 chart palette yet. The report is not published.
+- Phone layouts were checked in Desktop's mobile view only; screen-reader use is untested. Checked in Power BI Desktop 2.160.1233.0. The owner has not reviewed the report or the DS 2.0 chart palette yet. The report is not published.
 
 ## Documents
 

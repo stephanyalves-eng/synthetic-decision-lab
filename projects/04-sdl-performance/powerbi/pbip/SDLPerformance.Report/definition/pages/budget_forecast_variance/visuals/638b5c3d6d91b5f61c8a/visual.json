@@ -212,7 +212,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E7E2D9'"
+                      "Value": "'#C5D3CB'"
                     }
                   }
                 }
@@ -247,7 +247,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#F6F3E8'"
+                      "Value": "'#8FAF9E'"
                     }
                   }
                 }
@@ -292,7 +292,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E7E2D9'"
+                      "Value": "'#C5D3CB'"
                     }
                   }
                 }

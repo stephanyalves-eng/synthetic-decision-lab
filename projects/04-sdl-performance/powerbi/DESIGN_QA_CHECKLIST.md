@@ -32,5 +32,6 @@ Desktop version: 2.160.1233.0  Date checked: 2026-12-08  Checked by: Claude (com
 
 ## Defects found in Desktop and fixed
 - Footer cut off; monthly axes truncated with scrollbars; raw codes as labels; scenario card titles clipped; BU bar charts and two tables scrolled. Fixed in the generators; details in `validation/VALIDATION_LOG.md`.
-- Phone (mobile view): Home title and intro scrolled inside their boxes; fixed. The P&L table scrolls sideways at phone width (accepted).
+- Phone (mobile view): Home title and intro scrolled inside their boxes; fixed. The P&L table scrolled sideways at phone width; replaced by a waterfall (2026-12-08), which fits the phone width.
+- Owner request (2026-12-08): tables with few rows replaced (P&L waterfall, elasticity column chart with interval); the two remaining tables use muted sage headers and dark-muted bands. Checked on desktop (all four pages) and the waterfall in the phone view.
 - Alt text and tab order not checked with a screen reader; no real phone.

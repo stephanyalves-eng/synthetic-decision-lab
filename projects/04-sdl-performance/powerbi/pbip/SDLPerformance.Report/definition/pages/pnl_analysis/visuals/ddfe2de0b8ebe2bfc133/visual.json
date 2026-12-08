@@ -10,10 +10,10 @@
     "tabOrder": 6
   },
   "visual": {
-    "visualType": "tableEx",
+    "visualType": "waterfallChart",
     "query": {
       "queryState": {
-        "Values": {
+        "Category": {
           "projections": [
             {
               "field": {
@@ -27,8 +27,13 @@
                 }
               },
               "queryRef": "Account.P&L Line",
-              "nativeQueryRef": "P&L Line"
-            },
+              "nativeQueryRef": "P&L Line",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
             {
               "field": {
                 "Measure": {
@@ -42,7 +47,11 @@
               },
               "queryRef": "_Measures.P&L Actual",
               "nativeQueryRef": "P&L Actual"
-            },
+            }
+          ]
+        },
+        "Tooltips": {
+          "projections": [
             {
               "field": {
                 "Measure": {
@@ -73,73 +82,32 @@
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Account"
+                  }
+                },
+                "Property": "P&L Line"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
       }
     },
     "drillFilterOtherVisuals": true,
     "objects": {
-      "total": [
+      "sentimentColors": [
         {
           "properties": {
-            "totals": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "values": [
-        {
-          "properties": {
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#2B2F2E'"
-                    }
-                  }
-                }
-              }
-            },
-            "backColorPrimary": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#F6F3E8'"
-                    }
-                  }
-                }
-              }
-            },
-            "backColorSecondary": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#E7E2D9'"
-                    }
-                  }
-                }
-              }
-            },
-            "fontFamily": {
-              "expr": {
-                "Literal": {
-                  "Value": "'IBM Plex Sans'"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "columnHeaders": [
-        {
-          "properties": {
-            "fontColor": {
+            "increaseFill": {
               "solid": {
                 "color": {
                   "expr": {
@@ -150,59 +118,78 @@
                 }
               }
             },
-            "backColor": {
+            "decreaseFill": {
               "solid": {
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#F6F3E8'"
+                      "Value": "'#C97A3A'"
                     }
                   }
                 }
               }
             },
-            "fontFamily": {
-              "expr": {
-                "Literal": {
-                  "Value": "'IBM Plex Sans'"
-                }
-              }
-            },
-            "bold": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
+            "totalFill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#8FAF9E'"
+                    }
+                  }
                 }
               }
             }
           }
         }
       ],
-      "grid": [
+      "legend": [
         {
           "properties": {
-            "gridVertical": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "showAxisTitle": {
               "expr": {
                 "Literal": {
                   "Value": "false"
                 }
               }
             },
-            "gridHorizontal": {
+            "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             },
-            "gridHorizontalColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#E7E2D9'"
-                    }
-                  }
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
                 }
               }
             }
@@ -224,7 +211,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'P&L by line, actual against budget (CU, costs negative)'"
+                  "Value": "'From gross revenue to EBIT, actual (CU; Total is EBIT)'"
                 }
               }
             }
@@ -237,7 +224,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Table of the income statement lines with actual, budget and the signed difference; costs are negative'"
+                  "Value": "'Waterfall of the income statement in statement order: gross revenue, then each cost line as a step down, ending at EBIT; hover a step for its budget and the difference'"
                 }
               }
             }

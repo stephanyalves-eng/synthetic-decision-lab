@@ -10,10 +10,10 @@
     "tabOrder": 2
   },
   "visual": {
-    "visualType": "tableEx",
+    "visualType": "clusteredColumnChart",
     "query": {
       "queryState": {
-        "Values": {
+        "Category": {
           "projections": [
             {
               "field": {
@@ -27,7 +27,27 @@
                 }
               },
               "queryRef": "Segment.Segment",
-              "nativeQueryRef": "Segment"
+              "nativeQueryRef": "Segment",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Elasticity CI Low"
+                }
+              },
+              "queryRef": "_Measures.Elasticity CI Low",
+              "nativeQueryRef": "Elasticity CI Low",
+              "displayName": "95% low"
             },
             {
               "field": {
@@ -52,21 +72,6 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Elasticity CI Low"
-                }
-              },
-              "queryRef": "_Measures.Elasticity CI Low",
-              "nativeQueryRef": "Elasticity CI Low",
-              "displayName": "95% low"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
                   "Property": "Elasticity CI High"
                 }
               },
@@ -80,132 +85,40 @@
     },
     "drillFilterOtherVisuals": true,
     "objects": {
-      "total": [
+      "categoryAxis": [
         {
           "properties": {
-            "totals": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "values": [
-        {
-          "properties": {
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#2B2F2E'"
-                    }
-                  }
-                }
-              }
-            },
-            "backColorPrimary": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#F6F3E8'"
-                    }
-                  }
-                }
-              }
-            },
-            "backColorSecondary": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#E7E2D9'"
-                    }
-                  }
-                }
-              }
-            },
-            "fontFamily": {
-              "expr": {
-                "Literal": {
-                  "Value": "'IBM Plex Sans'"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "columnHeaders": [
-        {
-          "properties": {
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#06402B'"
-                    }
-                  }
-                }
-              }
-            },
-            "backColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#F6F3E8'"
-                    }
-                  }
-                }
-              }
-            },
-            "fontFamily": {
-              "expr": {
-                "Literal": {
-                  "Value": "'IBM Plex Sans'"
-                }
-              }
-            },
-            "bold": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "grid": [
-        {
-          "properties": {
-            "gridVertical": {
+            "showAxisTitle": {
               "expr": {
                 "Literal": {
                   "Value": "false"
                 }
               }
             },
-            "gridHorizontal": {
+            "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             },
-            "gridHorizontalColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#E7E2D9'"
-                    }
-                  }
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
                 }
               }
             }
@@ -227,7 +140,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Price elasticity by segment (estimate, FY2023-24)'"
+                  "Value": "'Price elasticity by segment with 95% interval (estimate, FY2023-24)'"
                 }
               }
             }
@@ -240,7 +153,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Table of the estimated price elasticity of each segment with its 95% interval; a model estimate, not a validated market elasticity'"
+                  "Value": "'Column chart of the estimated price elasticity of each segment with the lower and upper bound of its 95% interval; more negative means more price sensitive; a model estimate, not a validated market elasticity'"
                 }
               }
             }

@@ -808,7 +808,12 @@ def test_chart_tooltips_add_measures_that_are_not_already_on_the_chart():
             tips = v.get("tooltip_measures", [])
             if not tips:
                 continue
-            assert v["type"] in ("lineChart", "clusteredBarChart", "clusteredColumnChart")
+            assert v["type"] in (
+                "lineChart",
+                "clusteredBarChart",
+                "clusteredColumnChart",
+                "waterfallChart",
+            )
             assert not set(tips) & set(v.get("measures", [])), v["id"]
             tipped += 1
     assert tipped >= 10
@@ -861,3 +866,26 @@ def test_report_registers_the_brand_theme():
     assert shipped.read_text(encoding="utf-8") == (
         PBI / "themes" / "sdl-performance-theme.json"
     ).read_text(encoding="utf-8")
+
+
+def test_tables_hold_detail_data_and_use_the_light_greens():
+    """Owner's request (2026-12-08): small tables became charts; the tables that stay are
+    detail tables (many rows) in the light greens: Muted Sage header, Dark Muted bands."""
+    tables = []
+    for vj in REPORT_PAGES.glob("*/visuals/*/visual.json"):
+        v = json.loads(vj.read_text(encoding="utf-8"))["visual"]
+        if v.get("visualType") != "tableEx":
+            continue
+        tables.append(vj)
+        o = v["objects"]
+        head = o["columnHeaders"][0]["properties"]
+        rows = o["values"][0]["properties"]
+
+        def col(p):
+            return p["solid"]["color"]["expr"]["Literal"]["Value"].strip("'")
+
+        assert col(head["backColor"]) == tok("muted-sage")
+        assert col(rows["backColorSecondary"]) == tok("dark-muted")
+        assert _contrast(col(head["fontColor"]), col(head["backColor"])) >= 4.5
+        assert _contrast(col(rows["fontColor"]), col(rows["backColorSecondary"])) >= 4.5
+    assert len(tables) == 2  # variance attribution by unit-month, top 15 products

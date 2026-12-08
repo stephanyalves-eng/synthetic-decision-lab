@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.37.0] - 2026-12-08: SDL Performance report tables, CI fix
+### Changed
+- P&L Analysis: the P&L table (8 lines, 3 numbers) is now a waterfall from gross revenue to EBIT (actual, tooltips with budget and variance; increases Deep Forest, decreases mineral bronze, total muted sage). Profitability Drivers: the elasticity table (4 segments) is now a column chart of the instrumented estimate with its 95% interval.
+- The two tables that stay (variance attribution by unit and month; top 15 products) hold detail rows; their header uses muted sage and alternate rows dark-muted, the lightest greens of the DS 2.0 palette (text contrast 4.5:1 or more, tested). Owner request.
+- Screenshots 03 to 06 retaken in Desktop.
+
+### Fixed
+- CI (Python 3.11): `test_demo_aggregates_are_pinned` compared money sums exactly; the 3.11 job installs numpy from the `requirements.txt` ranges and its float rounding moved the demo net revenue by 98 CU in 263 M. Row and unit counts stay exact; money sums now use a 1e-6 relative tolerance.
+
 ## [0.36.0] - 2026-12-08: SDL Performance M6 (executive summary, A3, case study, release review)
 ### Added
 - `projects/04-sdl-performance/src/analytics/build_executive_summary.py` and the generated `reports/executive/executive_summary.md`: company KPIs by fiscal year, the exact EBITDA attribution against budget, units, models against baselines, FY2026 scenarios, recommendations and limits. Narrative claims are asserted in the generator (it fails rather than print a sentence the data contradicts).

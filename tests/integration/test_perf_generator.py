@@ -304,8 +304,11 @@ def test_demo_aggregates_are_pinned(demo):
         "gl_journal_line": PIN_DEMO["gl_rows"],
     }
     assert int(s["quantity"].sum()) == PIN_DEMO["units"]
-    assert round(s["net_amount"].sum(), 2) == PIN_DEMO["net_revenue"]
-    assert round(c["amount_abs"].sum(), 2) == PIN_DEMO["cost_abs"]
+    # counts are exact; money sums to 1e-6 relative: CI's Python 3.11 job installs numpy 2.4
+    # (requirements.txt ranges) and its float rounding moved the demo net revenue by 98 CU in
+    # 263 M against the 3.12 lockfile build (numpy 2.5), with identical rows and units
+    assert s["net_amount"].sum() == pytest.approx(PIN_DEMO["net_revenue"], rel=1e-6)
+    assert c["amount_abs"].sum() == pytest.approx(PIN_DEMO["cost_abs"], rel=1e-6)
 
 
 PIN_DEMO = {

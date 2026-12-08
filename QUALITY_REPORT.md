@@ -282,3 +282,6 @@ Test split: unit (framework primitives), integration (generate -> validate -> pe
 - Clean environment: fresh Python 3.12.10 venv, `requirements-lock.txt`, `pip install -e . --no-deps`: **631 passed** in 3m46s; ruff check and format clean (266 files). A first clean run had 1 failure (`test_committed_pbip_matches_the_generator`) because the PBIP was regenerated for the cover image while it ran; the rerun on the final state passed.
 - Not verified: CI (nothing committed or pushed yet), a real phone, a screen reader, the owner's review.
 
+## SDL Performance report tables and CI fix (2026-12-08)
+- CI run 47989404399 on 00687dd failed on Python 3.11 (1 failed, 397 passed): `test_demo_aggregates_are_pinned` pinned money sums to the cent, and numpy from the `requirements.txt` ranges moved demo net revenue by 98 CU in 263 M (rows and units equal). Money sums now use rel=1e-6; counts stay exact.
+- Owner request: P&L table to a waterfall, elasticity table to a column chart with interval; the two remaining tables in the light greens (muted sage header, dark-muted bands; contrast tested). Spec test 59 passed; checked in Desktop on desktop and (waterfall) phone view.

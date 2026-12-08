@@ -33,6 +33,7 @@ TYPES = {
     "clusteredColumnChart": ("clusteredColumnChart", "Category", "Y"),
     "scatterChart": ("scatterChart", "Category", "X/Y"),
     "tableEx": ("tableEx", "Values", "Values"),
+    "waterfallChart": ("waterfallChart", "Category", "Y"),
     "slicer": ("slicer", "Values", "Values"),
 }
 
@@ -126,6 +127,12 @@ def _query(v: dict, kind: str) -> dict:
     for m in v.get("tooltip_measures", []):
         add("Tooltips", _projection(_measure(m), MEASURES_TABLE, m))
     q: dict = {"queryState": state}
+    if v.get("sort_by_category"):  # e.g. P&L lines in statement order (their sort-by column)
+        t, c = _split(v["columns"][0])
+        q["sortDefinition"] = {
+            "sort": [{"field": _col(t, c), "direction": "Ascending"}],
+            "isDefaultSort": True,
+        }
     if v.get("order_by"):
         q["sortDefinition"] = {
             "sort": [{"field": _measure(v["order_by"]), "direction": "Descending"}],
@@ -409,13 +416,14 @@ def visual_json(
     if kind == "tableEx":
         ch = _chrome()
         objects["total"] = [{"properties": {"totals": _lit(False)}}]
-        # alternating rows: Ivory 2 (paper) and a light sage; headers in Deep Forest
+        # owner's request (2026-12-08): the light greens of the palette. Header Muted Sage with
+        # Deep Forest text, rows alternate Warm Ivory and Dark Muted (the lightest green)
         objects["values"] = [
             {
                 "properties": {
                     "fontColor": {"solid": {"color": _lit(ch.INK)}},
                     "backColorPrimary": {"solid": {"color": _lit(ch.PAPER)}},
-                    "backColorSecondary": {"solid": {"color": _lit(ch.SAGE_ALT)}},
+                    "backColorSecondary": {"solid": {"color": _lit(ch.TABLE_BAND)}},
                     "fontFamily": _lit(ch.SANS),
                 }
             }
@@ -424,7 +432,7 @@ def visual_json(
             {
                 "properties": {
                     "fontColor": {"solid": {"color": _lit(ch.FOREST)}},
-                    "backColor": {"solid": {"color": _lit(ch.PAPER)}},
+                    "backColor": {"solid": {"color": _lit(ch.SAGE)}},
                     "fontFamily": _lit(ch.SANS),
                     "bold": _lit(True),
                 }
@@ -435,7 +443,7 @@ def visual_json(
                 "properties": {
                     "gridVertical": _lit(False),
                     "gridHorizontal": _lit(True),
-                    "gridHorizontalColor": {"solid": {"color": _lit(ch.BORDER)}},
+                    "gridHorizontalColor": {"solid": {"color": _lit(ch.TABLE_BAND)}},
                 }
             }
         ]
@@ -447,7 +455,19 @@ def visual_json(
         ]
         if kind == "lineChart":
             objects["valueAxis"][0]["properties"]["showAxisTitle"] = _lit(False)
-    if kind in ("clusteredBarChart", "clusteredColumnChart"):
+    if kind == "waterfallChart":
+        ch = _chrome()
+        objects["sentimentColors"] = [
+            {
+                "properties": {
+                    "increaseFill": {"solid": {"color": _lit(ch.FOREST)}},
+                    "decreaseFill": {"solid": {"color": _lit(ch.tok("mineral-bronze"))}},
+                    "totalFill": {"solid": {"color": _lit(ch.SAGE)}},
+                }
+            }
+        ]
+        objects["legend"] = [{"properties": {"show": _lit(False)}}]
+    if kind in ("clusteredBarChart", "clusteredColumnChart", "waterfallChart"):
         # axis titles repeat the chart title and take the room the bars need (scrollbars appeared)
         objects["categoryAxis"] = [
             {"properties": {"showAxisTitle": _lit(False), "fontSize": _lit(9)}}
