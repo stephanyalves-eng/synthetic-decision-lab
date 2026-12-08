@@ -306,5 +306,6 @@ Test split: unit (framework primitives), integration (generate -> validate -> pe
 - The executive summary is generated from the pipeline outputs (`build_executive_summary.py`; it reads no ground truth) and asserts the facts its sentences state. The A3 report, case study, post draft and README quote it. `tests/integration/test_intg_publication.py` (19) checks that every percentage and CU amount in those documents is in the summary and that the summary equals a fresh render. `docs/architecture.md` is written.
 - Clean environments: a fresh Python 3.12.10 venv (lockfile) and a fresh Python 3.11.9 venv (`requirements.txt` ranges) both gave **766 passed, 1 failed**. The failure was the repository structure test: the PROJECT_SPEC status had lost the Phase 1 "Not started" line in M5, and the 116-test project run had not covered that file. Fixed, and the structure and publication tests were rerun in both venvs (59 passed). Ruff check and format were clean.
 - Validation log: the seed is corrected to 20260105, and the Desktop version (2.160.1233.0) is recorded.
-- Not verified: CI (nothing pushed), a real phone, a screen reader, the owner's review.
+- CI run 48130062996 on a4c1c5a: test (3.11) and test (3.12) passed. Release checklist 13 of 13.
+- Not verified: a real phone, a screen reader, the owner's review.
 

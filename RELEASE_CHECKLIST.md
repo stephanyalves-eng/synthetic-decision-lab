@@ -132,6 +132,6 @@ Checked item by item. A tick needs evidence from a run in this review or one cit
 | 10 | Limitations and debt | Done | README, A3 section 8, `docs/model_card.md`, `docs/backlog.md` (INTG-19 to INTG-21), QUALITY_REPORT. |
 | 11 | No fabricated results | Done | Every figure traces to a run. Estimates and simulations are labelled, and so is the illustrative A3 plan. The summary asserts the facts its sentences state. |
 | 12 | CHANGELOG, DECISIONS, QUALITY_REPORT | Done | Updated for M1 to M6 (0.38.0 to 0.40.0, ADR-033 to ADR-036). |
-| 13 | CI green | **Open** | Nothing is committed or pushed yet; the owner has not asked. Both CI Python versions passed locally in fresh venvs (item 1). |
+| 13 | CI green | Done | Push of a4c1c5a to main (owner request): run 48130062996, test (3.11) passed in 3m54s and test (3.12) in 5m45s (https://github.com/stephanyalves-eng/synthetic-decision-lab/actions/runs/48130062996). |
 
-**Result: 12 of 13 on 2026-12-08; item 13 waits for a push.** Open after release (backlog): owner review (INTG-19), real phone and screen reader (INTG-20), publish (INTG-21).
+**Result: 13 of 13 on 2026-12-08.** Open after release (backlog): owner review (INTG-19), real phone and screen reader (INTG-20), publish (INTG-21).

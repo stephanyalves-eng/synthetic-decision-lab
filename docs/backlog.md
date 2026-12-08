@@ -128,7 +128,7 @@ Priority order follows the blueprint: SDL Risk first, then Flow, Control, Perfor
 - [x] **INTG-11** Star-schema model spec, DAX measures, Power Query, theme (needs brand tokens) _(in: powerbi/)_ (2026-12-08: 21 tables, 21 registry KPIs, DS 2.0 theme; DAX parity with Python in Desktop)
 - [x] **INTG-12** Wireframes and visual spec; build PBIP only if Power BI Desktop tooling is verified _(in: powerbi/, assets)_ (2026-12-08: eight pages generated, opened, refreshed and inspected in Desktop on desktop and phone layouts; screenshots)
 - [x] **INTG-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(in: reports/executive, assets/publication)_ _(done 2026-12-08, M6: generated executive summary, A3 report, case study and post drafts, README, docs/architecture.md; tests/integration/test_intg_publication.py)_
-- [ ] **INTG-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md)_ _(2026-12-08: 12 of 13; CI waits for a push)_
+- [x] **INTG-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md)_ _(done 2026-12-08: 13 of 13, CI run 48130062996 on a4c1c5a)_
 - [x] **INTG-15** Alert taxonomy with rule IDs for traceability _(done 2026-12-08, M1/M3: R01 to R12 with code, family, level and severity; every alert row carries its rule_id)_
 - [x] **INTG-16** Imbalance-aware evaluation (precision, recall, FPR, PR curve) _(done 2026-12-08, M4: reports/evaluation/evaluation_demo.md)_
 - [x] **INTG-17** Leakage test using sdl.evaluation.assert_no_label_leakage _(done 2026-12-08, M4: guard in fit_iforest, tested with a planted label; no-future feature test)_

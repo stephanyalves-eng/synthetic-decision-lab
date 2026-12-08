@@ -4,7 +4,7 @@ Part of **SIGNAL & STRUCTURE | Synthetic Decision Lab**.
 
 > **All data in this project is synthetic.** The company, its suppliers, documents, schemes and investigation cases are simulated; no real company is described. Money is in currency units (CU). An alert is a suspicion that deserves a look, not a finding of fraud. Scheme labels are injected synthetic patterns used only to score the methods; detection results are analytical estimates and triage results are simulations. None of them is an audit or regulatory finding.
 
-**Status: M6 done (2026-12-08); release review in [RELEASE_CHECKLIST.md](../../RELEASE_CHECKLIST.md).** The generator, curated layer and rules, 21 KPIs, detection models, triage scenarios, an eight-page Power BI report checked in Power BI Desktop, and the publication documents exist. CI on Python 3.11 and 3.12 runs after the next push. Open gaps are in [docs/backlog.md](../../docs/backlog.md).
+**Status: M6 done (2026-12-08); release review 13 of 13 in [RELEASE_CHECKLIST.md](../../RELEASE_CHECKLIST.md), CI green.** The generator, curated layer and rules, 21 KPIs, detection models, triage scenarios, an eight-page Power BI report checked in Power BI Desktop, and the publication documents exist. Open gaps are in [docs/backlog.md](../../docs/backlog.md).
 
 ## Report preview
 
