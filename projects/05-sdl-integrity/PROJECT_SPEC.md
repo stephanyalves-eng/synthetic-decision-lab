@@ -12,7 +12,7 @@
 
 ## Status
 
-**Not started.** Only the scaffold and this specification exist (Phase 1). No dataset has been generated, no KPI has been verified and no Power BI asset exists.
+**Not started** when this specification was written (Phase 1); it records the original scope. M1 to M6 are done (2026-12-08): definitions and alert taxonomy, generator with injected schemes and separate ground truth, DuckDB curated layer, 21-KPI registry, rules against Isolation Forest and baselines on a chronological split, triage scenarios, and the Power BI report (opened, refreshed and checked in Desktop with DAX parity). M6: generated executive summary, A3 report, case study and post drafts, README and architecture, publication test; release review in RELEASE_CHECKLIST.md. Current status is in the README.
 
 ## Business objective
 

@@ -1,0 +1,35 @@
+table Split
+
+	column 'Split Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Split Key
+
+	column Split
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Split
+		sortByColumn: 'Split Order'
+
+	column 'Split Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Split Order
+
+	partition Split = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Split Key" = text, Split = text, #"Split Order" = Int64.Type],
+				        {
+				            {"test", "Test 2025-07 to 2025-12", 1},
+				            {"validation", "Validation 2025-01 to 2025-06", 2},
+				            {"train", "Train 2024-01 to 2024-12", 3}
+				        }
+				    )
+				in
+				    Source

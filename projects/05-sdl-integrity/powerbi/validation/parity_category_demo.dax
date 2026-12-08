@@ -1,0 +1,102 @@
+EVALUATE
+VAR Ref = DATATABLE ( "r_cat", INTEGER, "invoice_count", DOUBLE, "invoice_value", DOUBLE, "alert_count", DOUBLE, "duplicate_invoice_alerts", DOUBLE, "alerted_invoice_count", DOUBLE, "alerted_invoice_value", DOUBLE, "alert_rate", DOUBLE, "unmatched_invoice_value", DOUBLE, "unmatched_invoice_rate", DOUBLE, "po_count", DOUBLE, "policy_exception_rate", DOUBLE, "payment_value", DOUBLE, "high_risk_payment_exposure", DOUBLE, "cases_opened", DOUBLE, "exception_resolution_time", DOUBLE, "investigation_backlog", DOUBLE, "case_finding_rate", DOUBLE, "model_precision", DOUBLE, "model_recall", DOUBLE, "false_positive_rate", DOUBLE, "exposure_capture", DOUBLE, {
+    { 1, 70044.0, 253631199.21, 2388.0, 233.0, 4837.0, 23991927.77, 0.069057, 2904558.33, 0.011452, 29288.0, 0.050225, 215553359.7, 62623291.78, 336.0, 16.843558, 10.0, 0.245399, -999, -999, -999, -999 },
+    { 2, 46692.0, 31570973.96, 824.0, 187.0, 1218.0, 4669363.07, 0.026086, 197954.78, 0.008421, 16637.0, 0.005169, 27776963.03, 3052244.47, 216.0, 15.966667, 6.0, 0.190476, -999, -999, -999, -999 },
+    { 3, 39103.0, 75553420.4, 1653.0, 108.0, 1749.0, 10234299.86, 0.044728, 951227.96, 0.022849, 12145.0, 0.00741, 67141481.6, 4208286.81, 183.0, 16.311111, 3.0, 0.155556, -999, -999, -999, -999 },
+    { 4, 26335.0, 116420556.12, 697.0, 86.0, 869.0, 5768765.96, 0.032998, 861380.97, 0.010461, 9348.0, 0.018507, 105281004.45, 14880819.66, 124.0, 17.554622, 5.0, 0.268908, -999, -999, -999, -999 },
+    { 5, 38056.0, 297343230.22, 2561.0, 131.0, 2759.0, 23891038.36, 0.072498, 1844566.59, 0.027302, 6821.0, 0.015687, 269954246.01, 35503942.86, 193.0, 17.010582, 4.0, 0.21164, -999, -999, -999, -999 },
+    { 6, 2780.0, 27026820.0, 246.0, 3.0, 243.0, 2341790.0, 0.08741, 0.0, -999, 0.0, -999, 25181140.0, 89460.0, 5.0, 10.6, 0.0, 0.0, -999, -999, -999, -999 },
+    { 7, 2813.0, 7200268.61, 76.0, 10.0, 74.0, 275985.08, 0.026306, 0.0, -999, 0.0, -999, 6740248.39, 55433.55, 14.0, 18.0, 0.0, 0.142857, -999, -999, -999, -999 },
+    { 8, 26306.0, 119796715.76, 1713.0, 83.0, 1813.0, 11928084.67, 0.06892, 1113755.53, 0.027305, 6198.0, 0.020006, 107696133.59, 9009771.39, 123.0, 16.809917, 2.0, 0.165289, -999, -999, -999, -999 }
+} )
+VAR T = ADDCOLUMNS (
+    Ref,
+    "m_invoice_count", CALCULATE ( [Invoices],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_invoice_value", CALCULATE ( [Invoice Value],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_alert_count", CALCULATE ( [Alerts],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_duplicate_invoice_alerts", CALCULATE ( [Duplicate Invoice Alerts],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_alerted_invoice_count", CALCULATE ( [Alerted Invoices],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_alerted_invoice_value", CALCULATE ( [Alerted Invoice Value],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_alert_rate", CALCULATE ( [Alert Rate],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_unmatched_invoice_value", CALCULATE ( [Unmatched Invoice Value],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_unmatched_invoice_rate", CALCULATE ( [Unmatched Invoice Rate],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_po_count", CALCULATE ( [Purchase Orders],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_policy_exception_rate", CALCULATE ( [Policy Exception Rate],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_payment_value", CALCULATE ( [Payment Value],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_high_risk_payment_exposure", CALCULATE ( [High-Risk Payment Exposure],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_cases_opened", CALCULATE ( [Cases Opened],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_exception_resolution_time", CALCULATE ( [Exception Resolution Time],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_investigation_backlog", CALCULATE ( [Investigation Backlog],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_case_finding_rate", CALCULATE ( [Case Finding Rate],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_model_precision", CALCULATE ( [Model Precision],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_model_recall", CALCULATE ( [Model Recall],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_false_positive_rate", CALCULATE ( [False Positive Rate],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_exposure_capture", CALCULATE ( [Exposure Capture],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    )
+)
+RETURN
+ROW (
+    "rows", COUNTROWS ( T ),
+    "maxdiff_invoice_count", MAXX ( T, IF ( [invoice_count] = -999, IF ( ISBLANK ( [m_invoice_count] ), 0, 1 ), ABS ( [m_invoice_count] - [invoice_count] ) ) ),
+    "maxdiff_invoice_value", MAXX ( T, IF ( [invoice_value] = -999, IF ( ISBLANK ( [m_invoice_value] ), 0, 1 ), ABS ( [m_invoice_value] - [invoice_value] ) ) ),
+    "maxdiff_alert_count", MAXX ( T, IF ( [alert_count] = -999, IF ( ISBLANK ( [m_alert_count] ), 0, 1 ), ABS ( [m_alert_count] - [alert_count] ) ) ),
+    "maxdiff_duplicate_invoice_alerts", MAXX ( T, IF ( [duplicate_invoice_alerts] = -999, IF ( ISBLANK ( [m_duplicate_invoice_alerts] ), 0, 1 ), ABS ( [m_duplicate_invoice_alerts] - [duplicate_invoice_alerts] ) ) ),
+    "maxdiff_alerted_invoice_count", MAXX ( T, IF ( [alerted_invoice_count] = -999, IF ( ISBLANK ( [m_alerted_invoice_count] ), 0, 1 ), ABS ( [m_alerted_invoice_count] - [alerted_invoice_count] ) ) ),
+    "maxdiff_alerted_invoice_value", MAXX ( T, IF ( [alerted_invoice_value] = -999, IF ( ISBLANK ( [m_alerted_invoice_value] ), 0, 1 ), ABS ( [m_alerted_invoice_value] - [alerted_invoice_value] ) ) ),
+    "maxdiff_alert_rate", MAXX ( T, IF ( [alert_rate] = -999, IF ( ISBLANK ( [m_alert_rate] ), 0, 1 ), ABS ( [m_alert_rate] - [alert_rate] ) ) ),
+    "maxdiff_unmatched_invoice_value", MAXX ( T, IF ( [unmatched_invoice_value] = -999, IF ( ISBLANK ( [m_unmatched_invoice_value] ), 0, 1 ), ABS ( [m_unmatched_invoice_value] - [unmatched_invoice_value] ) ) ),
+    "maxdiff_unmatched_invoice_rate", MAXX ( T, IF ( [unmatched_invoice_rate] = -999, IF ( ISBLANK ( [m_unmatched_invoice_rate] ), 0, 1 ), ABS ( [m_unmatched_invoice_rate] - [unmatched_invoice_rate] ) ) ),
+    "maxdiff_po_count", MAXX ( T, IF ( [po_count] = -999, IF ( ISBLANK ( [m_po_count] ), 0, 1 ), ABS ( [m_po_count] - [po_count] ) ) ),
+    "maxdiff_policy_exception_rate", MAXX ( T, IF ( [policy_exception_rate] = -999, IF ( ISBLANK ( [m_policy_exception_rate] ), 0, 1 ), ABS ( [m_policy_exception_rate] - [policy_exception_rate] ) ) ),
+    "maxdiff_payment_value", MAXX ( T, IF ( [payment_value] = -999, IF ( ISBLANK ( [m_payment_value] ), 0, 1 ), ABS ( [m_payment_value] - [payment_value] ) ) ),
+    "maxdiff_high_risk_payment_exposure", MAXX ( T, IF ( [high_risk_payment_exposure] = -999, IF ( ISBLANK ( [m_high_risk_payment_exposure] ), 0, 1 ), ABS ( [m_high_risk_payment_exposure] - [high_risk_payment_exposure] ) ) ),
+    "maxdiff_cases_opened", MAXX ( T, IF ( [cases_opened] = -999, IF ( ISBLANK ( [m_cases_opened] ), 0, 1 ), ABS ( [m_cases_opened] - [cases_opened] ) ) ),
+    "maxdiff_exception_resolution_time", MAXX ( T, IF ( [exception_resolution_time] = -999, IF ( ISBLANK ( [m_exception_resolution_time] ), 0, 1 ), ABS ( [m_exception_resolution_time] - [exception_resolution_time] ) ) ),
+    "maxdiff_investigation_backlog", MAXX ( T, IF ( [investigation_backlog] = -999, IF ( ISBLANK ( [m_investigation_backlog] ), 0, 1 ), ABS ( [m_investigation_backlog] - [investigation_backlog] ) ) ),
+    "maxdiff_case_finding_rate", MAXX ( T, IF ( [case_finding_rate] = -999, IF ( ISBLANK ( [m_case_finding_rate] ), 0, 1 ), ABS ( [m_case_finding_rate] - [case_finding_rate] ) ) ),
+    "maxdiff_model_precision", MAXX ( T, IF ( [model_precision] = -999, IF ( ISBLANK ( [m_model_precision] ), 0, 1 ), ABS ( [m_model_precision] - [model_precision] ) ) ),
+    "maxdiff_model_recall", MAXX ( T, IF ( [model_recall] = -999, IF ( ISBLANK ( [m_model_recall] ), 0, 1 ), ABS ( [m_model_recall] - [model_recall] ) ) ),
+    "maxdiff_false_positive_rate", MAXX ( T, IF ( [false_positive_rate] = -999, IF ( ISBLANK ( [m_false_positive_rate] ), 0, 1 ), ABS ( [m_false_positive_rate] - [false_positive_rate] ) ) ),
+    "maxdiff_exposure_capture", MAXX ( T, IF ( [exposure_capture] = -999, IF ( ISBLANK ( [m_exposure_capture] ), 0, 1 ), ABS ( [m_exposure_capture] - [exposure_capture] ) ) )
+)

@@ -1,0 +1,118 @@
+EVALUATE
+VAR Ref = DATATABLE ( "r_pk", INTEGER, "invoice_count", DOUBLE, "invoice_value", DOUBLE, "alert_count", DOUBLE, "duplicate_invoice_alerts", DOUBLE, "alerted_invoice_count", DOUBLE, "alerted_invoice_value", DOUBLE, "alert_rate", DOUBLE, "unmatched_invoice_value", DOUBLE, "unmatched_invoice_rate", DOUBLE, "po_count", DOUBLE, "policy_exception_rate", DOUBLE, "payment_value", DOUBLE, "high_risk_payment_exposure", DOUBLE, "cases_opened", DOUBLE, "exception_resolution_time", DOUBLE, "investigation_backlog", DOUBLE, "case_finding_rate", DOUBLE, "model_precision", DOUBLE, "model_recall", DOUBLE, "false_positive_rate", DOUBLE, "exposure_capture", DOUBLE, {
+    { 202401, 3993.0, 20318345.41, 173.0, 6.0, 374.0, 2084099.21, 0.093664, 85365.27, 0.016688, 3212.0, 0.013076, 0.0, 0.0, 6.0, 8.0, 4.0, 0.0, -999, -999, -999, -999 },
+    { 202402, 8770.0, 31468108.99, 298.0, 31.0, 819.0, 3545064.45, 0.093387, 278290.94, 0.016949, 2857.0, 0.017501, 1937647.03, 46471.65, 36.0, 11.533333, 25.0, 0.533333, -999, -999, -999, -999 },
+    { 202403, 9165.0, 32985407.04, 353.0, 39.0, 555.0, 2931482.58, 0.060556, 391468.57, 0.021572, 2709.0, 0.015504, 45428111.1, 5571803.08, 56.0, 15.490909, 26.0, 0.290909, -999, -999, -999, -999 },
+    { 202404, 9700.0, 35515143.11, 400.0, 35.0, 436.0, 2504171.49, 0.044948, 440923.26, 0.022121, 2796.0, 0.023247, 30708605.42, 5618487.83, 39.0, 16.212766, 18.0, 0.382979, -999, -999, -999, -999 },
+    { 202405, 9404.0, 33738513.9, 326.0, 37.0, 620.0, 2702955.87, 0.065929, 297220.08, 0.016682, 2903.0, 0.024802, 31489475.06, 5614142.65, 42.0, 16.771429, 25.0, 0.142857, -999, -999, -999, -999 },
+    { 202406, 8402.0, 31566319.22, 309.0, 27.0, 389.0, 2673194.44, 0.046299, 190581.12, 0.011388, 2557.0, 0.019554, 30829275.2, 2857701.3, 38.0, 15.72093, 20.0, 0.116279, -999, -999, -999, -999 },
+    { 202407, 10057.0, 36516580.03, 379.0, 38.0, 409.0, 2348364.54, 0.040668, 262677.57, 0.013547, 3113.0, 0.022486, 30995728.06, 4244058.64, 36.0, 17.30303, 23.0, 0.242424, -999, -999, -999, -999 },
+    { 202408, 9650.0, 35834148.82, 438.0, 38.0, 570.0, 4237534.16, 0.059067, 322064.38, 0.016974, 3180.0, 0.016667, 30751707.6, 4328736.96, 38.0, 17.102564, 22.0, 0.230769, -999, -999, -999, -999 },
+    { 202409, 10777.0, 39623555.47, 485.0, 32.0, 544.0, 3816876.25, 0.050478, 267079.89, 0.01268, 3162.0, 0.02024, 33307511.6, 6214828.07, 52.0, 17.244444, 29.0, 0.155556, -999, -999, -999, -999 },
+    { 202410, 11219.0, 41675200.81, 403.0, 40.0, 441.0, 3395589.65, 0.039308, 420160.72, 0.018642, 3707.0, 0.019962, 32950992.94, 2557479.9, 58.0, 15.036364, 32.0, 0.163636, -999, -999, -999, -999 },
+    { 202411, 10875.0, 40187674.29, 434.0, 35.0, 554.0, 4212674.37, 0.050943, 269624.14, 0.012369, 3348.0, 0.015532, 36849222.07, 7073485.76, 50.0, 16.763636, 27.0, 0.254545, -999, -999, -999, -999 },
+    { 202412, 11895.0, 43665369.51, 507.0, 43.0, 531.0, 3339264.79, 0.044641, 392849.84, 0.016512, 3397.0, 0.024139, 38030711.62, 3841641.54, 62.0, 14.107143, 33.0, 0.142857, -999, -999, -999, -999 },
+    { 202501, 11311.0, 41281012.61, 391.0, 49.0, 485.0, 2616499.26, 0.042879, 314761.84, 0.013956, 3579.0, 0.021514, 75747591.13, 9922328.91, 54.0, 18.233333, 27.0, 0.133333, -999, -999, -999, -999 },
+    { 202502, 9986.0, 37852744.76, 344.0, 32.0, 431.0, 3245079.24, 0.04316, 437399.24, 0.020463, 2930.0, 0.020478, 37353065.17, 7864850.98, 42.0, 17.068182, 25.0, 0.340909, -999, -999, -999, -999 },
+    { 202503, 10675.0, 39111020.63, 490.0, 36.0, 544.0, 3612983.33, 0.05096, 284094.84, 0.01322, 2945.0, 0.02275, 38001977.6, 5019525.77, 48.0, 17.622222, 28.0, 0.244444, -999, -999, -999, -999 },
+    { 202504, 9682.0, 35160765.46, 331.0, 35.0, 416.0, 3127278.33, 0.042966, 256835.84, 0.012981, 2984.0, 0.016086, 35586832.55, 7195687.49, 61.0, 15.388889, 35.0, 0.222222, -999, -999, -999, -999 },
+    { 202505, 9829.0, 35894241.05, 429.0, 29.0, 512.0, 3076471.59, 0.052091, 262394.21, 0.013603, 3030.0, 0.015842, 33296688.06, 5328470.98, 43.0, 17.418182, 23.0, 0.236364, -999, -999, -999, -999 },
+    { 202506, 10105.0, 37177231.57, 486.0, 28.0, 576.0, 3535804.41, 0.057001, 334572.47, 0.016713, 2870.0, 0.02439, 33671187.57, 5004425.92, 59.0, 13.76, 32.0, 0.18, -999, -999, -999, -999 },
+    { 202507, 10630.0, 38895087.01, 464.0, 25.0, 503.0, 2864805.58, 0.047319, 313231.94, 0.01483, 3881.0, 0.033497, 33961395.31, 3819335.05, 68.0, 16.854545, 45.0, 0.181818, -999, -999, -999, -999 },
+    { 202508, 11237.0, 41362693.0, 538.0, 40.0, 703.0, 3899898.83, 0.062561, 365049.39, 0.015183, 3856.0, 0.039938, 33051394.77, 4079040.65, 62.0, 19.240506, 28.0, 0.189873, -999, -999, -999, -999 },
+    { 202509, 13298.0, 48432508.36, 588.0, 33.0, 822.0, 4237200.56, 0.061814, 314166.16, 0.011366, 4240.0, 0.038679, 35791567.39, 5569389.69, 59.0, 18.25, 31.0, 0.142857, -999, -999, -999, -999 },
+    { 202510, 13950.0, 49195921.7, 589.0, 57.0, 844.0, 4932149.02, 0.060502, 597868.11, 0.020403, 4636.0, 0.044435, 38257021.89, 7015866.61, 48.0, 16.938776, 30.0, 0.163265, -999, -999, -999, -999 },
+    { 202511, 12921.0, 47238851.91, 575.0, 46.0, 823.0, 5933339.37, 0.063695, 426304.07, 0.014683, 3964.0, 0.044147, 43509606.55, 9199671.52, 84.0, 15.460317, 51.0, 0.174603, -999, -999, -999, -999 },
+    { 202512, 14598.0, 53846739.62, 428.0, 30.0, 661.0, 4228473.45, 0.04528, 348460.27, 0.010859, 4581.0, 0.029688, 43817261.08, 11435819.57, 53.0, 19.135135, 30.0, 0.202703, -999, -999, -999, -999 }
+} )
+VAR T = ADDCOLUMNS (
+    Ref,
+    "m_invoice_count", CALCULATE ( [Invoices],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_invoice_value", CALCULATE ( [Invoice Value],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_alert_count", CALCULATE ( [Alerts],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_duplicate_invoice_alerts", CALCULATE ( [Duplicate Invoice Alerts],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_alerted_invoice_count", CALCULATE ( [Alerted Invoices],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_alerted_invoice_value", CALCULATE ( [Alerted Invoice Value],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_alert_rate", CALCULATE ( [Alert Rate],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_unmatched_invoice_value", CALCULATE ( [Unmatched Invoice Value],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_unmatched_invoice_rate", CALCULATE ( [Unmatched Invoice Rate],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_po_count", CALCULATE ( [Purchase Orders],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_policy_exception_rate", CALCULATE ( [Policy Exception Rate],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_payment_value", CALCULATE ( [Payment Value],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_high_risk_payment_exposure", CALCULATE ( [High-Risk Payment Exposure],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_cases_opened", CALCULATE ( [Cases Opened],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_exception_resolution_time", CALCULATE ( [Exception Resolution Time],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_investigation_backlog", CALCULATE ( [Investigation Backlog],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_case_finding_rate", CALCULATE ( [Case Finding Rate],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_model_precision", CALCULATE ( [Model Precision],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_model_recall", CALCULATE ( [Model Recall],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_false_positive_rate", CALCULATE ( [False Positive Rate],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_exposure_capture", CALCULATE ( [Exposure Capture],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    )
+)
+RETURN
+ROW (
+    "rows", COUNTROWS ( T ),
+    "maxdiff_invoice_count", MAXX ( T, IF ( [invoice_count] = -999, IF ( ISBLANK ( [m_invoice_count] ), 0, 1 ), ABS ( [m_invoice_count] - [invoice_count] ) ) ),
+    "maxdiff_invoice_value", MAXX ( T, IF ( [invoice_value] = -999, IF ( ISBLANK ( [m_invoice_value] ), 0, 1 ), ABS ( [m_invoice_value] - [invoice_value] ) ) ),
+    "maxdiff_alert_count", MAXX ( T, IF ( [alert_count] = -999, IF ( ISBLANK ( [m_alert_count] ), 0, 1 ), ABS ( [m_alert_count] - [alert_count] ) ) ),
+    "maxdiff_duplicate_invoice_alerts", MAXX ( T, IF ( [duplicate_invoice_alerts] = -999, IF ( ISBLANK ( [m_duplicate_invoice_alerts] ), 0, 1 ), ABS ( [m_duplicate_invoice_alerts] - [duplicate_invoice_alerts] ) ) ),
+    "maxdiff_alerted_invoice_count", MAXX ( T, IF ( [alerted_invoice_count] = -999, IF ( ISBLANK ( [m_alerted_invoice_count] ), 0, 1 ), ABS ( [m_alerted_invoice_count] - [alerted_invoice_count] ) ) ),
+    "maxdiff_alerted_invoice_value", MAXX ( T, IF ( [alerted_invoice_value] = -999, IF ( ISBLANK ( [m_alerted_invoice_value] ), 0, 1 ), ABS ( [m_alerted_invoice_value] - [alerted_invoice_value] ) ) ),
+    "maxdiff_alert_rate", MAXX ( T, IF ( [alert_rate] = -999, IF ( ISBLANK ( [m_alert_rate] ), 0, 1 ), ABS ( [m_alert_rate] - [alert_rate] ) ) ),
+    "maxdiff_unmatched_invoice_value", MAXX ( T, IF ( [unmatched_invoice_value] = -999, IF ( ISBLANK ( [m_unmatched_invoice_value] ), 0, 1 ), ABS ( [m_unmatched_invoice_value] - [unmatched_invoice_value] ) ) ),
+    "maxdiff_unmatched_invoice_rate", MAXX ( T, IF ( [unmatched_invoice_rate] = -999, IF ( ISBLANK ( [m_unmatched_invoice_rate] ), 0, 1 ), ABS ( [m_unmatched_invoice_rate] - [unmatched_invoice_rate] ) ) ),
+    "maxdiff_po_count", MAXX ( T, IF ( [po_count] = -999, IF ( ISBLANK ( [m_po_count] ), 0, 1 ), ABS ( [m_po_count] - [po_count] ) ) ),
+    "maxdiff_policy_exception_rate", MAXX ( T, IF ( [policy_exception_rate] = -999, IF ( ISBLANK ( [m_policy_exception_rate] ), 0, 1 ), ABS ( [m_policy_exception_rate] - [policy_exception_rate] ) ) ),
+    "maxdiff_payment_value", MAXX ( T, IF ( [payment_value] = -999, IF ( ISBLANK ( [m_payment_value] ), 0, 1 ), ABS ( [m_payment_value] - [payment_value] ) ) ),
+    "maxdiff_high_risk_payment_exposure", MAXX ( T, IF ( [high_risk_payment_exposure] = -999, IF ( ISBLANK ( [m_high_risk_payment_exposure] ), 0, 1 ), ABS ( [m_high_risk_payment_exposure] - [high_risk_payment_exposure] ) ) ),
+    "maxdiff_cases_opened", MAXX ( T, IF ( [cases_opened] = -999, IF ( ISBLANK ( [m_cases_opened] ), 0, 1 ), ABS ( [m_cases_opened] - [cases_opened] ) ) ),
+    "maxdiff_exception_resolution_time", MAXX ( T, IF ( [exception_resolution_time] = -999, IF ( ISBLANK ( [m_exception_resolution_time] ), 0, 1 ), ABS ( [m_exception_resolution_time] - [exception_resolution_time] ) ) ),
+    "maxdiff_investigation_backlog", MAXX ( T, IF ( [investigation_backlog] = -999, IF ( ISBLANK ( [m_investigation_backlog] ), 0, 1 ), ABS ( [m_investigation_backlog] - [investigation_backlog] ) ) ),
+    "maxdiff_case_finding_rate", MAXX ( T, IF ( [case_finding_rate] = -999, IF ( ISBLANK ( [m_case_finding_rate] ), 0, 1 ), ABS ( [m_case_finding_rate] - [case_finding_rate] ) ) ),
+    "maxdiff_model_precision", MAXX ( T, IF ( [model_precision] = -999, IF ( ISBLANK ( [m_model_precision] ), 0, 1 ), ABS ( [m_model_precision] - [model_precision] ) ) ),
+    "maxdiff_model_recall", MAXX ( T, IF ( [model_recall] = -999, IF ( ISBLANK ( [m_model_recall] ), 0, 1 ), ABS ( [m_model_recall] - [model_recall] ) ) ),
+    "maxdiff_false_positive_rate", MAXX ( T, IF ( [false_positive_rate] = -999, IF ( ISBLANK ( [m_false_positive_rate] ), 0, 1 ), ABS ( [m_false_positive_rate] - [false_positive_rate] ) ) ),
+    "maxdiff_exposure_capture", MAXX ( T, IF ( [exposure_capture] = -999, IF ( ISBLANK ( [m_exposure_capture] ), 0, 1 ), ABS ( [m_exposure_capture] - [exposure_capture] ) ) )
+)

@@ -1,5 +1,39 @@
 # Changelog
 
+## [0.40.0] - 2026-12-08: SDL Integrity M6 (publication documents, release review)
+### Added
+- `projects/05-sdl-integrity/src/analytics/build_executive_summary.py`: generates `reports/executive/executive_summary.md` from the KPI reference files, case log, evaluation and scenario outputs (never the ground truth); asserts the facts its sentences state.
+- A3 improvement report ("investigations that start in the wrong place"), case study and LinkedIn post drafts (not published), project README with screenshots and headline numbers, `docs/architecture.md` (pipeline, stages, storage, reproduction) (INTG-13).
+- `tests/integration/test_intg_publication.py`: quoted numbers must be in the summary, every percentage and CU amount in the documents must come from it, synthetic and draft markers, no document calls an alert fraud, the summary equals a fresh render.
+
+### Fixed
+- Validation log named the wrong seed (20260515; the demo build uses 20260105); the Desktop version (2.160.1233.0) is now recorded.
+
+## [0.39.0] - 2026-12-08: SDL Integrity M5 (Power BI report, validated in Desktop)
+### Added
+- `projects/05-sdl-integrity/powerbi/`: star-schema spec (21 tables, 29 relationships), 21 registry KPIs plus investigation, case, evaluation and scenario measures in DAX, generated Power Query, DS 2.0 theme, eight pages (Home, Fraud Risk Overview, Exception Monitoring, Transaction Investigation, Model Performance, Case Resolution, Investigation Triage, Methodology) with phone layouts, generated PBIP, parity queries and `run_parity.ps1` (INTG-11, INTG-12).
+- `tests/integration/test_intg_powerbi_spec.py` (58 tests); screenshots of every page.
+
+### Fixed (found in Power BI Desktop)
+- Power Query failed on the 30 open cases (null outcome); `_Closed Cases With Finding` returned a table from `IF`.
+- Clipped card titles, scrolling bar charts, cut category names, a sideways-scrolling table, risk tiers sorted by value, the Home data line and the phone bar charts; see `powerbi/validation/VALIDATION_LOG.md`.
+
+### Results
+- Row counts equal the dataset for all 16 loaded tables; the five parity queries match the Python KPIs (counts and money exactly, ratios within 5e-7).
+
+## [0.38.0] - 2026-12-08: SDL Integrity M1 to M4 (design, generator, curated layer, detection and triage)
+### Added
+- `projects/05-sdl-integrity/`: definitions, alert taxonomy (R01 to R12) and evaluation rules written before the generator (`docs/kpi_definitions.md`), data dictionary with ERD, assumptions, `config.yaml` (INTG-01, INTG-02, INTG-15).
+- Generator on SeedFactory streams: suppliers, employees, purchase orders, approvals, goods receipts, invoices, payment runs, vendor bank changes and investigation cases, with process rules applied before noise; 9 injected scheme classes with separate ground truth (`gt_scheme`, `gt_document_label`); table contracts and process checks (INTG-03 to INTG-06). Demo: 252,129 invoices, 80,437 POs, 25,916 payments, 2,404 schemes; 109 checks pass.
+- DuckDB staging, three-way match, alerts, risk roll-ups and model features (`sql/10` to `sql/40`), checked by an independent pandas rebuild of all 12 rules; KPI registry of 21 KPIs with generated catalog (INTG-07, INTG-08).
+- Detection (`src/analytics/detection.py`): rules against an Isolation Forest fitted on 2024 without labels, equal alert budget on validation, random and largest-amount baselines, precision, recall, false positive rate, exposure capture, average precision, recall by class and PR curves on a chronological split; leakage guard (INTG-09, INTG-16 to INTG-18).
+- Triage scenarios T1 to T5 (`src/simulation/triage.py`): investigation queues with weekly capacity, 200 paired replications; reports in `reports/evaluation/`; model card.
+- Tests: 31 unit, 25 integration, 2 pinned regression (`test_intg_*`).
+
+### Results (demo; synthetic; a flag is a suspicion, not a fraud finding)
+- Test months (2025-H2, prevalence 1.5%): rules precision 23.3%, recall 87.3%; Isolation Forest 16.8% and 53.8%; combined recall 88.6% with 57% more flags; random 1.9% precision. The model finds every ghost-vendor invoice (rules 58.8%); overbilling stays weak for all methods.
+- Triage at 60 investigations a week: rules by severity find 78.2% of test exposure; the model alone 61.5%; +50% capacity on rules 81.4%, on rules and model 83.4%.
+
 ## [0.37.1] - 2026-12-08: SDL Performance published
 ### Added
 - Public Publish to web link for the report (published by the owner) recorded in the project README, case study and LinkedIn draft (PERF-22).

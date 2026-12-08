@@ -1,0 +1,377 @@
+// SDL Integrity: DAX measures.
+//
+// Every KPI mirrors the Python reference in src/analytics/kpis.py (docs/kpi_catalog.md,
+// docs/kpi_definitions.md). Parity gate: each measure must reproduce reports/quality/kpi_monthly_<env>.csv,
+// kpi_yearly, kpi_window, kpi_by_category and kpi_models (validation/build_parity_query.py builds the
+// queries).
+//
+// Conventions
+//   * Every KPI is a count, a sum or a ratio of sums over the rows in the current filter context.
+//   * An alert is a suspicion that deserves a look, never a finding; model KPIs measure agreement
+//     with injected synthetic schemes, not with real fraud.
+//   * Undefined values are blank, never zero (Python NaN). Rates are fractions; the format string
+//     shows percentages.
+//   * Case has two dates and no relationship to Month. With a Month selection, Cases Opened counts
+//     cases opened in the selected months, the closed-case KPIs count cases closed in them, and the
+//     backlog is taken at the last selected month end; without one, every case counts and the
+//     backlog is taken at the end of the window (2025-12-31), as kpis.select does.
+//   * Model KPIs read ModelEvaluation for one method (Method) and one split (Split; the test split
+//     when none is selected). They are blank when a month, year, category or supplier is selected,
+//     because the evaluation is per split, or when more than one method is in the filter.
+//   * Model and evaluation measures read analytical estimates (data_origin = analytical_estimate);
+//     scenario measures read only ScenarioKpi and ScenarioDelta (data_origin = scenario).
+//
+// Header format: "// MEASURE | name: ... | folder: ... | format: ... | kpi: key | hidden: true"
+
+// ----------------------------------------------------------------------------------------- volume
+// MEASURE | name: Invoices | folder: Volume | format: #,0 | kpi: invoice_count
+Invoices =
+COUNTROWS ( Invoice )
+
+// MEASURE | name: Invoice Value | folder: Volume | format: #,0 | kpi: invoice_value
+Invoice Value =
+SUM ( Invoice[Amount] )
+
+// MEASURE | name: Purchase Orders | folder: Volume | format: #,0 | kpi: po_count
+Purchase Orders =
+COUNTROWS ( PurchaseOrder )
+
+// MEASURE | name: Payment Value | folder: Volume | format: #,0 | kpi: payment_value
+Payment Value =
+SUM ( Payment[Amount] )
+
+// ------------------------------------------------------------------------ exceptions and alerts
+// MEASURE | name: Alerts | folder: Exceptions and alerts | format: #,0 | kpi: alert_count
+Alerts =
+COUNTROWS ( Alert )
+
+// MEASURE | name: Duplicate Invoice Alerts | folder: Exceptions and alerts | format: #,0 | kpi: duplicate_invoice_alerts
+Duplicate Invoice Alerts =
+CALCULATE ( COUNTROWS ( Alert ), KEEPFILTERS ( Alert[Rule Id] IN { "R01", "R02" } ) )
+
+// MEASURE | name: Alerted Invoices | folder: Exceptions and alerts | format: #,0 | kpi: alerted_invoice_count
+Alerted Invoices =
+CALCULATE ( COUNTROWS ( Invoice ), KEEPFILTERS ( Invoice[Rule Count] > 0 ) )
+
+// MEASURE | name: Alerted Invoice Value | folder: Exceptions and alerts | format: #,0 | kpi: alerted_invoice_value
+Alerted Invoice Value =
+CALCULATE ( SUM ( Invoice[Amount] ), KEEPFILTERS ( Invoice[Rule Count] > 0 ) )
+
+// MEASURE | name: Alert Rate | folder: Exceptions and alerts | format: 0.00% | kpi: alert_rate
+Alert Rate =
+DIVIDE ( [Alerted Invoices], [Invoices] )
+
+// MEASURE | name: Unmatched Invoice Value | folder: Exceptions and alerts | format: #,0 | kpi: unmatched_invoice_value
+Unmatched Invoice Value =
+CALCULATE (
+    SUM ( Invoice[Amount] ),
+    KEEPFILTERS ( Invoice[Match Status] IN { "Price variance", "No receipt" } )
+)
+
+// MEASURE | name: Unmatched Invoice Rate | folder: Exceptions and alerts | format: 0.00% | kpi: unmatched_invoice_rate
+Unmatched Invoice Rate =
+DIVIDE (
+    [Unmatched Invoice Value],
+    CALCULATE ( SUM ( Invoice[Amount] ), KEEPFILTERS ( Invoice[Has PO] = TRUE () ) )
+)
+
+// MEASURE | name: Policy Exception Rate | folder: Exceptions and alerts | format: 0.00% | kpi: policy_exception_rate
+Policy Exception Rate =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( PurchaseOrder ), KEEPFILTERS ( PurchaseOrder[Has Policy Exception] = TRUE () ) ),
+    COUNTROWS ( PurchaseOrder )
+)
+
+// MEASURE | name: High-Risk Payment Exposure | folder: Exceptions and alerts | format: #,0 | kpi: high_risk_payment_exposure
+High-Risk Payment Exposure =
+CALCULATE ( SUM ( Payment[Amount] ), KEEPFILTERS ( Payment[Is High Risk] = TRUE () ) )
+
+// MEASURE | name: High-Tier Invoices | folder: Exceptions and alerts | format: #,0
+High-Tier Invoices =
+CALCULATE ( COUNTROWS ( Invoice ), KEEPFILTERS ( Invoice[Risk Tier] = "High" ) )
+
+// MEASURE | name: Rule Score | folder: Investigation | format: #,0
+Rule Score =
+SUM ( Invoice[Rule Score] )
+
+// MEASURE | name: Anomaly Score | folder: Investigation | format: 0.000
+Anomaly Score =
+MAX ( ModelScore[Anomaly Score] )
+
+// MEASURE | name: Expected Exposure | folder: Investigation | format: #,0
+Expected Exposure =
+SUM ( ModelScore[Expected Exposure] )
+
+// MEASURE | name: Model-Flagged Invoices | folder: Investigation | format: #,0
+Model-Flagged Invoices =
+CALCULATE ( COUNTROWS ( ModelScore ), KEEPFILTERS ( ModelScore[Model Flag] = TRUE () ) )
+
+// ------------------------------------------------------------------------------- case resolution
+// MEASURE | name: Cases Opened | folder: Case resolution | format: #,0 | kpi: cases_opened
+Cases Opened =
+IF (
+    ISFILTERED ( Month ),
+    CALCULATE ( COUNTROWS ( 'Case' ), TREATAS ( VALUES ( Month[Period Key] ), 'Case'[Opened Period Key] ) ),
+    COUNTROWS ( 'Case' )
+)
+
+// MEASURE | name: Cases Closed | folder: Case resolution | format: #,0
+Cases Closed =
+IF (
+    ISFILTERED ( Month ),
+    CALCULATE ( COUNTROWS ( 'Case' ), TREATAS ( VALUES ( Month[Period Key] ), 'Case'[Closed Period Key] ) ),
+    CALCULATE ( COUNTROWS ( 'Case' ), NOT ISBLANK ( 'Case'[Closed Date] ) )
+)
+
+// MEASURE | name: _Closed Case Days | folder: Helpers | format: #,0 | hidden: true
+_Closed Case Days =
+IF (
+    ISFILTERED ( Month ),
+    CALCULATE ( SUM ( 'Case'[Resolution Days] ), TREATAS ( VALUES ( Month[Period Key] ), 'Case'[Closed Period Key] ) ),
+    CALCULATE ( SUM ( 'Case'[Resolution Days] ), NOT ISBLANK ( 'Case'[Closed Date] ) )
+)
+
+// MEASURE | name: Exception Resolution Time | folder: Case resolution | format: #,0.0 | kpi: exception_resolution_time
+Exception Resolution Time =
+DIVIDE ( [_Closed Case Days], [Cases Closed] )
+
+// MEASURE | name: Investigation Backlog | folder: Case resolution | format: #,0 | kpi: investigation_backlog
+Investigation Backlog =
+VAR AsOf = MAX ( Month[Month End] )
+RETURN
+    COUNTROWS (
+        FILTER (
+            'Case',
+            'Case'[Opened Date] <= AsOf
+                && ( ISBLANK ( 'Case'[Closed Date] ) || 'Case'[Closed Date] > AsOf )
+        )
+    ) + 0
+
+// MEASURE | name: _Closed Cases With Finding | folder: Helpers | format: #,0 | hidden: true
+_Closed Cases With Finding =
+IF (
+    ISFILTERED ( Month ),
+    CALCULATE (
+        COUNTROWS ( 'Case' ),
+        TREATAS ( VALUES ( Month[Period Key] ), 'Case'[Closed Period Key] ),
+        KEEPFILTERS ( 'Case'[Outcome] <> "No issue" )
+    ),
+    CALCULATE (
+        COUNTROWS ( 'Case' ),
+        NOT ISBLANK ( 'Case'[Closed Date] ),
+        KEEPFILTERS ( 'Case'[Outcome] <> "No issue" )
+    )
+) + 0
+
+// MEASURE | name: Case Finding Rate | folder: Case resolution | format: 0.0% | kpi: case_finding_rate
+Case Finding Rate =
+DIVIDE ( [_Closed Cases With Finding], [Cases Closed] )
+
+// ----------------------------------------------------------------------------- model performance
+// MEASURE | name: _Model Context | folder: Helpers | format: 0 | hidden: true
+_Model Context =
+IF (
+    ISFILTERED ( Month ) || ISFILTERED ( Category ) || ISFILTERED ( Supplier )
+        || NOT HASONEVALUE ( Method[Method Key] ),
+    0,
+    1
+)
+
+// MEASURE | name: _Eval TP | folder: Helpers | format: #,0 | hidden: true
+_Eval TP =
+IF ( ISFILTERED ( Split ), SUM ( ModelEvaluation[TP] ), CALCULATE ( SUM ( ModelEvaluation[TP] ), Split[Split Key] = "test" ) )
+
+// MEASURE | name: _Eval FP | folder: Helpers | format: #,0 | hidden: true
+_Eval FP =
+IF ( ISFILTERED ( Split ), SUM ( ModelEvaluation[FP] ), CALCULATE ( SUM ( ModelEvaluation[FP] ), Split[Split Key] = "test" ) )
+
+// MEASURE | name: _Eval TN | folder: Helpers | format: #,0 | hidden: true
+_Eval TN =
+IF ( ISFILTERED ( Split ), SUM ( ModelEvaluation[TN] ), CALCULATE ( SUM ( ModelEvaluation[TN] ), Split[Split Key] = "test" ) )
+
+// MEASURE | name: _Eval FN | folder: Helpers | format: #,0 | hidden: true
+_Eval FN =
+IF ( ISFILTERED ( Split ), SUM ( ModelEvaluation[FN] ), CALCULATE ( SUM ( ModelEvaluation[FN] ), Split[Split Key] = "test" ) )
+
+// MEASURE | name: _Eval Exposure Flagged | folder: Helpers | format: #,0 | hidden: true
+_Eval Exposure Flagged =
+IF (
+    ISFILTERED ( Split ),
+    SUM ( ModelEvaluation[Exposure Flagged] ),
+    CALCULATE ( SUM ( ModelEvaluation[Exposure Flagged] ), Split[Split Key] = "test" )
+)
+
+// MEASURE | name: _Eval Exposure Total | folder: Helpers | format: #,0 | hidden: true
+_Eval Exposure Total =
+IF (
+    ISFILTERED ( Split ),
+    SUM ( ModelEvaluation[Exposure Total] ),
+    CALCULATE ( SUM ( ModelEvaluation[Exposure Total] ), Split[Split Key] = "test" )
+)
+
+// MEASURE | name: Model Precision | folder: Model performance | format: 0.0% | kpi: model_precision
+Model Precision =
+IF ( [_Model Context] = 1, DIVIDE ( [_Eval TP], [_Eval TP] + [_Eval FP] ) )
+
+// MEASURE | name: Model Recall | folder: Model performance | format: 0.0% | kpi: model_recall
+Model Recall =
+IF ( [_Model Context] = 1, DIVIDE ( [_Eval TP], [_Eval TP] + [_Eval FN] ) )
+
+// MEASURE | name: False Positive Rate | folder: Model performance | format: 0.00% | kpi: false_positive_rate
+False Positive Rate =
+IF ( [_Model Context] = 1, DIVIDE ( [_Eval FP], [_Eval FP] + [_Eval TN] ) )
+
+// MEASURE | name: Exposure Capture | folder: Model performance | format: 0.0% | kpi: exposure_capture
+Exposure Capture =
+IF ( [_Model Context] = 1, DIVIDE ( [_Eval Exposure Flagged], [_Eval Exposure Total] ) )
+
+// MEASURE | name: Flagged Invoices (evaluation) | folder: Model performance | format: #,0
+Flagged Invoices (evaluation) =
+IF ( [_Model Context] = 1, [_Eval TP] + [_Eval FP] )
+
+// MEASURE | name: Average Precision | folder: Model performance | format: 0.000
+Average Precision =
+IF (
+    [_Model Context] = 1,
+    IF (
+        ISFILTERED ( Split ),
+        SUM ( ModelEvaluation[Average Precision] ),
+        CALCULATE ( SUM ( ModelEvaluation[Average Precision] ), Split[Split Key] = "test" )
+    )
+)
+
+// MEASURE | name: Prevalence | folder: Model performance | format: 0.0%
+Prevalence =
+CALCULATE (
+    DIVIDE ( [_Eval TP] + [_Eval FN], [_Eval TP] + [_Eval FN] + [_Eval FP] + [_Eval TN] ),
+    Method[Method Key] = "rules_any"
+)
+
+// MEASURE | name: Precision, Rules | folder: Model performance | format: 0.0%
+Precision, Rules =
+CALCULATE ( [Model Precision], Method[Method Key] = "rules_any" )
+
+// MEASURE | name: Recall, Rules | folder: Model performance | format: 0.0%
+Recall, Rules =
+CALCULATE ( [Model Recall], Method[Method Key] = "rules_any" )
+
+// MEASURE | name: Recall, Isolation Forest | folder: Model performance | format: 0.0%
+Recall, Isolation Forest =
+CALCULATE ( [Model Recall], Method[Method Key] = "iforest" )
+
+// MEASURE | name: Recall, Rules or Model | folder: Model performance | format: 0.0%
+Recall, Rules or Model =
+CALCULATE ( [Model Recall], Method[Method Key] = "combined" )
+
+// MEASURE | name: Class Recall | folder: Model performance | format: 0.0%
+Class Recall =
+IF (
+    HASONEVALUE ( Method[Method Key] ),
+    IF (
+        ISFILTERED ( Split ),
+        DIVIDE ( SUM ( RecallByClass[Flagged] ), SUM ( RecallByClass[Labelled] ) ),
+        CALCULATE ( DIVIDE ( SUM ( RecallByClass[Flagged] ), SUM ( RecallByClass[Labelled] ) ), Split[Split Key] = "test" )
+    )
+)
+
+// MEASURE | name: Class Recall, Rules | folder: Model performance | format: 0.0%
+Class Recall, Rules =
+CALCULATE ( [Class Recall], Method[Method Key] = "rules_any" )
+
+// MEASURE | name: Class Recall, Isolation Forest | folder: Model performance | format: 0.0%
+Class Recall, Isolation Forest =
+CALCULATE ( [Class Recall], Method[Method Key] = "iforest" )
+
+// MEASURE | name: Class Recall, Rules or Model | folder: Model performance | format: 0.0%
+Class Recall, Rules or Model =
+CALCULATE ( [Class Recall], Method[Method Key] = "combined" )
+
+// MEASURE | name: Scheme Invoices (evaluation) | folder: Model performance | format: #,0
+Scheme Invoices (evaluation) =
+IF (
+    ISFILTERED ( Split ),
+    CALCULATE ( SUM ( RecallByClass[Labelled] ), Method[Method Key] = "rules_any" ),
+    CALCULATE ( SUM ( RecallByClass[Labelled] ), Method[Method Key] = "rules_any", Split[Split Key] = "test" )
+)
+
+// MEASURE | name: Curve Precision | folder: Model performance | format: 0.0%
+Curve Precision =
+IF (
+    ISFILTERED ( Split ),
+    AVERAGE ( PrCurve[Precision] ),
+    CALCULATE ( AVERAGE ( PrCurve[Precision] ), Split[Split Key] = "test" )
+)
+
+// MEASURE | name: Rule Precision (validation) | folder: Model performance | format: 0.0%
+Rule Precision (validation) =
+DIVIDE ( SUMX ( RulePrecision, RulePrecision[Hits] * RulePrecision[Precision] ), SUM ( RulePrecision[Hits] ) )
+
+// MEASURE | name: Rule Exposure Yield (validation) | folder: Model performance | format: 0.0%
+Rule Exposure Yield (validation) =
+IF ( HASONEVALUE ( Rule[Rule Id] ), MAX ( RulePrecision[Exposure Yield] ) )
+
+// MEASURE | name: Rule Hits (validation) | folder: Model performance | format: #,0
+Rule Hits (validation) =
+SUM ( RulePrecision[Hits] )
+
+// ------------------------------------------------------------------------------------ scenarios
+// MEASURE | name: Scenario Mean | folder: Scenarios | format: #,0.###
+Scenario Mean =
+SUM ( ScenarioKpi[Mean] )
+
+// MEASURE | name: Scenario P5 | folder: Scenarios | format: #,0.###
+Scenario P5 =
+SUM ( ScenarioKpi[P5] )
+
+// MEASURE | name: Scenario P95 | folder: Scenarios | format: #,0.###
+Scenario P95 =
+SUM ( ScenarioKpi[P95] )
+
+// MEASURE | name: Scenario Delta | folder: Scenarios | format: +#,0.###;-#,0.###;0
+Scenario Delta =
+SUM ( ScenarioDelta[Delta Mean] )
+
+// MEASURE | name: Scenario Delta CI Low | folder: Scenarios | format: +#,0.###;-#,0.###;0
+Scenario Delta CI Low =
+SUM ( ScenarioDelta[Delta CI Low] )
+
+// MEASURE | name: Scenario Delta CI High | folder: Scenarios | format: +#,0.###;-#,0.###;0
+Scenario Delta CI High =
+SUM ( ScenarioDelta[Delta CI High] )
+
+// MEASURE | name: Scenario Exposure Found Share | folder: Scenarios | format: 0.0%
+Scenario Exposure Found Share =
+CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( ScenarioMetric ), ScenarioMetric[Kpi Key] = "exposure_found_share" )
+
+// MEASURE | name: Scenario Hit Rate | folder: Scenarios | format: 0.0%
+Scenario Hit Rate =
+CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( ScenarioMetric ), ScenarioMetric[Kpi Key] = "hit_rate" )
+
+// MEASURE | name: Exposure Found, T1 Rules | folder: Scenarios | format: 0.0%
+Exposure Found, T1 Rules =
+CALCULATE ( [Scenario Exposure Found Share], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "T1" )
+
+// MEASURE | name: Exposure Found, T2 Model | folder: Scenarios | format: 0.0%
+Exposure Found, T2 Model =
+CALCULATE ( [Scenario Exposure Found Share], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "T2" )
+
+// MEASURE | name: Exposure Found, T3 Combined | folder: Scenarios | format: 0.0%
+Exposure Found, T3 Combined =
+CALCULATE ( [Scenario Exposure Found Share], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "T3" )
+
+// MEASURE | name: Exposure Found, T4 Combined +50% | folder: Scenarios | format: 0.0%
+Exposure Found, T4 Combined +50% =
+CALCULATE ( [Scenario Exposure Found Share], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "T4" )
+
+// MEASURE | name: Exposure Found, T5 Rules +50% | folder: Scenarios | format: 0.0%
+Exposure Found, T5 Rules +50% =
+CALCULATE ( [Scenario Exposure Found Share], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "T5" )
+
+// -------------------------------------------------------------------------------------- helpers
+// MEASURE | name: Data Status | folder: Helpers | format: @
+Data Status =
+"Synthetic data  |  "
+    & FORMAT ( CALCULATE ( MIN ( Month[Month Start] ), REMOVEFILTERS ( Month ) ), "mmm yyyy" )
+    & " to "
+    & FORMAT ( CALCULATE ( MAX ( Month[Month Start] ), REMOVEFILTERS ( Month ) ), "mmm yyyy" )
+    & "  |  CU"

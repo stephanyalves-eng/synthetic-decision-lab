@@ -1,0 +1,46 @@
+table ScenarioMetric
+
+	column 'Kpi Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Kpi Key
+
+	column KPI
+		dataType: string
+		summarizeBy: none
+		sourceColumn: KPI
+		sortByColumn: 'KPI Order'
+
+	column Unit
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Unit
+
+	column 'KPI Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: KPI Order
+
+	partition ScenarioMetric = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Kpi Key" = text, KPI = text, Unit = text, #"KPI Order" = Int64.Type],
+				        {
+				            {"investigated", "Investigations", "count", 1},
+				            {"true_hits", "Scheme invoices found", "count", 2},
+				            {"false_positives", "Investigations of clean invoices", "count", 3},
+				            {"hit_rate", "Hit rate of investigations", "ratio", 4},
+				            {"exposure_found", "Exposure found", "CU", 5},
+				            {"exposure_found_share", "Share of test exposure found", "ratio", 6},
+				            {"scheme_invoices_found_share", "Share of test scheme invoices found", "ratio", 7},
+				            {"expired", "Alerts expired unworked", "count", 8},
+				            {"backlog_end", "Queue at the end", "count", 9}
+				        }
+				    )
+				in
+				    Source

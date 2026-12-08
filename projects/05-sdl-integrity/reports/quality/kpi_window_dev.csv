@@ -1,0 +1,2 @@
+invoice_count,invoice_value,alert_count,duplicate_invoice_alerts,alerted_invoice_count,alerted_invoice_value,alert_rate,unmatched_invoice_value,unmatched_invoice_rate,po_count,policy_exception_rate,payment_value,high_risk_payment_exposure,cases_opened,exception_resolution_time,investigation_backlog,case_finding_rate,model_precision,model_recall,false_positive_rate,exposure_capture
+2538.000000,9619670.240000,122.000000,9.000000,157.000000,1030019.160000,0.061860,55121.500000,0.010795,806.000000,0.009926,8570917.300000,433905.730000,12.000000,15.833333,0.000000,0.166667,,,,

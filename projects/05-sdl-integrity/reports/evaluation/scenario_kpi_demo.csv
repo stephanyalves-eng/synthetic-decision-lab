@@ -1,0 +1,46 @@
+scenario_key,scenario_name,kpi,kpi_label,mean,ci_low,ci_high,p05,p95,data_origin
+T1,Rules by severity,investigated,Investigations,1619.960000,1614.444084,1625.475916,1548.950000,1683.050000,scenario
+T1,Rules by severity,true_hits,Scheme invoices found,656.270000,654.594830,657.945170,636.950000,676.050000,scenario
+T1,Rules by severity,false_positives,Investigations of clean invoices,891.450000,886.856008,896.043992,833.000000,943.000000,scenario
+T1,Rules by severity,hit_rate,Hit rate of investigations,0.405246,0.404131,0.406361,0.392997,0.419223,scenario
+T1,Rules by severity,exposure_found,Exposure found (CU),2087929.197450,2080592.772657,2095265.622243,1994677.072000,2167134.159000,scenario
+T1,Rules by severity,exposure_found_share,Share of test exposure found,0.782002,0.779254,0.784749,0.747076,0.811667,scenario
+T1,Rules by severity,scheme_invoices_found_share,Share of test scheme invoices found,0.564776,0.563335,0.566218,0.548150,0.581799,scenario
+T1,Rules by severity,expired,Alerts expired unworked,1765.270000,1760.881656,1769.658344,1715.950000,1817.100000,scenario
+T1,Rules by severity,backlog_end,Queue at the end,970.770000,967.650537,973.889463,937.900000,1006.050000,scenario
+T2,Isolation Forest,investigated,Investigations,1619.960000,1614.444084,1625.475916,1548.950000,1683.050000,scenario
+T2,Isolation Forest,true_hits,Scheme invoices found,430.845000,429.630201,432.059799,417.000000,446.000000,scenario
+T2,Isolation Forest,false_positives,Investigations of clean invoices,1141.405000,1136.740549,1146.069451,1084.800000,1196.050000,scenario
+T2,Isolation Forest,hit_rate,Hit rate of investigations,0.266033,0.265325,0.266742,0.257793,0.274526,scenario
+T2,Isolation Forest,exposure_found,Exposure found (CU),1640942.735500,1633219.821682,1648665.649318,1552212.399000,1728399.675000,scenario
+T2,Isolation Forest,exposure_found_share,Share of test exposure found,0.614590,0.611697,0.617482,0.581357,0.647345,scenario
+T2,Isolation Forest,scheme_invoices_found_share,Share of test scheme invoices found,0.370779,0.369733,0.371824,0.358864,0.383821,scenario
+T2,Isolation Forest,expired,Alerts expired unworked,1332.450000,1328.155023,1336.744977,1284.900000,1387.000000,scenario
+T2,Isolation Forest,backlog_end,Queue at the end,767.590000,764.645732,770.534268,735.900000,801.050000,scenario
+T3,Rules and model by expected exposure,investigated,Investigations,1619.960000,1614.444084,1625.475916,1548.950000,1683.050000,scenario
+T3,Rules and model by expected exposure,true_hits,Scheme invoices found,321.845000,320.785086,322.904914,310.000000,334.000000,scenario
+T3,Rules and model by expected exposure,false_positives,Investigations of clean invoices,1262.990000,1258.043509,1267.936491,1197.000000,1320.000000,scenario
+T3,Rules and model by expected exposure,hit_rate,Hit rate of investigations,0.198729,0.198103,0.199354,0.192091,0.205853,scenario
+T3,Rules and model by expected exposure,exposure_found,Exposure found (CU),2087888.209250,2080397.045824,2095379.372676,1993552.729500,2166387.922500,scenario
+T3,Rules and model by expected exposure,exposure_found_share,Share of test exposure found,0.781986,0.779181,0.784792,0.746654,0.811387,scenario
+T3,Rules and model by expected exposure,scheme_invoices_found_share,Share of test scheme invoices found,0.276975,0.276063,0.277887,0.266781,0.287435,scenario
+T3,Rules and model by expected exposure,expired,Alerts expired unworked,3380.670000,3376.450428,3384.889572,3331.950000,3432.000000,scenario
+T3,Rules and model by expected exposure,backlog_end,Queue at the end,1858.370000,1855.510029,1861.229971,1825.950000,1892.050000,scenario
+T4,"Combined, capacity +50%",investigated,Investigations,2429.780000,2423.040593,2436.519407,2342.900000,2506.250000,scenario
+T4,"Combined, capacity +50%",true_hits,Scheme invoices found,430.780000,429.355588,432.204412,415.000000,448.050000,scenario
+T4,"Combined, capacity +50%",false_positives,Investigations of clean invoices,1951.745000,1945.981991,1957.508009,1876.950000,2017.150000,scenario
+T4,"Combined, capacity +50%",hit_rate,Hit rate of investigations,0.177304,0.176874,0.177734,0.172490,0.182836,scenario
+T4,"Combined, capacity +50%",exposure_found,Exposure found (CU),2226872.240900,2219309.343648,2234435.138152,2135664.482500,2312178.037000,scenario
+T4,"Combined, capacity +50%",exposure_found_share,Share of test exposure found,0.834041,0.831208,0.836873,0.799880,0.865991,scenario
+T4,"Combined, capacity +50%",scheme_invoices_found_share,Share of test scheme invoices found,0.370723,0.369497,0.371949,0.357143,0.385585,scenario
+T4,"Combined, capacity +50%",expired,Alerts expired unworked,2837.365000,2832.243820,2842.486180,2780.000000,2901.100000,scenario
+T4,"Combined, capacity +50%",backlog_end,Queue at the end,1591.855000,1588.213404,1595.496596,1547.950000,1632.000000,scenario
+T5,"Rules, capacity +50%",investigated,Investigations,2429.780000,2423.040593,2436.519407,2342.900000,2506.250000,scenario
+T5,"Rules, capacity +50%",true_hits,Scheme invoices found,760.215000,758.551996,761.878004,741.000000,779.000000,scenario
+T5,"Rules, capacity +50%",false_positives,Investigations of clean invoices,1585.795000,1579.891757,1591.698243,1511.900000,1650.250000,scenario
+T5,"Rules, capacity +50%",hit_rate,Hit rate of investigations,0.312941,0.312206,0.313677,0.304467,0.321665,scenario
+T5,"Rules, capacity +50%",exposure_found,Exposure found (CU),2172731.098150,2165387.496781,2180074.699519,2087114.090000,2251295.050500,scenario
+T5,"Rules, capacity +50%",exposure_found_share,Share of test exposure found,0.813763,0.811013,0.816513,0.781696,0.843188,scenario
+T5,"Rules, capacity +50%",scheme_invoices_found_share,Share of test scheme invoices found,0.654230,0.652799,0.655661,0.637694,0.670396,scenario
+T5,"Rules, capacity +50%",expired,Alerts expired unworked,1221.020000,1215.749537,1226.290463,1162.900000,1281.150000,scenario
+T5,"Rules, capacity +50%",backlog_end,Queue at the end,705.200000,701.446847,708.953153,663.950000,748.100000,scenario

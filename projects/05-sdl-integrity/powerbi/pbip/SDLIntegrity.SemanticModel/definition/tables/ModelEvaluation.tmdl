@@ -1,0 +1,96 @@
+table ModelEvaluation
+
+	column 'Method Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Method Key
+
+	column 'Split Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Split Key
+
+	column Invoices
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Invoices
+
+	column Positives
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Positives
+
+	column Flagged
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Flagged
+
+	column TP
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: TP
+
+	column FP
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: FP
+
+	column TN
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: TN
+
+	column FN
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: FN
+
+	column 'Exposure Flagged'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Exposure Flagged
+
+	column 'Exposure Total'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Exposure Total
+
+	column 'Average Precision'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Average Precision
+
+	column 'Data Origin'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Data Origin
+
+	partition ModelEvaluation = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\model_evaluation.parquet")),
+				    Selected = Table.SelectColumns(Source, {"method", "split", "invoices", "positives", "flagged", "tp", "fp", "tn", "fn", "exposure_flagged", "exposure_total", "average_precision", "data_origin"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"method", type text}, {"split", type text}, {"invoices", Int64.Type}, {"positives", Int64.Type}, {"flagged", Int64.Type}, {"tp", Int64.Type}, {"fp", Int64.Type}, {"tn", Int64.Type}, {"fn", Int64.Type}, {"exposure_flagged", type number}, {"exposure_total", type number}, {"average_precision", type number}, {"data_origin", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"method", "Method Key"}, {"split", "Split Key"}, {"invoices", "Invoices"}, {"positives", "Positives"}, {"flagged", "Flagged"}, {"tp", "TP"}, {"fp", "FP"}, {"tn", "TN"}, {"fn", "FN"}, {"exposure_flagged", "Exposure Flagged"}, {"exposure_total", "Exposure Total"}, {"average_precision", "Average Precision"}, {"data_origin", "Data Origin"}})
+				in
+				    Renamed

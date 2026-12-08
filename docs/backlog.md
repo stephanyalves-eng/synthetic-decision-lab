@@ -115,24 +115,27 @@ Priority order follows the blueprint: SDL Risk first, then Flow, Control, Perfor
 
 ## SDL Integrity (05-sdl-integrity, P2, phase 6)
 
-- [ ] **INTG-01** Entity model, ERD (Mermaid) and data dictionary _(in: docs/data_dictionary.md, assets/diagrams)_
-- [ ] **INTG-02** Config: entity counts for dev/demo/stress via GenerationConfig.count() _(in: config.yaml)_
-- [ ] **INTG-03** Dimension and entity generators on SeedFactory streams _(in: src/generation)_
-- [ ] **INTG-04** Causal business rules applied before noise _(in: src/generation)_
-- [ ] **INTG-05** Anomaly classes and separate ground-truth labels _(in: src/generation, data/ground_truth)_
-- [ ] **INTG-06** Table contracts (PK, FK, chronology, ranges, units, reconciliation) _(in: tests, data-quality)_
-- [ ] **INTG-07** Raw -> staging -> curated SQL (DuckDB) with tests _(in: sql, src/transformations)_
-- [ ] **INTG-08** KPI registry with definitions, grain and verification tests _(in: docs/kpi_catalog.md, src/analytics)_
-- [ ] **INTG-09** Analytical modules with baselines and documented limitations _(in: src/analytics, docs/model_card.md)_
-- [ ] **INTG-10** Reproducibility test: same config and seed => identical content _(in: tests)_
-- [ ] **INTG-11** Star-schema model spec, DAX measures, Power Query, theme (needs brand tokens) _(in: powerbi/)_
-- [ ] **INTG-12** Wireframes and visual spec; build PBIP only if Power BI Desktop tooling is verified _(in: powerbi/, assets)_
-- [ ] **INTG-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(in: reports/executive, assets/publication)_
-- [ ] **INTG-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md)_
-- [ ] **INTG-15** Alert taxonomy with rule IDs for traceability
-- [ ] **INTG-16** Imbalance-aware evaluation (precision, recall, FPR, PR curve)
-- [ ] **INTG-17** Leakage test using sdl.evaluation.assert_no_label_leakage
-- [ ] **INTG-18** Rules vs Isolation Forest comparison report
+- [x] **INTG-01** Entity model, ERD (Mermaid) and data dictionary _(in: docs/data_dictionary.md, assets/diagrams)_ _(done 2026-12-08, M1; data dictionary updated to the implemented tables after M4)_
+- [x] **INTG-02** Config: entity counts for dev/demo/stress via GenerationConfig.count() _(in: config.yaml)_ _(done 2026-12-08, M1: categories, departments, approval levels and employees structural; suppliers and documents scale; tests/unit/test_intg_config.py)_
+- [x] **INTG-03** Dimension and entity generators on SeedFactory streams _(in: src/generation)_ _(done 2026-12-08, M2: src/generation/generator.py; demo 252,129 invoices, 80,437 POs, 25,916 payments)_
+- [x] **INTG-04** Causal business rules applied before noise _(in: src/generation)_ _(done 2026-12-08, M2: approval by required level, receipt before invoice, posting after invoice date, payment runs after due date minus 3 days)_
+- [x] **INTG-05** Anomaly classes and separate ground-truth labels _(in: src/generation, data/ground_truth)_ _(done 2026-12-08, M2: 9 scheme classes, 2,404 schemes in demo; gt_scheme and gt_document_label)_
+- [x] **INTG-06** Table contracts (PK, FK, chronology, ranges, units, reconciliation) _(in: tests, data-quality)_ _(done 2026-12-08, M2: 109 checks on demo (0 errors, 0 warnings))_
+- [x] **INTG-07** Raw -> staging -> curated SQL (DuckDB) with tests _(in: sql, src/transformations)_ _(done 2026-12-08, M3: sql/10 to sql/40; all 12 rules match an independent pandas rebuild)_
+- [x] **INTG-08** KPI registry with definitions, grain and verification tests _(in: docs/kpi_catalog.md, src/analytics)_ _(done 2026-12-08, M3: 21 KPIs, generated catalog, hand-computed fixtures)_
+- [x] **INTG-09** Analytical modules with baselines and documented limitations _(in: src/analytics, docs/model_card.md)_ _(done 2026-12-08, M4: rules, Isolation Forest, combined, random and largest-amount baselines; docs/model_card.md)_
+- [x] **INTG-10** Reproducibility test: same config and seed => identical content _(in: tests)_ _(done 2026-12-08, M2: same seed identical content, other seed differs; dev aggregates pinned)_
+- [x] **INTG-11** Star-schema model spec, DAX measures, Power Query, theme (needs brand tokens) _(in: powerbi/)_ (2026-12-08: 21 tables, 21 registry KPIs, DS 2.0 theme; DAX parity with Python in Desktop)
+- [x] **INTG-12** Wireframes and visual spec; build PBIP only if Power BI Desktop tooling is verified _(in: powerbi/, assets)_ (2026-12-08: eight pages generated, opened, refreshed and inspected in Desktop on desktop and phone layouts; screenshots)
+- [x] **INTG-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(in: reports/executive, assets/publication)_ _(done 2026-12-08, M6: generated executive summary, A3 report, case study and post drafts, README, docs/architecture.md; tests/integration/test_intg_publication.py)_
+- [ ] **INTG-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md)_ _(2026-12-08: 12 of 13; CI waits for a push)_
+- [x] **INTG-15** Alert taxonomy with rule IDs for traceability _(done 2026-12-08, M1/M3: R01 to R12 with code, family, level and severity; every alert row carries its rule_id)_
+- [x] **INTG-16** Imbalance-aware evaluation (precision, recall, FPR, PR curve) _(done 2026-12-08, M4: reports/evaluation/evaluation_demo.md)_
+- [x] **INTG-17** Leakage test using sdl.evaluation.assert_no_label_leakage _(done 2026-12-08, M4: guard in fit_iforest, tested with a planted label; no-future feature test)_
+- [x] **INTG-18** Rules vs Isolation Forest comparison report _(done 2026-12-08, M4: evaluation and triage scenario reports (T1 to T5))_
+- [ ] **INTG-19** Owner review of the eight report pages and the M6 documents (A3, case study, post draft) _(2026-12-08: checked by Claude in Desktop only)_
+- [ ] **INTG-20** Check the phone layouts on a real phone and the report with a screen reader; Model Performance column-chart labels at phone width _(2026-12-08: Desktop mobile view only, four pages looked at)_
+- [ ] **INTG-21** Publish the report (owner, Publish to web) and add the link to the README, case study and post draft
 
 ## SDL Quality (06-sdl-quality, P2, phase 6)
 

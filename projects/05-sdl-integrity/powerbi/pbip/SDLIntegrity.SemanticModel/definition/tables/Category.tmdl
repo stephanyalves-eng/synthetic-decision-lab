@@ -1,0 +1,30 @@
+table Category
+
+	column 'Category Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Category Id
+
+	column Category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Category
+		sortByColumn: 'Category Id'
+
+	column 'Is Goods'
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: Is Goods
+
+	partition Category = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\raw\dim_category.parquet")),
+				    Selected = Table.SelectColumns(Source, {"category_id", "category_name", "is_goods"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"category_id", Int64.Type}, {"category_name", type text}, {"is_goods", type logical}}),
+				    Renamed = Table.RenameColumns(Typed, {{"category_id", "Category Id"}, {"category_name", "Category"}, {"is_goods", "Is Goods"}})
+				in
+				    Renamed

@@ -1,0 +1,70 @@
+table Alert
+
+	column 'Alert Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Alert Id
+
+	column 'Rule Id'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Rule Id
+
+	column 'Document Type'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Document Type
+
+	column 'Document Id'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Document Id
+
+	column 'Alert Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Alert Date
+
+	column 'Period Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Period Key
+
+	column 'Supplier Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Supplier Id
+
+	column 'Category Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Category Id
+
+	column Amount
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Amount
+
+	partition Alert = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\alert.parquet")),
+				    Selected = Table.SelectColumns(Source, {"alert_id", "rule_id", "document_type", "document_id", "alert_date", "period_key", "supplier_id", "category_id", "amount"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"alert_id", Int64.Type}, {"rule_id", type text}, {"document_type", type text}, {"document_id", Int64.Type}, {"alert_date", type date}, {"period_key", Int64.Type}, {"supplier_id", Int64.Type}, {"category_id", Int64.Type}, {"amount", type number}}),
+				    Labelled = Table.TransformColumns(Typed, {{"document_type", each if _ = null then null else Record.FieldOrDefault([#"invoice" = "Invoice", #"po" = "Purchase order", #"payment" = "Payment", #"supplier" = "Supplier"], _, _), type text}}),
+				    Renamed = Table.RenameColumns(Labelled, {{"alert_id", "Alert Id"}, {"rule_id", "Rule Id"}, {"document_type", "Document Type"}, {"document_id", "Document Id"}, {"alert_date", "Alert Date"}, {"period_key", "Period Key"}, {"supplier_id", "Supplier Id"}, {"category_id", "Category Id"}, {"amount", "Amount"}})
+				in
+				    Renamed

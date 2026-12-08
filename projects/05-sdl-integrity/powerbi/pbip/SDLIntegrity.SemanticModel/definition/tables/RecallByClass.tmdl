@@ -1,0 +1,49 @@
+table RecallByClass
+
+	column 'Method Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Method Key
+
+	column 'Split Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Split Key
+
+	column 'Scheme Class'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Scheme Class
+
+	column Labelled
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Labelled
+
+	column Flagged
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Flagged
+
+	column 'Data Origin'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Data Origin
+
+	partition RecallByClass = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\recall_by_class.parquet")),
+				    Selected = Table.SelectColumns(Source, {"method", "split", "anomaly_class", "labelled", "flagged", "data_origin"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"method", type text}, {"split", type text}, {"anomaly_class", type text}, {"labelled", Int64.Type}, {"flagged", Int64.Type}, {"data_origin", type text}}),
+				    Labelled = Table.TransformColumns(Typed, {{"anomaly_class", each if _ = null then null else Record.FieldOrDefault([#"duplicate_exact" = "Exact duplicate", #"duplicate_near" = "Near duplicate", #"split_purchase" = "Split purchase", #"approval_bypass" = "Approval bypass", #"overbilling" = "Overbilling", #"billing_without_receipt" = "No-receipt billing", #"bank_diversion" = "Bank diversion", #"ghost_vendor" = "Ghost vendor", #"off_hours_posting" = "Off-hours posting"], _, _), type text}}),
+				    Renamed = Table.RenameColumns(Labelled, {{"method", "Method Key"}, {"split", "Split Key"}, {"anomaly_class", "Scheme Class"}, {"labelled", "Labelled"}, {"flagged", "Flagged"}, {"data_origin", "Data Origin"}})
+				in
+				    Renamed

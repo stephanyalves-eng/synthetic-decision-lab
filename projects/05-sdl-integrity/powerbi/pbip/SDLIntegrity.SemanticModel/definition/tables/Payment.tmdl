@@ -1,0 +1,59 @@
+table Payment
+
+	column 'Payment Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Payment Id
+
+	column 'Period Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Period Key
+
+	column 'Supplier Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Supplier Id
+
+	column 'Category Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Category Id
+
+	column Amount
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Amount
+
+	column 'Invoice Count'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Invoice Count
+
+	column 'Is High Risk'
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: Is High Risk
+
+	partition Payment = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\payment_risk.parquet")),
+				    Selected = Table.SelectColumns(Source, {"payment_id", "period_key", "supplier_id", "category_id", "amount", "invoice_count", "is_high_risk"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"payment_id", Int64.Type}, {"period_key", Int64.Type}, {"supplier_id", Int64.Type}, {"category_id", Int64.Type}, {"amount", type number}, {"invoice_count", Int64.Type}, {"is_high_risk", type logical}}),
+				    Renamed = Table.RenameColumns(Typed, {{"payment_id", "Payment Id"}, {"period_key", "Period Key"}, {"supplier_id", "Supplier Id"}, {"category_id", "Category Id"}, {"amount", "Amount"}, {"invoice_count", "Invoice Count"}, {"is_high_risk", "Is High Risk"}})
+				in
+				    Renamed

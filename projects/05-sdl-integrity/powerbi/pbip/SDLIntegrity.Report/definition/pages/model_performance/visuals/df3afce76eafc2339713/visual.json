@@ -1,0 +1,183 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "df3afce76eafc2339713",
+  "position": {
+    "x": 20,
+    "y": 468,
+    "z": 22,
+    "height": 216,
+    "width": 720,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RecallByClass"
+                    }
+                  },
+                  "Property": "Scheme Class"
+                }
+              },
+              "queryRef": "RecallByClass.Scheme Class",
+              "nativeQueryRef": "Scheme Class",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Class Recall, Rules"
+                }
+              },
+              "queryRef": "_Measures.Class Recall, Rules",
+              "nativeQueryRef": "Class Recall, Rules",
+              "displayName": "Rules"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Class Recall, Isolation Forest"
+                }
+              },
+              "queryRef": "_Measures.Class Recall, Isolation Forest",
+              "nativeQueryRef": "Class Recall, Isolation Forest",
+              "displayName": "Isolation Forest"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Class Recall, Rules or Model"
+                }
+              },
+              "queryRef": "_Measures.Class Recall, Rules or Model",
+              "nativeQueryRef": "Class Recall, Rules or Model",
+              "displayName": "Rules or model"
+            }
+          ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Scheme Invoices (evaluation)"
+                }
+              },
+              "queryRef": "_Measures.Scheme Invoices (evaluation)",
+              "nativeQueryRef": "Scheme Invoices (evaluation)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "categoryAxis": [
+        {
+          "properties": {
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Recall by scheme class (estimate)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Column chart of the share of scheme invoices flagged in each scheme class by the rules, the Isolation Forest and either'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

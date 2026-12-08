@@ -1,0 +1,37 @@
+scenario_key,scenario_name,kpi,kpi_label,baseline_mean,delta_mean,ci_low,ci_high,data_origin
+T2,Isolation Forest,investigated,Investigations,33.000000,37.000000,37.000000,37.000000,scenario
+T2,Isolation Forest,true_hits,Scheme invoices found,14.540000,-8.175000,-8.295605,-8.054395,scenario
+T2,Isolation Forest,false_positives,Investigations of clean invoices,17.000000,46.000000,46.000000,46.000000,scenario
+T2,Isolation Forest,hit_rate,Hit rate of investigations,0.440606,-0.349677,-0.353835,-0.345520,scenario
+T2,Isolation Forest,exposure_found,Exposure found (CU),17759.913250,-8619.845750,-8958.525513,-8281.165987,scenario
+T2,Isolation Forest,exposure_found_share,Share of test exposure found,0.554800,-0.269275,-0.279855,-0.258695,scenario
+T2,Isolation Forest,scheme_invoices_found_share,Share of test scheme invoices found,0.727000,-0.408750,-0.414780,-0.402720,scenario
+T2,Isolation Forest,expired,Alerts expired unworked,0.000000,0.000000,0.000000,0.000000,scenario
+T2,Isolation Forest,backlog_end,Queue at the end,0.000000,0.000000,0.000000,0.000000,scenario
+T3,Rules and model by expected exposure,investigated,Investigations,33.000000,50.000000,50.000000,50.000000,scenario
+T3,Rules and model by expected exposure,true_hits,Scheme invoices found,14.540000,0.000000,0.000000,0.000000,scenario
+T3,Rules and model by expected exposure,false_positives,Investigations of clean invoices,17.000000,50.000000,50.000000,50.000000,scenario
+T3,Rules and model by expected exposure,hit_rate,Hit rate of investigations,0.440606,-0.265425,-0.268475,-0.262376,scenario
+T3,Rules and model by expected exposure,exposure_found,Exposure found (CU),17759.913250,0.000000,0.000000,0.000000,scenario
+T3,Rules and model by expected exposure,exposure_found_share,Share of test exposure found,0.554800,0.000000,0.000000,0.000000,scenario
+T3,Rules and model by expected exposure,scheme_invoices_found_share,Share of test scheme invoices found,0.727000,0.000000,0.000000,0.000000,scenario
+T3,Rules and model by expected exposure,expired,Alerts expired unworked,0.000000,0.000000,0.000000,0.000000,scenario
+T3,Rules and model by expected exposure,backlog_end,Queue at the end,0.000000,0.000000,0.000000,0.000000,scenario
+T4,"Combined, capacity +50%",investigated,Investigations,33.000000,50.000000,50.000000,50.000000,scenario
+T4,"Combined, capacity +50%",true_hits,Scheme invoices found,14.540000,0.000000,0.000000,0.000000,scenario
+T4,"Combined, capacity +50%",false_positives,Investigations of clean invoices,17.000000,50.000000,50.000000,50.000000,scenario
+T4,"Combined, capacity +50%",hit_rate,Hit rate of investigations,0.440606,-0.265425,-0.268475,-0.262376,scenario
+T4,"Combined, capacity +50%",exposure_found,Exposure found (CU),17759.913250,0.000000,0.000000,0.000000,scenario
+T4,"Combined, capacity +50%",exposure_found_share,Share of test exposure found,0.554800,0.000000,0.000000,0.000000,scenario
+T4,"Combined, capacity +50%",scheme_invoices_found_share,Share of test scheme invoices found,0.727000,0.000000,0.000000,0.000000,scenario
+T4,"Combined, capacity +50%",expired,Alerts expired unworked,0.000000,0.000000,0.000000,0.000000,scenario
+T4,"Combined, capacity +50%",backlog_end,Queue at the end,0.000000,0.000000,0.000000,0.000000,scenario
+T5,"Rules, capacity +50%",investigated,Investigations,33.000000,0.000000,0.000000,0.000000,scenario
+T5,"Rules, capacity +50%",true_hits,Scheme invoices found,14.540000,0.000000,0.000000,0.000000,scenario
+T5,"Rules, capacity +50%",false_positives,Investigations of clean invoices,17.000000,0.000000,0.000000,0.000000,scenario
+T5,"Rules, capacity +50%",hit_rate,Hit rate of investigations,0.440606,0.000000,0.000000,0.000000,scenario
+T5,"Rules, capacity +50%",exposure_found,Exposure found (CU),17759.913250,0.000000,0.000000,0.000000,scenario
+T5,"Rules, capacity +50%",exposure_found_share,Share of test exposure found,0.554800,0.000000,0.000000,0.000000,scenario
+T5,"Rules, capacity +50%",scheme_invoices_found_share,Share of test scheme invoices found,0.727000,0.000000,0.000000,0.000000,scenario
+T5,"Rules, capacity +50%",expired,Alerts expired unworked,0.000000,0.000000,0.000000,0.000000,scenario
+T5,"Rules, capacity +50%",backlog_end,Queue at the end,0.000000,0.000000,0.000000,0.000000,scenario

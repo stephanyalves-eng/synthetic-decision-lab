@@ -1,0 +1,1213 @@
+{
+  "project": "",
+  "passed": true,
+  "n_checks": 109,
+  "n_failed_errors": 0,
+  "n_warnings": 2,
+  "results": [
+    {
+      "name": "primary_key_unique",
+      "table": "dim_period",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "period_key"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_period",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_period",
+      "passed": true,
+      "message": "month within [1, 12]",
+      "severity": "error",
+      "details": {
+        "column": "month",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_period",
+      "passed": true,
+      "message": "quarter within [1, 4]",
+      "severity": "error",
+      "details": {
+        "column": "quarter",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "dim_period",
+      "passed": true,
+      "message": "period_start <= period_end",
+      "severity": "error",
+      "details": {
+        "earlier": "period_start",
+        "later": "period_end",
+        "violations": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_category",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "category_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_category",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "dim_category",
+      "passed": true,
+      "message": "department_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "department_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_category",
+      "passed": true,
+      "message": "po_share within [0.0, 1.0]",
+      "severity": "error",
+      "details": {
+        "column": "po_share",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "dim_category",
+      "passed": true,
+      "message": "recurring uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "recurring",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_department",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "department_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_department",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_employee",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "employee_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_employee",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "dim_employee",
+      "passed": true,
+      "message": "department_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "department_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_employee",
+      "passed": true,
+      "message": "approval_level within [0, 4]",
+      "severity": "error",
+      "details": {
+        "column": "approval_level",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "dim_employee",
+      "passed": true,
+      "message": "role uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "role",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_supplier",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "supplier_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_supplier",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "dim_supplier",
+      "passed": true,
+      "message": "category_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "category_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "dim_supplier",
+      "passed": true,
+      "message": "payment_terms_days uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "payment_terms_days",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "vendor_bank_account",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "bank_account_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "vendor_bank_account",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "vendor_bank_account",
+      "passed": true,
+      "message": "supplier_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "supplier_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "vendor_bank_account",
+      "passed": true,
+      "message": "valid_from <= valid_to",
+      "severity": "error",
+      "details": {
+        "earlier": "valid_from",
+        "later": "valid_to",
+        "violations": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "vendor_change_event",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "change_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "vendor_change_event",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "vendor_change_event",
+      "passed": true,
+      "message": "supplier_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "supplier_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "vendor_change_event",
+      "passed": true,
+      "message": "changed_by fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "changed_by",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "vendor_change_event",
+      "passed": true,
+      "message": "approved_by fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "approved_by",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "vendor_change_event",
+      "passed": true,
+      "message": "new_bank_account_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "new_bank_account_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "vendor_change_event",
+      "passed": true,
+      "message": "change_type uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "change_type",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "purchase_order",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "po_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "purchase_order",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "purchase_order",
+      "passed": true,
+      "message": "supplier_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "supplier_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "purchase_order",
+      "passed": true,
+      "message": "requester_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "requester_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "purchase_order",
+      "passed": true,
+      "message": "buyer_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "buyer_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "purchase_order",
+      "passed": true,
+      "message": "department_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "department_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "purchase_order",
+      "passed": true,
+      "message": "category_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "category_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "purchase_order",
+      "passed": true,
+      "message": "po_amount within [0.01, None]",
+      "severity": "error",
+      "details": {
+        "column": "po_amount",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "approval",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "approval_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "approval",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "approval",
+      "passed": true,
+      "message": "approver_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "approver_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "approval",
+      "passed": true,
+      "message": "document_type uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "document_type",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "goods_receipt",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "receipt_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "goods_receipt",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "goods_receipt",
+      "passed": true,
+      "message": "po_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "po_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "goods_receipt",
+      "passed": true,
+      "message": "received_amount within [0.01, None]",
+      "severity": "error",
+      "details": {
+        "column": "received_amount",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "invoice",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "invoice_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "invoice",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "invoice",
+      "passed": true,
+      "message": "supplier_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "supplier_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "invoice",
+      "passed": true,
+      "message": "po_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "po_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "invoice",
+      "passed": true,
+      "message": "posted_by fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "posted_by",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "invoice",
+      "passed": true,
+      "message": "payment_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "payment_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "invoice",
+      "passed": true,
+      "message": "amount within [0.01, None]",
+      "severity": "error",
+      "details": {
+        "column": "amount",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "invoice",
+      "passed": true,
+      "message": "invoice_date <= due_date",
+      "severity": "error",
+      "details": {
+        "earlier": "invoice_date",
+        "later": "due_date",
+        "violations": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "payment",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "payment_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "payment",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "payment",
+      "passed": true,
+      "message": "supplier_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "supplier_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "payment",
+      "passed": true,
+      "message": "bank_account_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "bank_account_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "payment",
+      "passed": true,
+      "message": "released_by fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "released_by",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "payment",
+      "passed": true,
+      "message": "amount within [0.01, None]",
+      "severity": "error",
+      "details": {
+        "column": "amount",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "payment",
+      "passed": true,
+      "message": "invoice_count within [1, None]",
+      "severity": "error",
+      "details": {
+        "column": "invoice_count",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "investigation_case",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "case_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "investigation_case",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "investigation_case",
+      "passed": true,
+      "message": "document_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "document_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "investigation_case",
+      "passed": true,
+      "message": "analyst_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "analyst_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "investigation_case",
+      "passed": true,
+      "message": "opened_date <= closed_date",
+      "severity": "error",
+      "details": {
+        "earlier": "opened_date",
+        "later": "closed_date",
+        "violations": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "investigation_case",
+      "passed": true,
+      "message": "document_type uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "document_type",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "investigation_case",
+      "passed": true,
+      "message": "source uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "source",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "po_invoice_supplier",
+      "table": "invoice",
+      "passed": true,
+      "message": "every PO invoice is from the PO's supplier",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "invoice_after_po",
+      "table": "invoice",
+      "passed": true,
+      "message": "every PO invoice is dated on or after its PO",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "receipt_after_po",
+      "table": "goods_receipt",
+      "passed": true,
+      "message": "every receipt is on or after its PO date",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "posted_after_invoice_date",
+      "table": "invoice",
+      "passed": true,
+      "message": "every invoice is posted on or after its date",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "posted_ts_in_window",
+      "table": "invoice",
+      "passed": true,
+      "message": "every posted_ts is inside the window",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "po_date_in_window",
+      "table": "purchase_order",
+      "passed": true,
+      "message": "every po_date is inside the window",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "payment_date_in_window",
+      "table": "payment",
+      "passed": true,
+      "message": "every payment_date is inside the window",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "receipt_date_in_window",
+      "table": "goods_receipt",
+      "passed": true,
+      "message": "every receipt_date is inside the window",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "payment_equals_invoices",
+      "table": "payment",
+      "passed": true,
+      "message": "every payment equals the sum of its invoices to the cent",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "payment_invoice_count",
+      "table": "payment",
+      "passed": true,
+      "message": "invoice_count matches the invoices paid",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "payment_one_supplier",
+      "table": "payment",
+      "passed": true,
+      "message": "every payment pays invoices of its own supplier only",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "paid_after_posting",
+      "table": "payment",
+      "passed": true,
+      "message": "every invoice is paid on or after its posting date",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "payment_account_valid",
+      "table": "payment",
+      "passed": true,
+      "message": "every payment goes to an account of its supplier valid on the payment date",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "one_valid_account_per_day",
+      "table": "vendor_bank_account",
+      "passed": true,
+      "message": "each supplier has exactly one valid account on every day from onboarding",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "bank_change_has_account",
+      "table": "vendor_change_event",
+      "passed": true,
+      "message": "bank changes and only bank changes point to a new account",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "one_approval_per_document",
+      "table": "approval",
+      "passed": true,
+      "message": "one approval per PO and per non-PO invoice",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "po_approved_before_release",
+      "table": "approval",
+      "passed": true,
+      "message": "every PO approval precedes the PO date",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "case_outcome_when_closed",
+      "table": "investigation_case",
+      "passed": true,
+      "message": "closed cases have an outcome, open cases none",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "labels_point_to_documents",
+      "table": "gt_document_label",
+      "passed": true,
+      "message": "every labelled document exists in the raw tables",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "labels_have_schemes",
+      "table": "gt_document_label",
+      "passed": true,
+      "message": "every label belongs to a scheme",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "scheme_classes",
+      "table": "gt_scheme",
+      "passed": true,
+      "message": "every scheme has a known class",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "schemes_touch_documents",
+      "table": "gt_scheme",
+      "passed": true,
+      "message": "every scheme touches at least one document",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "no_label_columns_in_raw",
+      "table": "raw",
+      "passed": true,
+      "message": "no raw table carries a label column",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "volume_target",
+      "table": "purchase_order",
+      "passed": true,
+      "message": "806 rows against a target of 800 (tolerance 5%)",
+      "severity": "warning",
+      "details": {
+        "rows": 806,
+        "target": 800
+      }
+    },
+    {
+      "name": "volume_target",
+      "table": "invoice",
+      "passed": true,
+      "message": "2,538 rows against a target of 2,500 (tolerance 5%)",
+      "severity": "warning",
+      "details": {
+        "rows": 2538,
+        "target": 2500
+      }
+    },
+    {
+      "name": "volume_target",
+      "table": "payment",
+      "passed": false,
+      "message": "389 rows against a target of 250 (tolerance 25%)",
+      "severity": "warning",
+      "details": {
+        "rows": 389,
+        "target": 250
+      }
+    },
+    {
+      "name": "volume_target",
+      "table": "dim_supplier",
+      "passed": false,
+      "message": "22 rows against a target of 20 (tolerance 5%)",
+      "severity": "warning",
+      "details": {
+        "rows": 22,
+        "target": 20
+      }
+    },
+    {
+      "name": "volume_target",
+      "table": "investigation_case",
+      "passed": true,
+      "message": "12 rows against a target of 12 (tolerance 25%)",
+      "severity": "warning",
+      "details": {
+        "rows": 12,
+        "target": 12
+      }
+    },
+    {
+      "name": "labelled_invoice_share",
+      "table": "invoice",
+      "passed": true,
+      "message": "2.56% of invoices are touched by a scheme (expected 0.5% to 5%)",
+      "severity": "warning",
+      "details": {
+        "share": 0.0256107171000788
+      }
+    },
+    {
+      "name": "one_row_per_invoice",
+      "table": "invoice_match",
+      "passed": true,
+      "message": "one row per raw invoice",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "one_row_per_invoice",
+      "table": "invoice_risk",
+      "passed": true,
+      "message": "one row per raw invoice",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "one_row_per_invoice",
+      "table": "invoice_features",
+      "passed": true,
+      "message": "one row per raw invoice",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "match_amount_reconciles",
+      "table": "invoice_match",
+      "passed": true,
+      "message": "amounts sum to the raw invoices to the cent",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "match_status_consistent",
+      "table": "invoice_match",
+      "passed": true,
+      "message": "no_po exactly for invoices without a PO",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "alerts_follow_taxonomy",
+      "table": "alert",
+      "passed": true,
+      "message": "every alert has a known rule at the rule's level",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "alerts_point_to_documents",
+      "table": "alert",
+      "passed": true,
+      "message": "one alert per rule and existing document",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "risk_counts_hits",
+      "table": "invoice_risk",
+      "passed": true,
+      "message": "rule_count equals the invoice's distinct rule hits",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "payment_risk_reconciles",
+      "table": "payment_risk",
+      "passed": true,
+      "message": "one row per payment, amounts to the cent",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "features_without_labels_or_alerts",
+      "table": "invoice_features",
+      "passed": true,
+      "message": "features hold no label, alert or case column",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    }
+  ]
+}

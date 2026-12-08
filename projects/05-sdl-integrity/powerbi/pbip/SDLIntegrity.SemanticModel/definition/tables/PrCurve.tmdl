@@ -1,0 +1,48 @@
+table PrCurve
+
+	column 'Method Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Method Key
+
+	column 'Split Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Split Key
+
+	column Point
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Point
+
+	column Recall
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		sourceColumn: Recall
+
+	column Precision
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Precision
+
+	column 'Data Origin'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Data Origin
+
+	partition PrCurve = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\pr_curve.parquet")),
+				    Selected = Table.SelectColumns(Source, {"method", "split", "point", "recall", "precision", "data_origin"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"method", type text}, {"split", type text}, {"point", Int64.Type}, {"recall", type number}, {"precision", type number}, {"data_origin", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"method", "Method Key"}, {"split", "Split Key"}, {"point", "Point"}, {"recall", "Recall"}, {"precision", "Precision"}, {"data_origin", "Data Origin"}})
+				in
+				    Renamed

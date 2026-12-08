@@ -1,0 +1,71 @@
+table PurchaseOrder
+
+	column 'PO Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: PO Id
+
+	column 'Period Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Period Key
+
+	column 'Supplier Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Supplier Id
+
+	column 'Category Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Category Id
+
+	column 'Department Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Department Id
+
+	column 'PO Amount'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: PO Amount
+
+	column 'Required Level'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Required Level
+
+	column 'Approver Level'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Approver Level
+
+	column 'Has Policy Exception'
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: Has Policy Exception
+
+	partition PurchaseOrder = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\po_risk.parquet")),
+				    Selected = Table.SelectColumns(Source, {"po_id", "period_key", "supplier_id", "category_id", "department_id", "po_amount", "required_level", "approver_level", "has_policy_exception"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"po_id", Int64.Type}, {"period_key", Int64.Type}, {"supplier_id", Int64.Type}, {"category_id", Int64.Type}, {"department_id", Int64.Type}, {"po_amount", type number}, {"required_level", Int64.Type}, {"approver_level", Int64.Type}, {"has_policy_exception", type logical}}),
+				    Renamed = Table.RenameColumns(Typed, {{"po_id", "PO Id"}, {"period_key", "Period Key"}, {"supplier_id", "Supplier Id"}, {"category_id", "Category Id"}, {"department_id", "Department Id"}, {"po_amount", "PO Amount"}, {"required_level", "Required Level"}, {"approver_level", "Approver Level"}, {"has_policy_exception", "Has Policy Exception"}})
+				in
+				    Renamed

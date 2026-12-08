@@ -1,0 +1,14 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
+  "pageOrder": [
+    "home",
+    "fraud_risk_overview",
+    "exception_monitoring",
+    "transaction_investigation",
+    "model_performance",
+    "case_resolution",
+    "investigation_triage",
+    "methodology"
+  ],
+  "activePageName": "home"
+}

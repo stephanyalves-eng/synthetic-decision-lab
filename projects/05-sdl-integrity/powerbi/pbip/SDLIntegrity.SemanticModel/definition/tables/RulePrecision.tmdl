@@ -1,0 +1,43 @@
+table RulePrecision
+
+	column 'Rule Id'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Rule Id
+
+	column Hits
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Hits
+
+	column Precision
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Precision
+
+	column 'Exposure Yield'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Exposure Yield
+
+	column 'Data Origin'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Data Origin
+
+	partition RulePrecision = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\rule_precision.parquet")),
+				    Kept = Table.SelectRows(Source, each [rule_id] <> "IF"),
+				    Selected = Table.SelectColumns(Kept, {"rule_id", "hits", "precision", "exposure_yield", "data_origin"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"rule_id", type text}, {"hits", Int64.Type}, {"precision", type number}, {"exposure_yield", type number}, {"data_origin", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"rule_id", "Rule Id"}, {"hits", "Hits"}, {"precision", "Precision"}, {"exposure_yield", "Exposure Yield"}, {"data_origin", "Data Origin"}})
+				in
+				    Renamed

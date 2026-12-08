@@ -1,0 +1,41 @@
+table Scenario
+
+	column 'Scenario Key'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Scenario Key
+
+	column Scenario
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Scenario
+		sortByColumn: 'Scenario Order'
+
+	column Description
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Description
+
+	column 'Scenario Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Scenario Order
+
+	partition Scenario = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Scenario Key" = text, Scenario = text, Description = text, #"Scenario Order" = Int64.Type],
+				        {
+				            {"T1", "T1 Rules by severity", "Queue ordered by rule score, then invoice amount.", 1},
+				            {"T2", "T2 Isolation Forest", "Queue of model alerts ordered by anomaly score.", 2},
+				            {"T3", "T3 Rules and model by expected exposure", "Union of both alert sets ordered by validation exposure yield x amount.", 3},
+				            {"T4", "T4 Combined, capacity +50%", "T3 with 90 investigations a week.", 4},
+				            {"T5", "T5 Rules, capacity +50%", "T1 with 90 investigations a week (separates capacity from the model).", 5}
+				        }
+				    )
+				in
+				    Source

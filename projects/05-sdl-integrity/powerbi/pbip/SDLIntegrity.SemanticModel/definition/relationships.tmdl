@@ -1,0 +1,115 @@
+relationship c2c9a8a9-18a5-53e1-90ac-42a902ec1588
+	fromColumn: Invoice.'Period Key'
+	toColumn: Month.'Period Key'
+
+relationship afcf5d3c-080a-5f0a-bd23-3a99d1bdb4c8
+	fromColumn: Invoice.'Category Id'
+	toColumn: Category.'Category Id'
+
+relationship 663a88ce-6699-56f5-9626-0eb88a75f713
+	fromColumn: Invoice.'Supplier Id'
+	toColumn: Supplier.'Supplier Id'
+
+relationship 4c304869-39bf-58cb-930c-917abe539cb0
+	fromColumn: Invoice.'Department Id'
+	toColumn: Department.'Department Id'
+
+relationship c0466f53-7b03-50f6-b1ae-6c1180a85a3f
+	fromColumn: Alert.'Period Key'
+	toColumn: Month.'Period Key'
+
+relationship 56194cfa-8475-56d2-a078-59457bb054bf
+	fromColumn: Alert.'Rule Id'
+	toColumn: Rule.'Rule Id'
+
+relationship 0a75bb6f-6316-57ed-a0a3-6000d9e7cf33
+	fromColumn: Alert.'Category Id'
+	toColumn: Category.'Category Id'
+
+relationship 8e7ded52-b781-5a4c-85af-b32556c8c38b
+	fromColumn: Alert.'Supplier Id'
+	toColumn: Supplier.'Supplier Id'
+
+relationship 342ab4bc-1309-5840-a130-4d91febce526
+	fromColumn: PurchaseOrder.'Period Key'
+	toColumn: Month.'Period Key'
+
+relationship 16538004-336b-54a7-bc49-8a11b8801a52
+	fromColumn: PurchaseOrder.'Category Id'
+	toColumn: Category.'Category Id'
+
+relationship 048baa58-9e0a-5db1-a290-4d56016934c9
+	fromColumn: PurchaseOrder.'Supplier Id'
+	toColumn: Supplier.'Supplier Id'
+
+relationship e44cb258-3545-540b-9e78-38e2fde1956d
+	fromColumn: PurchaseOrder.'Department Id'
+	toColumn: Department.'Department Id'
+
+relationship bbfd2fe8-0b23-5c91-a4d7-9e927d9dabf5
+	fromColumn: Payment.'Period Key'
+	toColumn: Month.'Period Key'
+
+relationship f6c445ed-8a97-5cd9-9bab-1a917efe3f4a
+	fromColumn: Payment.'Category Id'
+	toColumn: Category.'Category Id'
+
+relationship c0ff17bc-b418-5ae0-a648-509814d8a620
+	fromColumn: Payment.'Supplier Id'
+	toColumn: Supplier.'Supplier Id'
+
+relationship f52ec8b1-68a5-5832-9f94-757d5858ea63
+	fromColumn: Case.'Category Id'
+	toColumn: Category.'Category Id'
+
+relationship 50254f59-3034-5edc-b924-c55299273d55
+	fromColumn: Case.'Supplier Id'
+	toColumn: Supplier.'Supplier Id'
+
+relationship 59fbc08c-66e3-5a03-aa38-e96ef8b158ca
+	fromColumn: ModelScore.'Invoice Id'
+	toColumn: Invoice.'Invoice Id'
+
+relationship 0bba56f3-9647-50e4-b0b6-15ff1981680c
+	fromColumn: ModelEvaluation.'Method Key'
+	toColumn: Method.'Method Key'
+
+relationship cae38fbe-b35a-5489-be56-68b78f791595
+	fromColumn: ModelEvaluation.'Split Key'
+	toColumn: Split.'Split Key'
+
+relationship 3268373d-4120-5eae-899c-e602fcfc7f6a
+	fromColumn: RecallByClass.'Method Key'
+	toColumn: Method.'Method Key'
+
+relationship 30a313c3-7fb9-56d0-82f5-5922eacb6645
+	fromColumn: RecallByClass.'Split Key'
+	toColumn: Split.'Split Key'
+
+relationship d38fd484-1596-525e-9ce3-d310760666e5
+	fromColumn: PrCurve.'Method Key'
+	toColumn: Method.'Method Key'
+
+relationship 55d3b871-2f98-5709-a95d-c0e17d9da5f9
+	fromColumn: PrCurve.'Split Key'
+	toColumn: Split.'Split Key'
+
+relationship 15382206-fb5e-5ace-9116-29d6aa7282d0
+	fromColumn: RulePrecision.'Rule Id'
+	toColumn: Rule.'Rule Id'
+
+relationship e4c1bb76-1fec-590c-b0ec-b56219bf1049
+	fromColumn: ScenarioKpi.'Scenario Key'
+	toColumn: Scenario.'Scenario Key'
+
+relationship 32192abb-467f-5f47-9dbd-25d438a3412f
+	fromColumn: ScenarioKpi.'Kpi Key'
+	toColumn: ScenarioMetric.'Kpi Key'
+
+relationship 3e8233de-1e1c-52e7-bab0-ff515e9b5282
+	fromColumn: ScenarioDelta.'Scenario Key'
+	toColumn: Scenario.'Scenario Key'
+
+relationship ac12aa60-1abc-5652-ad86-12b9a6e32663
+	fromColumn: ScenarioDelta.'Kpi Key'
+	toColumn: ScenarioMetric.'Kpi Key'

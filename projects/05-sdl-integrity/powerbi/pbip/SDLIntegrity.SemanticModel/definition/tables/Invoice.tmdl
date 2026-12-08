@@ -1,0 +1,113 @@
+table Invoice
+
+	column 'Invoice Id'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Invoice Id
+
+	column 'Period Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Period Key
+
+	column 'Posted Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Posted Date
+
+	column 'Supplier Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Supplier Id
+
+	column 'Category Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Category Id
+
+	column 'Department Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Department Id
+
+	column 'PO Id'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: PO Id
+
+	column 'Has PO'
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: Has PO
+
+	column 'Payment Id'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Payment Id
+
+	column Amount
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Amount
+
+	column 'Match Status'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Match Status
+
+	column 'Rule Count'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Rule Count
+
+	column 'Rule Score'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Rule Score
+
+	column 'Risk Tier'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Risk Tier
+		sortByColumn: 'Risk Tier Order'
+
+	column 'Risk Tier Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Risk Tier Order
+
+	column 'Rules Hit'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Rules Hit
+
+	partition Invoice = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\invoice_risk.parquet")),
+				    Selected = Table.SelectColumns(Source, {"invoice_id", "period_key", "posted_date", "supplier_id", "category_id", "department_id", "po_id", "has_po", "payment_id", "amount", "match_status", "rule_count", "rule_score", "risk_tier", "rule_ids"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"invoice_id", Int64.Type}, {"period_key", Int64.Type}, {"posted_date", type date}, {"supplier_id", Int64.Type}, {"category_id", Int64.Type}, {"department_id", Int64.Type}, {"po_id", Int64.Type}, {"has_po", type logical}, {"payment_id", Int64.Type}, {"amount", type number}, {"match_status", type text}, {"rule_count", Int64.Type}, {"rule_score", type number}, {"risk_tier", type text}, {"rule_ids", type text}}),
+				    Labelled = Table.TransformColumns(Typed, {{"match_status", each if _ = null then null else Record.FieldOrDefault([#"matched" = "Matched", #"price_variance" = "Price variance", #"no_receipt" = "No receipt", #"no_po" = "No PO"], _, _), type text}, {"risk_tier", each if _ = null then null else Record.FieldOrDefault([#"high" = "High", #"medium" = "Medium", #"low" = "Low", #"none" = "No alert"], _, _), type text}}),
+				    Renamed = Table.RenameColumns(Labelled, {{"invoice_id", "Invoice Id"}, {"period_key", "Period Key"}, {"posted_date", "Posted Date"}, {"supplier_id", "Supplier Id"}, {"category_id", "Category Id"}, {"department_id", "Department Id"}, {"po_id", "PO Id"}, {"has_po", "Has PO"}, {"payment_id", "Payment Id"}, {"amount", "Amount"}, {"match_status", "Match Status"}, {"rule_count", "Rule Count"}, {"rule_score", "Rule Score"}, {"risk_tier", "Risk Tier"}, {"rule_ids", "Rules Hit"}}),
+				    RiskTierOrder = Table.AddColumn(Renamed, "Risk Tier Order", each Record.FieldOrDefault([#"High" = 0, #"Medium" = 1, #"Low" = 2, #"No alert" = 3], [Risk Tier], null), Int64.Type)
+				in
+				    RiskTierOrder

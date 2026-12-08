@@ -1,0 +1,133 @@
+EVALUATE
+VAR Ref = DATATABLE ( "r_method", STRING, "r_split", STRING, "invoice_count", DOUBLE, "invoice_value", DOUBLE, "alert_count", DOUBLE, "duplicate_invoice_alerts", DOUBLE, "alerted_invoice_count", DOUBLE, "alerted_invoice_value", DOUBLE, "alert_rate", DOUBLE, "unmatched_invoice_value", DOUBLE, "unmatched_invoice_rate", DOUBLE, "po_count", DOUBLE, "policy_exception_rate", DOUBLE, "payment_value", DOUBLE, "high_risk_payment_exposure", DOUBLE, "cases_opened", DOUBLE, "exception_resolution_time", DOUBLE, "investigation_backlog", DOUBLE, "case_finding_rate", DOUBLE, "model_precision", DOUBLE, "model_recall", DOUBLE, "false_positive_rate", DOUBLE, "exposure_capture", DOUBLE, {
+    { "rules_any", "train", 252129.0, 928543184.28, 10158.0, 841.0, 13562.0, 83101254.77, 0.05379, 7873444.16, 0.015454, 80437.0, 0.025498, 825324576.77, 129423250.52, 1194.0, 16.686426, 30.0, 0.207904, 0.314322, 0.897941, 0.038309, 0.958793 },
+    { "rules_high", "train", 252129.0, 928543184.28, 10158.0, 841.0, 13562.0, 83101254.77, 0.05379, 7873444.16, 0.015454, 80437.0, 0.025498, 825324576.77, 129423250.52, 1194.0, 16.686426, 30.0, 0.207904, 0.459362, 0.408696, 0.009407, 0.438388 },
+    { "iforest", "train", 252129.0, 928543184.28, 10158.0, 841.0, 13562.0, 83101254.77, 0.05379, 7873444.16, 0.015454, 80437.0, 0.025498, 825324576.77, 129423250.52, 1194.0, 16.686426, 30.0, 0.207904, 0.218374, 0.473227, 0.033127, 0.624673 },
+    { "combined", "train", 252129.0, 928543184.28, 10158.0, 841.0, 13562.0, 83101254.77, 0.05379, 7873444.16, 0.015454, 80437.0, 0.025498, 825324576.77, 129423250.52, 1194.0, 16.686426, 30.0, 0.207904, 0.222758, 0.908467, 0.061993, 0.985375 },
+    { "random", "train", 252129.0, 928543184.28, 10158.0, 841.0, 13562.0, 83101254.77, 0.05379, 7873444.16, 0.015454, 80437.0, 0.025498, 825324576.77, 129423250.52, 1194.0, 16.686426, 30.0, 0.207904, 0.019064, 0.054462, 0.054806, 0.055628 },
+    { "top_amount", "train", 252129.0, 928543184.28, 10158.0, 841.0, 13562.0, 83101254.77, 0.05379, 7873444.16, 0.015454, 80437.0, 0.025498, 825324576.77, 129423250.52, 1194.0, 16.686426, 30.0, 0.207904, 0.033162, 0.094737, 0.054018, 0.205383 },
+    { "rules_any", "validation", 252129.0, 928543184.28, 10158.0, 841.0, 13562.0, 83101254.77, 0.05379, 7873444.16, 0.015454, 80437.0, 0.025498, 825324576.77, 129423250.52, 1194.0, 16.686426, 30.0, 0.207904, 0.312416, 0.858998, 0.03368, 0.885181 },
+    { "rules_high", "validation", 252129.0, 928543184.28, 10158.0, 841.0, 13562.0, 83101254.77, 0.05379, 7873444.16, 0.015454, 80437.0, 0.025498, 825324576.77, 129423250.52, 1194.0, 16.686426, 30.0, 0.207904, 0.668142, 0.280148, 0.002479, 0.232275 },
+    { "iforest", "validation", 252129.0, 928543184.28, 10158.0, 841.0, 13562.0, 83101254.77, 0.05379, 7873444.16, 0.015454, 80437.0, 0.025498, 825324576.77, 129423250.52, 1194.0, 16.686426, 30.0, 0.207904, 0.207152, 0.569573, 0.038837, 0.828304 },
+    { "combined", "validation", 252129.0, 928543184.28, 10158.0, 841.0, 13562.0, 83101254.77, 0.05379, 7873444.16, 0.015454, 80437.0, 0.025498, 825324576.77, 129423250.52, 1194.0, 16.686426, 30.0, 0.207904, 0.202179, 0.895176, 0.062932, 0.98742 },
+    { "random", "validation", 252129.0, 928543184.28, 10158.0, 841.0, 13562.0, 83101254.77, 0.05379, 7873444.16, 0.015454, 80437.0, 0.025498, 825324576.77, 129423250.52, 1194.0, 16.686426, 30.0, 0.207904, 0.015857, 0.043599, 0.048207, 0.071877 },
+    { "top_amount", "validation", 252129.0, 928543184.28, 10158.0, 841.0, 13562.0, 83101254.77, 0.05379, 7873444.16, 0.015454, 80437.0, 0.025498, 825324576.77, 129423250.52, 1194.0, 16.686426, 30.0, 0.207904, 0.040823, 0.112245, 0.046984, 0.183122 },
+    { "rules_any", "test", 252129.0, 928543184.28, 10158.0, 841.0, 13562.0, 83101254.77, 0.05379, 7873444.16, 0.015454, 80437.0, 0.025498, 825324576.77, 129423250.52, 1194.0, 16.686426, 30.0, 0.207904, 0.232782, 0.872633, 0.044281, 0.947367 },
+    { "rules_high", "test", 252129.0, 928543184.28, 10158.0, 841.0, 13562.0, 83101254.77, 0.05379, 7873444.16, 0.015454, 80437.0, 0.025498, 825324576.77, 129423250.52, 1194.0, 16.686426, 30.0, 0.207904, 0.581776, 0.214286, 0.002372, 0.201469 },
+    { "iforest", "test", 252129.0, 928543184.28, 10158.0, 841.0, 13562.0, 83101254.77, 0.05379, 7873444.16, 0.015454, 80437.0, 0.025498, 825324576.77, 129423250.52, 1194.0, 16.686426, 30.0, 0.207904, 0.168011, 0.537866, 0.041009, 0.845984 },
+    { "combined", "test", 252129.0, 928543184.28, 10158.0, 841.0, 13562.0, 83101254.77, 0.05379, 7873444.16, 0.015454, 80437.0, 0.025498, 825324576.77, 129423250.52, 1194.0, 16.686426, 30.0, 0.207904, 0.150022, 0.885542, 0.077247, 0.983431 },
+    { "random", "test", 252129.0, 928543184.28, 10158.0, 841.0, 13562.0, 83101254.77, 0.05379, 7873444.16, 0.015454, 80437.0, 0.025498, 825324576.77, 129423250.52, 1194.0, 16.686426, 30.0, 0.207904, 0.018825, 0.070568, 0.05663, 0.091831 },
+    { "top_amount", "test", 252129.0, 928543184.28, 10158.0, 841.0, 13562.0, 83101254.77, 0.05379, 7873444.16, 0.015454, 80437.0, 0.025498, 825324576.77, 129423250.52, 1194.0, 16.686426, 30.0, 0.207904, 0.035583, 0.133391, 0.055663, 0.281611 }
+} )
+VAR T = ADDCOLUMNS (
+    Ref,
+    "m_invoice_count", CALCULATE ( [Invoices],
+        FILTER ( ALL ( Method[Method Key] ), Method[Method Key] = [r_method] ),
+        FILTER ( ALL ( Split[Split Key] ), Split[Split Key] = [r_split] )
+    ),
+    "m_invoice_value", CALCULATE ( [Invoice Value],
+        FILTER ( ALL ( Method[Method Key] ), Method[Method Key] = [r_method] ),
+        FILTER ( ALL ( Split[Split Key] ), Split[Split Key] = [r_split] )
+    ),
+    "m_alert_count", CALCULATE ( [Alerts],
+        FILTER ( ALL ( Method[Method Key] ), Method[Method Key] = [r_method] ),
+        FILTER ( ALL ( Split[Split Key] ), Split[Split Key] = [r_split] )
+    ),
+    "m_duplicate_invoice_alerts", CALCULATE ( [Duplicate Invoice Alerts],
+        FILTER ( ALL ( Method[Method Key] ), Method[Method Key] = [r_method] ),
+        FILTER ( ALL ( Split[Split Key] ), Split[Split Key] = [r_split] )
+    ),
+    "m_alerted_invoice_count", CALCULATE ( [Alerted Invoices],
+        FILTER ( ALL ( Method[Method Key] ), Method[Method Key] = [r_method] ),
+        FILTER ( ALL ( Split[Split Key] ), Split[Split Key] = [r_split] )
+    ),
+    "m_alerted_invoice_value", CALCULATE ( [Alerted Invoice Value],
+        FILTER ( ALL ( Method[Method Key] ), Method[Method Key] = [r_method] ),
+        FILTER ( ALL ( Split[Split Key] ), Split[Split Key] = [r_split] )
+    ),
+    "m_alert_rate", CALCULATE ( [Alert Rate],
+        FILTER ( ALL ( Method[Method Key] ), Method[Method Key] = [r_method] ),
+        FILTER ( ALL ( Split[Split Key] ), Split[Split Key] = [r_split] )
+    ),
+    "m_unmatched_invoice_value", CALCULATE ( [Unmatched Invoice Value],
+        FILTER ( ALL ( Method[Method Key] ), Method[Method Key] = [r_method] ),
+        FILTER ( ALL ( Split[Split Key] ), Split[Split Key] = [r_split] )
+    ),
+    "m_unmatched_invoice_rate", CALCULATE ( [Unmatched Invoice Rate],
+        FILTER ( ALL ( Method[Method Key] ), Method[Method Key] = [r_method] ),
+        FILTER ( ALL ( Split[Split Key] ), Split[Split Key] = [r_split] )
+    ),
+    "m_po_count", CALCULATE ( [Purchase Orders],
+        FILTER ( ALL ( Method[Method Key] ), Method[Method Key] = [r_method] ),
+        FILTER ( ALL ( Split[Split Key] ), Split[Split Key] = [r_split] )
+    ),
+    "m_policy_exception_rate", CALCULATE ( [Policy Exception Rate],
+        FILTER ( ALL ( Method[Method Key] ), Method[Method Key] = [r_method] ),
+        FILTER ( ALL ( Split[Split Key] ), Split[Split Key] = [r_split] )
+    ),
+    "m_payment_value", CALCULATE ( [Payment Value],
+        FILTER ( ALL ( Method[Method Key] ), Method[Method Key] = [r_method] ),
+        FILTER ( ALL ( Split[Split Key] ), Split[Split Key] = [r_split] )
+    ),
+    "m_high_risk_payment_exposure", CALCULATE ( [High-Risk Payment Exposure],
+        FILTER ( ALL ( Method[Method Key] ), Method[Method Key] = [r_method] ),
+        FILTER ( ALL ( Split[Split Key] ), Split[Split Key] = [r_split] )
+    ),
+    "m_cases_opened", CALCULATE ( [Cases Opened],
+        FILTER ( ALL ( Method[Method Key] ), Method[Method Key] = [r_method] ),
+        FILTER ( ALL ( Split[Split Key] ), Split[Split Key] = [r_split] )
+    ),
+    "m_exception_resolution_time", CALCULATE ( [Exception Resolution Time],
+        FILTER ( ALL ( Method[Method Key] ), Method[Method Key] = [r_method] ),
+        FILTER ( ALL ( Split[Split Key] ), Split[Split Key] = [r_split] )
+    ),
+    "m_investigation_backlog", CALCULATE ( [Investigation Backlog],
+        FILTER ( ALL ( Method[Method Key] ), Method[Method Key] = [r_method] ),
+        FILTER ( ALL ( Split[Split Key] ), Split[Split Key] = [r_split] )
+    ),
+    "m_case_finding_rate", CALCULATE ( [Case Finding Rate],
+        FILTER ( ALL ( Method[Method Key] ), Method[Method Key] = [r_method] ),
+        FILTER ( ALL ( Split[Split Key] ), Split[Split Key] = [r_split] )
+    ),
+    "m_model_precision", CALCULATE ( [Model Precision],
+        FILTER ( ALL ( Method[Method Key] ), Method[Method Key] = [r_method] ),
+        FILTER ( ALL ( Split[Split Key] ), Split[Split Key] = [r_split] )
+    ),
+    "m_model_recall", CALCULATE ( [Model Recall],
+        FILTER ( ALL ( Method[Method Key] ), Method[Method Key] = [r_method] ),
+        FILTER ( ALL ( Split[Split Key] ), Split[Split Key] = [r_split] )
+    ),
+    "m_false_positive_rate", CALCULATE ( [False Positive Rate],
+        FILTER ( ALL ( Method[Method Key] ), Method[Method Key] = [r_method] ),
+        FILTER ( ALL ( Split[Split Key] ), Split[Split Key] = [r_split] )
+    ),
+    "m_exposure_capture", CALCULATE ( [Exposure Capture],
+        FILTER ( ALL ( Method[Method Key] ), Method[Method Key] = [r_method] ),
+        FILTER ( ALL ( Split[Split Key] ), Split[Split Key] = [r_split] )
+    )
+)
+RETURN
+ROW (
+    "rows", COUNTROWS ( T ),
+    "maxdiff_invoice_count", MAXX ( T, IF ( [invoice_count] = -999, IF ( ISBLANK ( [m_invoice_count] ), 0, 1 ), ABS ( [m_invoice_count] - [invoice_count] ) ) ),
+    "maxdiff_invoice_value", MAXX ( T, IF ( [invoice_value] = -999, IF ( ISBLANK ( [m_invoice_value] ), 0, 1 ), ABS ( [m_invoice_value] - [invoice_value] ) ) ),
+    "maxdiff_alert_count", MAXX ( T, IF ( [alert_count] = -999, IF ( ISBLANK ( [m_alert_count] ), 0, 1 ), ABS ( [m_alert_count] - [alert_count] ) ) ),
+    "maxdiff_duplicate_invoice_alerts", MAXX ( T, IF ( [duplicate_invoice_alerts] = -999, IF ( ISBLANK ( [m_duplicate_invoice_alerts] ), 0, 1 ), ABS ( [m_duplicate_invoice_alerts] - [duplicate_invoice_alerts] ) ) ),
+    "maxdiff_alerted_invoice_count", MAXX ( T, IF ( [alerted_invoice_count] = -999, IF ( ISBLANK ( [m_alerted_invoice_count] ), 0, 1 ), ABS ( [m_alerted_invoice_count] - [alerted_invoice_count] ) ) ),
+    "maxdiff_alerted_invoice_value", MAXX ( T, IF ( [alerted_invoice_value] = -999, IF ( ISBLANK ( [m_alerted_invoice_value] ), 0, 1 ), ABS ( [m_alerted_invoice_value] - [alerted_invoice_value] ) ) ),
+    "maxdiff_alert_rate", MAXX ( T, IF ( [alert_rate] = -999, IF ( ISBLANK ( [m_alert_rate] ), 0, 1 ), ABS ( [m_alert_rate] - [alert_rate] ) ) ),
+    "maxdiff_unmatched_invoice_value", MAXX ( T, IF ( [unmatched_invoice_value] = -999, IF ( ISBLANK ( [m_unmatched_invoice_value] ), 0, 1 ), ABS ( [m_unmatched_invoice_value] - [unmatched_invoice_value] ) ) ),
+    "maxdiff_unmatched_invoice_rate", MAXX ( T, IF ( [unmatched_invoice_rate] = -999, IF ( ISBLANK ( [m_unmatched_invoice_rate] ), 0, 1 ), ABS ( [m_unmatched_invoice_rate] - [unmatched_invoice_rate] ) ) ),
+    "maxdiff_po_count", MAXX ( T, IF ( [po_count] = -999, IF ( ISBLANK ( [m_po_count] ), 0, 1 ), ABS ( [m_po_count] - [po_count] ) ) ),
+    "maxdiff_policy_exception_rate", MAXX ( T, IF ( [policy_exception_rate] = -999, IF ( ISBLANK ( [m_policy_exception_rate] ), 0, 1 ), ABS ( [m_policy_exception_rate] - [policy_exception_rate] ) ) ),
+    "maxdiff_payment_value", MAXX ( T, IF ( [payment_value] = -999, IF ( ISBLANK ( [m_payment_value] ), 0, 1 ), ABS ( [m_payment_value] - [payment_value] ) ) ),
+    "maxdiff_high_risk_payment_exposure", MAXX ( T, IF ( [high_risk_payment_exposure] = -999, IF ( ISBLANK ( [m_high_risk_payment_exposure] ), 0, 1 ), ABS ( [m_high_risk_payment_exposure] - [high_risk_payment_exposure] ) ) ),
+    "maxdiff_cases_opened", MAXX ( T, IF ( [cases_opened] = -999, IF ( ISBLANK ( [m_cases_opened] ), 0, 1 ), ABS ( [m_cases_opened] - [cases_opened] ) ) ),
+    "maxdiff_exception_resolution_time", MAXX ( T, IF ( [exception_resolution_time] = -999, IF ( ISBLANK ( [m_exception_resolution_time] ), 0, 1 ), ABS ( [m_exception_resolution_time] - [exception_resolution_time] ) ) ),
+    "maxdiff_investigation_backlog", MAXX ( T, IF ( [investigation_backlog] = -999, IF ( ISBLANK ( [m_investigation_backlog] ), 0, 1 ), ABS ( [m_investigation_backlog] - [investigation_backlog] ) ) ),
+    "maxdiff_case_finding_rate", MAXX ( T, IF ( [case_finding_rate] = -999, IF ( ISBLANK ( [m_case_finding_rate] ), 0, 1 ), ABS ( [m_case_finding_rate] - [case_finding_rate] ) ) ),
+    "maxdiff_model_precision", MAXX ( T, IF ( [model_precision] = -999, IF ( ISBLANK ( [m_model_precision] ), 0, 1 ), ABS ( [m_model_precision] - [model_precision] ) ) ),
+    "maxdiff_model_recall", MAXX ( T, IF ( [model_recall] = -999, IF ( ISBLANK ( [m_model_recall] ), 0, 1 ), ABS ( [m_model_recall] - [model_recall] ) ) ),
+    "maxdiff_false_positive_rate", MAXX ( T, IF ( [false_positive_rate] = -999, IF ( ISBLANK ( [m_false_positive_rate] ), 0, 1 ), ABS ( [m_false_positive_rate] - [false_positive_rate] ) ) ),
+    "maxdiff_exposure_capture", MAXX ( T, IF ( [exposure_capture] = -999, IF ( ISBLANK ( [m_exposure_capture] ), 0, 1 ), ABS ( [m_exposure_capture] - [exposure_capture] ) ) )
+)

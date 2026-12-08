@@ -77,3 +77,29 @@ class ToyGenerator(DatasetGenerator):
 @pytest.fixture
 def toy_generator() -> ToyGenerator:
     return ToyGenerator()
+
+
+@pytest.fixture(scope="session")
+def intg_demo_build(tmp_path_factory):
+    """One SDL Integrity demo build shared by its integration tests (they only read it).
+
+    Returns (cfg, result, report, curated, out). Building the demo once instead of once per test
+    module saves several minutes of a full run.
+    """
+    import importlib.util
+    import sys
+    from pathlib import Path
+
+    name = "sdl_integrity_build_session"
+    if name not in sys.modules:
+        path = (
+            Path(__file__).resolve().parents[1]
+            / "projects/05-sdl-integrity/src/generation/build_dataset.py"
+        )
+        spec = importlib.util.spec_from_file_location(name, path)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[name] = mod
+        spec.loader.exec_module(mod)
+    out = tmp_path_factory.mktemp("intg_demo_shared")
+    cfg, result, report, curated = sys.modules[name].build("demo", out=out)
+    return cfg, result, report, curated, out

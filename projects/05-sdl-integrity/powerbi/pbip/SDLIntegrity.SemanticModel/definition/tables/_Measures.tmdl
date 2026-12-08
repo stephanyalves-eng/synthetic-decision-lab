@@ -1,0 +1,499 @@
+table _Measures
+
+	column Placeholder
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	measure Invoices = ```
+			COUNTROWS ( Invoice )
+			```
+		formatString: #,0
+		displayFolder: Volume
+
+	measure 'Invoice Value' = ```
+			SUM ( Invoice[Amount] )
+			```
+		formatString: #,0
+		displayFolder: Volume
+
+	measure 'Purchase Orders' = ```
+			COUNTROWS ( PurchaseOrder )
+			```
+		formatString: #,0
+		displayFolder: Volume
+
+	measure 'Payment Value' = ```
+			SUM ( Payment[Amount] )
+			```
+		formatString: #,0
+		displayFolder: Volume
+
+	measure Alerts = ```
+			COUNTROWS ( Alert )
+			```
+		formatString: #,0
+		displayFolder: Exceptions and alerts
+
+	measure 'Duplicate Invoice Alerts' = ```
+			CALCULATE ( COUNTROWS ( Alert ), KEEPFILTERS ( Alert[Rule Id] IN { "R01", "R02" } ) )
+			```
+		formatString: #,0
+		displayFolder: Exceptions and alerts
+
+	measure 'Alerted Invoices' = ```
+			CALCULATE ( COUNTROWS ( Invoice ), KEEPFILTERS ( Invoice[Rule Count] > 0 ) )
+			```
+		formatString: #,0
+		displayFolder: Exceptions and alerts
+
+	measure 'Alerted Invoice Value' = ```
+			CALCULATE ( SUM ( Invoice[Amount] ), KEEPFILTERS ( Invoice[Rule Count] > 0 ) )
+			```
+		formatString: #,0
+		displayFolder: Exceptions and alerts
+
+	measure 'Alert Rate' = ```
+			DIVIDE ( [Alerted Invoices], [Invoices] )
+			```
+		formatString: 0.00%
+		displayFolder: Exceptions and alerts
+
+	measure 'Unmatched Invoice Value' = ```
+			CALCULATE (
+			    SUM ( Invoice[Amount] ),
+			    KEEPFILTERS ( Invoice[Match Status] IN { "Price variance", "No receipt" } )
+			)
+			```
+		formatString: #,0
+		displayFolder: Exceptions and alerts
+
+	measure 'Unmatched Invoice Rate' = ```
+			DIVIDE (
+			    [Unmatched Invoice Value],
+			    CALCULATE ( SUM ( Invoice[Amount] ), KEEPFILTERS ( Invoice[Has PO] = TRUE () ) )
+			)
+			```
+		formatString: 0.00%
+		displayFolder: Exceptions and alerts
+
+	measure 'Policy Exception Rate' = ```
+			DIVIDE (
+			    CALCULATE ( COUNTROWS ( PurchaseOrder ), KEEPFILTERS ( PurchaseOrder[Has Policy Exception] = TRUE () ) ),
+			    COUNTROWS ( PurchaseOrder )
+			)
+			```
+		formatString: 0.00%
+		displayFolder: Exceptions and alerts
+
+	measure 'High-Risk Payment Exposure' = ```
+			CALCULATE ( SUM ( Payment[Amount] ), KEEPFILTERS ( Payment[Is High Risk] = TRUE () ) )
+			```
+		formatString: #,0
+		displayFolder: Exceptions and alerts
+
+	measure 'High-Tier Invoices' = ```
+			CALCULATE ( COUNTROWS ( Invoice ), KEEPFILTERS ( Invoice[Risk Tier] = "High" ) )
+			```
+		formatString: #,0
+		displayFolder: Exceptions and alerts
+
+	measure 'Rule Score' = ```
+			SUM ( Invoice[Rule Score] )
+			```
+		formatString: #,0
+		displayFolder: Investigation
+
+	measure 'Anomaly Score' = ```
+			MAX ( ModelScore[Anomaly Score] )
+			```
+		formatString: 0.000
+		displayFolder: Investigation
+
+	measure 'Expected Exposure' = ```
+			SUM ( ModelScore[Expected Exposure] )
+			```
+		formatString: #,0
+		displayFolder: Investigation
+
+	measure 'Model-Flagged Invoices' = ```
+			CALCULATE ( COUNTROWS ( ModelScore ), KEEPFILTERS ( ModelScore[Model Flag] = TRUE () ) )
+			```
+		formatString: #,0
+		displayFolder: Investigation
+
+	measure 'Cases Opened' = ```
+			IF (
+			    ISFILTERED ( Month ),
+			    CALCULATE ( COUNTROWS ( 'Case' ), TREATAS ( VALUES ( Month[Period Key] ), 'Case'[Opened Period Key] ) ),
+			    COUNTROWS ( 'Case' )
+			)
+			```
+		formatString: #,0
+		displayFolder: Case resolution
+
+	measure 'Cases Closed' = ```
+			IF (
+			    ISFILTERED ( Month ),
+			    CALCULATE ( COUNTROWS ( 'Case' ), TREATAS ( VALUES ( Month[Period Key] ), 'Case'[Closed Period Key] ) ),
+			    CALCULATE ( COUNTROWS ( 'Case' ), NOT ISBLANK ( 'Case'[Closed Date] ) )
+			)
+			```
+		formatString: #,0
+		displayFolder: Case resolution
+
+	measure '_Closed Case Days' = ```
+			IF (
+			    ISFILTERED ( Month ),
+			    CALCULATE ( SUM ( 'Case'[Resolution Days] ), TREATAS ( VALUES ( Month[Period Key] ), 'Case'[Closed Period Key] ) ),
+			    CALCULATE ( SUM ( 'Case'[Resolution Days] ), NOT ISBLANK ( 'Case'[Closed Date] ) )
+			)
+			```
+		formatString: #,0
+		displayFolder: Helpers
+		isHidden
+
+	measure 'Exception Resolution Time' = ```
+			DIVIDE ( [_Closed Case Days], [Cases Closed] )
+			```
+		formatString: #,0.0
+		displayFolder: Case resolution
+
+	measure 'Investigation Backlog' = ```
+			VAR AsOf = MAX ( Month[Month End] )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            'Case',
+			            'Case'[Opened Date] <= AsOf
+			                && ( ISBLANK ( 'Case'[Closed Date] ) || 'Case'[Closed Date] > AsOf )
+			        )
+			    ) + 0
+			```
+		formatString: #,0
+		displayFolder: Case resolution
+
+	measure '_Closed Cases With Finding' = ```
+			IF (
+			    ISFILTERED ( Month ),
+			    CALCULATE (
+			        COUNTROWS ( 'Case' ),
+			        TREATAS ( VALUES ( Month[Period Key] ), 'Case'[Closed Period Key] ),
+			        KEEPFILTERS ( 'Case'[Outcome] <> "No issue" )
+			    ),
+			    CALCULATE (
+			        COUNTROWS ( 'Case' ),
+			        NOT ISBLANK ( 'Case'[Closed Date] ),
+			        KEEPFILTERS ( 'Case'[Outcome] <> "No issue" )
+			    )
+			) + 0
+			```
+		formatString: #,0
+		displayFolder: Helpers
+		isHidden
+
+	measure 'Case Finding Rate' = ```
+			DIVIDE ( [_Closed Cases With Finding], [Cases Closed] )
+			```
+		formatString: 0.0%
+		displayFolder: Case resolution
+
+	measure '_Model Context' = ```
+			IF (
+			    ISFILTERED ( Month ) || ISFILTERED ( Category ) || ISFILTERED ( Supplier )
+			        || NOT HASONEVALUE ( Method[Method Key] ),
+			    0,
+			    1
+			)
+			```
+		formatString: 0
+		displayFolder: Helpers
+		isHidden
+
+	measure '_Eval TP' = ```
+			IF ( ISFILTERED ( Split ), SUM ( ModelEvaluation[TP] ), CALCULATE ( SUM ( ModelEvaluation[TP] ), Split[Split Key] = "test" ) )
+			```
+		formatString: #,0
+		displayFolder: Helpers
+		isHidden
+
+	measure '_Eval FP' = ```
+			IF ( ISFILTERED ( Split ), SUM ( ModelEvaluation[FP] ), CALCULATE ( SUM ( ModelEvaluation[FP] ), Split[Split Key] = "test" ) )
+			```
+		formatString: #,0
+		displayFolder: Helpers
+		isHidden
+
+	measure '_Eval TN' = ```
+			IF ( ISFILTERED ( Split ), SUM ( ModelEvaluation[TN] ), CALCULATE ( SUM ( ModelEvaluation[TN] ), Split[Split Key] = "test" ) )
+			```
+		formatString: #,0
+		displayFolder: Helpers
+		isHidden
+
+	measure '_Eval FN' = ```
+			IF ( ISFILTERED ( Split ), SUM ( ModelEvaluation[FN] ), CALCULATE ( SUM ( ModelEvaluation[FN] ), Split[Split Key] = "test" ) )
+			```
+		formatString: #,0
+		displayFolder: Helpers
+		isHidden
+
+	measure '_Eval Exposure Flagged' = ```
+			IF (
+			    ISFILTERED ( Split ),
+			    SUM ( ModelEvaluation[Exposure Flagged] ),
+			    CALCULATE ( SUM ( ModelEvaluation[Exposure Flagged] ), Split[Split Key] = "test" )
+			)
+			```
+		formatString: #,0
+		displayFolder: Helpers
+		isHidden
+
+	measure '_Eval Exposure Total' = ```
+			IF (
+			    ISFILTERED ( Split ),
+			    SUM ( ModelEvaluation[Exposure Total] ),
+			    CALCULATE ( SUM ( ModelEvaluation[Exposure Total] ), Split[Split Key] = "test" )
+			)
+			```
+		formatString: #,0
+		displayFolder: Helpers
+		isHidden
+
+	measure 'Model Precision' = ```
+			IF ( [_Model Context] = 1, DIVIDE ( [_Eval TP], [_Eval TP] + [_Eval FP] ) )
+			```
+		formatString: 0.0%
+		displayFolder: Model performance
+
+	measure 'Model Recall' = ```
+			IF ( [_Model Context] = 1, DIVIDE ( [_Eval TP], [_Eval TP] + [_Eval FN] ) )
+			```
+		formatString: 0.0%
+		displayFolder: Model performance
+
+	measure 'False Positive Rate' = ```
+			IF ( [_Model Context] = 1, DIVIDE ( [_Eval FP], [_Eval FP] + [_Eval TN] ) )
+			```
+		formatString: 0.00%
+		displayFolder: Model performance
+
+	measure 'Exposure Capture' = ```
+			IF ( [_Model Context] = 1, DIVIDE ( [_Eval Exposure Flagged], [_Eval Exposure Total] ) )
+			```
+		formatString: 0.0%
+		displayFolder: Model performance
+
+	measure 'Flagged Invoices (evaluation)' = ```
+			IF ( [_Model Context] = 1, [_Eval TP] + [_Eval FP] )
+			```
+		formatString: #,0
+		displayFolder: Model performance
+
+	measure 'Average Precision' = ```
+			IF (
+			    [_Model Context] = 1,
+			    IF (
+			        ISFILTERED ( Split ),
+			        SUM ( ModelEvaluation[Average Precision] ),
+			        CALCULATE ( SUM ( ModelEvaluation[Average Precision] ), Split[Split Key] = "test" )
+			    )
+			)
+			```
+		formatString: 0.000
+		displayFolder: Model performance
+
+	measure Prevalence = ```
+			CALCULATE (
+			    DIVIDE ( [_Eval TP] + [_Eval FN], [_Eval TP] + [_Eval FN] + [_Eval FP] + [_Eval TN] ),
+			    Method[Method Key] = "rules_any"
+			)
+			```
+		formatString: 0.0%
+		displayFolder: Model performance
+
+	measure 'Precision, Rules' = ```
+			CALCULATE ( [Model Precision], Method[Method Key] = "rules_any" )
+			```
+		formatString: 0.0%
+		displayFolder: Model performance
+
+	measure 'Recall, Rules' = ```
+			CALCULATE ( [Model Recall], Method[Method Key] = "rules_any" )
+			```
+		formatString: 0.0%
+		displayFolder: Model performance
+
+	measure 'Recall, Isolation Forest' = ```
+			CALCULATE ( [Model Recall], Method[Method Key] = "iforest" )
+			```
+		formatString: 0.0%
+		displayFolder: Model performance
+
+	measure 'Recall, Rules or Model' = ```
+			CALCULATE ( [Model Recall], Method[Method Key] = "combined" )
+			```
+		formatString: 0.0%
+		displayFolder: Model performance
+
+	measure 'Class Recall' = ```
+			IF (
+			    HASONEVALUE ( Method[Method Key] ),
+			    IF (
+			        ISFILTERED ( Split ),
+			        DIVIDE ( SUM ( RecallByClass[Flagged] ), SUM ( RecallByClass[Labelled] ) ),
+			        CALCULATE ( DIVIDE ( SUM ( RecallByClass[Flagged] ), SUM ( RecallByClass[Labelled] ) ), Split[Split Key] = "test" )
+			    )
+			)
+			```
+		formatString: 0.0%
+		displayFolder: Model performance
+
+	measure 'Class Recall, Rules' = ```
+			CALCULATE ( [Class Recall], Method[Method Key] = "rules_any" )
+			```
+		formatString: 0.0%
+		displayFolder: Model performance
+
+	measure 'Class Recall, Isolation Forest' = ```
+			CALCULATE ( [Class Recall], Method[Method Key] = "iforest" )
+			```
+		formatString: 0.0%
+		displayFolder: Model performance
+
+	measure 'Class Recall, Rules or Model' = ```
+			CALCULATE ( [Class Recall], Method[Method Key] = "combined" )
+			```
+		formatString: 0.0%
+		displayFolder: Model performance
+
+	measure 'Scheme Invoices (evaluation)' = ```
+			IF (
+			    ISFILTERED ( Split ),
+			    CALCULATE ( SUM ( RecallByClass[Labelled] ), Method[Method Key] = "rules_any" ),
+			    CALCULATE ( SUM ( RecallByClass[Labelled] ), Method[Method Key] = "rules_any", Split[Split Key] = "test" )
+			)
+			```
+		formatString: #,0
+		displayFolder: Model performance
+
+	measure 'Curve Precision' = ```
+			IF (
+			    ISFILTERED ( Split ),
+			    AVERAGE ( PrCurve[Precision] ),
+			    CALCULATE ( AVERAGE ( PrCurve[Precision] ), Split[Split Key] = "test" )
+			)
+			```
+		formatString: 0.0%
+		displayFolder: Model performance
+
+	measure 'Rule Precision (validation)' = ```
+			DIVIDE ( SUMX ( RulePrecision, RulePrecision[Hits] * RulePrecision[Precision] ), SUM ( RulePrecision[Hits] ) )
+			```
+		formatString: 0.0%
+		displayFolder: Model performance
+
+	measure 'Rule Exposure Yield (validation)' = ```
+			IF ( HASONEVALUE ( Rule[Rule Id] ), MAX ( RulePrecision[Exposure Yield] ) )
+			```
+		formatString: 0.0%
+		displayFolder: Model performance
+
+	measure 'Rule Hits (validation)' = ```
+			SUM ( RulePrecision[Hits] )
+			```
+		formatString: #,0
+		displayFolder: Model performance
+
+	measure 'Scenario Mean' = ```
+			SUM ( ScenarioKpi[Mean] )
+			```
+		formatString: #,0.###
+		displayFolder: Scenarios
+
+	measure 'Scenario P5' = ```
+			SUM ( ScenarioKpi[P5] )
+			```
+		formatString: #,0.###
+		displayFolder: Scenarios
+
+	measure 'Scenario P95' = ```
+			SUM ( ScenarioKpi[P95] )
+			```
+		formatString: #,0.###
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta' = ```
+			SUM ( ScenarioDelta[Delta Mean] )
+			```
+		formatString: +#,0.###;-#,0.###;0
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta CI Low' = ```
+			SUM ( ScenarioDelta[Delta CI Low] )
+			```
+		formatString: +#,0.###;-#,0.###;0
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta CI High' = ```
+			SUM ( ScenarioDelta[Delta CI High] )
+			```
+		formatString: +#,0.###;-#,0.###;0
+		displayFolder: Scenarios
+
+	measure 'Scenario Exposure Found Share' = ```
+			CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( ScenarioMetric ), ScenarioMetric[Kpi Key] = "exposure_found_share" )
+			```
+		formatString: 0.0%
+		displayFolder: Scenarios
+
+	measure 'Scenario Hit Rate' = ```
+			CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( ScenarioMetric ), ScenarioMetric[Kpi Key] = "hit_rate" )
+			```
+		formatString: 0.0%
+		displayFolder: Scenarios
+
+	measure 'Exposure Found, T1 Rules' = ```
+			CALCULATE ( [Scenario Exposure Found Share], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "T1" )
+			```
+		formatString: 0.0%
+		displayFolder: Scenarios
+
+	measure 'Exposure Found, T2 Model' = ```
+			CALCULATE ( [Scenario Exposure Found Share], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "T2" )
+			```
+		formatString: 0.0%
+		displayFolder: Scenarios
+
+	measure 'Exposure Found, T3 Combined' = ```
+			CALCULATE ( [Scenario Exposure Found Share], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "T3" )
+			```
+		formatString: 0.0%
+		displayFolder: Scenarios
+
+	measure 'Exposure Found, T4 Combined +50%' = ```
+			CALCULATE ( [Scenario Exposure Found Share], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "T4" )
+			```
+		formatString: 0.0%
+		displayFolder: Scenarios
+
+	measure 'Exposure Found, T5 Rules +50%' = ```
+			CALCULATE ( [Scenario Exposure Found Share], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "T5" )
+			```
+		formatString: 0.0%
+		displayFolder: Scenarios
+
+	measure 'Data Status' = ```
+			"Synthetic data  |  "
+			    & FORMAT ( CALCULATE ( MIN ( Month[Month Start] ), REMOVEFILTERS ( Month ) ), "mmm yyyy" )
+			    & " to "
+			    & FORMAT ( CALCULATE ( MAX ( Month[Month Start] ), REMOVEFILTERS ( Month ) ), "mmm yyyy" )
+			    & "  |  CU"
+			```
+		displayFolder: Helpers
+
+	partition _Measures = m
+		mode: import
+		source =
+				#table(type table [Placeholder = Int64.Type], {{0}})

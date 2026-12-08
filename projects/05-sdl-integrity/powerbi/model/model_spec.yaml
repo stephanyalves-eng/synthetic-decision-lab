@@ -1,0 +1,361 @@
+# SDL Integrity: Power BI semantic model specification.
+#
+# Validated statically by tests/integration/test_intg_powerbi_spec.py (columns exist in the
+# generated Parquet, keys unique, relationships resolve, DAX references exist). DAX results are
+# checked against the Python KPI reference in validation/ (VALIDATION_LOG.md records what was run).
+#
+# Star schema at month grain. Dimensions: Month, Category, Supplier, Department and the static
+# Rule (alert taxonomy from config.yaml), Method and Split (evaluation protocol), Scenario and
+# ScenarioMetric (triage scenarios). Facts: Invoice, Alert, PurchaseOrder, Payment and Case come
+# from the curated layer (rule results over synthetic facts: analytical estimates; the case log is a
+# synthetic fact); ModelScore, ModelEvaluation, RecallByClass, PrCurve and RulePrecision are
+# analytical estimates (tagged); ScenarioKpi and ScenarioDelta are simulated (data_origin =
+# scenario), related only to Scenario and ScenarioMetric.
+# Case has two dates (opened, closed) and is not related to Month: the case measures read the Month
+# selection themselves (TREATAS on the period keys, backlog as of the last selected month end), as
+# the Python reference does. ModelScore is filtered through Invoice (one row per invoice).
+# Supplier is not related to Category (every fact carries both keys), so no filter path is
+# ambiguous. Ground-truth tables (gt_*) are never loaded.
+model:
+  name: SDL Integrity
+  culture: en-US
+  data_root_parameter: DataRoot      # absolute path of projects/05-sdl-integrity/data
+  measures_table: _Measures
+  synthetic_notice: "Synthetic data for portfolio demonstration. An alert is a suspicion, not a finding."
+
+tables:
+  - name: Month
+    kind: dimension
+    layer: raw
+    file: dim_period
+    columns:
+      - {source: period_key,   name: Period Key,  type: int, key: true, hidden: true}
+      - {source: year,         name: Year,        type: int}
+      - {source: quarter,      name: Quarter,     type: int}
+      - {source: month_label,  name: Month,       type: text, sort_by: Period Key}
+      - {source: period_start, name: Month Start, type: date, format: mmm yyyy}
+      - {source: period_end,   name: Month End,   type: date, hidden: true}
+
+  - name: Category
+    kind: dimension
+    layer: raw
+    file: dim_category
+    columns:
+      - {source: category_id,   name: Category Id, type: int,  key: true, hidden: true}
+      - {source: category_name, name: Category,    type: text, sort_by: Category Id}
+      - {source: is_goods,      name: Is Goods,    type: bool}
+
+  - name: Supplier
+    kind: dimension
+    layer: raw
+    file: dim_supplier
+    columns:
+      - {source: supplier_id,        name: Supplier Id,         type: int,  key: true, hidden: true}
+      - {source: supplier_name,      name: Supplier,            type: text}
+      - {source: region,             name: Region,              type: text}
+      - {source: onboarding_date,    name: Onboarding Date,     type: date}
+      - {source: payment_terms_days, name: Payment Terms (days), type: int}
+
+  - name: Department
+    kind: dimension
+    layer: raw
+    file: dim_department
+    columns:
+      - {source: department_id,   name: Department Id, type: int,  key: true, hidden: true}
+      - {source: department_name, name: Department,    type: text, sort_by: Department Id}
+
+  - name: Rule
+    kind: dimension
+    layer: static
+    custom: rule_static
+    columns:
+      - {name: Rule Id,    type: text, key: true, derived: true}
+      - {name: Rule Code,  type: text, derived: true, sort_by: Rule Order}
+      - {name: Rule,       type: text, derived: true, sort_by: Rule Order}
+      - {name: Family,     type: text, derived: true}
+      - {name: Level,      type: text, derived: true}
+      - {name: Severity,   type: text, derived: true, sort_by: Severity Order}
+      - {name: Rule Order, type: int,  derived: true, hidden: true}
+      - {name: Severity Order, type: int, derived: true, hidden: true}
+    notes: Generated from config.yaml (detection.rules), the alert taxonomy R01 to R12.
+
+  - name: Method
+    kind: dimension
+    layer: static
+    custom: method_static
+    columns:
+      - {name: Method Key,   type: text, key: true, derived: true, hidden: true}
+      - {name: Method,       type: text, derived: true, sort_by: Method Order}
+      - {name: Is Baseline,  type: bool, derived: true}
+      - {name: Method Order, type: int,  derived: true, hidden: true}
+    notes: The METHODS of src/analytics/detection.py with readable names.
+
+  - name: Split
+    kind: dimension
+    layer: static
+    custom: split_static
+    columns:
+      - {name: Split Key,   type: text, key: true, derived: true, hidden: true}
+      - {name: Split,       type: text, derived: true, sort_by: Split Order}
+      - {name: Split Order, type: int,  derived: true, hidden: true}
+    notes: The chronological split of config.yaml (model.train_end, model.validation_end).
+
+  - name: Scenario
+    kind: dimension
+    layer: static
+    custom: scenario_static
+    columns:
+      - {name: Scenario Key,   type: text, key: true, derived: true}
+      - {name: Scenario,       type: text, derived: true, sort_by: Scenario Order}
+      - {name: Description,    type: text, derived: true}
+      - {name: Scenario Order, type: int,  derived: true, hidden: true}
+    notes: Generated from config.yaml (scenarios). T1 is the baseline.
+
+  - name: ScenarioMetric
+    kind: dimension
+    layer: static
+    custom: metric_static
+    columns:
+      - {name: Kpi Key,   type: text, key: true, derived: true, hidden: true}
+      - {name: KPI,       type: text, derived: true, sort_by: KPI Order}
+      - {name: Unit,      type: text, derived: true}
+      - {name: KPI Order, type: int,  derived: true, hidden: true}
+    notes: The KPIS and KPI_LABELS of src/simulation/triage.py.
+
+  - name: Invoice
+    kind: fact
+    layer: curated
+    file: invoice_risk
+    grain: invoice (posting month; rule hits of the invoice, its PO and its payment)
+    columns:
+      - {source: invoice_id,    name: Invoice Id,    type: int, key: true}
+      - {source: period_key,    name: Period Key,    type: int, hidden: true}
+      - {source: posted_date,   name: Posted Date,   type: date}
+      - {source: supplier_id,   name: Supplier Id,   type: int, hidden: true}
+      - {source: category_id,   name: Category Id,   type: int, hidden: true}
+      - {source: department_id, name: Department Id, type: int, hidden: true}
+      - {source: po_id,         name: PO Id,         type: int, nullable: true}
+      - {source: has_po,        name: Has PO,        type: bool}
+      - {source: payment_id,    name: Payment Id,    type: int, nullable: true}
+      - {source: amount,        name: Amount,        type: decimal, hidden: true}
+      - {source: match_status,  name: Match Status,  type: text,
+         labels: {matched: Matched, price_variance: Price variance, no_receipt: No receipt, no_po: No PO}}
+      - {source: rule_count,    name: Rule Count,    type: int, hidden: true}
+      - {source: rule_score,    name: Rule Score,    type: decimal, hidden: true}
+      - {source: risk_tier,     name: Risk Tier,     type: text, sort_by: Risk Tier Order,
+         labels: {high: High, medium: Medium, low: Low, none: No alert}}
+      - {name: Risk Tier Order, type: int, rank_of: Risk Tier, hidden: true}
+      - {source: rule_ids,      name: Rules Hit,     type: text}
+
+  - name: Alert
+    kind: fact
+    layer: curated
+    file: alert
+    grain: rule x document (alert date month)
+    columns:
+      - {source: alert_id,      name: Alert Id,      type: int, key: true, hidden: true}
+      - {source: rule_id,       name: Rule Id,       type: text, hidden: true}
+      - {source: document_type, name: Document Type, type: text,
+         labels: {invoice: Invoice, po: Purchase order, payment: Payment, supplier: Supplier}}
+      - {source: document_id,   name: Document Id,   type: int}
+      - {source: alert_date,    name: Alert Date,    type: date}
+      - {source: period_key,    name: Period Key,    type: int, hidden: true}
+      - {source: supplier_id,   name: Supplier Id,   type: int, hidden: true}
+      - {source: category_id,   name: Category Id,   type: int, hidden: true}
+      - {source: amount,        name: Amount,        type: decimal, hidden: true}
+
+  - name: PurchaseOrder
+    kind: fact
+    layer: curated
+    file: po_risk
+    grain: purchase order (PO date month)
+    columns:
+      - {source: po_id,                name: PO Id,                type: int, key: true, hidden: true}
+      - {source: period_key,           name: Period Key,           type: int, hidden: true}
+      - {source: supplier_id,          name: Supplier Id,          type: int, hidden: true}
+      - {source: category_id,          name: Category Id,          type: int, hidden: true}
+      - {source: department_id,        name: Department Id,        type: int, hidden: true}
+      - {source: po_amount,            name: PO Amount,            type: decimal, hidden: true}
+      - {source: required_level,       name: Required Level,       type: int}
+      - {source: approver_level,       name: Approver Level,       type: int}
+      - {source: has_policy_exception, name: Has Policy Exception, type: bool, hidden: true}
+
+  - name: Payment
+    kind: fact
+    layer: curated
+    file: payment_risk
+    grain: payment (payment date month)
+    columns:
+      - {source: payment_id,    name: Payment Id,    type: int, key: true, hidden: true}
+      - {source: period_key,    name: Period Key,    type: int, hidden: true}
+      - {source: supplier_id,   name: Supplier Id,   type: int, hidden: true}
+      - {source: category_id,   name: Category Id,   type: int, hidden: true}
+      - {source: amount,        name: Amount,        type: decimal, hidden: true}
+      - {source: invoice_count, name: Invoice Count, type: int, hidden: true}
+      - {source: is_high_risk,  name: Is High Risk,  type: bool, hidden: true}
+
+  - name: Case
+    kind: fact
+    layer: curated
+    file: case_fact
+    grain: investigation case of the synthetic company (not related to Month; see header)
+    columns:
+      - {source: case_id,           name: Case Id,           type: int, key: true, hidden: true}
+      - {source: invoice_id,        name: Invoice Id,        type: int, hidden: true}
+      - {source: supplier_id,       name: Supplier Id,       type: int, hidden: true}
+      - {source: category_id,       name: Category Id,       type: int, hidden: true}
+      - {source: source,            name: Source,            type: text,
+         labels: {audit_sample: Audit sample, hotline: Hotline tip}}
+      - {source: opened_date,       name: Opened Date,       type: date, hidden: true}
+      - {source: closed_date,       name: Closed Date,       type: date, nullable: true, hidden: true}
+      - {source: opened_period_key, name: Opened Period Key, type: int, hidden: true}
+      - {source: closed_period_key, name: Closed Period Key, type: int, nullable: true, hidden: true}
+      - {source: resolution_days,   name: Resolution Days,   type: int, nullable: true, hidden: true}
+      - {source: outcome,           name: Outcome,           type: text, nullable: true,
+         labels: {no_issue: No issue, error_corrected: Error corrected, recovery_requested: Recovery requested, referred: Referred for review}}
+
+  - name: ModelScore
+    kind: fact
+    layer: curated
+    file: model_score
+    grain: invoice (anomaly score and flags; one row per Invoice row)
+    columns:
+      - {source: invoice_id,    name: Invoice Id,      type: int, hidden: true}
+      - {source: split,         name: Split Key,       type: text, hidden: true}
+      - {source: iforest_score, name: Anomaly Score,   type: decimal, hidden: true}
+      - {source: iforest_flag,  name: Model Flag,      type: bool}
+      - {source: rules_flag,    name: Rules Flag,      type: bool}
+      - {source: combined_flag, name: Combined Flag,   type: bool}
+      - {source: priority,      name: Expected Exposure, type: decimal, hidden: true}
+      - {source: data_origin,   name: Data Origin,     type: text}
+
+  - name: ModelEvaluation
+    kind: fact
+    layer: curated
+    file: model_evaluation
+    grain: method x split (confusion counts on labelled synthetic schemes)
+    columns:
+      - {source: method,            name: Method Key,        type: text, hidden: true}
+      - {source: split,             name: Split Key,         type: text, hidden: true}
+      - {source: invoices,          name: Invoices,          type: int, hidden: true}
+      - {source: positives,         name: Positives,         type: int, hidden: true}
+      - {source: flagged,           name: Flagged,           type: int, hidden: true}
+      - {source: tp,                name: TP,                type: int, hidden: true}
+      - {source: fp,                name: FP,                type: int, hidden: true}
+      - {source: tn,                name: TN,                type: int, hidden: true}
+      - {source: fn,                name: FN,                type: int, hidden: true}
+      - {source: exposure_flagged,  name: Exposure Flagged,  type: decimal, hidden: true}
+      - {source: exposure_total,    name: Exposure Total,    type: decimal, hidden: true}
+      - {source: average_precision, name: Average Precision, type: decimal, nullable: true, hidden: true}
+      - {source: data_origin,       name: Data Origin,       type: text}
+
+  - name: RecallByClass
+    kind: fact
+    layer: curated
+    file: recall_by_class
+    grain: method x split x anomaly class
+    columns:
+      - {source: method,        name: Method Key,    type: text, hidden: true}
+      - {source: split,         name: Split Key,     type: text, hidden: true}
+      - {source: anomaly_class, name: Scheme Class,  type: text,
+         labels: {duplicate_exact: Exact duplicate, duplicate_near: Near duplicate, split_purchase: Split purchase,
+                  approval_bypass: Approval bypass, overbilling: Overbilling, billing_without_receipt: No-receipt billing,
+                  bank_diversion: Bank diversion, ghost_vendor: Ghost vendor, off_hours_posting: Off-hours posting}}
+      - {source: labelled,      name: Labelled,      type: int, hidden: true}
+      - {source: flagged,       name: Flagged,       type: int, hidden: true}
+      - {source: data_origin,   name: Data Origin,   type: text}
+
+  - name: PrCurve
+    kind: fact
+    layer: curated
+    file: pr_curve
+    grain: method x split x curve point
+    columns:
+      - {source: method,      name: Method Key,  type: text, hidden: true}
+      - {source: split,       name: Split Key,   type: text, hidden: true}
+      - {source: point,       name: Point,       type: int, hidden: true}
+      - {source: recall,      name: Recall,      type: decimal, format: "0%"}
+      - {source: precision,   name: Precision,   type: decimal, hidden: true}
+      - {source: data_origin, name: Data Origin, type: text}
+
+  - name: RulePrecision
+    kind: fact
+    layer: curated
+    file: rule_precision
+    grain: rule (validation months); the model row (IF) is left out, ModelEvaluation holds it
+    row_filter_m: '[rule_id] <> "IF"'
+    columns:
+      - {source: rule_id,        name: Rule Id,        type: text, hidden: true}
+      - {source: hits,           name: Hits,           type: int, hidden: true}
+      - {source: precision,      name: Precision,      type: decimal, hidden: true}
+      - {source: exposure_yield, name: Exposure Yield, type: decimal, hidden: true}
+      - {source: data_origin,    name: Data Origin,    type: text}
+
+  - name: ScenarioKpi
+    kind: fact
+    layer: curated
+    file: scenario_kpi
+    grain: scenario x KPI (replication summary)
+    columns:
+      - {source: scenario_key, name: Scenario Key, type: text, hidden: true}
+      - {source: kpi,          name: Kpi Key,      type: text, hidden: true}
+      - {source: mean,         name: Mean,         type: decimal, hidden: true}
+      - {source: ci_low,       name: CI Low,       type: decimal, hidden: true}
+      - {source: ci_high,      name: CI High,      type: decimal, hidden: true}
+      - {source: p05,          name: P5,           type: decimal, hidden: true}
+      - {source: p95,          name: P95,          type: decimal, hidden: true}
+      - {source: data_origin,  name: Data Origin,  type: text}
+
+  - name: ScenarioDelta
+    kind: fact
+    layer: curated
+    file: scenario_delta
+    grain: scenario x KPI (paired difference against the baseline T1)
+    columns:
+      - {source: scenario_key,  name: Scenario Key,  type: text, hidden: true}
+      - {source: kpi,           name: Kpi Key,       type: text, hidden: true}
+      - {source: baseline_mean, name: Baseline Mean, type: decimal, hidden: true}
+      - {source: delta_mean,    name: Delta Mean,    type: decimal, hidden: true}
+      - {source: ci_low,        name: Delta CI Low,  type: decimal, hidden: true}
+      - {source: ci_high,       name: Delta CI High, type: decimal, hidden: true}
+      - {source: data_origin,   name: Data Origin,   type: text}
+
+# from (many side) -> to (one side). All single-direction, many-to-one.
+relationships:
+  - {from: Invoice.Period Key,             to: Month.Period Key}
+  - {from: Invoice.Category Id,            to: Category.Category Id}
+  - {from: Invoice.Supplier Id,            to: Supplier.Supplier Id}
+  - {from: Invoice.Department Id,          to: Department.Department Id}
+  - {from: Alert.Period Key,               to: Month.Period Key}
+  - {from: Alert.Rule Id,                  to: Rule.Rule Id}
+  - {from: Alert.Category Id,              to: Category.Category Id}
+  - {from: Alert.Supplier Id,              to: Supplier.Supplier Id}
+  - {from: PurchaseOrder.Period Key,       to: Month.Period Key}
+  - {from: PurchaseOrder.Category Id,      to: Category.Category Id}
+  - {from: PurchaseOrder.Supplier Id,      to: Supplier.Supplier Id}
+  - {from: PurchaseOrder.Department Id,    to: Department.Department Id}
+  - {from: Payment.Period Key,             to: Month.Period Key}
+  - {from: Payment.Category Id,            to: Category.Category Id}
+  - {from: Payment.Supplier Id,            to: Supplier.Supplier Id}
+  - {from: Case.Category Id,               to: Category.Category Id}
+  - {from: Case.Supplier Id,               to: Supplier.Supplier Id}
+  - {from: ModelScore.Invoice Id,          to: Invoice.Invoice Id}
+  - {from: ModelEvaluation.Method Key,     to: Method.Method Key}
+  - {from: ModelEvaluation.Split Key,      to: Split.Split Key}
+  - {from: RecallByClass.Method Key,       to: Method.Method Key}
+  - {from: RecallByClass.Split Key,        to: Split.Split Key}
+  - {from: PrCurve.Method Key,             to: Method.Method Key}
+  - {from: PrCurve.Split Key,              to: Split.Split Key}
+  - {from: RulePrecision.Rule Id,          to: Rule.Rule Id}
+  - {from: ScenarioKpi.Scenario Key,       to: Scenario.Scenario Key}
+  - {from: ScenarioKpi.Kpi Key,            to: ScenarioMetric.Kpi Key}
+  - {from: ScenarioDelta.Scenario Key,     to: Scenario.Scenario Key}
+  - {from: ScenarioDelta.Kpi Key,          to: ScenarioMetric.Kpi Key}
+
+hierarchies: []
+
+# Deliberately not loaded: the raw document tables (their curated roll-ups are loaded), dim_employee
+# and the bank tables (account tokens add nothing to the report), invoice_match, invoice_features
+# and invoice_rule_hit (inputs of the roll-ups and the model), triage_run (replication detail) and
+# every gt_* ground-truth table.
+excluded_sources: [purchase_order, approval, goods_receipt, invoice, payment, investigation_case, vendor_bank_account, vendor_change_event, dim_employee, invoice_match, invoice_features, invoice_rule_hit, triage_run, gt_scheme, gt_document_label]

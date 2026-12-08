@@ -285,3 +285,26 @@ Test split: unit (framework primitives), integration (generate -> validate -> pe
 ## SDL Performance report tables and CI fix (2026-12-08)
 - CI run 47989404399 on 00687dd failed on Python 3.11 (1 failed, 397 passed): `test_demo_aggregates_are_pinned` pinned money sums to the cent, and numpy from the `requirements.txt` ranges moved demo net revenue by 98 CU in 263 M (rows and units equal). Money sums now use rel=1e-6; counts stay exact.
 - Owner request: P&L table to a waterfall, elasticity table to a column chart with interval; the two remaining tables in the light greens (muted sage header, dark-muted bands; contrast tested). Spec test 59 passed; checked in Desktop on desktop and (waterfall) phone view.
+
+## SDL Integrity M1 to M4 (2026-12-08)
+- Definitions, alert taxonomy (R01 to R12) and evaluation protocol written before the generator. Demo build: 252,129 invoices, 80,437 POs, 25,916 payments, 2,404 injected schemes; 109 contract and process checks pass with 0 errors and 0 warnings.
+- The curated layer (DuckDB) is checked by an independent pandas rebuild of all 12 rules; the KPI registry (21 KPIs) has a generated catalog tested against a fresh render.
+- Detection on a chronological split (train 2024, validation 2025-H1, test 2025-H2) with an equal alert budget; ground-truth columns are kept out of the features (leakage test), and the Isolation Forest is shown to see only training rows. Test results: rules precision 23.3%, recall 87.3%; Isolation Forest 16.8% and 53.8%; rules or model recall 88.6%; random 1.9% precision.
+- A triage definition changed after a result was seen (T3 first ordered by validation precision x amount and found less exposure than T1); corrected to exposure yield before any result was used and recorded in ADR-034.
+- First full run of the project tests: 58 passed in 37m38s (slow machine); the demo build is now a shared session fixture.
+- Not verified: Power BI (M5), publication documents (M6).
+
+## SDL Integrity M5 (2026-12-08)
+- Power BI report generated from `powerbi/model/model_spec.yaml`, `dax/measures.dax` and `report/pages.yaml` (8 pages, DS 2.0 tokens), opened and refreshed in Power BI Desktop: row counts equal the Python dataset for all 16 loaded tables.
+- Two defects stopped the first run: Power Query failed on the 30 open cases (null outcome) and one DAX measure returned a table from `IF`, which broke every parity query. Both fixed in the generators.
+- DAX parity (`run_parity.ps1`): 21 KPIs by year (2 rows), month (24), whole window (1), category (8) and method x split (18); counts and money exact, ratios within 5.0e-7 (the 6-decimal rounding of the reference CSVs); model KPIs blank where Python leaves them empty. Run after the fix and on the final build.
+- Visual inspection of every page found clipped card titles, scrolling bar charts (Desktop keeps at least 20 px per category), cut category names, a sideways-scrolling table, risk tiers in value order and a scrollbar on the Home data line; fixed in the generators and checked again. Phone layout looked at on four pages; the Home data line and the eight-category bar charts were fixed. Screenshots in `powerbi/screenshots/`.
+- SDL Integrity tests 116 passed in 47 s (spec test 58); ruff check and format clean.
+- Not verified: a screen reader, a real phone; on the phone layout, Model Performance column charts shorten their axis labels (known limit, tooltips carry the names).
+
+## SDL Integrity M6 (2026-12-08)
+- The executive summary is generated from the pipeline outputs (`build_executive_summary.py`; it reads no ground truth) and asserts the facts its sentences state. The A3 report, case study, post draft and README quote it. `tests/integration/test_intg_publication.py` (19) checks that every percentage and CU amount in those documents is in the summary and that the summary equals a fresh render. `docs/architecture.md` is written.
+- Clean environments: a fresh Python 3.12.10 venv (lockfile) and a fresh Python 3.11.9 venv (`requirements.txt` ranges) both gave **766 passed, 1 failed**. The failure was the repository structure test: the PROJECT_SPEC status had lost the Phase 1 "Not started" line in M5, and the 116-test project run had not covered that file. Fixed, and the structure and publication tests were rerun in both venvs (59 passed). Ruff check and format were clean.
+- Validation log: the seed is corrected to 20260105, and the Desktop version (2.160.1233.0) is recorded.
+- Not verified: CI (nothing pushed), a real phone, a screen reader, the owner's review.
+

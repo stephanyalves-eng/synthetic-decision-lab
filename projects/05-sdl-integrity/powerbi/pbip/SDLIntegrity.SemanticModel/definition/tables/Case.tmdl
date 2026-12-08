@@ -1,0 +1,86 @@
+table Case
+
+	column 'Case Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Case Id
+
+	column 'Invoice Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Invoice Id
+
+	column 'Supplier Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Supplier Id
+
+	column 'Category Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Category Id
+
+	column Source
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Source
+
+	column 'Opened Date'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Opened Date
+
+	column 'Closed Date'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Closed Date
+
+	column 'Opened Period Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Opened Period Key
+
+	column 'Closed Period Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Closed Period Key
+
+	column 'Resolution Days'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Resolution Days
+
+	column Outcome
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Outcome
+
+	partition Case = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\case_fact.parquet")),
+				    Selected = Table.SelectColumns(Source, {"case_id", "invoice_id", "supplier_id", "category_id", "source", "opened_date", "closed_date", "opened_period_key", "closed_period_key", "resolution_days", "outcome"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"case_id", Int64.Type}, {"invoice_id", Int64.Type}, {"supplier_id", Int64.Type}, {"category_id", Int64.Type}, {"source", type text}, {"opened_date", type date}, {"closed_date", type date}, {"opened_period_key", Int64.Type}, {"closed_period_key", Int64.Type}, {"resolution_days", Int64.Type}, {"outcome", type text}}),
+				    Labelled = Table.TransformColumns(Typed, {{"source", each if _ = null then null else Record.FieldOrDefault([#"audit_sample" = "Audit sample", #"hotline" = "Hotline tip"], _, _), type text}, {"outcome", each if _ = null then null else Record.FieldOrDefault([#"no_issue" = "No issue", #"error_corrected" = "Error corrected", #"recovery_requested" = "Recovery requested", #"referred" = "Referred for review"], _, _), type text}}),
+				    Renamed = Table.RenameColumns(Labelled, {{"case_id", "Case Id"}, {"invoice_id", "Invoice Id"}, {"supplier_id", "Supplier Id"}, {"category_id", "Category Id"}, {"source", "Source"}, {"opened_date", "Opened Date"}, {"closed_date", "Closed Date"}, {"opened_period_key", "Opened Period Key"}, {"closed_period_key", "Closed Period Key"}, {"resolution_days", "Resolution Days"}, {"outcome", "Outcome"}})
+				in
+				    Renamed

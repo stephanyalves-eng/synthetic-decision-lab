@@ -1,0 +1,154 @@
+# SDL Integrity: report page and visual specification. Source of the generated report pages.
+#
+# build_pages.py turns this file into the PBIR pages in pbip/SDLIntegrity.Report. Layout is checked
+# statically (bounds, overlaps, fields exist, alt text) by tests/integration/test_intg_powerbi_spec.py.
+# What was opened and inspected in Power BI Desktop is recorded in validation/VALIDATION_LOG.md.
+#
+# Canvas 1280 x 720 (16:9), 20 px margins. Standard frame (templates/powerbi-standard-layout, as in
+# projects 2 to 4): title band y 0-56 | navigation y 58-88 | slicers y 100-158 | KPI row y 164-242 |
+# primary y 252-456 | secondary y 468-684 | footer y 686-718. Colors: SA Design System 2.0
+# (docs/design-system/v2/tokens.json) through powerbi/themes/sdl-integrity-theme.json.
+# Wording: an alert is a suspicion, a scheme label is a synthetic injection, never a fraud finding.
+canvas: {width: 1280, height: 720}
+footer_text: "Synthetic data, not a real company. An alert is a suspicion, not a finding; labels are injected synthetic schemes, scores are model estimates and triage results are simulations. See Methodology."
+
+pages:
+  - id: fraud_risk_overview
+    title: "Fraud Risk Overview"
+    question: "How many invoices raise a suspicion, how much money do they carry, and where?"
+    decisions: ["Decide which spend categories and departments need a closer control review", "Judge whether alert volume is stable enough to staff the investigation team"]
+    visuals:
+      - {id: title, type: textbox, text: "Fraud Risk Overview", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: f_year, type: slicer, title: Year, columns: ["Month[Year]"], mode: dropdown, pos: [20, 100, 240, 58], alt: "Year slicer, no selection means 2024 and 2025"}
+      - {id: f_month, type: slicer, title: Month, columns: ["Month[Month]"], mode: dropdown, pos: [272, 100, 240, 58], alt: "Month slicer, no selection means every month of the selected years"}
+      - {id: f_cat, type: slicer, title: Spend category, columns: ["Category[Category]"], mode: dropdown, pos: [524, 100, 240, 58], alt: "Spend category slicer"}
+      - {id: k_ai, type: card, title: "Alerted invoices", measures: ["Alerted Invoices"], pos: [20, 164, 238, 78], alt: "Invoices with at least one rule hit of their own, of their purchase order or of their payment"}
+      - {id: k_rate, type: card, title: "Alert rate", measures: ["Alert Rate"], pos: [270, 164, 238, 78], alt: "Share of invoices that are alerted"}
+      - {id: k_aiv, type: card, title: "Alerted invoice value (CU)", measures: ["Alerted Invoice Value"], pos: [520, 164, 238, 78], alt: "Amount of the alerted invoices, in currency units"}
+      - {id: k_hrp, type: card, title: "High-risk payments (CU)", measures: ["High-Risk Payment Exposure"], pos: [770, 164, 238, 78], alt: "Amount of payments with a high-severity rule hit on the payment or on an invoice it pays"}
+      - {id: k_dup, type: card, title: "Duplicate invoice alerts", measures: ["Duplicate Invoice Alerts"], pos: [1020, 164, 238, 78], alt: "Alerts of the exact and near duplicate rules R01 and R02"}
+      - {id: p_trend, type: lineChart, title: "Alert rate by posting month", columns: ["Month[Month Start]"], measures: ["Alert Rate"], tooltip_measures: ["Alerted Invoices", "Invoices"], pos: [20, 252, 400, 264], alt: "Line chart of the share of invoices alerted in each posting month"}
+      - {id: p_cat, type: clusteredBarChart, title: "Alerted invoice value by spend category (CU)", columns: ["Category[Category]"], measures: ["Alerted Invoice Value"], tooltip_measures: ["Alert Rate", "Alerted Invoices"], order_by: Alerted Invoice Value, pos: [432, 252, 416, 264], alt: "Bar chart of the amount of alerted invoices in each spend category"}
+      - {id: s_dept, type: clusteredBarChart, title: Alert rate by department, columns: ["Department[Department]"], measures: ["Alert Rate"], tooltip_measures: ["Alerted Invoices"], order_by: Alert Rate, pos: [860, 252, 400, 264], alt: "Bar chart of the share of alerted invoices for each requesting department"}
+      - {id: s_fam, type: clusteredColumnChart, title: Alerts by rule family, columns: ["Rule[Family]"], measures: ["Alerts"], order_by: Alerts, pos: [20, 528, 400, 156], alt: "Column chart of the number of rule alerts in each rule family: duplicate, approval policy, three-way match, vendor master and timing"}
+      - {id: s_hrp, type: clusteredColumnChart, title: "High-risk payment exposure by payment month (CU)", columns: ["Month[Month Start]"], measures: ["High-Risk Payment Exposure"], tooltip_measures: ["Payment Value"], pos: [432, 528, 828, 156], alt: "Column chart of the amount of high-risk payments in each payment month"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: exception_monitoring
+    title: "Exception Monitoring"
+    question: "Which controls break most often: duplicates, the three-way match, approval limits or the vendor master?"
+    decisions: ["Decide which rule to tune or which control owner to call first", "Judge whether billing without receipt is growing"]
+    visuals:
+      - {id: title, type: textbox, text: "Exception Monitoring", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: f_year, type: slicer, title: Year, columns: ["Month[Year]"], mode: dropdown, pos: [20, 100, 240, 58], alt: "Year slicer, no selection means 2024 and 2025"}
+      - {id: f_month, type: slicer, title: Month, columns: ["Month[Month]"], mode: dropdown, pos: [272, 100, 240, 58], alt: "Month slicer, no selection means every month of the selected years"}
+      - {id: f_cat, type: slicer, title: Spend category, columns: ["Category[Category]"], mode: dropdown, pos: [524, 100, 240, 58], alt: "Spend category slicer"}
+      - {id: f_fam, type: slicer, title: Rule family, columns: ["Rule[Family]"], mode: dropdown, pos: [776, 100, 240, 58], alt: "Rule family slicer; it filters the alert visuals only"}
+      - {id: k_alerts, type: card, title: "Alerts", measures: ["Alerts"], pos: [20, 164, 238, 78], alt: "Rule alerts raised, one per rule and document"}
+      - {id: k_umv, type: card, title: "Unmatched invoice value (CU)", measures: ["Unmatched Invoice Value"], pos: [270, 164, 238, 78], alt: "Amount of PO invoices billed above what was received beyond tolerance, or with nothing received"}
+      - {id: k_umr, type: card, title: "Unmatched invoice rate", measures: ["Unmatched Invoice Rate"], pos: [520, 164, 238, 78], alt: "Unmatched invoice value as a share of the value of PO invoices"}
+      - {id: k_per, type: card, title: "Policy exception rate", measures: ["Policy Exception Rate"], pos: [770, 164, 238, 78], alt: "Share of purchase orders split below a limit, approved above the approver's limit or self-approved"}
+      - {id: k_po, type: card, title: "Purchase orders", measures: ["Purchase Orders"], pos: [1020, 164, 238, 78], alt: "Purchase orders raised in the selection"}
+      - {id: p_rule, type: clusteredColumnChart, title: "Alerts by rule (R01 to R12; hover for the rule)", columns: ["Rule[Rule Id]"], measures: ["Alerts"], tooltip_columns: ["Rule[Rule]"], pos: [20, 252, 620, 204], alt: "Column chart of the number of alerts raised by each of the twelve rules; hover a column for the rule name"}
+      - {id: p_um, type: clusteredColumnChart, title: "Unmatched invoice value by posting month (CU)", columns: ["Month[Month Start]"], measures: ["Unmatched Invoice Value"], tooltip_measures: ["Unmatched Invoice Rate"], pos: [652, 252, 608, 204], alt: "Column chart of the amount of PO invoices that fail the three-way match in each posting month"}
+      - {id: s_per, type: clusteredBarChart, title: Policy exception rate by department, columns: ["Department[Department]"], measures: ["Policy Exception Rate"], tooltip_measures: ["Purchase Orders"], order_by: Policy Exception Rate, pos: [20, 468, 400, 216], alt: "Bar chart of the share of purchase orders with a policy alert for each department"}
+      - {id: s_umcat, type: clusteredBarChart, title: Unmatched invoice rate by spend category, columns: ["Category[Category]"], measures: ["Unmatched Invoice Rate"], tooltip_measures: ["Unmatched Invoice Value"], order_by: Unmatched Invoice Rate, pos: [432, 468, 400, 216], alt: "Bar chart of the unmatched invoice rate of each spend category; categories without PO invoices are blank"}
+      - {id: s_sev, type: clusteredColumnChart, title: Alerts by rule severity, columns: ["Rule[Severity]"], measures: ["Alerts"], pos: [844, 468, 416, 216], alt: "Column chart of the number of alerts by rule severity: high, medium and low"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: transaction_investigation
+    title: "Transaction Investigation"
+    question: "Which invoices should an investigator open first, and why were they flagged?"
+    decisions: ["Pick the next invoices to review", "See which rules and which anomaly score put an invoice on the list"]
+    visuals:
+      - {id: title, type: textbox, text: "Transaction Investigation", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: f_year, type: slicer, title: Year, columns: ["Month[Year]"], mode: dropdown, pos: [20, 100, 240, 58], alt: "Year slicer, no selection means 2024 and 2025"}
+      - {id: f_month, type: slicer, title: Month, columns: ["Month[Month]"], mode: dropdown, pos: [272, 100, 240, 58], alt: "Month slicer, no selection means every month of the selected years"}
+      - {id: f_cat, type: slicer, title: Spend category, columns: ["Category[Category]"], mode: dropdown, pos: [524, 100, 240, 58], alt: "Spend category slicer"}
+      - {id: f_tier, type: slicer, title: Risk tier, columns: ["Invoice[Risk Tier]"], mode: dropdown, pos: [776, 100, 240, 58], alt: "Risk tier slicer: the highest severity among the invoice's rule hits, or no alert"}
+      - {id: k_inv, type: card, title: "Invoices", measures: ["Invoices"], pos: [20, 164, 238, 78], alt: "Invoices posted in the selection"}
+      - {id: k_ai, type: card, title: "Alerted invoices", measures: ["Alerted Invoices"], pos: [270, 164, 238, 78], alt: "Invoices with at least one rule hit"}
+      - {id: k_high, type: card, title: "High-tier invoices", measures: ["High-Tier Invoices"], pos: [520, 164, 238, 78], alt: "Invoices whose highest rule severity is high"}
+      - {id: k_mf, type: card, title: "Model-flagged (estimate)", measures: ["Model-Flagged Invoices"], pos: [770, 164, 238, 78], alt: "Invoices whose Isolation Forest anomaly score is at or above the threshold set on validation; a model estimate"}
+      - {id: k_aiv, type: card, title: "Alerted invoice value (CU)", measures: ["Alerted Invoice Value"], pos: [1020, 164, 238, 78], alt: "Amount of the alerted invoices"}
+      - {id: p_list, type: tableEx, title: "Invoices to review first: top 25 by expected exposure (estimate)", columns: ["Invoice[Invoice Id]", "Supplier[Supplier]", "Category[Category]", "Invoice[Rules Hit]", "Invoice[Risk Tier]"], measures: ["Invoice Value", "Rule Score", "Anomaly Score", "Expected Exposure"], display: {"Invoice Id": Invoice, "Rules Hit": Rules, "Risk Tier": Tier, "Invoice Value": Amount, "Anomaly Score": Anomaly, "Expected Exposure": Expected exposure}, top_n: 25, order_by: Expected Exposure, pos: [20, 252, 820, 432], alt: "Table of the 25 invoices with the largest expected exposure: amount times the best validation exposure yield of the rules and the model that flagged it, with the rules hit, the risk tier and the anomaly score; a model estimate, a reason to look, not a finding"}
+      - {id: s_tier, type: clusteredColumnChart, title: "Alerted invoice value by risk tier (CU)", columns: ["Invoice[Risk Tier]"], measures: ["Alerted Invoice Value"], tooltip_measures: ["Alerted Invoices"], sort_by_category: true, pos: [852, 252, 408, 160], alt: "Column chart of the amount of alerted invoices in the high, medium and low risk tiers"}
+      - {id: s_sup, type: clusteredBarChart, title: "Top 8 suppliers by alerted value (CU)", columns: ["Supplier[Supplier]"], measures: ["Alerted Invoice Value"], tooltip_measures: ["Alerted Invoices", "Alert Rate"], top_n: 8, order_by: Alerted Invoice Value, pos: [852, 424, 408, 260], alt: "Bar chart of the eight suppliers with the largest amount of alerted invoices"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: model_performance
+    title: "Model Performance"
+    question: "Do the rules, the anomaly model or both find the planted schemes better than chance?"
+    decisions: ["Decide whether the Isolation Forest adds value over the rules", "See which scheme classes each method misses"]
+    visuals:
+      - {id: title, type: textbox, text: "Model Performance", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: f_split, type: slicer, title: Evaluation period, columns: ["Split[Split]"], mode: dropdown single-select, pos: [20, 100, 300, 58], alt: "Evaluation period slicer: the test months by default, or the validation or training months; one is always selected"}
+      - {id: m_note, type: textbox, text: "Model estimates against injected synthetic schemes, not fraud findings. Equal alert budget: the model flags as many validation invoices as the rules; random and top-amount baselines get the rules' budget.", pos: [332, 100, 928, 58]}
+      - {id: k_prev, type: card, title: "Prevalence of scheme invoices", measures: ["Prevalence"], pos: [20, 164, 238, 78], alt: "Share of invoices touched by an injected scheme in the selected period; a random flag has about this precision; an estimate on synthetic labels"}
+      - {id: k_prec, type: card, title: "Precision, rules", measures: ["Precision, Rules"], pos: [270, 164, 238, 78], alt: "Share of invoices flagged by any rule that belong to an injected scheme; an estimate"}
+      - {id: k_rr, type: card, title: "Recall, rules", measures: ["Recall, Rules"], pos: [520, 164, 238, 78], alt: "Share of scheme invoices flagged by any rule; an estimate"}
+      - {id: k_ri, type: card, title: "Recall, Isolation Forest", measures: ["Recall, Isolation Forest"], pos: [770, 164, 238, 78], alt: "Share of scheme invoices flagged by the Isolation Forest; an estimate"}
+      - {id: k_rc, type: card, title: "Recall, rules or model", measures: ["Recall, Rules or Model"], pos: [1020, 164, 238, 78], alt: "Share of scheme invoices flagged by any rule or by the model; an estimate"}
+      - {id: p_method, type: clusteredColumnChart, title: "Precision, recall and exposure capture by method (estimate)", columns: ["Method[Method]"], measures: ["Model Precision", "Model Recall", "Exposure Capture"], display: {"Model Precision": Precision, "Model Recall": Recall, "Exposure Capture": Exposure capture}, tooltip_measures: ["False Positive Rate", "Flagged Invoices (evaluation)", "Average Precision"], pos: [20, 252, 620, 204], alt: "Column chart of the precision, recall and exposure capture (share of injected exposure on flagged invoices) of the rules, the Isolation Forest, rules or model, and the random and top-amount baselines; the false positive rate is in the tooltip"}
+      - {id: p_pr, type: lineChart, title: "Precision-recall curve (estimate)", columns: ["PrCurve[Recall]", "Method[Method]"], measures: ["Curve Precision"], continuous: true, pos: [652, 252, 608, 204], alt: "Line chart of precision against recall as the alert threshold moves, for the rule score, the anomaly score and the invoice amount"}
+      - {id: s_class, type: clusteredColumnChart, title: "Recall by scheme class (estimate)", columns: ["RecallByClass[Scheme Class]"], measures: ["Class Recall, Rules", "Class Recall, Isolation Forest", "Class Recall, Rules or Model"], display: {"Class Recall, Rules": Rules, "Class Recall, Isolation Forest": Isolation Forest, "Class Recall, Rules or Model": Rules or model}, tooltip_measures: ["Scheme Invoices (evaluation)"], pos: [20, 468, 720, 216], alt: "Column chart of the share of scheme invoices flagged in each scheme class by the rules, the Isolation Forest and either"}
+      - {id: s_rule, type: clusteredColumnChart, title: "Precision of each rule on validation (estimate)", columns: ["Rule[Rule Id]"], measures: ["Rule Precision (validation)"], tooltip_measures: ["Rule Hits (validation)", "Rule Exposure Yield (validation)"], tooltip_columns: ["Rule[Rule]"], pos: [752, 468, 508, 216], alt: "Column chart of the share of each rule's flagged validation invoices that belong to a scheme; it orders the combined triage queue"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: case_resolution
+    title: "Case Resolution"
+    question: "Is the investigation team keeping up, and how often does a case end in a correction?"
+    decisions: ["Decide whether the team needs more capacity", "Judge which categories take longest to resolve"]
+    visuals:
+      - {id: title, type: textbox, text: "Case Resolution", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: f_year, type: slicer, title: Year, columns: ["Month[Year]"], mode: dropdown, pos: [20, 100, 240, 58], alt: "Year slicer, no selection means 2024 and 2025"}
+      - {id: f_month, type: slicer, title: Month, columns: ["Month[Month]"], mode: dropdown, pos: [272, 100, 240, 58], alt: "Month slicer; cases opened count by opening month, closed cases by closing month, the backlog is taken at the last selected month end"}
+      - {id: f_cat, type: slicer, title: Spend category, columns: ["Category[Category]"], mode: dropdown, pos: [524, 100, 240, 58], alt: "Spend category slicer, by the category of the reviewed invoice"}
+      - {id: k_open, type: card, title: "Cases opened", measures: ["Cases Opened"], pos: [20, 164, 238, 78], alt: "Investigation cases opened by the synthetic company, from sample audits and hotline tips"}
+      - {id: k_closed, type: card, title: "Cases closed", measures: ["Cases Closed"], pos: [270, 164, 238, 78], alt: "Investigation cases closed in the selection"}
+      - {id: k_back, type: card, title: "Investigation backlog", measures: ["Investigation Backlog"], pos: [520, 164, 238, 78], alt: "Cases open at the end of the selection"}
+      - {id: k_res, type: card, title: "Resolution time (days)", measures: ["Exception Resolution Time"], pos: [770, 164, 238, 78], alt: "Mean days from opening to closing over the cases closed in the selection"}
+      - {id: k_find, type: card, title: "Case finding rate", measures: ["Case Finding Rate"], pos: [1020, 164, 238, 78], alt: "Share of closed cases that ended in a correction, a recovery request or a referral; a referral is not a fraud finding"}
+      - {id: p_flow, type: clusteredColumnChart, title: Cases opened and closed by month, columns: ["Month[Month Start]"], measures: ["Cases Opened", "Cases Closed"], pos: [20, 252, 620, 160], alt: "Column chart of the cases opened and closed in each month"}
+      - {id: p_back, type: lineChart, title: Investigation backlog at each month end, columns: ["Month[Month Start]"], measures: ["Investigation Backlog"], tooltip_measures: ["Exception Resolution Time"], pos: [652, 252, 608, 160], alt: "Line chart of the number of open cases at the end of each month"}
+      - {id: s_out, type: clusteredBarChart, title: Closed cases by outcome, columns: ["Case[Outcome]"], measures: ["Cases Closed"], order_by: Cases Closed, exclude_blank: true, pos: [20, 424, 400, 260], alt: "Bar chart of closed cases by outcome: no issue, error corrected, recovery requested or referred for review"}
+      - {id: s_src, type: clusteredColumnChart, title: Cases opened by source, columns: ["Case[Source]"], measures: ["Cases Opened"], tooltip_measures: ["Case Finding Rate"], pos: [432, 424, 400, 260], alt: "Column chart of the cases opened from sample audits and from hotline tips"}
+      - {id: s_cat, type: clusteredBarChart, title: "Resolution time by spend category (days)", columns: ["Category[Category]"], measures: ["Exception Resolution Time"], tooltip_measures: ["Cases Closed"], order_by: Exception Resolution Time, pos: [844, 424, 416, 260], alt: "Bar chart of the mean resolution time of the cases closed in each spend category"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: investigation_triage
+    title: Investigation Triage
+    question: "With limited investigators, which queue finds the most money at risk?"
+    decisions: ["Decide how to order the investigation queue", "Judge whether more investigators or the anomaly model adds more"]
+    visuals:
+      - {id: title, type: textbox, text: Investigation Triage, pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: f_kpi, type: slicer, title: KPI, columns: ["ScenarioMetric[KPI]"], mode: dropdown single-select, pos: [20, 100, 300, 58], alt: "KPI slicer, one KPI is always selected"}
+      - {id: m_note, type: textbox, text: "Cards: share of the test months' injected exposure found. Simulations (data_origin = scenario), not forecasts: 60 investigations a week, 200 paired replications, changes against T1 with 95% intervals.", pos: [332, 100, 928, 58]}
+      - {id: k_t1, type: card, title: "Found, T1 rules", measures: ["Exposure Found, T1 Rules"], pos: [20, 164, 238, 78], alt: "Mean share of the test months' injected exposure found when the rule alerts are worked by severity"}
+      - {id: k_t2, type: card, title: "Found, T2 model", measures: ["Exposure Found, T2 Model"], pos: [270, 164, 238, 78], alt: "Mean share of exposure found when the model alerts are worked by anomaly score"}
+      - {id: k_t3, type: card, title: "Found, T3 combined", measures: ["Exposure Found, T3 Combined"], pos: [520, 164, 238, 78], alt: "Mean share of exposure found when rule and model alerts are worked by expected exposure"}
+      - {id: k_t4, type: card, title: "Found, T4 combined +50%", measures: ["Exposure Found, T4 Combined +50%"], pos: [770, 164, 238, 78], alt: "Mean share of exposure found by the combined queue with half again as many investigators"}
+      - {id: k_t5, type: card, title: "Found, T5 rules +50%", measures: ["Exposure Found, T5 Rules +50%"], pos: [1020, 164, 238, 78], alt: "Mean share of exposure found by the rules queue with half again as many investigators"}
+      - {id: p_mean, type: clusteredColumnChart, title: Scenario mean (selected KPI), columns: ["Scenario[Scenario Key]"], measures: ["Scenario Mean"], tooltip_measures: ["Scenario P5", "Scenario P95"], tooltip_columns: ["Scenario[Scenario]", "Scenario[Description]"], pos: [20, 252, 620, 204], alt: Column chart of the mean of the selected KPI for each triage scenario}
+      - {id: p_delta, type: clusteredColumnChart, title: Change against T1 (selected KPI), columns: ["Scenario[Scenario Key]"], measures: ["Scenario Delta"], tooltip_measures: ["Scenario Delta CI Low", "Scenario Delta CI High"], tooltip_columns: ["Scenario[Scenario]", "Scenario[Description]"], pos: [652, 252, 608, 204], alt: "Column chart of the paired change of the selected KPI for each scenario against the rules queue T1"}
+      - {id: s_ci, type: clusteredColumnChart, title: "Change with its 95% interval (lower bound, mean, upper bound)", columns: ["Scenario[Scenario Key]"], measures: ["Scenario Delta CI Low", "Scenario Delta", "Scenario Delta CI High"], display: {"Scenario Delta CI Low": Lower bound, "Scenario Delta": Change, "Scenario Delta CI High": Upper bound}, tooltip_columns: ["Scenario[Scenario]", "Scenario[Description]"], pos: [20, 468, 820, 216], alt: "Column chart of the lower bound, the mean and the upper bound of the paired change for each scenario"}
+      - {id: s_hit, type: clusteredBarChart, title: "Hit rate of investigations by scenario", columns: ["Scenario[Scenario Key]"], measures: ["Scenario Hit Rate"], tooltip_columns: ["Scenario[Scenario]", "Scenario[Description]"], pos: [852, 468, 408, 216], alt: "Bar chart of the share of investigations that open a scheme invoice in each scenario; it does not depend on the KPI slicer"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: methodology
+    title: "Methodology & Definitions"
+    question: "How are alerts and KPIs defined, how were the methods checked, and what are the limits?"
+    decisions: []
+    visuals:
+      - {id: title, type: textbox, text: "Methodology & Definitions", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: m_data, type: textbox, heading: Data and process, text: "All data is synthetic: a procure-to-pay process over 2024 and 2025 with suppliers, purchase orders approved by limit, goods receipts, invoices, four-weekly payment runs, vendor bank changes and an investigation case log, generated with a fixed seed. Nine kinds of scheme (duplicates, split purchases, approval bypass, overbilling, billing without receipt, bank diversion, ghost vendors, off-hours posting) were planted in the documents.\nTheir labels are known to the evaluation only and never reach the rules, the model or this report's facts. Currency unit CU: no figure belongs to a real company.", pos: [20, 104, 610, 330]}
+      - {id: m_kpi, type: textbox, heading: Alerts and KPIs, text: "Twelve rules R01 to R12 check duplicates, approval limits, the three-way match, the vendor master and posting times; each alert carries its rule ID. An invoice is alerted when a rule hits it, its purchase order or its payment. Every KPI is a count or a ratio of sums. Unmatched invoices fail the three-way match beyond a 5% tolerance.\nModel KPIs compare flags with the planted schemes on a chronological split (train 2024, validation 2025-H1, test 2025-H2). Definitions: docs/kpi_definitions.md.", pos: [650, 104, 610, 330]}
+      - {id: m_limits, type: textbox, heading: Limitations, text: "An alert is a suspicion that deserves a look, not evidence of fraud, and the scheme labels are synthetic injections, not audit findings. The schemes and the rules have the same author, so rule recall is an upper bound; real schemes adapt to controls. The Isolation Forest is unsupervised and its score is not a probability.\nThe triage simulation models a find probability per invoice and a weekly capacity; it ignores case effort, case linking and partial recovery. One seed and one synthetic world. Details: docs/model_card.md.", pos: [20, 442, 1240, 242]}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}

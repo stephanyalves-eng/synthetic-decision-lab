@@ -1,0 +1,41 @@
+table Supplier
+
+	column 'Supplier Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Supplier Id
+
+	column Supplier
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Supplier
+
+	column Region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Region
+
+	column 'Onboarding Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Onboarding Date
+
+	column 'Payment Terms (days)'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Payment Terms (days)
+
+	partition Supplier = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\raw\dim_supplier.parquet")),
+				    Selected = Table.SelectColumns(Source, {"supplier_id", "supplier_name", "region", "onboarding_date", "payment_terms_days"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"supplier_id", Int64.Type}, {"supplier_name", type text}, {"region", type text}, {"onboarding_date", type date}, {"payment_terms_days", Int64.Type}}),
+				    Renamed = Table.RenameColumns(Typed, {{"supplier_id", "Supplier Id"}, {"supplier_name", "Supplier"}, {"region", "Region"}, {"onboarding_date", "Onboarding Date"}, {"payment_terms_days", "Payment Terms (days)"}})
+				in
+				    Renamed
