@@ -12,7 +12,7 @@
 
 ## Status
 
-**Not started.** Only the scaffold and this specification exist (Phase 1). No dataset has been generated, no KPI has been verified and no Power BI asset exists.
+**Not started** when this specification was written (Phase 1); it records the original scope. M1 and M2 are done (2026-12-07), M3 and M4 on 2026-12-08: sign convention, chart of accounts and KPI definitions ([docs/kpi_definitions.md](docs/kpi_definitions.md)), entity model and ERD ([docs/data_dictionary.md](docs/data_dictionary.md)), assumptions, configuration, the generator, contracts, the DuckDB curated layer, 27 KPIs ([docs/kpi_catalog.md](docs/kpi_catalog.md)) and price-volume-mix; the demo dataset passes 154 checks; elasticity, driver forecast, variance attribution and FY2026 scenarios are evaluated against baselines ([docs/model_card.md](docs/model_card.md)). M5 on 2026-12-08: the Power BI report is built from specs, refreshed in Desktop and matches the Python KPIs (DAX parity to 5e-7); see [powerbi/README.md](powerbi/README.md).
 
 ## Business objective
 

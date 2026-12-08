@@ -1,0 +1,123 @@
+{
+  "config_fingerprint": "5488c93d2bdca8cf",
+  "dataset_version": "0.1.0",
+  "generated_at": "2026-12-08T03:34:43+00:00",
+  "mode": "demo",
+  "project": "04-sdl-performance",
+  "seed": 20260104,
+  "synthetic_notice": "Synthetic data. Not real company, supplier, customer or financial data.",
+  "tables": {
+    "budget_fixed_cost": {
+      "rows": 2736,
+      "sha256": "0166961ce1064316961cfc436e184db648b6ad04ef1eb53ee2e47a30f2fd4836"
+    },
+    "budget_sales": {
+      "rows": 10736,
+      "sha256": "63572abab202a6651421fe7f66887487437cdfd97cc662bf5fc638b2d8a9d32a"
+    },
+    "cost_transaction": {
+      "rows": 50211,
+      "sha256": "242cd716a46b9302916b02f4f6a550cc230d1a1d59101299c6f61af666ed69c0"
+    },
+    "dim_account": {
+      "rows": 16,
+      "sha256": "aa5a9703cc95ffccbddb1802c71d24cbc9eda949267893c292c391cccd5441e2"
+    },
+    "dim_business_unit": {
+      "rows": 6,
+      "sha256": "2b10bd53cb4a6614bfb0b365d4c9271d247a2f823829aa42cfe4160ea848605e"
+    },
+    "dim_cost_center": {
+      "rows": 19,
+      "sha256": "4165d58ba14ec19b1113b976b6e0446f0541d7f1972790f32467c42c7a9fa7aa"
+    },
+    "dim_customer_segment": {
+      "rows": 4,
+      "sha256": "019d705e26bacaff916a15ecca845b375c722ed7d9b533e56aaabd04162f9c8f"
+    },
+    "dim_period": {
+      "rows": 36,
+      "sha256": "874ea692fcbdbdeec47df7d57c572e4a36e9bdaed5c8cc0c736e87603d22884a"
+    },
+    "dim_product": {
+      "rows": 80,
+      "sha256": "4dd65d9b61cddfd34414f2d9a2b20ec2d484b6501f59c4ffef891b1794fe29c9"
+    },
+    "elasticity_estimate": {
+      "rows": 8,
+      "sha256": "179f7aec1ab093205fcd08a2797e531bd8b67834f3ca287c582020a8ee03a25a"
+    },
+    "forecast_fixed_cost": {
+      "rows": 4104,
+      "sha256": "8765d606177ebc114a02d2649f1a36c2f5699edc34a70321c841c657db0d91c6"
+    },
+    "forecast_sales": {
+      "rows": 16024,
+      "sha256": "a5bd53cc94027c603b008d62f2ff8e303745e7866154acf5258413d231b176e0"
+    },
+    "gl_journal_line": {
+      "rows": 68523,
+      "sha256": "62cb3274b482d1a5abe0dca8e1a89b7a85f7301c97f7ddc2df1a06d3ded194da"
+    },
+    "gt_injected_event": {
+      "rows": 13,
+      "sha256": "dbc739552c172c15f949e9cddba8b80cc7ccf552bbe35b72c125b684212200e1"
+    },
+    "gt_misclassified_document": {
+      "rows": 41,
+      "sha256": "6e3a6d4fdbc776f9c678d82b77cb5cc9f7739f6c9643e662cc4ea460f838a50a"
+    },
+    "gt_planning_bias": {
+      "rows": 5,
+      "sha256": "f339821587d96c1c5fbe33a87caef587fb566bdf9d7feb4f4e2e72da4a826d24"
+    },
+    "gt_product_elasticity": {
+      "rows": 320,
+      "sha256": "db86472e377744fce66b095276fc5a5e511bec75aea3a35f02e0af31e8a6f944"
+    },
+    "input_cost_index": {
+      "rows": 180,
+      "sha256": "7638c42ac28df99aaf8803bc0e42397a02a19ffaf3272311eb39c9e70e95317a"
+    },
+    "model_forecast": {
+      "rows": 10380,
+      "sha256": "cf3908d14b22d0576d2e50bb3d4cdfe29703da78eca24c152933d646f1b50b1b"
+    },
+    "pnl_month": {
+      "rows": 3819,
+      "sha256": "38eb7f07c7c0f661df25ac3fbcb4b24402a72330ed08f774105d7b45c482ec50"
+    },
+    "product_price_list": {
+      "rows": 306,
+      "sha256": "714bbd7a65d15e9c50f06f2c3f529c2f6dd4b6a5e967289627761acd2531ceae"
+    },
+    "product_segment_month": {
+      "rows": 10964,
+      "sha256": "deb72c73abf9681c5d6110dec0d480de1afff0d44f11938291257c45c7ae49dd"
+    },
+    "pvm_component": {
+      "rows": 780,
+      "sha256": "64b3839f36025797684d1ef87174c583d097e07eac4debe432dbacd7d1b47aee"
+    },
+    "sales_transaction": {
+      "rows": 100069,
+      "sha256": "e7773dddecca81262f4d106bcc8c5ad81e82c53f754efdf366348e7b7e29fa9f"
+    },
+    "scenario_delta": {
+      "rows": 40,
+      "sha256": "e65b24f2ac6694470d43076e8f31789f4193fd9c193ef0df12462c212593e067"
+    },
+    "scenario_kpi": {
+      "rows": 48,
+      "sha256": "ea3481c92a9f835f636a180532f4782b747adcaab8992c3ac407ffe0d831294c"
+    },
+    "scenario_run": {
+      "rows": 1200,
+      "sha256": "3f1722683c99646f612b2801aaee516276b3b0003973098fc8b3b32200469c68"
+    },
+    "variance_attribution": {
+      "rows": 273,
+      "sha256": "c0168df04ecc392f6a4deff864bb8b879aa7cccef9f8becdb09bf8eb0fb7b26f"
+    }
+  }
+}

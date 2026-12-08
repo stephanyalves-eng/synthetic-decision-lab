@@ -1,0 +1,38 @@
+EVALUATE
+VAR Ref = DATATABLE ( "r_hz", INTEGER, "wape_driver", DOUBLE, "wape_company_budget", DOUBLE, "wape_seasonal_naive", DOUBLE, "wape_company_forecast", DOUBLE, "bias_driver", DOUBLE, "bias_company_budget", DOUBLE, {
+    { 1, 0.083839, 0.102568, 0.134744, 0.101999, -0.003427, 0.015891 },
+    { 2, 0.089145, 0.101855, 0.137135, 0.101488, -0.005625, 0.012011 },
+    { 3, 0.09165, 0.100539, 0.137578, 0.100723, -0.005076, 0.012556 },
+    { -1, 0.087983, 0.101713, 0.136403, 0.101441, -0.004661, 0.013584 }
+} )
+VAR T = ADDCOLUMNS (
+    Ref,
+    "m_wape_driver", CALCULATE ( [WAPE Driver],
+        FILTER ( ALL ( Forecast[Horizon (months)] ), [r_hz] = -1 || Forecast[Horizon (months)] = [r_hz] )
+    ),
+    "m_wape_company_budget", CALCULATE ( [WAPE Company Budget],
+        FILTER ( ALL ( Forecast[Horizon (months)] ), [r_hz] = -1 || Forecast[Horizon (months)] = [r_hz] )
+    ),
+    "m_wape_seasonal_naive", CALCULATE ( [WAPE Seasonal Naive],
+        FILTER ( ALL ( Forecast[Horizon (months)] ), [r_hz] = -1 || Forecast[Horizon (months)] = [r_hz] )
+    ),
+    "m_wape_company_forecast", CALCULATE ( [WAPE Company Forecast],
+        FILTER ( ALL ( Forecast[Horizon (months)] ), [r_hz] = -1 || Forecast[Horizon (months)] = [r_hz] )
+    ),
+    "m_bias_driver", CALCULATE ( [Bias Driver],
+        FILTER ( ALL ( Forecast[Horizon (months)] ), [r_hz] = -1 || Forecast[Horizon (months)] = [r_hz] )
+    ),
+    "m_bias_company_budget", CALCULATE ( [Bias Company Budget],
+        FILTER ( ALL ( Forecast[Horizon (months)] ), [r_hz] = -1 || Forecast[Horizon (months)] = [r_hz] )
+    )
+)
+RETURN
+ROW (
+    "rows", COUNTROWS ( T ),
+    "maxdiff_wape_driver", MAXX ( T, IF ( [wape_driver] = -999, IF ( ISBLANK ( [m_wape_driver] ), 0, 1 ), ABS ( [m_wape_driver] - [wape_driver] ) ) ),
+    "maxdiff_wape_company_budget", MAXX ( T, IF ( [wape_company_budget] = -999, IF ( ISBLANK ( [m_wape_company_budget] ), 0, 1 ), ABS ( [m_wape_company_budget] - [wape_company_budget] ) ) ),
+    "maxdiff_wape_seasonal_naive", MAXX ( T, IF ( [wape_seasonal_naive] = -999, IF ( ISBLANK ( [m_wape_seasonal_naive] ), 0, 1 ), ABS ( [m_wape_seasonal_naive] - [wape_seasonal_naive] ) ) ),
+    "maxdiff_wape_company_forecast", MAXX ( T, IF ( [wape_company_forecast] = -999, IF ( ISBLANK ( [m_wape_company_forecast] ), 0, 1 ), ABS ( [m_wape_company_forecast] - [wape_company_forecast] ) ) ),
+    "maxdiff_bias_driver", MAXX ( T, IF ( [bias_driver] = -999, IF ( ISBLANK ( [m_bias_driver] ), 0, 1 ), ABS ( [m_bias_driver] - [bias_driver] ) ) ),
+    "maxdiff_bias_company_budget", MAXX ( T, IF ( [bias_company_budget] = -999, IF ( ISBLANK ( [m_bias_company_budget] ), 0, 1 ), ABS ( [m_bias_company_budget] - [bias_company_budget] ) ) )
+)

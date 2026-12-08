@@ -90,25 +90,28 @@ Priority order follows the blueprint: SDL Risk first, then Flow, Control, Perfor
 
 ## SDL Performance (04-sdl-performance, P1, phase 5)
 
-- [ ] **PERF-01** Entity model, ERD (Mermaid) and data dictionary _(in: docs/data_dictionary.md, assets/diagrams)_
-- [ ] **PERF-02** Config: entity counts for dev/demo/stress via GenerationConfig.count() _(in: config.yaml)_
-- [ ] **PERF-03** Dimension and entity generators on SeedFactory streams _(in: src/generation)_
-- [ ] **PERF-04** Causal business rules applied before noise _(in: src/generation)_
-- [ ] **PERF-05** Anomaly classes and separate ground-truth labels _(in: src/generation, data/ground_truth)_
-- [ ] **PERF-06** Table contracts (PK, FK, chronology, ranges, units, reconciliation) _(in: tests, data-quality)_
-- [ ] **PERF-07** Raw -> staging -> curated SQL (DuckDB) with tests _(in: sql, src/transformations)_
-- [ ] **PERF-08** KPI registry with definitions, grain and verification tests _(in: docs/kpi_catalog.md, src/analytics)_
-- [ ] **PERF-09** Analytical modules with baselines and documented limitations _(in: src/analytics, docs/model_card.md)_
-- [ ] **PERF-10** Reproducibility test: same config and seed => identical content _(in: tests)_
-- [ ] **PERF-11** Star-schema model spec, DAX measures, Power Query, theme (needs brand tokens) _(in: powerbi/)_
-- [ ] **PERF-12** Wireframes and visual spec; build PBIP only if Power BI Desktop tooling is verified _(in: powerbi/, assets)_
-- [ ] **PERF-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(in: reports/executive, assets/publication)_
+- [x] **PERF-01** Entity model, ERD (Mermaid) and data dictionary _(in: docs/data_dictionary.md, assets/diagrams)_ _(done 2026-12-07, M1; design, to be updated to the generated tables after M2)_
+- [x] **PERF-02** Config: entity counts for dev/demo/stress via GenerationConfig.count() _(in: config.yaml)_ _(done 2026-12-07, M1: units, segments, cost centers and accounts structural; products and transactions scale; tests/unit/test_perf_config.py)_
+- [x] **PERF-03** Dimension and entity generators on SeedFactory streams _(in: src/generation)_ _(done 2026-12-07, M2: src/generation/generator.py on SeedFactory streams; demo 100,069 invoice lines, 50,211 cost documents)_
+- [x] **PERF-04** Causal business rules applied before noise _(in: src/generation)_ _(done 2026-12-07, M2: price -> volume through hidden elasticity, cost index -> unit cost -> contribution margin, before the noise draw; tests show the direction)_
+- [x] **PERF-05** Anomaly classes and separate ground-truth labels _(in: src/generation, data/ground_truth)_ _(done 2026-12-07, M2: 5 event classes (13 events) plus hidden elasticities and planning bias in data/ground_truth; visible-in-data test)_
+- [x] **PERF-06** Table contracts (PK, FK, chronology, ranges, units, reconciliation) _(in: tests, data-quality)_ _(done 2026-12-07, M2: 147 contract and reconciliation checks in integer cents, negative test proves they can fail)_
+- [x] **PERF-07** Raw -> staging -> curated SQL (DuckDB) with tests _(in: sql, src/transformations)_ _(2026-12-08: pnl_month and product_segment_month; 7 curated checks in the build; tests/integration/test_perf_curated.py)_
+- [x] **PERF-08** KPI registry with definitions, grain and verification tests _(in: docs/kpi_catalog.md, src/analytics)_ _(2026-12-08: 27 KPIs; hand-computed fixtures in tests/unit/test_perf_kpis.py; generated catalog tested against a fresh render)_
+- [x] **PERF-09** Analytical modules with baselines and documented limitations _(in: src/analytics, docs/model_card.md)_ _(2026-12-08: elasticity, driver forecast, variance attribution, FY2026 scenarios; model card with limitations)_
+- [x] **PERF-10** Reproducibility test: same config and seed => identical content _(in: tests)_ _(done 2026-12-07, M2: same seed identical tables and content hash, other seed differs; dev and demo aggregates pinned)_
+- [x] **PERF-11** Star-schema model spec, DAX measures, Power Query, theme (needs brand tokens) _(in: powerbi/)_ _(2026-12-08: 15 tables, 75 measures incl. the 27 registry KPIs, DS 2.0 theme; DAX parity with Python to 5e-7 in Desktop)_
+- [x] **PERF-12** Wireframes and visual spec; build PBIP only if Power BI Desktop tooling is verified _(in: powerbi/, assets)_ _(2026-12-08: 8 pages from report/pages.yaml on the standard layout, opened and checked in Desktop; screenshots in powerbi/screenshots; phone layouts not checked in Desktop)_
+- [x] **PERF-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(in: reports/executive, assets/publication)_ _(2026-12-08: generated executive summary, A3, case study and post draft; quoted numbers tested in tests/integration/test_perf_publication.py)_
 - [ ] **PERF-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md)_
-- [ ] **PERF-15** Sign convention and chart-of-accounts classification document
-- [ ] **PERF-16** Reusable financial reconciliation utilities (add to data-quality or analytics-core only when needed)
-- [ ] **PERF-17** PVM decomposition with exact reconciliation test
-- [ ] **PERF-18** Actual/budget/forecast scenario separation in the model
-- [ ] **PERF-19** Driver-based forecast with baseline and evaluation
+- [x] **PERF-15** Sign convention and chart-of-accounts classification document _(done 2026-12-07, M1: projects/04-sdl-performance/docs/kpi_definitions.md)_
+- [ ] **PERF-16** Reusable financial reconciliation utilities (add to data-quality or analytics-core only when needed) _(2026-12-07: cents-based checks live in projects/04-sdl-performance/src/generation/contracts.py; not promoted, no second project needs them yet)_
+- [x] **PERF-17** PVM decomposition with exact reconciliation test _(2026-12-08: worked example, 50 random sets with launches and losses, every pvm_component row checked in the build)_
+- [x] **PERF-18** Actual/budget/forecast scenario separation in the model _(2026-12-08: separate columns in pnl_month and product_segment_month, model forecast in its own table, scenario tables tagged; in Power BI separate measures, scenario tables only on Scenario Planning)_
+- [x] **PERF-19** Driver-based forecast with baseline and evaluation _(2026-12-08: vs seasonal naive and company budget on FY2025; wins at product level, loses to the budget at unit level at 3 months)_
+- [ ] **PERF-20** Owner review of the report pages and of the DS 2.0 chart palette mapping (ADR-032) _(2026-12-08: checked by Claude in Desktop only)_
+- [ ] **PERF-21** Check the phone layouts on a real phone and the report with a screen reader _(2026-12-08: Desktop mobile view only)_
+- [ ] **PERF-22** Publish the report (owner, Publish to web) and add the link to the README, case study and post draft
 
 ## SDL Integrity (05-sdl-integrity, P2, phase 6)
 

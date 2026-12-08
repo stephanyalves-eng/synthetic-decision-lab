@@ -1,0 +1,45 @@
+table ScenarioMetric
+
+	column 'Kpi Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Kpi Key
+
+	column KPI
+		dataType: string
+		summarizeBy: none
+		sourceColumn: KPI
+		sortByColumn: 'KPI Order'
+
+	column Unit
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Unit
+
+	column 'KPI Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: KPI Order
+
+	partition ScenarioMetric = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Kpi Key" = text, KPI = text, Unit = text, #"KPI Order" = Int64.Type],
+				        {
+				            {"net_revenue", "Net Revenue", "CU", 1},
+				            {"units", "Units Sold", "units", 2},
+				            {"contribution_margin", "Contribution Margin", "CU", 3},
+				            {"contribution_margin_ratio", "Contribution Margin Ratio", "ratio", 4},
+				            {"fixed_costs", "Fixed Costs", "CU", 5},
+				            {"ebitda", "EBITDA", "CU", 6},
+				            {"ebitda_margin", "EBITDA Margin", "ratio", 7},
+				            {"break_even_revenue", "Break-Even Revenue", "CU", 8}
+				        }
+				    )
+				in
+				    Source

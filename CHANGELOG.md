@@ -1,5 +1,100 @@
 # Changelog
 
+## [0.36.0] - 2026-12-08: SDL Performance M6 (executive summary, A3, case study, release review)
+### Added
+- `projects/04-sdl-performance/src/analytics/build_executive_summary.py` and the generated `reports/executive/executive_summary.md`: company KPIs by fiscal year, the exact EBITDA attribution against budget, units, models against baselines, FY2026 scenarios, recommendations and limits. Narrative claims are asserted in the generator (it fails rather than print a sentence the data contradicts).
+- `reports/executive/a3_improvement_report.md`, `assets/publication/case_study.md` and `linkedin_post_draft.md` (drafts, not posted); project README rewritten with screenshots and headline numbers (PERF-13).
+- `tests/integration/test_perf_publication.py` (11): every quoted number is in the summary, every document says synthetic, drafts are marked, the summary equals a fresh render.
+
+### Fixed
+- Phone layout of Home: title and intro boxes scrolled inside; heights raised (checked in Desktop's mobile view).
+
+### Changed
+- Home cover image supplied by the owner: `build_cover.py` now moves the image background to the Ivory 2 token before fading the edges; the hero title is 24pt next to the image.
+
+### Results (demo; synthetic)
+- EBITDA against budget over FY2023 to FY2025: -5.44 M CU, of which volume 88.6%; units with more optimistic plans missed more (Spearman -0.76, n = 15).
+
+### Not verified
+- CI for these changes (nothing committed yet); a real phone, a screen reader, the owner's review; the report is not published.
+
+## [0.35.0] - 2026-12-08: SDL Performance M5 (Power BI report, DAX parity)
+### Added
+- `docs/design-system/v2/tokens.json`: SA Design System 2.0 transcribed from the owner's PDF (primitives, derived colors, roles, restrictions, typography) and a chart palette mapping marked for review (ADR-032).
+- `projects/04-sdl-performance/powerbi/`: model spec (15 tables, 19 relationships), 75 DAX measures (the 27 registry KPIs under their registry names, budget, forecast, forecast accuracy, attribution, elasticity and scenario measures), generated Power Query, DS 2.0 theme, the standard layout chrome and 8 pages (Home, Executive Financial Overview, P&L Analysis, Profitability Drivers, Budget & Forecast Variance, Product and Business Unit Performance, Scenario Planning, Methodology & Definitions); PBIP in `pbip/` with a placeholder data path (PERF-11, PERF-12, PERF-18).
+- `powerbi/validation/`: parity query generator, five parity queries, `run_parity.ps1`, validation log; `DESIGN_QA_CHECKLIST.md`; screenshots of every page.
+- `tests/integration/test_perf_powerbi_spec.py` (58 tests).
+- Generator options found in Desktop QA: `labels` per column (readable names for code values, in Power Query), `display` per visual (short headers), continuous month axis (`axisType 'Scalar'`).
+
+### Verified in Power BI Desktop
+- Row counts equal the Python dataset; DAX parity with the Python KPIs to 5e-7 for every group; scenario cards match `scenarios_demo.md`.
+
+### Not verified
+- Phone layouts in Desktop, a screen reader, the owner's review. Projects 1 to 3 still use the v1 design tokens.
+
+## [0.34.0] - 2026-12-08: SDL Performance M4 (elasticity, driver forecast, variance attribution, scenarios)
+### Added
+- `projects/04-sdl-performance/src/analytics/elasticity.py`: price elasticity by segment from FY2023 to FY2024, least squares (baseline) and list price as instrument (used), cluster-robust intervals.
+- `src/analytics/forecast.py`: driver forecast of net revenue and contribution margin per product x segment x month, FY2025 origins month by month, horizons 1 to 3, against seasonal naive and the company budget (and the company reforecast for reference); WAPE and bias (PERF-19).
+- `src/analytics/variance.py`: EBITDA variance against budget split into volume, mix, price, variable cost, new/lost and fixed costs, evaluated against the injected events and the planning bias.
+- `src/simulation/scenarios.py`: FY2026 driver model, scenarios S1 to S5 with 200 paired replications (exact common random numbers), 95% intervals and replication spread; scenario factors in `config.yaml`.
+- `src/analytics/run_analytics.py` and the build: tables `elasticity_estimate`, `model_forecast`, `variance_attribution` (analytical_estimate) and `scenario_run`, `scenario_kpi`, `scenario_delta` (scenario); `reports/evaluation/` (evaluation and scenario reports, CSVs). `docs/model_card.md` (PERF-09).
+- Tests: `tests/unit/test_perf_analytics.py` (9) and `tests/integration/test_perf_models.py` (6: origins, chronology, no future information, training-years-only elasticity, consistency, and the demo results quoted in the model card).
+
+### Results (demo; synthetic, estimates and simulations labelled as such)
+- Elasticity: the instrumented estimate has a mean absolute error of 0.18 against 0.36 for least squares; its interval covers the truth in 3 of 4 segments (Distributors -1.74 against -1.24).
+- Forecast WAPE on net revenue at product x month, one month ahead: driver 8.4%, company budget 10.3%, seasonal naive 13.5%. At business unit level, three months ahead, the driver loses to the budget (4.0% against 3.6%).
+- All 9 injected events with a money effect show in their matching component; volume effect vs planning bias Spearman -0.76 (n = 15).
+- FY2026: input cost +10% lowers EBITDA by 3.76 M CU; adding a 3% price increase brings the loss to 2.46 M CU.
+
+### Not verified
+- No Power BI asset exists yet; DAX parity is M5.
+
+## [0.33.0] - 2026-12-08: SDL Performance M3 (curated layer, KPIs, price-volume-mix)
+### Added
+- `projects/04-sdl-performance/sql/10_staging.sql` and `20_curated.sql` (DuckDB): staging views (reference forecast per month, sales plans by account, actual sales) and the curated tables `pnl_month` and `product_segment_month`; `src/transformations/curated.py` runs them (PERF-07).
+- `src/analytics/pvm.py`: price-volume-mix at product level with a separate new/lost component, on net revenue and on contribution margin (which adds a cost effect); `pvm_component` covers actual vs budget and actual vs prior year by year and month, for the company and each unit (PERF-17).
+- `src/analytics/kpis.py`: 27 KPIs (P&L to EBIT, contribution margin, break-even, margin of safety, operating leverage, budget and forecast variances, PVM effects) as sums or ratios of sums over the curated rows; generated `docs/kpi_catalog.md` (PERF-08).
+- Build: 7 curated checks (curated vs ledger, plans and invoice lines in integer cents; pnl_month vs product_segment_month; forecast reference months; PVM residual), curated parquet files, and KPI reference files in `reports/quality/` (monthly, yearly, yearly by unit and by segment, snapshot), the targets of the M5 DAX parity check.
+- Tests: `tests/unit/test_perf_kpis.py` (14: the worked examples of kpi_definitions.md as hand-computed fixtures, months without a forecast, ratios of sums, Corporate, product and segment selections, PVM on random sets, the committed catalog equals a fresh render) and `tests/integration/test_perf_curated.py` (8: an independent pandas rebuild of actuals, budgets, forecast reference, yearly KPIs and the PVM table from the raw tables; a broken curated table fails the checks).
+
+### Changed
+- The M1 `plan_variance_month` table is dropped: variances are KPIs over `pnl_month` (ADR-030). `pnl_month` is at cost center grain, not business unit.
+
+### Results (demo; synthetic)
+- Net revenue 86.75, 87.81 and 88.89 million CU in FY2023 to FY2025; EBITDA margin 15.1%, 14.6% and 13.9%; net revenue 4.2%, 4.6% and 1.6% below budget. Against budget, the volume effect is the largest component every year (-4.0, -5.2 and -2.5 million CU of net revenue). These are properties of the synthetic draw, not findings about any business.
+
+### Not verified
+- No forecast model, scenario or Power BI asset exists yet; the DAX parity check is M5.
+
+## [0.32.0] - 2026-12-07: SDL Performance M2 (generator, contracts, quality)
+### Added
+- `projects/04-sdl-performance/src/generation/generator.py`: one monthly simulation on SeedFactory streams (FY2022 warm-up, FY2023 to FY2025 published) for 15 raw tables and 4 ground-truth tables: products with lifecycle, price lists, cost index, invoice lines, cost documents with accruals, ledger, budget and quarterly reforecasts (PERF-03, PERF-04).
+- Injected events in `data/ground_truth`: 2 input-cost shocks, 2 price wars, 2 volume losses, 3 one-off expenses, 4 misclassified postings, plus hidden elasticities and planning bias (PERF-05).
+- `src/generation/contracts.py`: 147 checks (table contracts and the reconciliation identities of kpi_definitions.md section 8 in integer cents); `build_dataset.py` writes data, provenance and `reports/quality/` (PERF-06).
+- Tests: `tests/unit/test_perf_generator_units.py` (8), `tests/integration/test_perf_generator.py` (17: contracts, counts, leakage, reproducibility, a negative test, P&L identities, price lowers volume, events visible, cost shock lowers contribution margin, reforecast reacts, plan separation, demo pins), `tests/regression/test_perf_pinned.py` (2) (PERF-10).
+- Config: generator parameters (demand, invoice, pricing, costs, fixed costs, planning).
+
+### Changed
+- Planning bias range [-3%, +10%] to [-6%, +8%]; planner's assumed elasticity -1.0 to -1.2; planned material inflation 3% added to standard costs (ADR-029).
+
+### Fixed (found while generating)
+- Every product faded in the last six months of FY2025, not only discontinued ones (now covered by a unit test).
+- A misclassified invoice could leave an accrual reversal alone on its account and turn the month's ledger line positive; months with a reversal are no longer candidates.
+
+### Not verified
+- No KPI, curated layer, analysis or Power BI asset exists yet. Every parameter is an assumption; demo levels (net revenue about 87 to 89 million CU a year, EBITDA margin 14 to 15%) are results of them.
+
+## [0.31.0] - 2026-12-07: SDL Performance M1 (definitions, entity model, config)
+### Added
+- SDL Performance `docs/kpi_definitions.md`: sign convention, 16-account chart of accounts with P&L line and cost behavior, P&L structure, profitability KPIs (net revenue to EBIT, contribution margin, break-even, operating leverage), actual/budget/forecast rules, PVM on revenue and contribution margin with worked examples, forecast evaluation rules, ten reconciliation identities and the causal chain, written before any code (PERF-15).
+- SDL Performance `docs/data_dictionary.md` (ERD, 15 raw tables, 4 ground-truth tables, curated, analytical and scenario design) and `docs/assumptions.md` (PERF-01).
+- SDL Performance `config.yaml`: FY2023 to FY2025 window with an unpublished FY2022, 5 operating units plus Corporate, 4 segments, 19 cost centers, the chart of accounts, product lifecycle, company forecast versions, injected event classes and planning bias, KPI parameters, forecast protocol and a first draft of the scenarios (PERF-02).
+- `tests/unit/test_perf_config.py`: 15 tests.
+
+### Not verified
+- No data, KPI, forecast, simulation or Power BI asset exists yet. Every parameter is an assumption, not calibrated to anything real. The Mermaid ERD was not rendered.
+
 ## [0.30.0] - 2026-12-07: SDL Control M6 (findings and publication documents)
 ### Added
 - `projects/03-sdl-control/src/analytics/build_executive_summary.py` writes `reports/executive/executive_summary.md`: KPIs from the curated tables, model results by re-running the M4 evaluation on the saved dataset (about 5 s), scenario results from the CSVs (CTRL-13).

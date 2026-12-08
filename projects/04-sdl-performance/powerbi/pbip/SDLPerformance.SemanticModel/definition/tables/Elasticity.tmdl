@@ -1,0 +1,55 @@
+table Elasticity
+
+	column 'Segment Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Segment Id
+
+	column Method
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Method
+
+	column Elasticity
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Elasticity
+
+	column 'Std Error'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Std Error
+
+	column 'CI Low'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: CI Low
+
+	column 'CI High'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: CI High
+
+	column Rows
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Rows
+
+	column 'Data Origin'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Data Origin
+
+	partition Elasticity = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\elasticity_estimate.parquet")),
+				    Selected = Table.SelectColumns(Source, {"segment_id", "method", "elasticity", "std_error", "ci_low", "ci_high", "n_rows", "data_origin"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"segment_id", Int64.Type}, {"method", type text}, {"elasticity", type number}, {"std_error", type number}, {"ci_low", type number}, {"ci_high", type number}, {"n_rows", Int64.Type}, {"data_origin", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"segment_id", "Segment Id"}, {"method", "Method"}, {"elasticity", "Elasticity"}, {"std_error", "Std Error"}, {"ci_low", "CI Low"}, {"ci_high", "CI High"}, {"n_rows", "Rows"}, {"data_origin", "Data Origin"}})
+				in
+				    Renamed

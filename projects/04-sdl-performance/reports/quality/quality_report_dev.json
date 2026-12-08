@@ -1,0 +1,1752 @@
+{
+  "project": "04-sdl-performance",
+  "passed": true,
+  "n_checks": 154,
+  "n_failed_errors": 0,
+  "n_warnings": 2,
+  "results": [
+    {
+      "name": "primary_key_unique",
+      "table": "dim_period",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "period_key"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_period",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_period",
+      "passed": true,
+      "message": "month within [1, 12]",
+      "severity": "error",
+      "details": {
+        "column": "month",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_period",
+      "passed": true,
+      "message": "fiscal_quarter within [1, 4]",
+      "severity": "error",
+      "details": {
+        "column": "fiscal_quarter",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "dim_period",
+      "passed": true,
+      "message": "period_start <= period_end",
+      "severity": "error",
+      "details": {
+        "earlier": "period_start",
+        "later": "period_end",
+        "violations": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_business_unit",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "business_unit_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_business_unit",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_cost_center",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "cost_center_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_cost_center",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "dim_cost_center",
+      "passed": true,
+      "message": "business_unit_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "business_unit_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "dim_cost_center",
+      "passed": true,
+      "message": "function uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "function",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_account",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "account_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_account",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "dim_account",
+      "passed": true,
+      "message": "pnl_line uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "pnl_line",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "dim_account",
+      "passed": true,
+      "message": "behavior uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "behavior",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "dim_account",
+      "passed": true,
+      "message": "natural_sign uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "natural_sign",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "dim_account",
+      "passed": true,
+      "message": "subledger uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "subledger",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_customer_segment",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "segment_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_customer_segment",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_product",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "product_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_product",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "dim_product",
+      "passed": true,
+      "message": "business_unit_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "business_unit_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "dim_product",
+      "passed": true,
+      "message": "launch_period fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "launch_period",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "dim_product",
+      "passed": true,
+      "message": "discontinue_period fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "discontinue_period",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "product_price_list",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "product_id",
+          "fiscal_year"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "product_price_list",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "product_price_list",
+      "passed": true,
+      "message": "product_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "product_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "product_price_list",
+      "passed": true,
+      "message": "list_price within [0.01, None]",
+      "severity": "error",
+      "details": {
+        "column": "list_price",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "product_price_list",
+      "passed": true,
+      "message": "fiscal_year within [2022, 2025]",
+      "severity": "error",
+      "details": {
+        "column": "fiscal_year",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "input_cost_index",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "business_unit_id",
+          "period_key"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "input_cost_index",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "input_cost_index",
+      "passed": true,
+      "message": "business_unit_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "business_unit_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "input_cost_index",
+      "passed": true,
+      "message": "period_key fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "period_key",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "input_cost_index",
+      "passed": true,
+      "message": "material_index within [0.5, 2.0]",
+      "severity": "error",
+      "details": {
+        "column": "material_index",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "sales_transaction",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "invoice_id",
+          "line_no"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "sales_transaction",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "sales_transaction",
+      "passed": true,
+      "message": "period_key fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "period_key",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "sales_transaction",
+      "passed": true,
+      "message": "product_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "product_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "sales_transaction",
+      "passed": true,
+      "message": "segment_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "segment_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "sales_transaction",
+      "passed": true,
+      "message": "business_unit_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "business_unit_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "sales_transaction",
+      "passed": true,
+      "message": "quantity within [1, None]",
+      "severity": "error",
+      "details": {
+        "column": "quantity",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "sales_transaction",
+      "passed": true,
+      "message": "list_price within [0.01, None]",
+      "severity": "error",
+      "details": {
+        "column": "list_price",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "sales_transaction",
+      "passed": true,
+      "message": "discount_rate within [0.0, 0.5]",
+      "severity": "error",
+      "details": {
+        "column": "discount_rate",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "sales_transaction",
+      "passed": true,
+      "message": "gross_amount within [0.01, None]",
+      "severity": "error",
+      "details": {
+        "column": "gross_amount",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "sales_transaction",
+      "passed": true,
+      "message": "discount_amount within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "discount_amount",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "sales_transaction",
+      "passed": true,
+      "message": "net_amount within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "net_amount",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "sales_transaction",
+      "passed": true,
+      "message": "material_cost within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "material_cost",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "sales_transaction",
+      "passed": true,
+      "message": "labor_cost within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "labor_cost",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "sales_transaction",
+      "passed": true,
+      "message": "freight_cost within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "freight_cost",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "sales_transaction",
+      "passed": true,
+      "message": "commission_cost within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "commission_cost",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "sales_transaction",
+      "passed": true,
+      "message": "commission_rate within [0.0, 0.2]",
+      "severity": "error",
+      "details": {
+        "column": "commission_rate",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "cost_transaction",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "document_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "cost_transaction",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "cost_transaction",
+      "passed": true,
+      "message": "period_key fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "period_key",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "cost_transaction",
+      "passed": true,
+      "message": "cost_center_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "cost_center_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "cost_transaction",
+      "passed": true,
+      "message": "account_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "account_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "cost_transaction",
+      "passed": true,
+      "message": "reverses_document_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "reverses_document_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "cost_transaction",
+      "passed": true,
+      "message": "amount_abs within [0.01, None]",
+      "severity": "error",
+      "details": {
+        "column": "amount_abs",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "cost_transaction",
+      "passed": true,
+      "message": "document_type uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "document_type",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "gl_journal_line",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "journal_line_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "gl_journal_line",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "gl_journal_line",
+      "passed": true,
+      "message": "period_key fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "period_key",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "gl_journal_line",
+      "passed": true,
+      "message": "account_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "account_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "gl_journal_line",
+      "passed": true,
+      "message": "cost_center_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "cost_center_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "gl_journal_line",
+      "passed": true,
+      "message": "business_unit_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "business_unit_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "gl_journal_line",
+      "passed": true,
+      "message": "product_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "product_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "gl_journal_line",
+      "passed": true,
+      "message": "segment_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "segment_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "gl_journal_line",
+      "passed": true,
+      "message": "source_row_count within [1, None]",
+      "severity": "error",
+      "details": {
+        "column": "source_row_count",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "gl_journal_line",
+      "passed": true,
+      "message": "source uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "source",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "budget_sales",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "plan_version",
+          "period_key",
+          "product_id",
+          "segment_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "budget_sales",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "budget_sales",
+      "passed": true,
+      "message": "period_key fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "period_key",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "budget_sales",
+      "passed": true,
+      "message": "product_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "product_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "budget_sales",
+      "passed": true,
+      "message": "segment_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "segment_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "budget_sales",
+      "passed": true,
+      "message": "quantity within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "quantity",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "budget_sales",
+      "passed": true,
+      "message": "list_price within [0.01, None]",
+      "severity": "error",
+      "details": {
+        "column": "list_price",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "budget_sales",
+      "passed": true,
+      "message": "discount_rate within [0.0, 0.5]",
+      "severity": "error",
+      "details": {
+        "column": "discount_rate",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "budget_sales",
+      "passed": true,
+      "message": "gross_revenue within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "gross_revenue",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "budget_sales",
+      "passed": true,
+      "message": "discounts within [None, 0]",
+      "severity": "error",
+      "details": {
+        "column": "discounts",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "budget_sales",
+      "passed": true,
+      "message": "materials within [None, 0]",
+      "severity": "error",
+      "details": {
+        "column": "materials",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "budget_sales",
+      "passed": true,
+      "message": "labor within [None, 0]",
+      "severity": "error",
+      "details": {
+        "column": "labor",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "budget_sales",
+      "passed": true,
+      "message": "freight within [None, 0]",
+      "severity": "error",
+      "details": {
+        "column": "freight",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "budget_sales",
+      "passed": true,
+      "message": "commissions within [None, 0]",
+      "severity": "error",
+      "details": {
+        "column": "commissions",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "budget_sales",
+      "passed": true,
+      "message": "plan_version uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "plan_version",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "forecast_sales",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "plan_version",
+          "period_key",
+          "product_id",
+          "segment_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "forecast_sales",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "forecast_sales",
+      "passed": true,
+      "message": "period_key fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "period_key",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "forecast_sales",
+      "passed": true,
+      "message": "product_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "product_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "forecast_sales",
+      "passed": true,
+      "message": "segment_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "segment_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "forecast_sales",
+      "passed": true,
+      "message": "quantity within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "quantity",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "forecast_sales",
+      "passed": true,
+      "message": "list_price within [0.01, None]",
+      "severity": "error",
+      "details": {
+        "column": "list_price",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "forecast_sales",
+      "passed": true,
+      "message": "discount_rate within [0.0, 0.5]",
+      "severity": "error",
+      "details": {
+        "column": "discount_rate",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "forecast_sales",
+      "passed": true,
+      "message": "gross_revenue within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "gross_revenue",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "forecast_sales",
+      "passed": true,
+      "message": "discounts within [None, 0]",
+      "severity": "error",
+      "details": {
+        "column": "discounts",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "forecast_sales",
+      "passed": true,
+      "message": "materials within [None, 0]",
+      "severity": "error",
+      "details": {
+        "column": "materials",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "forecast_sales",
+      "passed": true,
+      "message": "labor within [None, 0]",
+      "severity": "error",
+      "details": {
+        "column": "labor",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "forecast_sales",
+      "passed": true,
+      "message": "freight within [None, 0]",
+      "severity": "error",
+      "details": {
+        "column": "freight",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "forecast_sales",
+      "passed": true,
+      "message": "commissions within [None, 0]",
+      "severity": "error",
+      "details": {
+        "column": "commissions",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "forecast_sales",
+      "passed": true,
+      "message": "plan_version uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "plan_version",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "budget_fixed_cost",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "plan_version",
+          "period_key",
+          "cost_center_id",
+          "account_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "budget_fixed_cost",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "budget_fixed_cost",
+      "passed": true,
+      "message": "period_key fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "period_key",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "budget_fixed_cost",
+      "passed": true,
+      "message": "cost_center_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "cost_center_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "budget_fixed_cost",
+      "passed": true,
+      "message": "account_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "account_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "budget_fixed_cost",
+      "passed": true,
+      "message": "amount within [None, 0]",
+      "severity": "error",
+      "details": {
+        "column": "amount",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "budget_fixed_cost",
+      "passed": true,
+      "message": "plan_version uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "plan_version",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "forecast_fixed_cost",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "plan_version",
+          "period_key",
+          "cost_center_id",
+          "account_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "forecast_fixed_cost",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "forecast_fixed_cost",
+      "passed": true,
+      "message": "period_key fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "period_key",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "forecast_fixed_cost",
+      "passed": true,
+      "message": "cost_center_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "cost_center_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "forecast_fixed_cost",
+      "passed": true,
+      "message": "account_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "account_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "forecast_fixed_cost",
+      "passed": true,
+      "message": "amount within [None, 0]",
+      "severity": "error",
+      "details": {
+        "column": "amount",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "forecast_fixed_cost",
+      "passed": true,
+      "message": "plan_version uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "plan_version",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "sales_gross",
+      "table": "sales_transaction",
+      "passed": true,
+      "message": "holds on every line",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "sales_discount",
+      "table": "sales_transaction",
+      "passed": true,
+      "message": "holds on every line",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "sales_net",
+      "table": "sales_transaction",
+      "passed": true,
+      "message": "holds on every line",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "sales_variable_costs",
+      "table": "sales_transaction",
+      "passed": true,
+      "message": "holds on every line",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "sales_commission",
+      "table": "sales_transaction",
+      "passed": true,
+      "message": "holds on every line",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "sales_list_price",
+      "table": "sales_transaction",
+      "passed": true,
+      "message": "every line uses the product's list price for its year",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "sales_period_matches_date",
+      "table": "sales_transaction",
+      "passed": true,
+      "message": "period_key is the invoice date's month",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "sales_within_product_life",
+      "table": "sales_transaction",
+      "passed": true,
+      "message": "products are sold only between launch and discontinuation",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "sales_business_unit",
+      "table": "sales_transaction",
+      "passed": true,
+      "message": "business_unit_id is the product's unit",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "ledger_sales_postings",
+      "table": "gl_journal_line",
+      "passed": true,
+      "message": "the ledger equals the sales subledger by period, product, segment and account",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "ledger_cost_postings",
+      "table": "gl_journal_line",
+      "passed": true,
+      "message": "the ledger equals the cost subledger by period, cost center and account",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "statement_reconciles",
+      "table": "gl_journal_line",
+      "passed": true,
+      "message": "the P&L from the ledger equals the P&L from the subledgers, every line and month",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "ledger_units_consistent",
+      "table": "gl_journal_line",
+      "passed": true,
+      "message": "each ledger line carries the unit of its cost center and product, so units add up",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "ledger_sales_cost_centers",
+      "table": "gl_journal_line",
+      "passed": true,
+      "message": "sales accounts come only from sales, on the unit's sales or manufacturing center",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "cost_account_allowed",
+      "table": "cost_transaction",
+      "passed": true,
+      "message": "every cost document uses an account allowed for its cost center",
+      "severity": "error",
+      "details": {
+        "violations": 0,
+        "examples": []
+      }
+    },
+    {
+      "name": "cost_fixed_accounts_only",
+      "table": "cost_transaction",
+      "passed": true,
+      "message": "cost documents carry fixed accounts only (variable costs come from invoice lines)",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "ledger_sign_convention",
+      "table": "gl_journal_line",
+      "passed": true,
+      "message": "revenue lines are positive and every other line negative",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "chart_of_accounts",
+      "table": "dim_account",
+      "passed": true,
+      "message": "dim_account equals the configured chart of accounts",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "accrual_reversed_once",
+      "table": "cost_transaction",
+      "passed": true,
+      "message": "every accrual has one reversal (none for accruals of the last month, left open)",
+      "severity": "error",
+      "details": {
+        "violations": 0,
+        "open_accruals": 5
+      }
+    },
+    {
+      "name": "accrual_reversal_matches",
+      "table": "cost_transaction",
+      "passed": true,
+      "message": "each reversal is in the next period with the accrual's amount, center and account",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "reversal_link_only_on_reversals",
+      "table": "cost_transaction",
+      "passed": true,
+      "message": "only reversals point to another document",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "plan_amounts_match_drivers",
+      "table": "budget_sales",
+      "passed": true,
+      "message": "every plan amount equals its drivers (same arithmetic as invoice lines)",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "plan_list_price",
+      "table": "budget_sales",
+      "passed": true,
+      "message": "plans use the price list of their year",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "plan_amounts_match_drivers",
+      "table": "forecast_sales",
+      "passed": true,
+      "message": "every plan amount equals its drivers (same arithmetic as invoice lines)",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "plan_list_price",
+      "table": "forecast_sales",
+      "passed": true,
+      "message": "plans use the price list of their year",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "plan_months_in_version",
+      "table": "budget_sales",
+      "passed": true,
+      "message": "rows lie in their fiscal year and, for a forecast, after its cutoff month",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "plan_months_in_version",
+      "table": "budget_fixed_cost",
+      "passed": true,
+      "message": "rows lie in their fiscal year and, for a forecast, after its cutoff month",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "plan_months_in_version",
+      "table": "forecast_sales",
+      "passed": true,
+      "message": "rows lie in their fiscal year and, for a forecast, after its cutoff month",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "plan_months_in_version",
+      "table": "forecast_fixed_cost",
+      "passed": true,
+      "message": "rows lie in their fiscal year and, for a forecast, after its cutoff month",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "fixed_budget_full_year",
+      "table": "budget_fixed_cost",
+      "passed": true,
+      "message": "each planned cost center x account has 12 budget months per year",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "plan_within_product_life",
+      "table": "budget_sales",
+      "passed": true,
+      "message": "products are planned only inside their life",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "plan_within_product_life",
+      "table": "forecast_sales",
+      "passed": true,
+      "message": "products are planned only inside their life",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "volume_vs_target",
+      "table": "sales_transactions",
+      "passed": false,
+      "message": "1,543 vs target 1,000, off by 54.3% (tolerance 10%)",
+      "severity": "warning",
+      "details": {
+        "actual": 1543,
+        "target": 1000,
+        "relative_gap": 0.543
+      }
+    },
+    {
+      "name": "volume_vs_target",
+      "table": "cost_transactions",
+      "passed": false,
+      "message": "3,701 vs target 500, off by 640.2% (tolerance 10%)",
+      "severity": "warning",
+      "details": {
+        "actual": 3701,
+        "target": 500,
+        "relative_gap": 6.402
+      }
+    },
+    {
+      "name": "curated_reconciles",
+      "table": "pnl_month",
+      "passed": true,
+      "message": "month x cost center x account actuals reconcile with the ledger",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "curated_reconciles",
+      "table": "pnl_month",
+      "passed": true,
+      "message": "fixed-cost budget reconciles with budget_fixed_cost",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "curated_reconciles",
+      "table": "pnl_month",
+      "passed": true,
+      "message": "fixed-cost forecast reconciles with forecast_fixed_cost",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "curated_reconciles",
+      "table": "product_segment_month",
+      "passed": true,
+      "message": "net revenue and units reconcile with the invoice lines and the budget",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "curated_tables_agree",
+      "table": "pnl_month",
+      "passed": true,
+      "message": "monthly net revenue and variable costs agree between pnl_month and product_segment_month (max gap 0 cents)",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "forecast_reference_months",
+      "table": "pnl_month",
+      "passed": true,
+      "message": "only January to March have no reference forecast, and their forecast is blank",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "pvm_reconciles",
+      "table": "pvm_component",
+      "passed": true,
+      "message": "every price-volume-mix row sums to its change (780 rows)",
+      "severity": "error",
+      "details": {
+        "violations": 0
+      }
+    }
+  ]
+}

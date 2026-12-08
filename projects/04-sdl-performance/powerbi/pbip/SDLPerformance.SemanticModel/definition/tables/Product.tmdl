@@ -1,0 +1,29 @@
+table Product
+
+	column 'Product Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Product Id
+
+	column Product
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Product
+
+	column 'Product Family'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Product Family
+
+	partition Product = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\raw\dim_product.parquet")),
+				    Selected = Table.SelectColumns(Source, {"product_id", "product_name", "product_family"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"product_id", Int64.Type}, {"product_name", type text}, {"product_family", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"product_id", "Product Id"}, {"product_name", "Product"}, {"product_family", "Product Family"}})
+				in
+				    Renamed

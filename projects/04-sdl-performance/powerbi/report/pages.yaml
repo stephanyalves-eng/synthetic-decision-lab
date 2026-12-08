@@ -1,0 +1,158 @@
+# SDL Performance: report page and visual specification. Source of the generated report pages.
+#
+# build_pages.py turns this file into the PBIR pages in pbip/SDLPerformance.Report. Layout is checked
+# statically (bounds, overlaps, fields exist, alt text) by tests/integration/test_perf_powerbi_spec.py.
+# What was opened and inspected in Power BI Desktop is recorded in validation/VALIDATION_LOG.md.
+#
+# Canvas 1280 x 720 (16:9), 20 px margins. Standard frame (templates/powerbi-standard-layout, as in
+# projects 2 and 3): title band y 0-56 | navigation y 58-88 | slicers y 100-158 | KPI row y 164-242 |
+# primary y 252-456 | secondary y 468-684 | footer y 686-718. Colors: SA Design System 2.0
+# (docs/design-system/v2/tokens.json) through powerbi/themes/sdl-performance-theme.json.
+# Color is never the only encoding: tables and labels carry the numbers, and every variance is signed.
+canvas: {width: 1280, height: 720}
+footer_text: "Synthetic data, not a real company. Elasticities, forecasts and the variance attribution are model estimates; scenarios are simulations. See Methodology."
+
+pages:
+  - id: executive_overview
+    title: "Executive Financial Overview"
+    question: "Are revenue, margins and EBITDA on plan, and which unit explains the gap?"
+    decisions: ["Decide which business unit needs a budget review first", "Judge whether a margin change comes from volume or from costs"]
+    visuals:
+      - {id: title, type: textbox, text: "Executive Financial Overview", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: f_year, type: slicer, title: Fiscal year, columns: ["Month[Fiscal Year]"], mode: dropdown, pos: [20, 100, 240, 58], alt: "Fiscal year slicer, no selection means FY2023 to FY2025"}
+      - {id: f_month, type: slicer, title: Month, columns: ["Month[Month]"], mode: dropdown, pos: [272, 100, 240, 58], alt: "Month slicer, no selection means every month of the selected years"}
+      - {id: f_bu, type: slicer, title: Business unit, columns: ["BusinessUnit[Business Unit]"], mode: dropdown, pos: [524, 100, 240, 58], alt: "Business unit slicer; Corporate holds the shared costs and has no revenue"}
+      - {id: k_rev, type: card, title: "Net revenue (CU)", measures: ["Net Revenue"], pos: [20, 164, 238, 78], alt: "Gross revenue plus discounts and rebates, in currency units"}
+      - {id: k_cmr, type: card, title: "Contribution margin ratio", measures: ["Contribution Margin Ratio"], pos: [270, 164, 238, 78], alt: "Contribution margin as a share of net revenue"}
+      - {id: k_ebitda, type: card, title: "EBITDA (CU)", measures: ["EBITDA"], pos: [520, 164, 238, 78], alt: "Profit before depreciation and amortization, including the Corporate costs"}
+      - {id: k_em, type: card, title: "EBITDA margin", measures: ["EBITDA Margin"], pos: [770, 164, 238, 78], alt: "EBITDA as a share of net revenue"}
+      - {id: k_evb, type: card, title: "EBITDA vs budget (CU)", measures: ["EBITDA vs Budget"], pos: [1020, 164, 238, 78], alt: "Actual minus budget EBITDA; a positive value is favorable"}
+      - {id: p_trend, type: lineChart, title: "Net revenue, actual and budget by month (CU)", columns: ["Month[Month Start]"], measures: ["Net Revenue", "Net Revenue Budget"], tooltip_measures: ["Net Revenue vs Budget %"], pos: [20, 252, 620, 204], alt: "Line chart of actual and budget net revenue by month"}
+      - {id: p_bu, type: clusteredBarChart, title: "EBITDA vs budget by business unit (CU, positive is favorable)", columns: ["BusinessUnit[Business Unit]"], measures: ["EBITDA vs Budget"], tooltip_measures: ["EBITDA", "EBITDA Budget", "EBITDA vs Budget %"], pos: [652, 252, 608, 204], alt: "Bar chart of actual minus budget EBITDA for each business unit and Corporate"}
+      - {id: s_ebitda, type: lineChart, title: "EBITDA, actual and budget by month (CU)", columns: ["Month[Month Start]"], measures: ["EBITDA", "EBITDA Budget"], pos: [20, 468, 400, 216], alt: "Line chart of actual and budget EBITDA by month"}
+      - {id: s_margin, type: lineChart, title: Margins by month, columns: ["Month[Month Start]"], measures: ["Gross Margin", "Contribution Margin Ratio", "EBITDA Margin"], pos: [432, 468, 400, 216], alt: "Line chart of gross margin, contribution margin ratio and EBITDA margin by month"}
+      - {id: s_bum, type: clusteredBarChart, title: EBITDA margin by business unit, columns: ["BusinessUnit[Business Unit]"], measures: ["EBITDA Margin"], tooltip_measures: ["Net Revenue", "EBITDA"], pos: [844, 468, 416, 216], alt: "Bar chart of the EBITDA margin of each operating business unit; Corporate has no revenue and no margin"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: pnl_analysis
+    title: "P&L Analysis"
+    question: "Which lines of the income statement moved against budget, and how much of the cost base is fixed?"
+    decisions: ["Decide which cost lines to challenge", "Judge how strongly EBITDA reacts to a change in revenue"]
+    visuals:
+      - {id: title, type: textbox, text: "P&L Analysis", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: f_year, type: slicer, title: Fiscal year, columns: ["Month[Fiscal Year]"], mode: dropdown, pos: [20, 100, 240, 58], alt: "Fiscal year slicer, no selection means FY2023 to FY2025"}
+      - {id: f_month, type: slicer, title: Month, columns: ["Month[Month]"], mode: dropdown, pos: [272, 100, 240, 58], alt: "Month slicer, no selection means every month of the selected years"}
+      - {id: f_bu, type: slicer, title: Business unit, columns: ["BusinessUnit[Business Unit]"], mode: dropdown, pos: [524, 100, 240, 58], alt: "Business unit slicer; Corporate holds the shared costs and has no revenue"}
+      - {id: f_fn, type: slicer, title: Cost center function, columns: ["CostCenter[Function]"], mode: dropdown, pos: [776, 100, 240, 58], alt: "Cost center function slicer: manufacturing, sales, marketing or a corporate function"}
+      - {id: k_gp, type: card, title: "Gross profit (CU)", measures: ["Gross Profit"], pos: [20, 164, 238, 78], alt: "Net revenue plus cost of goods sold"}
+      - {id: k_gm, type: card, title: "Gross margin", measures: ["Gross Margin"], pos: [270, 164, 238, 78], alt: "Gross profit as a share of net revenue"}
+      - {id: k_fixed, type: card, title: "Fixed costs (CU)", measures: ["Fixed Costs"], pos: [520, 164, 238, 78], alt: "Fixed cash costs above EBITDA, negative: manufacturing overhead and operating expenses"}
+      - {id: k_ebit, type: card, title: "EBIT (CU)", measures: ["EBIT"], pos: [770, 164, 238, 78], alt: "EBITDA plus depreciation and amortization"}
+      - {id: k_lev, type: card, title: "Operating leverage", measures: ["Operating Leverage"], pos: [1020, 164, 238, 78], alt: "Contribution margin over EBITDA; blank when EBITDA is not positive"}
+      - {id: p_pnl, type: tableEx, title: "P&L by line, actual against budget (CU, costs negative)", columns: ["Account[P&L Line]"], measures: ["P&L Actual", "P&L Budget", "P&L vs Budget"], pos: [20, 252, 620, 204], alt: "Table of the income statement lines with actual, budget and the signed difference; costs are negative"}
+      - {id: p_acct, type: clusteredBarChart, title: "Actual minus budget by account (CU, positive is favorable)", columns: ["Account[Account]"], measures: ["P&L vs Budget"], tooltip_measures: ["P&L Actual", "P&L Budget"], pos: [652, 252, 608, 204], alt: "Bar chart of actual minus budget for each ledger account; a positive value is favorable for revenue and for costs"}
+      - {id: s_gm, type: lineChart, title: Gross margin and contribution margin ratio by month, columns: ["Month[Month Start]"], measures: ["Gross Margin", "Contribution Margin Ratio"], tooltip_measures: ["Gross Profit"], pos: [20, 468, 400, 216], alt: "Line chart of gross margin and contribution margin ratio by month"}
+      - {id: s_fn, type: clusteredBarChart, title: "Fixed costs by cost center function (CU)", columns: ["CostCenter[Function]"], measures: ["Fixed Costs"], tooltip_measures: ["EBIT"], pos: [432, 468, 400, 216], alt: "Bar chart of fixed costs for each cost center function; costs are negative"}
+      - {id: s_lev, type: clusteredBarChart, title: "Operating leverage by unit (point and year on year)", columns: ["BusinessUnit[Business Unit]"], measures: ["Operating Leverage", "Operating Leverage (year on year)"], pos: [844, 468, 416, 216], alt: "Bar chart of operating leverage at the point and year on year for each unit; the year-on-year value needs one fiscal year selected and is blank when revenue moved less than 1%"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: profitability_drivers
+    title: "Profitability Drivers"
+    question: "Is the revenue gap to budget a matter of price, volume, mix or new and lost products, and how does price move demand?"
+    decisions: ["Decide where to defend price and where to defend volume", "See which segments react most to price"]
+    visuals:
+      - {id: title, type: textbox, text: "Profitability Drivers", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: f_year, type: slicer, title: Fiscal year, columns: ["Month[Fiscal Year]"], mode: dropdown, pos: [20, 100, 240, 58], alt: "Fiscal year slicer, no selection means FY2023 to FY2025"}
+      - {id: f_month, type: slicer, title: Month, columns: ["Month[Month]"], mode: dropdown, pos: [272, 100, 240, 58], alt: "Month slicer, no selection means every month of the selected years"}
+      - {id: f_bu, type: slicer, title: Business unit, columns: ["BusinessUnit[Business Unit]"], mode: dropdown, pos: [524, 100, 240, 58], alt: "Business unit slicer; Corporate holds the shared costs and has no revenue"}
+      - {id: f_seg, type: slicer, title: Customer segment, columns: ["Segment[Segment]"], mode: dropdown, pos: [776, 100, 240, 58], alt: "Customer segment slicer; with a segment selected the P&L measures are blank because fixed costs are not allocated"}
+      - {id: k_nrvb, type: card, title: "Net revenue vs budget (CU)", measures: ["Net Revenue vs Budget"], pos: [20, 164, 238, 78], alt: "Actual minus budget net revenue; a positive value is favorable"}
+      - {id: k_vol, type: card, title: "Volume effect (CU)", measures: ["PVM Volume Effect"], pos: [270, 164, 238, 78], alt: "Net revenue change from the total units of continuing products, at the budget average price"}
+      - {id: k_mix, type: card, title: "Mix effect (CU)", measures: ["PVM Mix Effect"], pos: [520, 164, 238, 78], alt: "Net revenue change from the product mix of continuing units, at budget prices"}
+      - {id: k_price, type: card, title: "Price effect (CU)", measures: ["PVM Price Effect"], pos: [770, 164, 238, 78], alt: "Net revenue change from the net price per unit of continuing products"}
+      - {id: k_nl, type: card, title: "New and lost products (CU)", measures: ["PVM New/Lost Effect"], pos: [1020, 164, 238, 78], alt: "Revenue of products sold without a budget minus budget revenue of products not sold"}
+      - {id: p_bu, type: clusteredColumnChart, title: "Price-volume-mix against budget by business unit (CU)", columns: ["BusinessUnit[Business Unit]"], measures: ["PVM Volume Effect", "PVM Mix Effect", "PVM Price Effect", "PVM New/Lost Effect"], tooltip_measures: ["Net Revenue vs Budget"], pos: [20, 252, 620, 204], alt: "Bar chart of the volume, mix, price and new or lost product effects on net revenue for each business unit; the four sum to net revenue versus budget"}
+      - {id: p_month, type: clusteredColumnChart, title: "Price and variable cost effects by month (CU)", columns: ["Month[Month Start]"], measures: ["PVM Price Effect", "PVM Cost Effect"], tooltip_measures: ["Contribution Margin vs Budget"], pos: [652, 252, 608, 204], alt: "Column chart of the price effect on net revenue and the variable cost effect on contribution margin by month, both against budget"}
+      - {id: s_seg, type: clusteredColumnChart, title: "Volume and price effects by segment (CU)", columns: ["Segment[Segment]"], measures: ["PVM Volume Effect", "PVM Price Effect"], pos: [20, 468, 360, 216], alt: "Column chart of the volume and price effects against budget for each customer segment"}
+      - {id: s_cm, type: clusteredColumnChart, title: "Contribution margin vs budget and cost effect (CU)", columns: ["BusinessUnit[Business Unit]"], measures: ["Contribution Margin vs Budget", "PVM Cost Effect"], pos: [392, 468, 400, 216], alt: "Bar chart of contribution margin versus budget and the part of it explained by variable cost per unit, for each business unit"}
+      - {id: s_el, type: tableEx, title: "Price elasticity by segment (estimate, FY2023-24)", columns: ["Segment[Segment]"], measures: ["Elasticity (instrumented)", "Elasticity CI Low", "Elasticity CI High"], display: {"Elasticity (instrumented)": Elasticity, "Elasticity CI Low": 95% low, "Elasticity CI High": 95% high}, pos: [804, 468, 456, 216], alt: "Table of the estimated price elasticity of each segment with its 95% interval; a model estimate, not a validated market elasticity"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: budget_forecast_variance
+    title: "Budget & Forecast Variance"
+    question: "Where did actuals miss the budget and the latest reforecast, and does the driver forecast beat the company's plans?"
+    decisions: ["Decide which unit and month to investigate first", "Decide whether the driver forecast can replace the budget for the next quarter"]
+    visuals:
+      - {id: title, type: textbox, text: "Budget & Forecast Variance", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: f_year, type: slicer, title: Fiscal year, columns: ["Month[Fiscal Year]"], mode: dropdown, pos: [20, 100, 240, 58], alt: "Fiscal year slicer, no selection means FY2023 to FY2025"}
+      - {id: f_month, type: slicer, title: Month, columns: ["Month[Month]"], mode: dropdown, pos: [272, 100, 240, 58], alt: "Month slicer, no selection means every month of the selected years"}
+      - {id: f_bu, type: slicer, title: Business unit, columns: ["BusinessUnit[Business Unit]"], mode: dropdown, pos: [524, 100, 240, 58], alt: "Business unit slicer; Corporate holds the shared costs and has no revenue"}
+      - {id: f_hz, type: slicer, title: Forecast horizon (months), columns: ["Forecast[Horizon (months)]"], mode: dropdown, pos: [776, 100, 240, 58], alt: "Forecast horizon slicer, one to three months ahead; it filters only the forecast accuracy visuals, and no selection pools every horizon"}
+      - {id: k_nrvbp, type: card, title: "Net revenue vs budget %", measures: ["Net Revenue vs Budget %"], pos: [20, 164, 238, 78], alt: "Net revenue variance as a share of the absolute budget"}
+      - {id: k_evbp, type: card, title: "EBITDA vs budget %", measures: ["EBITDA vs Budget %"], pos: [270, 164, 238, 78], alt: "EBITDA variance as a share of the absolute budget"}
+      - {id: k_nrvf, type: card, title: "Net revenue vs reforecast (CU)", measures: ["Net Revenue vs Forecast"], pos: [520, 164, 238, 78], alt: "Actual minus the latest company reforecast, April to December only"}
+      - {id: k_evf, type: card, title: "EBITDA vs reforecast (CU)", measures: ["EBITDA vs Forecast"], pos: [770, 164, 238, 78], alt: "Actual minus the latest company reforecast EBITDA, April to December only"}
+      - {id: k_wape, type: card, title: "WAPE driver forecast (FY2025)", measures: ["WAPE Driver"], pos: [1020, 164, 238, 78], alt: "Weighted absolute percentage error of the driver forecast of net revenue at product and month in FY2025; lower is better; a model estimate"}
+      - {id: p_trend, type: clusteredColumnChart, title: "Variance against budget and reforecast by month (CU, positive is favorable)", columns: ["Month[Month Start]"], measures: ["Net Revenue vs Budget", "EBITDA vs Budget", "Net Revenue vs Forecast", "EBITDA vs Forecast"], tooltip_measures: ["Net Revenue vs Forecast %", "EBITDA vs Forecast %"], pos: [20, 252, 620, 204], alt: "Column chart of actual minus budget and actual minus reforecast, for net revenue and EBITDA, by month"}
+      - {id: p_hz, type: clusteredColumnChart, title: "Forecast error by horizon and method, FY2025 (WAPE, model estimate)", columns: ["Forecast[Horizon (months)]"], measures: ["WAPE Driver", "WAPE Company Budget", "WAPE Seasonal Naive", "WAPE Company Forecast"], tooltip_measures: ["Bias Driver", "Bias Company Budget"], pos: [652, 252, 608, 204], alt: "Column chart of the weighted absolute percentage error of the driver forecast, the company budget, the seasonal naive forecast and the company reforecast for horizons of one to three months; lower is better"}
+      - {id: s_attr, type: tableEx, title: "EBITDA variance by unit and month, split into drivers (estimate)", columns: ["Month[Month]", "BusinessUnit[Business Unit]", "VarianceAttribution[Main Adverse Driver]"], measures: ["Attributed EBITDA Variance", "Attributed Volume", "Attributed Mix", "Attributed Price", "Attributed Variable Cost", "Attributed New/Lost", "Attributed Fixed Cost"], display: {"Main Adverse Driver": Main driver, "Attributed EBITDA Variance": EBITDA variance, "Attributed Volume": Volume, "Attributed Mix": Mix, "Attributed Price": Price, "Attributed Variable Cost": Variable cost, "Attributed New/Lost": New/lost, "Attributed Fixed Cost": Fixed cost}, pos: [20, 468, 900, 216], alt: "Table of each business unit and month with its EBITDA variance against budget, the main adverse driver and its components; a model estimate and an accounting split, not a proven cause"}
+      - {id: s_drv, type: clusteredColumnChart, title: Unit-months by main adverse driver (estimate), columns: ["VarianceAttribution[Main Adverse Driver]"], measures: ["Unit-Months"], order_by: Unit-Months, pos: [932, 468, 328, 216], alt: "Column chart of how many business unit months had each driver as the largest adverse component of the EBITDA variance"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: unit_product_performance
+    title: "Product and Business Unit Performance"
+    question: "Which units, products and segments earn the margin, and how much room is there before EBITDA is zero?"
+    decisions: ["Decide which products or segments to review for price or cost", "Judge each unit's exposure to a revenue fall"]
+    visuals:
+      - {id: title, type: textbox, text: "Product and Business Unit Performance", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: f_year, type: slicer, title: Fiscal year, columns: ["Month[Fiscal Year]"], mode: dropdown, pos: [20, 100, 240, 58], alt: "Fiscal year slicer, no selection means FY2023 to FY2025"}
+      - {id: f_bu, type: slicer, title: Business unit, columns: ["BusinessUnit[Business Unit]"], mode: dropdown, pos: [272, 100, 240, 58], alt: "Business unit slicer; Corporate holds the shared costs and has no revenue"}
+      - {id: f_seg, type: slicer, title: Customer segment, columns: ["Segment[Segment]"], mode: dropdown, pos: [524, 100, 240, 58], alt: "Customer segment slicer; with a segment selected break-even and margin of safety are blank"}
+      - {id: f_fam, type: slicer, title: Product family, columns: ["Product[Product Family]"], mode: dropdown, pos: [776, 100, 240, 58], alt: "Product family slicer; with a product filter break-even and margin of safety are blank"}
+      - {id: k_rev, type: card, title: "Net revenue (CU)", measures: ["Net Revenue"], pos: [20, 164, 238, 78], alt: "Net revenue of the selection, in currency units"}
+      - {id: k_cm, type: card, title: "Contribution margin (CU)", measures: ["Contribution Margin"], pos: [270, 164, 238, 78], alt: "Net revenue plus every variable cost"}
+      - {id: k_cmr, type: card, title: "Contribution margin ratio", measures: ["Contribution Margin Ratio"], pos: [520, 164, 238, 78], alt: "Contribution margin as a share of net revenue"}
+      - {id: k_be, type: card, title: "Break-even revenue (CU)", measures: ["Break-Even Revenue"], pos: [770, 164, 238, 78], alt: "Net revenue at which EBITDA would be zero with this cost structure; blank under a segment or product filter"}
+      - {id: k_mos, type: card, title: "Margin of safety", measures: ["Margin of Safety"], pos: [1020, 164, 238, 78], alt: "How far net revenue can fall before EBITDA reaches zero, as a share of net revenue"}
+      - {id: p_bu, type: clusteredColumnChart, title: Contribution margin ratio and EBITDA margin by business unit, columns: ["BusinessUnit[Business Unit]"], measures: ["Contribution Margin Ratio", "EBITDA Margin"], tooltip_measures: ["Net Revenue"], pos: [20, 252, 620, 204], alt: "Bar chart of the contribution margin ratio and the EBITDA margin of each operating business unit"}
+      - {id: p_seg, type: clusteredColumnChart, title: Contribution margin ratio by customer segment, columns: ["Segment[Segment]"], measures: ["Contribution Margin Ratio"], tooltip_measures: ["Net Revenue", "Contribution Margin"], pos: [652, 252, 608, 204], alt: "Column chart of the contribution margin ratio of each customer segment"}
+      - {id: s_prod, type: tableEx, title: Products with the largest contribution margin (top 15), columns: ["Product[Product]", "Product[Product Family]"], measures: ["Net Revenue", "Contribution Margin", "Contribution Margin Ratio", "Net Revenue vs Budget"], top_n: 15, order_by: Contribution Margin, pos: [20, 468, 820, 216], alt: "Table of the fifteen products with the largest contribution margin, with net revenue, margin ratio and the variance against budget"}
+      - {id: s_fam, type: clusteredBarChart, title: "Contribution margin by product family (CU)", columns: ["Product[Product Family]"], measures: ["Contribution Margin"], tooltip_measures: ["Contribution Margin Ratio"], order_by: Contribution Margin, pos: [852, 468, 408, 216], alt: "Bar chart of the contribution margin of each product family"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: scenario_planning
+    title: Scenario Planning
+    question: "How much EBITDA would a cost shock take, and how much can a price increase recover?"
+    decisions: ["Size the EBITDA at risk from input costs and freight", "Judge whether a 3% price increase is worth its volume loss"]
+    visuals:
+      - {id: title, type: textbox, text: Scenario Planning, pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: f_kpi, type: slicer, title: KPI, columns: ["ScenarioMetric[KPI]"], mode: dropdown single-select, pos: [20, 100, 300, 58], alt: "KPI slicer, one KPI is always selected"}
+      - {id: m_note, type: textbox, text: "FY2026 simulations (data_origin = scenario), not forecasts: 200 replications sharing random draws, changes paired with baseline A, 95% intervals. Hover a column for the scenario.", pos: [332, 100, 928, 58]}
+      - {id: k_brev, type: card, title: Baseline net revenue (CU), measures: ["Baseline Net Revenue (A)"], pos: [20, 164, 238, 78], alt: "Mean FY2026 net revenue in baseline scenario A"}
+      - {id: k_bebitda, type: card, title: Baseline EBITDA (CU), measures: ["Baseline EBITDA (A)"], pos: [270, 164, 238, 78], alt: "Mean FY2026 EBITDA in baseline scenario A"}
+      - {id: k_bem, type: card, title: Baseline EBITDA margin, measures: ["Baseline EBITDA Margin (A)"], pos: [520, 164, 238, 78], alt: "Mean FY2026 EBITDA margin in baseline scenario A"}
+      - {id: k_s1, type: card, title: "EBITDA change, S1 (CU)", measures: ["S1 EBITDA Change"], pos: [770, 164, 238, 78], alt: "Mean paired change of EBITDA in scenario S1, input cost +10%, against the baseline"}
+      - {id: k_s5, type: card, title: "EBITDA change, S5 (CU)", measures: ["S5 EBITDA Change"], pos: [1020, 164, 238, 78], alt: "Mean paired change of EBITDA in scenario S5, input cost +10% and price +3%, against the baseline"}
+      - {id: p_mean, type: clusteredColumnChart, title: Scenario mean (selected KPI), columns: ["Scenario[Scenario Key]"], measures: ["Scenario Mean"], tooltip_measures: ["Scenario P2.5", "Scenario P97.5"], tooltip_columns: ["Scenario[Scenario]", "Scenario[Description]"], pos: [20, 252, 620, 204], alt: Column chart of the mean of the selected KPI for each scenario}
+      - {id: p_delta, type: clusteredColumnChart, title: Change against baseline A (selected KPI), columns: ["Scenario[Scenario Key]"], measures: ["Scenario Delta"], tooltip_measures: ["Scenario Delta CI Low", "Scenario Delta CI High"], tooltip_columns: ["Scenario[Scenario]", "Scenario[Description]"], pos: [652, 252, 608, 204], alt: "Column chart of the paired change of the selected KPI for each scenario against baseline A"}
+      - {id: s_ci, type: clusteredColumnChart, title: "Change with its 95% interval (lower bound, mean, upper bound)", columns: ["Scenario[Scenario Key]"], measures: ["Scenario Delta CI Low", "Scenario Delta", "Scenario Delta CI High"], tooltip_columns: ["Scenario[Scenario]", "Scenario[Description]"], pos: [20, 468, 820, 216], alt: "Column chart of the lower bound, the mean and the upper bound of the paired change for each scenario"}
+      - {id: s_ebitda, type: clusteredBarChart, title: "EBITDA change by scenario (CU, any KPI selected)", columns: ["Scenario[Scenario]"], measures: ["Scenario EBITDA Delta"], tooltip_measures: ["Scenario Net Revenue Delta"], pos: [852, 468, 408, 216], alt: "Bar chart of the mean paired EBITDA change of each scenario against the baseline"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: methodology
+    title: "Methodology & Definitions"
+    question: "How are KPIs defined, how were the models checked, and what are the limits?"
+    decisions: []
+    visuals:
+      - {id: title, type: textbox, text: "Methodology & Definitions", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: m_data, type: textbox, heading: Data and company model, text: "All data is synthetic: a company with five operating business units and a Corporate center, 80 products, 4 customer segments and a 16-account chart of accounts, FY2023 to FY2025 by month, generated with a fixed seed. Invoices, cost documents and a general ledger reconcile to the cent; the budget is optimistic by a hidden planning bias, and three reforecasts (3+9, 6+6, 9+3) follow the actuals.\nInjected events (input-cost shocks, price wars, volume losses, one-off expenses) are known to the evaluation only. Currency unit CU: no figure belongs to a real company.", pos: [20, 104, 610, 330]}
+      - {id: m_kpi, type: textbox, heading: KPI definitions, text: "Amounts are signed: revenue positive, costs negative. Every KPI is a sum or a ratio of sums, never an average of ratios. EBITDA = contribution margin + fixed costs; break-even revenue = - fixed costs / contribution margin ratio. Variance % is blank when the base is under 1 CU. Forecast variances count only months with a company reforecast (April to December).\nPrice-volume-mix compares actual and budget over the products of the selection; the four effects sum exactly to net revenue versus budget. P&L KPIs are blank under a segment or product filter. Definitions: docs/kpi_definitions.md.", pos: [650, 104, 610, 330]}
+      - {id: m_limits, type: textbox, heading: Limitations, text: "All data is synthetic, so results are not findings about a real company. Elasticities are estimated on FY2023-24 with list price as the instrument; one of four segments misses the truth. The driver forecast beats the budget at product level but loses to it at business unit level three months ahead.\nThe variance attribution is an accounting split, not a causal test. Scenarios extrapolate FY2025 under stated shocks, with no competitor reaction or capacity limits; their intervals are narrow because scenarios share their random draws. Details: docs/model_card.md.", pos: [20, 442, 1240, 242]}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}

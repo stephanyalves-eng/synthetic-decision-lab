@@ -8,11 +8,211 @@ project:
 
 generation:
   seed: 20260104
+  # Three fiscal years equal to calendar years (FY2023 to FY2025), monthly periods. The generator
+  # also simulates FY2022 (pre-window, never published) only so the FY2023 budget has a prior year.
+  start_date: "2023-01-01"
+  end_date: "2025-12-31"
+  pre_window_months: 12
+
+# One currency, no FX in v1. A generic currency unit (CU) makes clear that no figure belongs to
+# a real company (ADR-028).
+currency:
+  code: CU
+  name: "currency unit"
 
 # Demo-mode entity counts. Real counts = GenerationConfig.count(<value>), so
 # dev (scale 0.01), demo (1.0) and stress (10.0) all derive from here.
+# Business units, customer segments, cost centers and accounts are structural (listed below, the
+# same in every mode); products and transaction volumes scale. Transaction counts are targets the
+# generator calibrates (checked as warnings, as in SDL Control), not row-by-row quotas.
 entities_demo:
-  business_units: 5
+  business_units: 5            # operating units; the Corporate row is extra (see below)
   products: 80
-  sales_transactions: 100000
-  cost_transactions: 50000
+  customer_segments: 4
+  cost_centers: 19
+  accounts: 16
+  sales_transactions: 100000   # invoice lines
+  cost_transactions: 50000     # expense documents (vendor invoices, payroll, accruals)
+
+# Minimum products per business unit in any mode (dev scale would otherwise give 1 product).
+min_products_per_bu: 2
+
+# Operating business units (structural). product_share sums to 1 over the five operating units.
+# Corporate (business_unit_id 9) is a reporting unit for shared costs: no products, no revenue,
+# never allocated to the operating units in v1.
+business_units:
+  - {business_unit_id: 1, name: "Industrial Components", product_share: 0.25, seasonality_peak_month: 10}
+  - {business_unit_id: 2, name: "Consumer Goods", product_share: 0.25, seasonality_peak_month: 12}
+  - {business_unit_id: 3, name: "Packaging Solutions", product_share: 0.20, seasonality_peak_month: 11}
+  - {business_unit_id: 4, name: "Healthcare Supplies", product_share: 0.15, seasonality_peak_month: 7}
+  - {business_unit_id: 5, name: "Agro Inputs", product_share: 0.15, seasonality_peak_month: 9}
+corporate_unit: {business_unit_id: 9, name: "Corporate"}
+
+# Customer segments (structural). Discount is the mean negotiated discount on list price;
+# elasticity_factor scales each product's hidden price elasticity for that segment.
+customer_segments:
+  - {segment_id: 1, name: "Key Accounts", volume_share: 0.35, discount_mean: 0.12, elasticity_factor: 0.8}
+  - {segment_id: 2, name: "Distributors", volume_share: 0.30, discount_mean: 0.15, elasticity_factor: 1.0}
+  - {segment_id: 3, name: "Retail", volume_share: 0.25, discount_mean: 0.06, elasticity_factor: 1.2}
+  - {segment_id: 4, name: "Online", volume_share: 0.10, discount_mean: 0.03, elasticity_factor: 1.4}
+
+# Cost centers (structural): three per operating unit plus four corporate ones = 19.
+cost_centers:
+  per_business_unit: [Manufacturing, Sales, Marketing]
+  corporate: [Finance, Human Resources, IT, Executive]
+
+# Chart of accounts (structural, 16 accounts). Sign convention (docs/kpi_definitions.md section 1):
+# in the ledger, revenue is positive and every contra-revenue, cost and expense is negative, so
+# profit = sum of amounts. pnl_line decides the statement line; behavior decides variable or fixed
+# (contribution margin and break-even); ebitda says whether the account is above the EBITDA line.
+accounts:
+  - {account_id: 4000, name: "Gross revenue", pnl_line: gross_revenue, behavior: variable, ebitda: true, natural_sign: 1}
+  - {account_id: 4100, name: "Discounts and rebates", pnl_line: deductions, behavior: variable, ebitda: true, natural_sign: -1}
+  - {account_id: 5000, name: "Materials", pnl_line: cogs, behavior: variable, ebitda: true, natural_sign: -1}
+  - {account_id: 5100, name: "Direct labor", pnl_line: cogs, behavior: variable, ebitda: true, natural_sign: -1}
+  - {account_id: 5200, name: "Manufacturing overhead", pnl_line: cogs, behavior: fixed, ebitda: true, natural_sign: -1}
+  - {account_id: 6000, name: "Outbound freight", pnl_line: selling_expense, behavior: variable, ebitda: true, natural_sign: -1}
+  - {account_id: 6050, name: "Sales commissions", pnl_line: selling_expense, behavior: variable, ebitda: true, natural_sign: -1}
+  - {account_id: 6100, name: "Salaries and benefits", pnl_line: operating_expense, behavior: fixed, ebitda: true, natural_sign: -1}
+  - {account_id: 6200, name: "Marketing and advertising", pnl_line: operating_expense, behavior: fixed, ebitda: true, natural_sign: -1}
+  - {account_id: 6300, name: "Rent and utilities", pnl_line: operating_expense, behavior: fixed, ebitda: true, natural_sign: -1}
+  - {account_id: 6400, name: "IT and software", pnl_line: operating_expense, behavior: fixed, ebitda: true, natural_sign: -1}
+  - {account_id: 6500, name: "Professional services", pnl_line: operating_expense, behavior: fixed, ebitda: true, natural_sign: -1}
+  - {account_id: 6600, name: "Travel", pnl_line: operating_expense, behavior: fixed, ebitda: true, natural_sign: -1}
+  - {account_id: 6700, name: "Legal and settlements", pnl_line: operating_expense, behavior: fixed, ebitda: true, natural_sign: -1}
+  - {account_id: 6900, name: "Other operating expense", pnl_line: operating_expense, behavior: fixed, ebitda: true, natural_sign: -1}
+  - {account_id: 7000, name: "Depreciation and amortization", pnl_line: depreciation_amortization, behavior: fixed, ebitda: false, natural_sign: -1}
+
+# Statement order (docs/kpi_definitions.md section 2). Subtotals are computed, never stored.
+pnl_lines: [gross_revenue, deductions, cogs, selling_expense, operating_expense, depreciation_amortization]
+
+# Product lifecycle inside the window (assumptions, fixed in M2). Launched products have no prior
+# period and no budget in their first year, so PVM reports them in the new/lost component.
+product_lifecycle:
+  launch_share: 0.075          # 6 of 80 products launch inside the window
+  discontinue_share: 0.05      # 4 of 80 products are discontinued inside the window
+
+# ---- Generator parameters (M2). All are assumptions of the synthetic world, not benchmarks. ----
+
+# Demand per product x segment x month (docs/kpi_definitions.md section 9).
+demand:
+  base_units_median: 1500        # monthly units of a product over all segments, before drivers
+  base_units_sigma: 0.8          # log-normal spread across products
+  seasonal_amplitude: 0.15       # 1 + A cos(2 pi (month - peak) / 12), peak per business unit
+  trend_mean: 0.04               # yearly real growth of a unit's demand
+  trend_sd: 0.02
+  noise_sigma: 0.10              # log-normal month noise before the Poisson draw
+  elasticity_range: [-2.0, -0.5] # hidden base elasticity per product (ground truth)
+  launch_months: [1, 6]          # launches happen in the first half of a year
+  ramp_months: 4                 # launch ramp-up time constant
+  fade_months: 6                 # months of fading before a discontinuation
+  fade_floor: 0.3                # demand share left in the last month before discontinuation
+
+# Invoice lines: units per line by segment, relative (Key Accounts buy in larger lines). The
+# absolute size is solved from the realized demand so the line count meets the target.
+invoice:
+  units_per_line_weight: {1: 3.0, 2: 2.0, 3: 1.0, 4: 0.3}
+  lines_per_invoice: 4
+  discount_noise_sd: 0.02
+
+# Prices and variable unit costs. Shares are of the FY2022 list price of the product.
+pricing:
+  list_price_median: 40.0
+  list_price_sigma: 0.6
+  yearly_change_by_bu: {1: 0.04, 2: 0.03, 3: 0.05, 4: 0.06, 5: 0.02}  # mean January increase
+  yearly_change_sd: 0.03         # spread across products
+costs:
+  material_share: [0.30, 0.45]
+  labor_share: [0.08, 0.15]
+  freight_share: [0.02, 0.05]
+  commission_rate: {1: 0.02, 2: 0.03, 3: 0.04, 4: 0.01}   # by segment, share of net revenue
+  material_index_trend: 0.03     # yearly drift of every unit's input-cost index
+  material_index_phi: 0.8        # AR(1) persistence of the index noise (monthly)
+  material_index_sigma: 0.02
+  freight_index_phi: 0.7
+  freight_index_sigma: 0.015
+  wage_increase: 0.05            # direct labor per unit, every January (known to the planner)
+  labor_noise_sd: 0.02           # monthly efficiency noise on labor per unit
+
+# Fixed costs: yearly run-rate as a share of the expected FY2022 net revenue (of the unit for the
+# unit functions, of the company for Corporate). These are the accounts each cost center normally
+# carries; 6700 (legal and settlements) is also allowed on every cost center for one-off events.
+fixed_costs:
+  manufacturing: {5200: 0.070, 6100: 0.035, 6300: 0.015, 6900: 0.004, 7000: 0.030}
+  sales: {6100: 0.030, 6600: 0.006, 6400: 0.003, 6900: 0.002, 7000: 0.002}
+  marketing: {6200: 0.030, 6100: 0.010, 6500: 0.004}
+  Finance: {6100: 0.008, 6500: 0.004}
+  Human Resources: {6100: 0.004, 6500: 0.001}
+  IT: {6400: 0.008, 6100: 0.004, 7000: 0.004}
+  Executive: {6100: 0.004, 6700: 0.001, 6600: 0.002, 6300: 0.004}
+  salary_increase: [0.04, 0.06]  # 6100, every January
+  inflation: [0.01, 0.05]        # other cash accounts, every January
+  depreciation_step: [0.0, 0.10] # 7000, every January (new assets)
+  marketing_seasonal_amplitude: 0.30
+  month_noise_sigma: 0.05        # vendor accounts; payroll 0.01; depreciation none
+  payroll_noise_sigma: 0.01
+  accrual_prob: 0.15             # chance a vendor cost-center x account x month books an accrual
+  accrual_share: [0.2, 0.4]      # share of the month's amount accrued (invoiced next month)
+
+# Budget and reforecast rules of the synthetic company (kpi_definitions.md section 5).
+planning:
+  growth_target_by_bu: {1: 0.04, 2: 0.03, 3: 0.05, 4: 0.06, 5: 0.03}
+  assumed_elasticity: -1.2       # the planner's single price-volume assumption
+  salary_increase: 0.05          # planned 6100 increase
+  inflation: 0.03                # planned increase of other cash accounts
+  depreciation_increase: 0.05
+  material_inflation: 0.03       # standard material cost = Jan-Sep index of the prior year x (1 + this)
+  forecast_ratio_clip: [0.7, 1.3]  # reforecast run-rate factor bounds
+
+# Forecast versions the company itself makes (data, `forecast` table): quarterly reforecasts.
+# cutoff_month = last month with actuals when the version is made (3+9, 6+6, 9+3).
+company_forecast:
+  versions:
+    - {version: "3+9", cutoff_month: 3}
+    - {version: "6+6", cutoff_month: 6}
+    - {version: "9+3", cutoff_month: 9}
+
+# Injected event classes (labels go to data/ground_truth; never a model feature). Demo counts,
+# the same in every mode. Severity ranges are assumptions fixed in M2.
+performance_anomalies:
+  input_cost_shock: {count: 2, months: [3, 6], index_jump: [0.12, 0.25]}       # material cost of one BU
+  price_war: {count: 2, months: [4, 8], extra_discount: [0.04, 0.10]}          # one BU x segment
+  volume_loss: {count: 2, months: [6, 12], loss_share: [0.15, 0.35]}           # one BU x segment, lasting
+  one_off_expense: {count: 3, amount_months_of_opex: [0.5, 1.5]}               # unbudgeted, one month
+  misclassified_posting: {count: 4, documents: [5, 20]}                        # wrong account, same total
+# Hidden planner bias per business unit (ground truth): budget volume = honest plan x (1 + bias).
+planning_bias: {min: -0.06, max: 0.08}
+
+# Business-rule parameters shared by definitions, SQL, DAX and tests (docs/kpi_definitions.md).
+kpi:
+  variance_pct_min_base: 1.0        # |budget| below this (CU) gives a null variance %, not infinity
+  dol_arc_min_revenue_change: 0.01  # arc operating leverage is null when |%change in revenue| < 1%
+  pvm_mix_level: product            # PVM decomposes over products; segment mix inside a product is in price
+  break_even_basis: ebitda          # fixed costs exclude D&A (cash break-even at EBITDA = 0)
+
+# Forecasting protocol (M4; chronological split, no random split anywhere).
+forecast:
+  train_years: [2023, 2024]
+  test_year: 2025                   # 12 monthly origins inside FY2025
+  horizon_months: 3                 # forecasts 1 to 3 months ahead of the origin
+  baselines: [seasonal_naive, company_budget]
+
+# Scenario runs (M4; hypothetical, data_origin = scenario). Replication r uses the seed
+# base + r * seed_step in every scenario, so scenarios share their random draws (common random
+# numbers) and differ only by their shocks. Fixed in M4 (2026-12-08).
+scenario_runs:
+  replications: 200
+  seed_step: 101
+  baseline: A
+  horizon_year: 2026
+
+# Factors applied to the FY2026 driver model; 1.0 = no change. price_factor moves list prices and
+# volume reacts with the estimated elasticity of each segment, drawn per replication from its
+# estimate and standard error (never the hidden true ones).
+scenarios:
+  A: {name: "Baseline", description: "FY2026 driven by the FY2025 drivers, no shock."}
+  S1: {name: "Input cost +10%", description: "Material cost index 10% higher all year.", material_factor: 1.10}
+  S2: {name: "Freight +20%", description: "Outbound freight per unit 20% higher.", freight_factor: 1.20}
+  S3: {name: "Price +3%", description: "List prices 3% higher; volume reacts through the elasticities estimated in M4, never the hidden true ones.", price_factor: 1.03}
+  S4: {name: "Volume -5%", description: "Demand 5% lower in every segment.", volume_factor: 0.95}
+  S5: {name: "Cost shock with price response", description: "S1 plus a 3% price increase.", material_factor: 1.10, price_factor: 1.03}

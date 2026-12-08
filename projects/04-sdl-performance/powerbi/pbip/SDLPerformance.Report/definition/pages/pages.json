@@ -1,0 +1,14 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
+  "pageOrder": [
+    "home",
+    "executive_overview",
+    "pnl_analysis",
+    "profitability_drivers",
+    "budget_forecast_variance",
+    "unit_product_performance",
+    "scenario_planning",
+    "methodology"
+  ],
+  "activePageName": "home"
+}

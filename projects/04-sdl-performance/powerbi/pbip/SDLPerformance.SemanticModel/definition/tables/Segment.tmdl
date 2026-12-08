@@ -1,0 +1,25 @@
+table Segment
+
+	column 'Segment Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Segment Id
+
+	column Segment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Segment
+		sortByColumn: 'Segment Id'
+
+	partition Segment = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\raw\dim_customer_segment.parquet")),
+				    Selected = Table.SelectColumns(Source, {"segment_id", "segment_name"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"segment_id", Int64.Type}, {"segment_name", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"segment_id", "Segment Id"}, {"segment_name", "Segment"}})
+				in
+				    Renamed

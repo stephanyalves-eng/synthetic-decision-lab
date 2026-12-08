@@ -1,0 +1,10 @@
+event_id,kind,business_unit_id,months,component,adverse_share_event,adverse_share_other,mean_pct_event,mean_pct_other,main_driver_share_event,main_driver_share_other,separated
+1,input_cost_shock,3,3,variable_cost,1.000000,0.393939,-0.051880,0.001218,1.000000,0.333333,True
+2,input_cost_shock,2,3,variable_cost,1.000000,0.545455,-0.072319,-0.000436,1.000000,0.030303,True
+3,price_war,5,6,price,1.000000,0.600000,-0.022992,-0.001767,0.000000,0.166667,True
+4,price_war,4,6,price,1.000000,0.466667,-0.006664,-0.000025,0.500000,0.033333,True
+5,volume_loss,5,11,volume,1.000000,0.720000,-0.067501,-0.020040,1.000000,0.720000,True
+6,volume_loss,5,6,volume,1.000000,0.766667,-0.082381,-0.024974,1.000000,0.766667,True
+7,one_off_expense,1,1,fixed_cost,1.000000,0.485714,-0.322927,-0.006764,1.000000,0.028571,True
+8,one_off_expense,2,1,fixed_cost,1.000000,0.628571,-0.157893,-0.004596,1.000000,0.028571,True
+9,one_off_expense,1,1,fixed_cost,1.000000,0.485714,-0.321110,-0.006816,1.000000,0.028571,True

@@ -1,0 +1,552 @@
+// SDL Performance: DAX measures.
+//
+// Every KPI mirrors the Python reference in src/analytics/kpis.py (docs/kpi_catalog.md,
+// docs/kpi_definitions.md). Parity gate: each measure must reproduce reports/quality/kpi_monthly_<env>.csv,
+// kpi_yearly, kpi_yearly_by_unit and kpi_yearly_by_segment (validation/build_parity_query.py builds the
+// queries); the forecast accuracy measures reproduce reports/evaluation/forecast_eval_<env>.csv.
+//
+// Conventions
+//   * Every KPI is a sum or a ratio of sums of signed amounts (revenue positive, costs negative) over
+//     the rows in the current filter context, never an average of ratios.
+//   * PnL has no product or segment. When Product or Segment is filtered, the P&L measures (gross
+//     profit, fixed costs, EBITDA and everything built on them) are blank, and net revenue and
+//     contribution margin come from ProductSales, exactly as the Python reference does.
+//   * Undefined values are blank, never zero. A variance % is blank when |base| < 1 CU
+//     (config.yaml kpi.variance_pct_min_base). Rates are fractions; the format string shows percentages.
+//   * Forecast variances count only rows that have a reference company forecast (April to December).
+//   * Price-volume-mix is computed over the products of the selection (segments summed inside a
+//     product first), so it is exact for any filter; volume and mix are not additive across units.
+//   * Forecast accuracy, attribution and elasticity measures read analytical estimates
+//     (data_origin = analytical_estimate); scenario measures read only ScenarioKpi and ScenarioDelta
+//     (data_origin = scenario). Neither mixes with the synthetic facts.
+//
+// Header format: "// MEASURE | name: ... | folder: ... | format: ... | kpi: key | hidden: true"
+
+// ---------------------------------------------------------------------------------------- helpers
+// MEASURE | name: _Product Level | folder: Helpers | format: 0 | hidden: true
+_Product Level =
+IF ( ISFILTERED ( Product ) || ISFILTERED ( Segment ), 1, 0 )
+
+// MEASURE | name: Net Revenue Budget | folder: Budget and forecast | format: #,0
+Net Revenue Budget =
+IF (
+    [_Product Level] = 1,
+    SUM ( ProductSales[Bud Net Revenue] ),
+    CALCULATE ( SUM ( PnL[Budget] ), PnL[Line] IN { "gross_revenue", "deductions" } )
+)
+
+// MEASURE | name: Contribution Margin Budget | folder: Budget and forecast | format: #,0
+Contribution Margin Budget =
+IF (
+    [_Product Level] = 1,
+    SUM ( ProductSales[Bud Contribution] ),
+    CALCULATE ( SUM ( PnL[Budget] ), PnL[Behavior] = "variable" )
+)
+
+// MEASURE | name: EBITDA Budget | folder: Budget and forecast | format: #,0
+EBITDA Budget =
+IF (
+    [_Product Level] = 1,
+    BLANK (),
+    CALCULATE ( SUM ( PnL[Budget] ), PnL[Is Above EBITDA] = TRUE () )
+)
+
+// MEASURE | name: _Has Forecast | folder: Helpers | format: 0 | hidden: true
+_Has Forecast =
+IF (
+    [_Product Level] = 1,
+    IF ( CALCULATE ( COUNTROWS ( ProductSales ), NOT ISBLANK ( ProductSales[Fct Net Revenue] ) ) > 0, 1, 0 ),
+    IF ( CALCULATE ( COUNTROWS ( PnL ), NOT ISBLANK ( PnL[Forecast] ) ) > 0, 1, 0 )
+)
+
+// MEASURE | name: Net Revenue Forecast | folder: Budget and forecast | format: #,0
+Net Revenue Forecast =
+IF (
+    [_Product Level] = 1,
+    SUM ( ProductSales[Fct Net Revenue] ),
+    CALCULATE ( SUM ( PnL[Forecast] ), PnL[Line] IN { "gross_revenue", "deductions" } )
+)
+
+// MEASURE | name: _Net Revenue in Forecast Months | folder: Helpers | format: #,0 | hidden: true
+_Net Revenue in Forecast Months =
+IF (
+    [_Product Level] = 1,
+    CALCULATE ( SUM ( ProductSales[Act Net Revenue] ), NOT ISBLANK ( ProductSales[Fct Net Revenue] ) ),
+    CALCULATE (
+        SUM ( PnL[Actual] ),
+        PnL[Line] IN { "gross_revenue", "deductions" },
+        NOT ISBLANK ( PnL[Forecast] )
+    )
+)
+
+// MEASURE | name: EBITDA Forecast | folder: Budget and forecast | format: #,0
+EBITDA Forecast =
+IF (
+    [_Product Level] = 1,
+    BLANK (),
+    CALCULATE ( SUM ( PnL[Forecast] ), PnL[Is Above EBITDA] = TRUE () )
+)
+
+// MEASURE | name: _EBITDA in Forecast Months | folder: Helpers | format: #,0 | hidden: true
+_EBITDA in Forecast Months =
+IF (
+    [_Product Level] = 1,
+    BLANK (),
+    CALCULATE ( SUM ( PnL[Actual] ), PnL[Is Above EBITDA] = TRUE (), NOT ISBLANK ( PnL[Forecast] ) )
+)
+
+// ---------------------------------------------------------------------------------- profitability
+// MEASURE | name: Net Revenue | folder: Profitability | format: #,0 | kpi: net_revenue
+Net Revenue =
+IF (
+    [_Product Level] = 1,
+    SUM ( ProductSales[Act Net Revenue] ),
+    CALCULATE ( SUM ( PnL[Actual] ), PnL[Line] IN { "gross_revenue", "deductions" } )
+)
+
+// MEASURE | name: Gross Profit | folder: Profitability | format: #,0 | kpi: gross_profit
+Gross Profit =
+IF (
+    [_Product Level] = 1,
+    BLANK (),
+    CALCULATE ( SUM ( PnL[Actual] ), PnL[Line] IN { "gross_revenue", "deductions", "cogs" } )
+)
+
+// MEASURE | name: Gross Margin | folder: Profitability | format: 0.0% | kpi: gross_margin
+Gross Margin =
+DIVIDE ( [Gross Profit], [Net Revenue] )
+
+// MEASURE | name: Contribution Margin | folder: Profitability | format: #,0 | kpi: contribution_margin
+Contribution Margin =
+IF (
+    [_Product Level] = 1,
+    SUM ( ProductSales[Act Contribution] ),
+    CALCULATE ( SUM ( PnL[Actual] ), PnL[Behavior] = "variable" )
+)
+
+// MEASURE | name: Contribution Margin Ratio | folder: Profitability | format: 0.0% | kpi: contribution_margin_ratio
+Contribution Margin Ratio =
+DIVIDE ( [Contribution Margin], [Net Revenue] )
+
+// MEASURE | name: Fixed Costs | folder: Profitability | format: #,0 | kpi: fixed_costs
+Fixed Costs =
+IF (
+    [_Product Level] = 1,
+    BLANK (),
+    CALCULATE ( SUM ( PnL[Actual] ), PnL[Behavior] = "fixed", PnL[Is Above EBITDA] = TRUE () )
+)
+
+// MEASURE | name: EBITDA | folder: Profitability | format: #,0 | kpi: ebitda
+EBITDA =
+IF (
+    [_Product Level] = 1,
+    BLANK (),
+    CALCULATE ( SUM ( PnL[Actual] ), PnL[Is Above EBITDA] = TRUE () )
+)
+
+// MEASURE | name: EBITDA Margin | folder: Profitability | format: 0.0% | kpi: ebitda_margin
+EBITDA Margin =
+DIVIDE ( [EBITDA], [Net Revenue] )
+
+// MEASURE | name: EBIT | folder: Profitability | format: #,0 | kpi: ebit
+EBIT =
+IF ( [_Product Level] = 1, BLANK (), SUM ( PnL[Actual] ) )
+
+// MEASURE | name: Break-Even Revenue | folder: Profitability | format: #,0 | kpi: break_even_revenue
+Break-Even Revenue =
+VAR Ratio = [Contribution Margin Ratio]
+RETURN
+    IF (
+        [_Product Level] = 1 || ISBLANK ( Ratio ) || Ratio <= 0,
+        BLANK (),
+        - [Fixed Costs] / Ratio
+    )
+
+// MEASURE | name: Margin of Safety | folder: Profitability | format: 0.0% | kpi: margin_of_safety
+Margin of Safety =
+VAR BreakEven = [Break-Even Revenue]
+VAR Revenue = [Net Revenue]
+RETURN
+    IF ( ISBLANK ( BreakEven ), BLANK (), DIVIDE ( Revenue - BreakEven, Revenue ) )
+
+// MEASURE | name: Operating Leverage | folder: Profitability | format: 0.00 | kpi: operating_leverage
+Operating Leverage =
+VAR E = [EBITDA]
+RETURN
+    IF ( ISBLANK ( E ) || E <= 0, BLANK (), [Contribution Margin] / E )
+
+// MEASURE | name: Operating Leverage (year on year) | folder: Profitability | format: 0.00 | kpi: operating_leverage_arc
+Operating Leverage (year on year) =
+// Needs one fiscal year in the filter (a year, a quarter or a month); the prior period is the same
+// months a year earlier, with every other filter kept.
+VAR PriorMonths =
+    SELECTCOLUMNS ( VALUES ( Month[Period Key] ), "p", Month[Period Key] - 100 )
+VAR Revenue = [Net Revenue]
+VAR E = [EBITDA]
+VAR Revenue0 =
+    CALCULATE ( [Net Revenue], REMOVEFILTERS ( Month ), TREATAS ( PriorMonths, Month[Period Key] ) )
+VAR E0 =
+    CALCULATE ( [EBITDA], REMOVEFILTERS ( Month ), TREATAS ( PriorMonths, Month[Period Key] ) )
+VAR Change =
+    DIVIDE ( Revenue, Revenue0 ) - 1
+RETURN
+    IF (
+        [_Product Level] = 1
+            || NOT HASONEVALUE ( Month[Fiscal Year] )
+            || ISBLANK ( Revenue0 )
+            || Revenue0 = 0
+            || ISBLANK ( E0 )
+            || E0 <= 0
+            || ABS ( Change ) < 0.01,
+        BLANK (),
+        ( E / E0 - 1 ) / Change
+    )
+
+// ------------------------------------------------------------------------------- budget and forecast
+// MEASURE | name: Net Revenue vs Budget | folder: Budget and forecast | format: +#,0;-#,0;0 | kpi: net_revenue_vs_budget
+Net Revenue vs Budget =
+[Net Revenue] - [Net Revenue Budget]
+
+// MEASURE | name: Net Revenue vs Budget % | folder: Budget and forecast | format: +0.0%;-0.0%;0.0% | kpi: net_revenue_vs_budget_pct
+Net Revenue vs Budget % =
+VAR A = [Net Revenue]
+VAR B = [Net Revenue Budget]
+RETURN
+    IF ( ABS ( B ) < 1, BLANK (), ( A - B ) / ABS ( B ) )
+
+// MEASURE | name: EBITDA vs Budget | folder: Budget and forecast | format: +#,0;-#,0;0 | kpi: ebitda_vs_budget
+EBITDA vs Budget =
+IF ( [_Product Level] = 1, BLANK (), [EBITDA] - [EBITDA Budget] )
+
+// MEASURE | name: EBITDA vs Budget % | folder: Budget and forecast | format: +0.0%;-0.0%;0.0% | kpi: ebitda_vs_budget_pct
+EBITDA vs Budget % =
+VAR A = [EBITDA]
+VAR B = [EBITDA Budget]
+RETURN
+    IF ( [_Product Level] = 1 || ABS ( B ) < 1, BLANK (), ( A - B ) / ABS ( B ) )
+
+// MEASURE | name: Contribution Margin vs Budget | folder: Budget and forecast | format: +#,0;-#,0;0 | kpi: contribution_vs_budget
+Contribution Margin vs Budget =
+[Contribution Margin] - [Contribution Margin Budget]
+
+// MEASURE | name: Net Revenue vs Forecast | folder: Budget and forecast | format: +#,0;-#,0;0 | kpi: net_revenue_vs_forecast
+Net Revenue vs Forecast =
+IF ( [_Has Forecast] = 0, BLANK (), [_Net Revenue in Forecast Months] - [Net Revenue Forecast] )
+
+// MEASURE | name: Net Revenue vs Forecast % | folder: Budget and forecast | format: +0.0%;-0.0%;0.0% | kpi: net_revenue_vs_forecast_pct
+Net Revenue vs Forecast % =
+VAR A = [_Net Revenue in Forecast Months]
+VAR F = [Net Revenue Forecast]
+RETURN
+    IF ( [_Has Forecast] = 0 || ABS ( F ) < 1, BLANK (), ( A - F ) / ABS ( F ) )
+
+// MEASURE | name: EBITDA vs Forecast | folder: Budget and forecast | format: +#,0;-#,0;0 | kpi: ebitda_vs_forecast
+EBITDA vs Forecast =
+IF (
+    [_Product Level] = 1 || [_Has Forecast] = 0,
+    BLANK (),
+    [_EBITDA in Forecast Months] - [EBITDA Forecast]
+)
+
+// MEASURE | name: EBITDA vs Forecast % | folder: Budget and forecast | format: +0.0%;-0.0%;0.0% | kpi: ebitda_vs_forecast_pct
+EBITDA vs Forecast % =
+VAR A = [_EBITDA in Forecast Months]
+VAR F = [EBITDA Forecast]
+RETURN
+    IF (
+        [_Product Level] = 1 || [_Has Forecast] = 0 || ABS ( F ) < 1,
+        BLANK (),
+        ( A - F ) / ABS ( F )
+    )
+
+// -------------------------------------------------------------------------- price-volume-mix (budget)
+// Continuing products are sold in both the actual and the budget of the selection (quantity > 0 in
+// both); the others form the new/lost effect. Volume + mix + price + new/lost = Net Revenue vs Budget.
+// MEASURE | name: PVM Volume Effect | folder: Price-volume-mix | format: +#,0;-#,0;0 | kpi: pvm_volume
+PVM Volume Effect =
+VAR P =
+    ADDCOLUMNS (
+        VALUES ( ProductSales[Product Id] ),
+        "qa", CALCULATE ( SUM ( ProductSales[Act Quantity] ) ),
+        "qb", CALCULATE ( SUM ( ProductSales[Bud Quantity] ) ),
+        "rb", CALCULATE ( SUM ( ProductSales[Bud Net Revenue] ) )
+    )
+VAR C = FILTER ( P, [qa] > 0 && [qb] > 0 )
+VAR QA = SUMX ( C, [qa] )
+VAR QB = SUMX ( C, [qb] )
+VAR AvgB = IF ( QB > 0, SUMX ( C, [rb] ) / QB, 0 )
+RETURN
+    IF ( ISEMPTY ( ProductSales ), BLANK (), ( QA - QB ) * AvgB )
+
+// MEASURE | name: PVM Mix Effect | folder: Price-volume-mix | format: +#,0;-#,0;0 | kpi: pvm_mix
+PVM Mix Effect =
+VAR P =
+    ADDCOLUMNS (
+        VALUES ( ProductSales[Product Id] ),
+        "qa", CALCULATE ( SUM ( ProductSales[Act Quantity] ) ),
+        "qb", CALCULATE ( SUM ( ProductSales[Bud Quantity] ) ),
+        "rb", CALCULATE ( SUM ( ProductSales[Bud Net Revenue] ) )
+    )
+VAR C = FILTER ( P, [qa] > 0 && [qb] > 0 )
+VAR QA = SUMX ( C, [qa] )
+VAR QB = SUMX ( C, [qb] )
+VAR AvgB = IF ( QB > 0, SUMX ( C, [rb] ) / QB, 0 )
+RETURN
+    IF ( ISEMPTY ( ProductSales ), BLANK (), SUMX ( C, [qa] * [rb] / [qb] ) - QA * AvgB )
+
+// MEASURE | name: PVM Price Effect | folder: Price-volume-mix | format: +#,0;-#,0;0 | kpi: pvm_price
+PVM Price Effect =
+VAR P =
+    ADDCOLUMNS (
+        VALUES ( ProductSales[Product Id] ),
+        "qa", CALCULATE ( SUM ( ProductSales[Act Quantity] ) ),
+        "qb", CALCULATE ( SUM ( ProductSales[Bud Quantity] ) ),
+        "ra", CALCULATE ( SUM ( ProductSales[Act Net Revenue] ) ),
+        "rb", CALCULATE ( SUM ( ProductSales[Bud Net Revenue] ) )
+    )
+VAR C = FILTER ( P, [qa] > 0 && [qb] > 0 )
+RETURN
+    IF ( ISEMPTY ( ProductSales ), BLANK (), SUMX ( C, [qa] * ( [ra] / [qa] - [rb] / [qb] ) ) )
+
+// MEASURE | name: PVM New/Lost Effect | folder: Price-volume-mix | format: +#,0;-#,0;0 | kpi: pvm_new_lost
+PVM New/Lost Effect =
+VAR P =
+    ADDCOLUMNS (
+        VALUES ( ProductSales[Product Id] ),
+        "qa", CALCULATE ( SUM ( ProductSales[Act Quantity] ) ),
+        "qb", CALCULATE ( SUM ( ProductSales[Bud Quantity] ) ),
+        "ra", CALCULATE ( SUM ( ProductSales[Act Net Revenue] ) ),
+        "rb", CALCULATE ( SUM ( ProductSales[Bud Net Revenue] ) )
+    )
+VAR N = FILTER ( P, NOT ( [qa] > 0 && [qb] > 0 ) )
+RETURN
+    IF ( ISEMPTY ( ProductSales ), BLANK (), SUMX ( N, [ra] ) - SUMX ( N, [rb] ) )
+
+// MEASURE | name: PVM Cost Effect | folder: Price-volume-mix | format: +#,0;-#,0;0 | kpi: pvm_cost
+PVM Cost Effect =
+VAR P =
+    ADDCOLUMNS (
+        VALUES ( ProductSales[Product Id] ),
+        "qa", CALCULATE ( SUM ( ProductSales[Act Quantity] ) ),
+        "qb", CALCULATE ( SUM ( ProductSales[Bud Quantity] ) ),
+        "va", CALCULATE ( SUM ( ProductSales[Act Variable Cost] ) ),
+        "vb", CALCULATE ( SUM ( ProductSales[Bud Variable Cost] ) )
+    )
+VAR C = FILTER ( P, [qa] > 0 && [qb] > 0 )
+RETURN
+    IF ( ISEMPTY ( ProductSales ), BLANK (), SUMX ( C, [va] - [qa] * [vb] / [qb] ) )
+
+// ------------------------------------------------------------------------ forecast accuracy (FY2025)
+// WAPE and bias as ratios of sums at product x month (forecast_eval grain product_month, measure
+// net_revenue): errors are summed over segments inside each origin, target month and product first.
+// Without a Horizon filter every horizon is pooled ("all" in the evaluation file).
+// MEASURE | name: _Forecast Actual Abs | folder: Helpers | format: #,0 | hidden: true
+_Forecast Actual Abs =
+SUMX (
+    SUMMARIZE ( Forecast, Forecast[Origin], Forecast[Period Key], Forecast[Horizon (months)], Forecast[Product Id] ),
+    ABS ( CALCULATE ( SUM ( Forecast[Actual Net Revenue] ) ) )
+)
+
+// MEASURE | name: WAPE Driver | folder: Forecast accuracy | format: 0.0%
+WAPE Driver =
+DIVIDE (
+    SUMX (
+        SUMMARIZE ( Forecast, Forecast[Origin], Forecast[Period Key], Forecast[Horizon (months)], Forecast[Product Id] ),
+        ABS ( CALCULATE ( SUM ( Forecast[Actual Net Revenue] ) - SUM ( Forecast[Driver Net Revenue] ) ) )
+    ),
+    [_Forecast Actual Abs]
+)
+
+// MEASURE | name: WAPE Seasonal Naive | folder: Forecast accuracy | format: 0.0%
+WAPE Seasonal Naive =
+DIVIDE (
+    SUMX (
+        SUMMARIZE ( Forecast, Forecast[Origin], Forecast[Period Key], Forecast[Horizon (months)], Forecast[Product Id] ),
+        ABS ( CALCULATE ( SUM ( Forecast[Actual Net Revenue] ) - SUM ( Forecast[Naive Net Revenue] ) ) )
+    ),
+    [_Forecast Actual Abs]
+)
+
+// MEASURE | name: WAPE Company Budget | folder: Forecast accuracy | format: 0.0%
+WAPE Company Budget =
+DIVIDE (
+    SUMX (
+        SUMMARIZE ( Forecast, Forecast[Origin], Forecast[Period Key], Forecast[Horizon (months)], Forecast[Product Id] ),
+        ABS ( CALCULATE ( SUM ( Forecast[Actual Net Revenue] ) - SUM ( Forecast[Budget Net Revenue] ) ) )
+    ),
+    [_Forecast Actual Abs]
+)
+
+// MEASURE | name: WAPE Company Forecast | folder: Forecast accuracy | format: 0.0%
+WAPE Company Forecast =
+DIVIDE (
+    SUMX (
+        SUMMARIZE ( Forecast, Forecast[Origin], Forecast[Period Key], Forecast[Horizon (months)], Forecast[Product Id] ),
+        ABS ( CALCULATE ( SUM ( Forecast[Actual Net Revenue] ) - SUM ( Forecast[Company Fct Net Revenue] ) ) )
+    ),
+    [_Forecast Actual Abs]
+)
+
+// MEASURE | name: Bias Driver | folder: Forecast accuracy | format: +0.0%;-0.0%;0.0%
+Bias Driver =
+DIVIDE ( SUM ( Forecast[Driver Net Revenue] ) - SUM ( Forecast[Actual Net Revenue] ), [_Forecast Actual Abs] )
+
+// MEASURE | name: Bias Company Budget | folder: Forecast accuracy | format: +0.0%;-0.0%;0.0%
+Bias Company Budget =
+DIVIDE ( SUM ( Forecast[Budget Net Revenue] ) - SUM ( Forecast[Actual Net Revenue] ), [_Forecast Actual Abs] )
+
+// MEASURE | name: Driver Forecast Net Revenue | folder: Forecast accuracy | format: #,0
+Driver Forecast Net Revenue =
+SUM ( Forecast[Driver Net Revenue] )
+
+// MEASURE | name: Forecast Actual Net Revenue | folder: Forecast accuracy | format: #,0
+Forecast Actual Net Revenue =
+SUM ( Forecast[Actual Net Revenue] )
+
+// ------------------------------------------------------------------ variance attribution (estimate)
+// Unit x month rows; a total over several units is the sum of each unit's own decomposition.
+// MEASURE | name: Attributed EBITDA Variance | folder: Variance attribution | format: +#,0;-#,0;0
+Attributed EBITDA Variance =
+SUM ( VarianceAttribution[EBITDA Variance] )
+
+// MEASURE | name: Attributed Volume | folder: Variance attribution | format: +#,0;-#,0;0
+Attributed Volume =
+SUM ( VarianceAttribution[Volume] )
+
+// MEASURE | name: Attributed Mix | folder: Variance attribution | format: +#,0;-#,0;0
+Attributed Mix =
+SUM ( VarianceAttribution[Mix] )
+
+// MEASURE | name: Attributed Price | folder: Variance attribution | format: +#,0;-#,0;0
+Attributed Price =
+SUM ( VarianceAttribution[Price] )
+
+// MEASURE | name: Attributed Variable Cost | folder: Variance attribution | format: +#,0;-#,0;0
+Attributed Variable Cost =
+SUM ( VarianceAttribution[Variable Cost] )
+
+// MEASURE | name: Attributed New/Lost | folder: Variance attribution | format: +#,0;-#,0;0
+Attributed New/Lost =
+SUM ( VarianceAttribution[New Lost] )
+
+// MEASURE | name: Attributed Fixed Cost | folder: Variance attribution | format: +#,0;-#,0;0
+Attributed Fixed Cost =
+SUM ( VarianceAttribution[Fixed Cost] )
+
+// ------------------------------------------------------------------------------ elasticity (estimate)
+// MEASURE | name: Elasticity (instrumented) | folder: Elasticity | format: 0.00
+Elasticity (instrumented) =
+CALCULATE ( SUM ( Elasticity[Elasticity] ), Elasticity[Method] = "iv" )
+
+// MEASURE | name: Elasticity CI Low | folder: Elasticity | format: 0.00
+Elasticity CI Low =
+CALCULATE ( SUM ( Elasticity[CI Low] ), Elasticity[Method] = "iv" )
+
+// MEASURE | name: Elasticity CI High | folder: Elasticity | format: 0.00
+Elasticity CI High =
+CALCULATE ( SUM ( Elasticity[CI High] ), Elasticity[Method] = "iv" )
+
+// MEASURE | name: Elasticity (least squares) | folder: Elasticity | format: 0.00
+Elasticity (least squares) =
+CALCULATE ( SUM ( Elasticity[Elasticity] ), Elasticity[Method] = "ols" )
+
+// ---------------------------------------------------------------------------- scenarios (simulated)
+// MEASURE | name: Scenario Mean | folder: Scenarios | format: #,0.###
+Scenario Mean =
+SUM ( ScenarioKpi[Mean] )
+
+// MEASURE | name: Scenario P2.5 | folder: Scenarios | format: #,0.###
+Scenario P2.5 =
+SUM ( ScenarioKpi[P2.5] )
+
+// MEASURE | name: Scenario P97.5 | folder: Scenarios | format: #,0.###
+Scenario P97.5 =
+SUM ( ScenarioKpi[P97.5] )
+
+// MEASURE | name: Scenario Delta | folder: Scenarios | format: +#,0.###;-#,0.###;0
+Scenario Delta =
+SUM ( ScenarioDelta[Delta Mean] )
+
+// MEASURE | name: Scenario Delta CI Low | folder: Scenarios | format: +#,0.###;-#,0.###;0
+Scenario Delta CI Low =
+SUM ( ScenarioDelta[Delta CI Low] )
+
+// MEASURE | name: Scenario Delta CI High | folder: Scenarios | format: +#,0.###;-#,0.###;0
+Scenario Delta CI High =
+SUM ( ScenarioDelta[Delta CI High] )
+
+// MEASURE | name: Scenario EBITDA Delta | folder: Scenarios | format: +#,0;-#,0;0
+Scenario EBITDA Delta =
+CALCULATE ( SUM ( ScenarioDelta[Delta Mean] ), REMOVEFILTERS ( ScenarioMetric ), ScenarioMetric[Kpi Key] = "ebitda" )
+
+// MEASURE | name: Scenario Net Revenue Delta | folder: Scenarios | format: +#,0;-#,0;0
+Scenario Net Revenue Delta =
+CALCULATE ( SUM ( ScenarioDelta[Delta Mean] ), REMOVEFILTERS ( ScenarioMetric ), ScenarioMetric[Kpi Key] = "net_revenue" )
+
+// MEASURE | name: Baseline Net Revenue (A) | folder: Scenarios | format: #,0
+Baseline Net Revenue (A) =
+CALCULATE (
+    SUM ( ScenarioKpi[Mean] ),
+    REMOVEFILTERS ( ScenarioMetric ),
+    REMOVEFILTERS ( Scenario ),
+    ScenarioMetric[Kpi Key] = "net_revenue",
+    Scenario[Scenario Key] = "A"
+)
+
+// MEASURE | name: Baseline EBITDA (A) | folder: Scenarios | format: #,0
+Baseline EBITDA (A) =
+CALCULATE (
+    SUM ( ScenarioKpi[Mean] ),
+    REMOVEFILTERS ( ScenarioMetric ),
+    REMOVEFILTERS ( Scenario ),
+    ScenarioMetric[Kpi Key] = "ebitda",
+    Scenario[Scenario Key] = "A"
+)
+
+// MEASURE | name: Baseline EBITDA Margin (A) | folder: Scenarios | format: 0.0%
+Baseline EBITDA Margin (A) =
+CALCULATE (
+    SUM ( ScenarioKpi[Mean] ),
+    REMOVEFILTERS ( ScenarioMetric ),
+    REMOVEFILTERS ( Scenario ),
+    ScenarioMetric[Kpi Key] = "ebitda_margin",
+    Scenario[Scenario Key] = "A"
+)
+
+// MEASURE | name: S1 EBITDA Change | folder: Scenarios | format: +#,0;-#,0;0
+S1 EBITDA Change =
+CALCULATE ( [Scenario EBITDA Delta], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "S1" )
+
+// MEASURE | name: S5 EBITDA Change | folder: Scenarios | format: +#,0;-#,0;0
+S5 EBITDA Change =
+CALCULATE ( [Scenario EBITDA Delta], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "S5" )
+
+// MEASURE | name: Replications | folder: Scenarios | format: 0
+Replications =
+MAX ( ScenarioDelta[Pairs] )
+
+// ------------------------------------------------------------------------------- report helpers
+// MEASURE | name: Data Status | folder: Helpers | format: @
+Data Status =
+"Synthetic data  |  "
+    & FORMAT ( CALCULATE ( MIN ( Month[Month Start] ), REMOVEFILTERS ( Month ) ), "mmm yyyy" )
+    & " to "
+    & FORMAT ( CALCULATE ( MAX ( Month[Month Start] ), REMOVEFILTERS ( Month ) ), "mmm yyyy" )
+    & "  |  CU"
+
+// MEASURE | name: P&L Actual | folder: Profitability | format: #,0
+P&L Actual =
+IF ( [_Product Level] = 1, BLANK (), SUM ( PnL[Actual] ) )
+
+// MEASURE | name: P&L Budget | folder: Budget and forecast | format: #,0
+P&L Budget =
+IF ( [_Product Level] = 1, BLANK (), SUM ( PnL[Budget] ) )
+
+// MEASURE | name: P&L vs Budget | folder: Budget and forecast | format: +#,0;-#,0;0
+P&L vs Budget =
+IF ( [_Product Level] = 1, BLANK (), SUM ( PnL[Actual] ) - SUM ( PnL[Budget] ) )
+
+// MEASURE | name: Unit-Months | folder: Variance attribution | format: #,0
+Unit-Months =
+COUNTROWS ( VarianceAttribution )
+

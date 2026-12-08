@@ -1,0 +1,44 @@
+table Account
+
+	column 'Account Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Account Id
+
+	column Account
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Account
+		sortByColumn: 'Account Id'
+
+	column 'P&L Line'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: P&L Line
+		sortByColumn: 'P&L Line Order'
+
+	column 'P&L Line Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: P&L Line Order
+
+	column 'Cost Behavior'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Cost Behavior
+
+	partition Account = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\raw\dim_account.parquet")),
+				    Selected = Table.SelectColumns(Source, {"account_id", "account_name", "pnl_line", "pnl_line_order", "behavior"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"account_id", Int64.Type}, {"account_name", type text}, {"pnl_line", type text}, {"pnl_line_order", Int64.Type}, {"behavior", type text}}),
+				    Labelled = Table.TransformColumns(Typed, {{"pnl_line", each Record.FieldOrDefault([#"gross_revenue" = "Gross revenue", #"deductions" = "Discounts and rebates", #"cogs" = "Cost of goods sold", #"selling_expense" = "Selling expense", #"operating_expense" = "Operating expense", #"depreciation_amortization" = "Depreciation and amortization"], _, _), type text}}),
+				    Renamed = Table.RenameColumns(Labelled, {{"account_id", "Account Id"}, {"account_name", "Account"}, {"pnl_line", "P&L Line"}, {"pnl_line_order", "P&L Line Order"}, {"behavior", "Cost Behavior"}})
+				in
+				    Renamed

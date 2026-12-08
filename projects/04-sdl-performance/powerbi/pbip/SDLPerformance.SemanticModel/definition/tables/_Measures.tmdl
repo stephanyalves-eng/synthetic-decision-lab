@@ -1,0 +1,677 @@
+table _Measures
+
+	column Placeholder
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	measure '_Product Level' = ```
+			IF ( ISFILTERED ( Product ) || ISFILTERED ( Segment ), 1, 0 )
+			```
+		formatString: 0
+		displayFolder: Helpers
+		isHidden
+
+	measure 'Net Revenue Budget' = ```
+			IF (
+			    [_Product Level] = 1,
+			    SUM ( ProductSales[Bud Net Revenue] ),
+			    CALCULATE ( SUM ( PnL[Budget] ), PnL[Line] IN { "gross_revenue", "deductions" } )
+			)
+			```
+		formatString: #,0
+		displayFolder: Budget and forecast
+
+	measure 'Contribution Margin Budget' = ```
+			IF (
+			    [_Product Level] = 1,
+			    SUM ( ProductSales[Bud Contribution] ),
+			    CALCULATE ( SUM ( PnL[Budget] ), PnL[Behavior] = "variable" )
+			)
+			```
+		formatString: #,0
+		displayFolder: Budget and forecast
+
+	measure 'EBITDA Budget' = ```
+			IF (
+			    [_Product Level] = 1,
+			    BLANK (),
+			    CALCULATE ( SUM ( PnL[Budget] ), PnL[Is Above EBITDA] = TRUE () )
+			)
+			```
+		formatString: #,0
+		displayFolder: Budget and forecast
+
+	measure '_Has Forecast' = ```
+			IF (
+			    [_Product Level] = 1,
+			    IF ( CALCULATE ( COUNTROWS ( ProductSales ), NOT ISBLANK ( ProductSales[Fct Net Revenue] ) ) > 0, 1, 0 ),
+			    IF ( CALCULATE ( COUNTROWS ( PnL ), NOT ISBLANK ( PnL[Forecast] ) ) > 0, 1, 0 )
+			)
+			```
+		formatString: 0
+		displayFolder: Helpers
+		isHidden
+
+	measure 'Net Revenue Forecast' = ```
+			IF (
+			    [_Product Level] = 1,
+			    SUM ( ProductSales[Fct Net Revenue] ),
+			    CALCULATE ( SUM ( PnL[Forecast] ), PnL[Line] IN { "gross_revenue", "deductions" } )
+			)
+			```
+		formatString: #,0
+		displayFolder: Budget and forecast
+
+	measure '_Net Revenue in Forecast Months' = ```
+			IF (
+			    [_Product Level] = 1,
+			    CALCULATE ( SUM ( ProductSales[Act Net Revenue] ), NOT ISBLANK ( ProductSales[Fct Net Revenue] ) ),
+			    CALCULATE (
+			        SUM ( PnL[Actual] ),
+			        PnL[Line] IN { "gross_revenue", "deductions" },
+			        NOT ISBLANK ( PnL[Forecast] )
+			    )
+			)
+			```
+		formatString: #,0
+		displayFolder: Helpers
+		isHidden
+
+	measure 'EBITDA Forecast' = ```
+			IF (
+			    [_Product Level] = 1,
+			    BLANK (),
+			    CALCULATE ( SUM ( PnL[Forecast] ), PnL[Is Above EBITDA] = TRUE () )
+			)
+			```
+		formatString: #,0
+		displayFolder: Budget and forecast
+
+	measure '_EBITDA in Forecast Months' = ```
+			IF (
+			    [_Product Level] = 1,
+			    BLANK (),
+			    CALCULATE ( SUM ( PnL[Actual] ), PnL[Is Above EBITDA] = TRUE (), NOT ISBLANK ( PnL[Forecast] ) )
+			)
+			```
+		formatString: #,0
+		displayFolder: Helpers
+		isHidden
+
+	measure 'Net Revenue' = ```
+			IF (
+			    [_Product Level] = 1,
+			    SUM ( ProductSales[Act Net Revenue] ),
+			    CALCULATE ( SUM ( PnL[Actual] ), PnL[Line] IN { "gross_revenue", "deductions" } )
+			)
+			```
+		formatString: #,0
+		displayFolder: Profitability
+
+	measure 'Gross Profit' = ```
+			IF (
+			    [_Product Level] = 1,
+			    BLANK (),
+			    CALCULATE ( SUM ( PnL[Actual] ), PnL[Line] IN { "gross_revenue", "deductions", "cogs" } )
+			)
+			```
+		formatString: #,0
+		displayFolder: Profitability
+
+	measure 'Gross Margin' = ```
+			DIVIDE ( [Gross Profit], [Net Revenue] )
+			```
+		formatString: 0.0%
+		displayFolder: Profitability
+
+	measure 'Contribution Margin' = ```
+			IF (
+			    [_Product Level] = 1,
+			    SUM ( ProductSales[Act Contribution] ),
+			    CALCULATE ( SUM ( PnL[Actual] ), PnL[Behavior] = "variable" )
+			)
+			```
+		formatString: #,0
+		displayFolder: Profitability
+
+	measure 'Contribution Margin Ratio' = ```
+			DIVIDE ( [Contribution Margin], [Net Revenue] )
+			```
+		formatString: 0.0%
+		displayFolder: Profitability
+
+	measure 'Fixed Costs' = ```
+			IF (
+			    [_Product Level] = 1,
+			    BLANK (),
+			    CALCULATE ( SUM ( PnL[Actual] ), PnL[Behavior] = "fixed", PnL[Is Above EBITDA] = TRUE () )
+			)
+			```
+		formatString: #,0
+		displayFolder: Profitability
+
+	measure EBITDA = ```
+			IF (
+			    [_Product Level] = 1,
+			    BLANK (),
+			    CALCULATE ( SUM ( PnL[Actual] ), PnL[Is Above EBITDA] = TRUE () )
+			)
+			```
+		formatString: #,0
+		displayFolder: Profitability
+
+	measure 'EBITDA Margin' = ```
+			DIVIDE ( [EBITDA], [Net Revenue] )
+			```
+		formatString: 0.0%
+		displayFolder: Profitability
+
+	measure EBIT = ```
+			IF ( [_Product Level] = 1, BLANK (), SUM ( PnL[Actual] ) )
+			```
+		formatString: #,0
+		displayFolder: Profitability
+
+	measure 'Break-Even Revenue' = ```
+			VAR Ratio = [Contribution Margin Ratio]
+			RETURN
+			    IF (
+			        [_Product Level] = 1 || ISBLANK ( Ratio ) || Ratio <= 0,
+			        BLANK (),
+			        - [Fixed Costs] / Ratio
+			    )
+			```
+		formatString: #,0
+		displayFolder: Profitability
+
+	measure 'Margin of Safety' = ```
+			VAR BreakEven = [Break-Even Revenue]
+			VAR Revenue = [Net Revenue]
+			RETURN
+			    IF ( ISBLANK ( BreakEven ), BLANK (), DIVIDE ( Revenue - BreakEven, Revenue ) )
+			```
+		formatString: 0.0%
+		displayFolder: Profitability
+
+	measure 'Operating Leverage' = ```
+			VAR E = [EBITDA]
+			RETURN
+			    IF ( ISBLANK ( E ) || E <= 0, BLANK (), [Contribution Margin] / E )
+			```
+		formatString: 0.00
+		displayFolder: Profitability
+
+	measure 'Operating Leverage (year on year)' = ```
+			VAR PriorMonths =
+			    SELECTCOLUMNS ( VALUES ( Month[Period Key] ), "p", Month[Period Key] - 100 )
+			VAR Revenue = [Net Revenue]
+			VAR E = [EBITDA]
+			VAR Revenue0 =
+			    CALCULATE ( [Net Revenue], REMOVEFILTERS ( Month ), TREATAS ( PriorMonths, Month[Period Key] ) )
+			VAR E0 =
+			    CALCULATE ( [EBITDA], REMOVEFILTERS ( Month ), TREATAS ( PriorMonths, Month[Period Key] ) )
+			VAR Change =
+			    DIVIDE ( Revenue, Revenue0 ) - 1
+			RETURN
+			    IF (
+			        [_Product Level] = 1
+			            || NOT HASONEVALUE ( Month[Fiscal Year] )
+			            || ISBLANK ( Revenue0 )
+			            || Revenue0 = 0
+			            || ISBLANK ( E0 )
+			            || E0 <= 0
+			            || ABS ( Change ) < 0.01,
+			        BLANK (),
+			        ( E / E0 - 1 ) / Change
+			    )
+			```
+		formatString: 0.00
+		displayFolder: Profitability
+
+	measure 'Net Revenue vs Budget' = ```
+			[Net Revenue] - [Net Revenue Budget]
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Budget and forecast
+
+	measure 'Net Revenue vs Budget %' = ```
+			VAR A = [Net Revenue]
+			VAR B = [Net Revenue Budget]
+			RETURN
+			    IF ( ABS ( B ) < 1, BLANK (), ( A - B ) / ABS ( B ) )
+			```
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Budget and forecast
+
+	measure 'EBITDA vs Budget' = ```
+			IF ( [_Product Level] = 1, BLANK (), [EBITDA] - [EBITDA Budget] )
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Budget and forecast
+
+	measure 'EBITDA vs Budget %' = ```
+			VAR A = [EBITDA]
+			VAR B = [EBITDA Budget]
+			RETURN
+			    IF ( [_Product Level] = 1 || ABS ( B ) < 1, BLANK (), ( A - B ) / ABS ( B ) )
+			```
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Budget and forecast
+
+	measure 'Contribution Margin vs Budget' = ```
+			[Contribution Margin] - [Contribution Margin Budget]
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Budget and forecast
+
+	measure 'Net Revenue vs Forecast' = ```
+			IF ( [_Has Forecast] = 0, BLANK (), [_Net Revenue in Forecast Months] - [Net Revenue Forecast] )
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Budget and forecast
+
+	measure 'Net Revenue vs Forecast %' = ```
+			VAR A = [_Net Revenue in Forecast Months]
+			VAR F = [Net Revenue Forecast]
+			RETURN
+			    IF ( [_Has Forecast] = 0 || ABS ( F ) < 1, BLANK (), ( A - F ) / ABS ( F ) )
+			```
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Budget and forecast
+
+	measure 'EBITDA vs Forecast' = ```
+			IF (
+			    [_Product Level] = 1 || [_Has Forecast] = 0,
+			    BLANK (),
+			    [_EBITDA in Forecast Months] - [EBITDA Forecast]
+			)
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Budget and forecast
+
+	measure 'EBITDA vs Forecast %' = ```
+			VAR A = [_EBITDA in Forecast Months]
+			VAR F = [EBITDA Forecast]
+			RETURN
+			    IF (
+			        [_Product Level] = 1 || [_Has Forecast] = 0 || ABS ( F ) < 1,
+			        BLANK (),
+			        ( A - F ) / ABS ( F )
+			    )
+			```
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Budget and forecast
+
+	measure 'PVM Volume Effect' = ```
+			VAR P =
+			    ADDCOLUMNS (
+			        VALUES ( ProductSales[Product Id] ),
+			        "qa", CALCULATE ( SUM ( ProductSales[Act Quantity] ) ),
+			        "qb", CALCULATE ( SUM ( ProductSales[Bud Quantity] ) ),
+			        "rb", CALCULATE ( SUM ( ProductSales[Bud Net Revenue] ) )
+			    )
+			VAR C = FILTER ( P, [qa] > 0 && [qb] > 0 )
+			VAR QA = SUMX ( C, [qa] )
+			VAR QB = SUMX ( C, [qb] )
+			VAR AvgB = IF ( QB > 0, SUMX ( C, [rb] ) / QB, 0 )
+			RETURN
+			    IF ( ISEMPTY ( ProductSales ), BLANK (), ( QA - QB ) * AvgB )
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Price-volume-mix
+
+	measure 'PVM Mix Effect' = ```
+			VAR P =
+			    ADDCOLUMNS (
+			        VALUES ( ProductSales[Product Id] ),
+			        "qa", CALCULATE ( SUM ( ProductSales[Act Quantity] ) ),
+			        "qb", CALCULATE ( SUM ( ProductSales[Bud Quantity] ) ),
+			        "rb", CALCULATE ( SUM ( ProductSales[Bud Net Revenue] ) )
+			    )
+			VAR C = FILTER ( P, [qa] > 0 && [qb] > 0 )
+			VAR QA = SUMX ( C, [qa] )
+			VAR QB = SUMX ( C, [qb] )
+			VAR AvgB = IF ( QB > 0, SUMX ( C, [rb] ) / QB, 0 )
+			RETURN
+			    IF ( ISEMPTY ( ProductSales ), BLANK (), SUMX ( C, [qa] * [rb] / [qb] ) - QA * AvgB )
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Price-volume-mix
+
+	measure 'PVM Price Effect' = ```
+			VAR P =
+			    ADDCOLUMNS (
+			        VALUES ( ProductSales[Product Id] ),
+			        "qa", CALCULATE ( SUM ( ProductSales[Act Quantity] ) ),
+			        "qb", CALCULATE ( SUM ( ProductSales[Bud Quantity] ) ),
+			        "ra", CALCULATE ( SUM ( ProductSales[Act Net Revenue] ) ),
+			        "rb", CALCULATE ( SUM ( ProductSales[Bud Net Revenue] ) )
+			    )
+			VAR C = FILTER ( P, [qa] > 0 && [qb] > 0 )
+			RETURN
+			    IF ( ISEMPTY ( ProductSales ), BLANK (), SUMX ( C, [qa] * ( [ra] / [qa] - [rb] / [qb] ) ) )
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Price-volume-mix
+
+	measure 'PVM New/Lost Effect' = ```
+			VAR P =
+			    ADDCOLUMNS (
+			        VALUES ( ProductSales[Product Id] ),
+			        "qa", CALCULATE ( SUM ( ProductSales[Act Quantity] ) ),
+			        "qb", CALCULATE ( SUM ( ProductSales[Bud Quantity] ) ),
+			        "ra", CALCULATE ( SUM ( ProductSales[Act Net Revenue] ) ),
+			        "rb", CALCULATE ( SUM ( ProductSales[Bud Net Revenue] ) )
+			    )
+			VAR N = FILTER ( P, NOT ( [qa] > 0 && [qb] > 0 ) )
+			RETURN
+			    IF ( ISEMPTY ( ProductSales ), BLANK (), SUMX ( N, [ra] ) - SUMX ( N, [rb] ) )
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Price-volume-mix
+
+	measure 'PVM Cost Effect' = ```
+			VAR P =
+			    ADDCOLUMNS (
+			        VALUES ( ProductSales[Product Id] ),
+			        "qa", CALCULATE ( SUM ( ProductSales[Act Quantity] ) ),
+			        "qb", CALCULATE ( SUM ( ProductSales[Bud Quantity] ) ),
+			        "va", CALCULATE ( SUM ( ProductSales[Act Variable Cost] ) ),
+			        "vb", CALCULATE ( SUM ( ProductSales[Bud Variable Cost] ) )
+			    )
+			VAR C = FILTER ( P, [qa] > 0 && [qb] > 0 )
+			RETURN
+			    IF ( ISEMPTY ( ProductSales ), BLANK (), SUMX ( C, [va] - [qa] * [vb] / [qb] ) )
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Price-volume-mix
+
+	measure '_Forecast Actual Abs' = ```
+			SUMX (
+			    SUMMARIZE ( Forecast, Forecast[Origin], Forecast[Period Key], Forecast[Horizon (months)], Forecast[Product Id] ),
+			    ABS ( CALCULATE ( SUM ( Forecast[Actual Net Revenue] ) ) )
+			)
+			```
+		formatString: #,0
+		displayFolder: Helpers
+		isHidden
+
+	measure 'WAPE Driver' = ```
+			DIVIDE (
+			    SUMX (
+			        SUMMARIZE ( Forecast, Forecast[Origin], Forecast[Period Key], Forecast[Horizon (months)], Forecast[Product Id] ),
+			        ABS ( CALCULATE ( SUM ( Forecast[Actual Net Revenue] ) - SUM ( Forecast[Driver Net Revenue] ) ) )
+			    ),
+			    [_Forecast Actual Abs]
+			)
+			```
+		formatString: 0.0%
+		displayFolder: Forecast accuracy
+
+	measure 'WAPE Seasonal Naive' = ```
+			DIVIDE (
+			    SUMX (
+			        SUMMARIZE ( Forecast, Forecast[Origin], Forecast[Period Key], Forecast[Horizon (months)], Forecast[Product Id] ),
+			        ABS ( CALCULATE ( SUM ( Forecast[Actual Net Revenue] ) - SUM ( Forecast[Naive Net Revenue] ) ) )
+			    ),
+			    [_Forecast Actual Abs]
+			)
+			```
+		formatString: 0.0%
+		displayFolder: Forecast accuracy
+
+	measure 'WAPE Company Budget' = ```
+			DIVIDE (
+			    SUMX (
+			        SUMMARIZE ( Forecast, Forecast[Origin], Forecast[Period Key], Forecast[Horizon (months)], Forecast[Product Id] ),
+			        ABS ( CALCULATE ( SUM ( Forecast[Actual Net Revenue] ) - SUM ( Forecast[Budget Net Revenue] ) ) )
+			    ),
+			    [_Forecast Actual Abs]
+			)
+			```
+		formatString: 0.0%
+		displayFolder: Forecast accuracy
+
+	measure 'WAPE Company Forecast' = ```
+			DIVIDE (
+			    SUMX (
+			        SUMMARIZE ( Forecast, Forecast[Origin], Forecast[Period Key], Forecast[Horizon (months)], Forecast[Product Id] ),
+			        ABS ( CALCULATE ( SUM ( Forecast[Actual Net Revenue] ) - SUM ( Forecast[Company Fct Net Revenue] ) ) )
+			    ),
+			    [_Forecast Actual Abs]
+			)
+			```
+		formatString: 0.0%
+		displayFolder: Forecast accuracy
+
+	measure 'Bias Driver' = ```
+			DIVIDE ( SUM ( Forecast[Driver Net Revenue] ) - SUM ( Forecast[Actual Net Revenue] ), [_Forecast Actual Abs] )
+			```
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Forecast accuracy
+
+	measure 'Bias Company Budget' = ```
+			DIVIDE ( SUM ( Forecast[Budget Net Revenue] ) - SUM ( Forecast[Actual Net Revenue] ), [_Forecast Actual Abs] )
+			```
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Forecast accuracy
+
+	measure 'Driver Forecast Net Revenue' = ```
+			SUM ( Forecast[Driver Net Revenue] )
+			```
+		formatString: #,0
+		displayFolder: Forecast accuracy
+
+	measure 'Forecast Actual Net Revenue' = ```
+			SUM ( Forecast[Actual Net Revenue] )
+			```
+		formatString: #,0
+		displayFolder: Forecast accuracy
+
+	measure 'Attributed EBITDA Variance' = ```
+			SUM ( VarianceAttribution[EBITDA Variance] )
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Variance attribution
+
+	measure 'Attributed Volume' = ```
+			SUM ( VarianceAttribution[Volume] )
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Variance attribution
+
+	measure 'Attributed Mix' = ```
+			SUM ( VarianceAttribution[Mix] )
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Variance attribution
+
+	measure 'Attributed Price' = ```
+			SUM ( VarianceAttribution[Price] )
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Variance attribution
+
+	measure 'Attributed Variable Cost' = ```
+			SUM ( VarianceAttribution[Variable Cost] )
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Variance attribution
+
+	measure 'Attributed New/Lost' = ```
+			SUM ( VarianceAttribution[New Lost] )
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Variance attribution
+
+	measure 'Attributed Fixed Cost' = ```
+			SUM ( VarianceAttribution[Fixed Cost] )
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Variance attribution
+
+	measure 'Elasticity (instrumented)' = ```
+			CALCULATE ( SUM ( Elasticity[Elasticity] ), Elasticity[Method] = "iv" )
+			```
+		formatString: 0.00
+		displayFolder: Elasticity
+
+	measure 'Elasticity CI Low' = ```
+			CALCULATE ( SUM ( Elasticity[CI Low] ), Elasticity[Method] = "iv" )
+			```
+		formatString: 0.00
+		displayFolder: Elasticity
+
+	measure 'Elasticity CI High' = ```
+			CALCULATE ( SUM ( Elasticity[CI High] ), Elasticity[Method] = "iv" )
+			```
+		formatString: 0.00
+		displayFolder: Elasticity
+
+	measure 'Elasticity (least squares)' = ```
+			CALCULATE ( SUM ( Elasticity[Elasticity] ), Elasticity[Method] = "ols" )
+			```
+		formatString: 0.00
+		displayFolder: Elasticity
+
+	measure 'Scenario Mean' = ```
+			SUM ( ScenarioKpi[Mean] )
+			```
+		formatString: #,0.###
+		displayFolder: Scenarios
+
+	measure 'Scenario P2.5' = ```
+			SUM ( ScenarioKpi[P2.5] )
+			```
+		formatString: #,0.###
+		displayFolder: Scenarios
+
+	measure 'Scenario P97.5' = ```
+			SUM ( ScenarioKpi[P97.5] )
+			```
+		formatString: #,0.###
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta' = ```
+			SUM ( ScenarioDelta[Delta Mean] )
+			```
+		formatString: +#,0.###;-#,0.###;0
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta CI Low' = ```
+			SUM ( ScenarioDelta[Delta CI Low] )
+			```
+		formatString: +#,0.###;-#,0.###;0
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta CI High' = ```
+			SUM ( ScenarioDelta[Delta CI High] )
+			```
+		formatString: +#,0.###;-#,0.###;0
+		displayFolder: Scenarios
+
+	measure 'Scenario EBITDA Delta' = ```
+			CALCULATE ( SUM ( ScenarioDelta[Delta Mean] ), REMOVEFILTERS ( ScenarioMetric ), ScenarioMetric[Kpi Key] = "ebitda" )
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Scenarios
+
+	measure 'Scenario Net Revenue Delta' = ```
+			CALCULATE ( SUM ( ScenarioDelta[Delta Mean] ), REMOVEFILTERS ( ScenarioMetric ), ScenarioMetric[Kpi Key] = "net_revenue" )
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Scenarios
+
+	measure 'Baseline Net Revenue (A)' = ```
+			CALCULATE (
+			    SUM ( ScenarioKpi[Mean] ),
+			    REMOVEFILTERS ( ScenarioMetric ),
+			    REMOVEFILTERS ( Scenario ),
+			    ScenarioMetric[Kpi Key] = "net_revenue",
+			    Scenario[Scenario Key] = "A"
+			)
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Baseline EBITDA (A)' = ```
+			CALCULATE (
+			    SUM ( ScenarioKpi[Mean] ),
+			    REMOVEFILTERS ( ScenarioMetric ),
+			    REMOVEFILTERS ( Scenario ),
+			    ScenarioMetric[Kpi Key] = "ebitda",
+			    Scenario[Scenario Key] = "A"
+			)
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Baseline EBITDA Margin (A)' = ```
+			CALCULATE (
+			    SUM ( ScenarioKpi[Mean] ),
+			    REMOVEFILTERS ( ScenarioMetric ),
+			    REMOVEFILTERS ( Scenario ),
+			    ScenarioMetric[Kpi Key] = "ebitda_margin",
+			    Scenario[Scenario Key] = "A"
+			)
+			```
+		formatString: 0.0%
+		displayFolder: Scenarios
+
+	measure 'S1 EBITDA Change' = ```
+			CALCULATE ( [Scenario EBITDA Delta], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "S1" )
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Scenarios
+
+	measure 'S5 EBITDA Change' = ```
+			CALCULATE ( [Scenario EBITDA Delta], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "S5" )
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Scenarios
+
+	measure Replications = ```
+			MAX ( ScenarioDelta[Pairs] )
+			```
+		formatString: 0
+		displayFolder: Scenarios
+
+	measure 'Data Status' = ```
+			"Synthetic data  |  "
+			    & FORMAT ( CALCULATE ( MIN ( Month[Month Start] ), REMOVEFILTERS ( Month ) ), "mmm yyyy" )
+			    & " to "
+			    & FORMAT ( CALCULATE ( MAX ( Month[Month Start] ), REMOVEFILTERS ( Month ) ), "mmm yyyy" )
+			    & "  |  CU"
+			```
+		displayFolder: Helpers
+
+	measure 'P&L Actual' = ```
+			IF ( [_Product Level] = 1, BLANK (), SUM ( PnL[Actual] ) )
+			```
+		formatString: #,0
+		displayFolder: Profitability
+
+	measure 'P&L Budget' = ```
+			IF ( [_Product Level] = 1, BLANK (), SUM ( PnL[Budget] ) )
+			```
+		formatString: #,0
+		displayFolder: Budget and forecast
+
+	measure 'P&L vs Budget' = ```
+			IF ( [_Product Level] = 1, BLANK (), SUM ( PnL[Actual] ) - SUM ( PnL[Budget] ) )
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Budget and forecast
+
+	measure 'Unit-Months' = ```
+			COUNTROWS ( VarianceAttribution )
+			```
+		formatString: #,0
+		displayFolder: Variance attribution
+
+	partition _Measures = m
+		mode: import
+		source =
+				#table(type table [Placeholder = Int64.Type], {{0}})

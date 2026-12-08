@@ -1,0 +1,81 @@
+table PnL
+
+	column 'Period Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Period Key
+
+	column 'Business Unit Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Business Unit Id
+
+	column 'Cost Center Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Cost Center Id
+
+	column 'Account Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Account Id
+
+	column Line
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Line
+
+	column Behavior
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Behavior
+
+	column 'Is Above EBITDA'
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: Is Above EBITDA
+
+	column Actual
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Actual
+
+	column Budget
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Budget
+
+	column Forecast
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Forecast
+
+	column 'Forecast Version'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Forecast Version
+
+	partition PnL = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\pnl_month.parquet")),
+				    Selected = Table.SelectColumns(Source, {"period_key", "business_unit_id", "cost_center_id", "account_id", "pnl_line", "behavior", "is_above_ebitda", "actual", "budget", "forecast", "forecast_version"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"period_key", Int64.Type}, {"business_unit_id", Int64.Type}, {"cost_center_id", Int64.Type}, {"account_id", Int64.Type}, {"pnl_line", type text}, {"behavior", type text}, {"is_above_ebitda", type logical}, {"actual", type number}, {"budget", type number}, {"forecast", type number}, {"forecast_version", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"period_key", "Period Key"}, {"business_unit_id", "Business Unit Id"}, {"cost_center_id", "Cost Center Id"}, {"account_id", "Account Id"}, {"pnl_line", "Line"}, {"behavior", "Behavior"}, {"is_above_ebitda", "Is Above EBITDA"}, {"actual", "Actual"}, {"budget", "Budget"}, {"forecast", "Forecast"}, {"forecast_version", "Forecast Version"}})
+				in
+				    Renamed

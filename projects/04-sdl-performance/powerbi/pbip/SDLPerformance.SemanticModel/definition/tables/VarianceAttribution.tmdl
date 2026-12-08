@@ -1,0 +1,80 @@
+table VarianceAttribution
+
+	column 'Period Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Period Key
+
+	column 'Business Unit Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Business Unit Id
+
+	column 'EBITDA Variance'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: EBITDA Variance
+
+	column Volume
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Volume
+
+	column Mix
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Mix
+
+	column Price
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Price
+
+	column 'Variable Cost'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Variable Cost
+
+	column 'New Lost'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: New Lost
+
+	column 'Fixed Cost'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Fixed Cost
+
+	column 'Main Adverse Driver'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Main Adverse Driver
+
+	column 'Data Origin'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Data Origin
+
+	partition VarianceAttribution = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\variance_attribution.parquet")),
+				    Kept = Table.SelectRows(Source, each [period_type] = "month" and [business_unit_id] <> null),
+				    Selected = Table.SelectColumns(Kept, {"period", "business_unit_id", "ebitda_variance", "volume", "mix", "price", "variable_cost", "new_lost", "fixed_cost", "main_adverse_driver", "data_origin"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"period", Int64.Type}, {"business_unit_id", Int64.Type}, {"ebitda_variance", type number}, {"volume", type number}, {"mix", type number}, {"price", type number}, {"variable_cost", type number}, {"new_lost", type number}, {"fixed_cost", type number}, {"main_adverse_driver", type text}, {"data_origin", type text}}),
+				    Labelled = Table.TransformColumns(Typed, {{"main_adverse_driver", each Record.FieldOrDefault([#"volume" = "Volume", #"mix" = "Mix", #"price" = "Price", #"variable_cost" = "Variable cost", #"new_lost" = "New or lost products", #"fixed_cost" = "Fixed cost", #"none" = "None adverse"], _, _), type text}}),
+				    Renamed = Table.RenameColumns(Labelled, {{"period", "Period Key"}, {"business_unit_id", "Business Unit Id"}, {"ebitda_variance", "EBITDA Variance"}, {"volume", "Volume"}, {"mix", "Mix"}, {"price", "Price"}, {"variable_cost", "Variable Cost"}, {"new_lost", "New Lost"}, {"fixed_cost", "Fixed Cost"}, {"main_adverse_driver", "Main Adverse Driver"}, {"data_origin", "Data Origin"}})
+				in
+				    Renamed

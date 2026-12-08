@@ -243,3 +243,42 @@ Test split: unit (framework primitives), integration (generate -> validate -> pe
 - Not verified: a real phone, screen reader, the owner's review (CTRL-20 to CTRL-23).
 - Full suite in the project venv after the last change: 485 passed in 2m19s; ruff check and format clean.
 - Release review 13 of 13: CI green on Python 3.11 and 3.12 for 55d8d33 (same content as 175aa3a, whose push created no run) (https://github.com/stephanyalves-eng/synthetic-decision-lab/actions/runs/47928209479).
+
+## SDL Performance M1 (2026-12-07)
+- Design only: sign convention, chart of accounts, KPI definitions, ERD, data dictionary, assumptions, config. Full suite 500 passed in 21m43s (15 new config tests); after a lint fix in the new test file, that file and the repository-structure tests were re-run green. ruff check and format clean.
+- Worked examples in `kpi_definitions.md` (P&L, variance, PVM) were checked by hand; they become fixture tests in M3.
+- Not verified: no data or KPI exists; the Mermaid ERD was not rendered.
+
+## SDL Performance M2 (2026-12-07)
+- Generator, contracts and build: demo passes 147 checks (0 errors, 0 warnings); dev passes with two expected volume warnings (structure floors). The demo build takes about 7 s for generation.
+- 40 project tests (config 15, generator units 8, generator integration 17 including reproducibility, leakage, a negative test and visible events) plus 2 pinned regression tests. Full suite 525 passed in 14m59s; ruff check and format clean.
+- Not verified: no curated layer or KPI existed yet; every parameter is an assumption.
+
+## SDL Performance M3 (2026-12-08)
+- Curated layer (DuckDB) and PVM: 7 curated checks added to the build; dev and demo both pass 154 checks with 0 errors (dev keeps its 2 volume warnings). pnl_month and product_segment_month match the ledger, plans and invoice lines to the cent (max cross-table gap 0 cents); every one of the 780 pvm_component rows sums to its change (max residual 1.0e-6 CU).
+- KPI registry: 27 KPIs, every one documented; the worked examples of kpi_definitions.md (P&L, variances, PVM) pass as hand-computed fixtures. `docs/kpi_catalog.md` is generated and tested against a fresh render.
+- Independent rebuild (tests/integration/test_perf_curated.py, 8 tests): actuals, budgets, the forecast reference rule, yearly KPIs, unit sums and the yearly PVM table recomputed in pandas from the raw tables agree; adding 0.01 CU to one curated row makes the build checks fail.
+- Project tests 62 passed in 2m36s; full suite 547 passed in 5m36s; ruff check and format clean on the repository.
+- Demo results are consistent with M2 (net revenue 4.2%, 4.6% and 1.6% below budget; EBITDA 12.4%, 15.1% and 9.6% below). The year-on-year operating leverage is negative in FY2024 and FY2025 (EBITDA falls while revenue grows), reported as computed.
+- Not verified: no forecast model, scenario or Power BI asset exists; DAX parity is M5.
+
+## SDL Performance M4 (2026-12-08)
+- Models evaluated against baselines and the simulated truth (`reports/evaluation/evaluation_demo.md`, `scenarios_demo.md`; model card `docs/model_card.md`). Demo: instrumented elasticity mean absolute error 0.18 vs 0.36 for least squares, truth inside the 95% interval in 3 of 4 segments; driver forecast WAPE on net revenue at product x month 8.4% one month ahead vs 10.3% (budget) and 13.5% (seasonal naive), and it loses to the budget at unit level three months ahead (4.0% vs 3.6%); all 9 injected events with a money effect show in their matching variance component; FY2026 scenarios with 200 paired replications.
+- A method error was caught by a test before any result was used: the per-segment elasticity removed fixed effects jointly but estimated slopes separately (inexact; a noiseless fixture gave -0.81 for -0.80). Replaced by one joint regression; the noiseless test now recovers the slopes to 1e-6.
+- No-future tests: the driver forecast at an origin is unchanged when every later actual is tripled; the elasticity is unchanged when the test year is altered. Ground-truth columns are excluded from the forecast features (`assert_no_label_leakage`).
+- Project tests 77 passed in 1m08s; full suite 562 passed in 3m55s; ruff check and format clean.
+- Not verified: no Power BI asset exists yet (M5).
+
+## SDL Performance M5 (2026-12-08)
+- Power BI report generated from `powerbi/model/model_spec.yaml`, `dax/measures.dax` and `report/pages.yaml` (8 pages, SA Design System 2.0 tokens), opened and refreshed in Power BI Desktop: row counts equal the Python dataset for all 15 tables.
+- DAX parity (`run_parity.ps1`): 27 KPIs by year (3 rows), month (36), unit x year (18), segment x year (12, P&L KPIs blank as required) and 6 forecast-accuracy measures by horizon (4); largest difference 5.0e-7 (exact at the 6 decimals of the reference CSVs). Run on the first and on the final build.
+- Visual inspection of every page in Desktop found 5 defects (footer cut off, monthly axes truncated with scrollbars, raw codes as labels, scenario card titles clipped, scrolling BU charts and cut tables); fixed in the generators and checked again. Screenshots in `powerbi/screenshots/`.
+- Spec test `tests/integration/test_perf_powerbi_spec.py` 58 passed; full suite 620 passed in 4m30s; ruff check and format clean.
+- Not verified: phone layouts in Desktop, a screen reader, the owner's review of the DS 2.0 chart palette mapping.
+
+## SDL Performance M6 (2026-12-08)
+- Executive summary generated from the pipeline outputs (`build_executive_summary.py`); the A3 report, case study, post draft and README quote it, and `tests/integration/test_perf_publication.py` (11) fails on a quoted number not in the summary or a summary that differs from a fresh render. The generator asserts the facts its sentences state.
+- Phone layouts checked in Desktop's mobile view (2.160.1233.0): Home text boxes scrolled inside, fixed. Owner's Home cover image added (background moved to Ivory 2) and checked on desktop and phone.
+- Clean environment: fresh Python 3.12.10 venv, `requirements-lock.txt`, `pip install -e . --no-deps`: **631 passed** in 3m46s; ruff check and format clean (266 files). A first clean run had 1 failure (`test_committed_pbip_matches_the_generator`) because the PBIP was regenerated for the cover image while it ran; the rerun on the final state passed.
+- Not verified: CI (nothing committed or pushed yet), a real phone, a screen reader, the owner's review.
+

@@ -1,0 +1,87 @@
+table Forecast
+
+	column Origin
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Origin
+
+	column 'Period Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Period Key
+
+	column 'Horizon (months)'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Horizon (months)
+
+	column 'Product Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Product Id
+
+	column 'Segment Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Segment Id
+
+	column 'Business Unit Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Business Unit Id
+
+	column 'Actual Net Revenue'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Actual Net Revenue
+
+	column 'Driver Net Revenue'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Driver Net Revenue
+
+	column 'Naive Net Revenue'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Naive Net Revenue
+
+	column 'Budget Net Revenue'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Budget Net Revenue
+
+	column 'Company Fct Net Revenue'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Company Fct Net Revenue
+
+	column 'Data Origin'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Data Origin
+
+	partition Forecast = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\model_forecast.parquet")),
+				    Selected = Table.SelectColumns(Source, {"origin", "target", "horizon", "product_id", "segment_id", "business_unit_id", "actual_net_revenue", "driver_net_revenue", "seasonal_naive_net_revenue", "company_budget_net_revenue", "company_forecast_net_revenue", "data_origin"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"origin", Int64.Type}, {"target", Int64.Type}, {"horizon", Int64.Type}, {"product_id", Int64.Type}, {"segment_id", Int64.Type}, {"business_unit_id", Int64.Type}, {"actual_net_revenue", type number}, {"driver_net_revenue", type number}, {"seasonal_naive_net_revenue", type number}, {"company_budget_net_revenue", type number}, {"company_forecast_net_revenue", type number}, {"data_origin", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"origin", "Origin"}, {"target", "Period Key"}, {"horizon", "Horizon (months)"}, {"product_id", "Product Id"}, {"segment_id", "Segment Id"}, {"business_unit_id", "Business Unit Id"}, {"actual_net_revenue", "Actual Net Revenue"}, {"driver_net_revenue", "Driver Net Revenue"}, {"seasonal_naive_net_revenue", "Naive Net Revenue"}, {"company_budget_net_revenue", "Budget Net Revenue"}, {"company_forecast_net_revenue", "Company Fct Net Revenue"}, {"data_origin", "Data Origin"}})
+				in
+				    Renamed

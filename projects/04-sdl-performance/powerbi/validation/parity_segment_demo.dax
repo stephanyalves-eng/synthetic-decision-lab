@@ -1,0 +1,157 @@
+EVALUATE
+VAR Ref = DATATABLE ( "r_yr", INTEGER, "r_seg", INTEGER, "net_revenue", DOUBLE, "gross_profit", DOUBLE, "gross_margin", DOUBLE, "contribution_margin", DOUBLE, "contribution_margin_ratio", DOUBLE, "fixed_costs", DOUBLE, "ebitda", DOUBLE, "ebitda_margin", DOUBLE, "ebit", DOUBLE, "break_even_revenue", DOUBLE, "margin_of_safety", DOUBLE, "operating_leverage", DOUBLE, "operating_leverage_arc", DOUBLE, "net_revenue_vs_budget", DOUBLE, "net_revenue_vs_budget_pct", DOUBLE, "ebitda_vs_budget", DOUBLE, "ebitda_vs_budget_pct", DOUBLE, "contribution_vs_budget", DOUBLE, "net_revenue_vs_forecast", DOUBLE, "net_revenue_vs_forecast_pct", DOUBLE, "ebitda_vs_forecast", DOUBLE, "ebitda_vs_forecast_pct", DOUBLE, "pvm_volume", DOUBLE, "pvm_mix", DOUBLE, "pvm_price", DOUBLE, "pvm_new_lost", DOUBLE, "pvm_cost", DOUBLE, {
+    { 2023, 1, 30104455.14, -999, -999, 12091957.52, 0.401667, -999, -999, -999, -999, -999, -999, -999, -999, -1024951.91, -0.032926, -999, -999, -508231.24, -10068.24, -0.000437, -999, -999, -1083654.538103, 16770.65403, -22689.185927, 64621.16, -80598.600895 },
+    { 2024, 1, 30924575.65, -999, -999, 12500241.42, 0.404217, -999, -999, -999, -999, -999, -999, -999, -999, -1080362.58, -0.033756, -999, -999, -590309.08, 662488.8, 0.028593, -999, -999, -1587570.686329, 347938.450774, -4927.724446, 164197.38, -173353.401857 },
+    { 2025, 1, 31401734.49, -999, -999, 12608785.15, 0.401531, -999, -999, -999, -999, -999, -999, -999, -999, -265767.13, -0.008392, -999, -999, -307528.43, 403540.28, 0.017108, -999, -999, -737406.247296, 82589.487379, 14335.359918, 374714.27, -188431.818605 },
+    { 2023, 2, 24810759.47, -999, -999, 9232236.71, 0.372106, -999, -999, -999, -999, -999, -999, -999, -999, -1054140.37, -0.040756, -999, -999, -448735.9, -196585.05, -0.01025, -999, -999, -1202358.75462, 85457.177354, 5407.427266, 57353.78, -73446.722717 },
+    { 2024, 2, 24388459.45, -999, -999, 9129113.3, 0.374321, -999, -999, -999, -999, -999, -999, -999, -999, -1985883.38, -0.075296, -999, -999, -866578.38, 286561.52, 0.015513, -999, -999, -2458935.237823, 350869.472499, -11491.974676, 133674.36, -157139.25523 },
+    { 2025, 2, 25348058.46, -999, -999, 9376141.91, 0.369896, -999, -999, -999, -999, -999, -999, -999, -999, 94829.33, 0.003755, -999, -999, -189492.06, 188311.02, 0.009842, -999, -999, -28456.277955, -192167.034088, -2125.557957, 317578.2, -156408.788655 },
+    { 2023, 3, 22639471.39, -999, -999, 9487968.14, 0.41909, -999, -999, -999, -999, -999, -999, -999, -999, -1134522.38, -0.047721, -999, -999, -534909.94, 222897.48, 0.013017, -999, -999, -1185175.349054, -12350.641091, 9467.620144, 53535.99, -58068.360187 },
+    { 2024, 3, 23123268.32, -999, -999, 9577913.59, 0.414211, -999, -999, -999, -999, -999, -999, -999, -999, -826417.68, -0.034506, -999, -999, -603028.96, 205431.37, 0.011708, -999, -999, -665305.449228, -29339.401068, -249663.309704, 117890.48, -95140.686117 },
+    { 2025, 3, 22944937.56, -999, -999, 9570761.43, 0.417119, -999, -999, -999, -999, -999, -999, -999, -999, -894694.06, -0.03753, -999, -999, -505716.99, 317292.27, 0.018485, -999, -999, -1376368.815389, 206660.076077, -12549.680688, 287564.36, -125849.300286 },
+    { 2023, 4, 9196093.49, -999, -999, 4279654.95, 0.465377, -999, -999, -999, -999, -999, -999, -999, -999, -561776.78, -0.057572, -999, -999, -290740.63, 44227.86, 0.006301, -999, -999, -575000.108128, -2777.934452, -5102.567421, 21103.83, -22902.989697 },
+    { 2024, 4, 9373191.41, -999, -999, 4353585.63, 0.464472, -999, -999, -999, -999, -999, -999, -999, -999, -326082.16, -0.033619, -999, -999, -224841.22, 6284.45, 0.000881, -999, -999, -407555.615571, 76640.844149, -45112.548577, 49945.16, -43665.166059 },
+    { 2025, 4, 9192332.38, -999, -999, 4242720.87, 0.46155, -999, -999, -999, -999, -999, -999, -999, -999, -346907.1, -0.036366, -999, -999, -233666.98, 328567.09, 0.049035, -999, -999, -466226.802998, 44632.557634, -38481.804636, 113168.95, -49701.647222 }
+} )
+VAR T = ADDCOLUMNS (
+    Ref,
+    "m_net_revenue", CALCULATE ( [Net Revenue],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    ),
+    "m_gross_profit", CALCULATE ( [Gross Profit],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    ),
+    "m_gross_margin", CALCULATE ( [Gross Margin],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    ),
+    "m_contribution_margin", CALCULATE ( [Contribution Margin],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    ),
+    "m_contribution_margin_ratio", CALCULATE ( [Contribution Margin Ratio],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    ),
+    "m_fixed_costs", CALCULATE ( [Fixed Costs],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    ),
+    "m_ebitda", CALCULATE ( [EBITDA],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    ),
+    "m_ebitda_margin", CALCULATE ( [EBITDA Margin],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    ),
+    "m_ebit", CALCULATE ( [EBIT],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    ),
+    "m_break_even_revenue", CALCULATE ( [Break-Even Revenue],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    ),
+    "m_margin_of_safety", CALCULATE ( [Margin of Safety],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    ),
+    "m_operating_leverage", CALCULATE ( [Operating Leverage],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    ),
+    "m_operating_leverage_arc", CALCULATE ( [Operating Leverage (year on year)],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    ),
+    "m_net_revenue_vs_budget", CALCULATE ( [Net Revenue vs Budget],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    ),
+    "m_net_revenue_vs_budget_pct", CALCULATE ( [Net Revenue vs Budget %],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    ),
+    "m_ebitda_vs_budget", CALCULATE ( [EBITDA vs Budget],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    ),
+    "m_ebitda_vs_budget_pct", CALCULATE ( [EBITDA vs Budget %],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    ),
+    "m_contribution_vs_budget", CALCULATE ( [Contribution Margin vs Budget],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    ),
+    "m_net_revenue_vs_forecast", CALCULATE ( [Net Revenue vs Forecast],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    ),
+    "m_net_revenue_vs_forecast_pct", CALCULATE ( [Net Revenue vs Forecast %],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    ),
+    "m_ebitda_vs_forecast", CALCULATE ( [EBITDA vs Forecast],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    ),
+    "m_ebitda_vs_forecast_pct", CALCULATE ( [EBITDA vs Forecast %],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    ),
+    "m_pvm_volume", CALCULATE ( [PVM Volume Effect],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    ),
+    "m_pvm_mix", CALCULATE ( [PVM Mix Effect],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    ),
+    "m_pvm_price", CALCULATE ( [PVM Price Effect],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    ),
+    "m_pvm_new_lost", CALCULATE ( [PVM New/Lost Effect],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    ),
+    "m_pvm_cost", CALCULATE ( [PVM Cost Effect],
+        FILTER ( ALL ( Month[Fiscal Year] ), Month[Fiscal Year] = [r_yr] ),
+        FILTER ( ALL ( Segment[Segment Id] ), Segment[Segment Id] = [r_seg] )
+    )
+)
+RETURN
+ROW (
+    "rows", COUNTROWS ( T ),
+    "maxdiff_net_revenue", MAXX ( T, IF ( [net_revenue] = -999, IF ( ISBLANK ( [m_net_revenue] ), 0, 1 ), ABS ( [m_net_revenue] - [net_revenue] ) ) ),
+    "maxdiff_gross_profit", MAXX ( T, IF ( [gross_profit] = -999, IF ( ISBLANK ( [m_gross_profit] ), 0, 1 ), ABS ( [m_gross_profit] - [gross_profit] ) ) ),
+    "maxdiff_gross_margin", MAXX ( T, IF ( [gross_margin] = -999, IF ( ISBLANK ( [m_gross_margin] ), 0, 1 ), ABS ( [m_gross_margin] - [gross_margin] ) ) ),
+    "maxdiff_contribution_margin", MAXX ( T, IF ( [contribution_margin] = -999, IF ( ISBLANK ( [m_contribution_margin] ), 0, 1 ), ABS ( [m_contribution_margin] - [contribution_margin] ) ) ),
+    "maxdiff_contribution_margin_ratio", MAXX ( T, IF ( [contribution_margin_ratio] = -999, IF ( ISBLANK ( [m_contribution_margin_ratio] ), 0, 1 ), ABS ( [m_contribution_margin_ratio] - [contribution_margin_ratio] ) ) ),
+    "maxdiff_fixed_costs", MAXX ( T, IF ( [fixed_costs] = -999, IF ( ISBLANK ( [m_fixed_costs] ), 0, 1 ), ABS ( [m_fixed_costs] - [fixed_costs] ) ) ),
+    "maxdiff_ebitda", MAXX ( T, IF ( [ebitda] = -999, IF ( ISBLANK ( [m_ebitda] ), 0, 1 ), ABS ( [m_ebitda] - [ebitda] ) ) ),
+    "maxdiff_ebitda_margin", MAXX ( T, IF ( [ebitda_margin] = -999, IF ( ISBLANK ( [m_ebitda_margin] ), 0, 1 ), ABS ( [m_ebitda_margin] - [ebitda_margin] ) ) ),
+    "maxdiff_ebit", MAXX ( T, IF ( [ebit] = -999, IF ( ISBLANK ( [m_ebit] ), 0, 1 ), ABS ( [m_ebit] - [ebit] ) ) ),
+    "maxdiff_break_even_revenue", MAXX ( T, IF ( [break_even_revenue] = -999, IF ( ISBLANK ( [m_break_even_revenue] ), 0, 1 ), ABS ( [m_break_even_revenue] - [break_even_revenue] ) ) ),
+    "maxdiff_margin_of_safety", MAXX ( T, IF ( [margin_of_safety] = -999, IF ( ISBLANK ( [m_margin_of_safety] ), 0, 1 ), ABS ( [m_margin_of_safety] - [margin_of_safety] ) ) ),
+    "maxdiff_operating_leverage", MAXX ( T, IF ( [operating_leverage] = -999, IF ( ISBLANK ( [m_operating_leverage] ), 0, 1 ), ABS ( [m_operating_leverage] - [operating_leverage] ) ) ),
+    "maxdiff_operating_leverage_arc", MAXX ( T, IF ( [operating_leverage_arc] = -999, IF ( ISBLANK ( [m_operating_leverage_arc] ), 0, 1 ), ABS ( [m_operating_leverage_arc] - [operating_leverage_arc] ) ) ),
+    "maxdiff_net_revenue_vs_budget", MAXX ( T, IF ( [net_revenue_vs_budget] = -999, IF ( ISBLANK ( [m_net_revenue_vs_budget] ), 0, 1 ), ABS ( [m_net_revenue_vs_budget] - [net_revenue_vs_budget] ) ) ),
+    "maxdiff_net_revenue_vs_budget_pct", MAXX ( T, IF ( [net_revenue_vs_budget_pct] = -999, IF ( ISBLANK ( [m_net_revenue_vs_budget_pct] ), 0, 1 ), ABS ( [m_net_revenue_vs_budget_pct] - [net_revenue_vs_budget_pct] ) ) ),
+    "maxdiff_ebitda_vs_budget", MAXX ( T, IF ( [ebitda_vs_budget] = -999, IF ( ISBLANK ( [m_ebitda_vs_budget] ), 0, 1 ), ABS ( [m_ebitda_vs_budget] - [ebitda_vs_budget] ) ) ),
+    "maxdiff_ebitda_vs_budget_pct", MAXX ( T, IF ( [ebitda_vs_budget_pct] = -999, IF ( ISBLANK ( [m_ebitda_vs_budget_pct] ), 0, 1 ), ABS ( [m_ebitda_vs_budget_pct] - [ebitda_vs_budget_pct] ) ) ),
+    "maxdiff_contribution_vs_budget", MAXX ( T, IF ( [contribution_vs_budget] = -999, IF ( ISBLANK ( [m_contribution_vs_budget] ), 0, 1 ), ABS ( [m_contribution_vs_budget] - [contribution_vs_budget] ) ) ),
+    "maxdiff_net_revenue_vs_forecast", MAXX ( T, IF ( [net_revenue_vs_forecast] = -999, IF ( ISBLANK ( [m_net_revenue_vs_forecast] ), 0, 1 ), ABS ( [m_net_revenue_vs_forecast] - [net_revenue_vs_forecast] ) ) ),
+    "maxdiff_net_revenue_vs_forecast_pct", MAXX ( T, IF ( [net_revenue_vs_forecast_pct] = -999, IF ( ISBLANK ( [m_net_revenue_vs_forecast_pct] ), 0, 1 ), ABS ( [m_net_revenue_vs_forecast_pct] - [net_revenue_vs_forecast_pct] ) ) ),
+    "maxdiff_ebitda_vs_forecast", MAXX ( T, IF ( [ebitda_vs_forecast] = -999, IF ( ISBLANK ( [m_ebitda_vs_forecast] ), 0, 1 ), ABS ( [m_ebitda_vs_forecast] - [ebitda_vs_forecast] ) ) ),
+    "maxdiff_ebitda_vs_forecast_pct", MAXX ( T, IF ( [ebitda_vs_forecast_pct] = -999, IF ( ISBLANK ( [m_ebitda_vs_forecast_pct] ), 0, 1 ), ABS ( [m_ebitda_vs_forecast_pct] - [ebitda_vs_forecast_pct] ) ) ),
+    "maxdiff_pvm_volume", MAXX ( T, IF ( [pvm_volume] = -999, IF ( ISBLANK ( [m_pvm_volume] ), 0, 1 ), ABS ( [m_pvm_volume] - [pvm_volume] ) ) ),
+    "maxdiff_pvm_mix", MAXX ( T, IF ( [pvm_mix] = -999, IF ( ISBLANK ( [m_pvm_mix] ), 0, 1 ), ABS ( [m_pvm_mix] - [pvm_mix] ) ) ),
+    "maxdiff_pvm_price", MAXX ( T, IF ( [pvm_price] = -999, IF ( ISBLANK ( [m_pvm_price] ), 0, 1 ), ABS ( [m_pvm_price] - [pvm_price] ) ) ),
+    "maxdiff_pvm_new_lost", MAXX ( T, IF ( [pvm_new_lost] = -999, IF ( ISBLANK ( [m_pvm_new_lost] ), 0, 1 ), ABS ( [m_pvm_new_lost] - [pvm_new_lost] ) ) ),
+    "maxdiff_pvm_cost", MAXX ( T, IF ( [pvm_cost] = -999, IF ( ISBLANK ( [m_pvm_cost] ), 0, 1 ), ABS ( [m_pvm_cost] - [pvm_cost] ) ) )
+)

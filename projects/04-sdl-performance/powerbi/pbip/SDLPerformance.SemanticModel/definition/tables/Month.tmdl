@@ -1,0 +1,43 @@
+table Month
+
+	column 'Period Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Period Key
+
+	column 'Fiscal Year'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Fiscal Year
+
+	column Quarter
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Quarter
+
+	column Month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Period Key'
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: mmm yyyy
+		summarizeBy: none
+		sourceColumn: Month Start
+
+	partition Month = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\raw\dim_period.parquet")),
+				    Selected = Table.SelectColumns(Source, {"period_key", "fiscal_year", "fiscal_quarter", "month_label", "period_start"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"period_key", Int64.Type}, {"fiscal_year", Int64.Type}, {"fiscal_quarter", Int64.Type}, {"month_label", type text}, {"period_start", type date}}),
+				    Renamed = Table.RenameColumns(Typed, {{"period_key", "Period Key"}, {"fiscal_year", "Fiscal Year"}, {"fiscal_quarter", "Quarter"}, {"month_label", "Month"}, {"period_start", "Month Start"}})
+				in
+				    Renamed

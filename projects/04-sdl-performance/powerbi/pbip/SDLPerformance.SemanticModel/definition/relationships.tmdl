@@ -1,0 +1,75 @@
+relationship 40fbdd49-ca74-53f2-b331-0d58cbb320f0
+	fromColumn: PnL.'Period Key'
+	toColumn: Month.'Period Key'
+
+relationship 4bd915d1-a13b-5d13-860d-a52aa0ccc585
+	fromColumn: PnL.'Business Unit Id'
+	toColumn: BusinessUnit.'Business Unit Id'
+
+relationship c1bd3535-6800-557e-9ee2-26cdd02dc8a2
+	fromColumn: PnL.'Cost Center Id'
+	toColumn: CostCenter.'Cost Center Id'
+
+relationship 7b3cf8c3-8b62-5cea-a63a-21a5e46580f8
+	fromColumn: PnL.'Account Id'
+	toColumn: Account.'Account Id'
+
+relationship 7c57a116-05cd-56e6-acb1-f0329d19bffe
+	fromColumn: ProductSales.'Period Key'
+	toColumn: Month.'Period Key'
+
+relationship 073e5bb6-c512-5728-8193-d78f7e2aa150
+	fromColumn: ProductSales.'Business Unit Id'
+	toColumn: BusinessUnit.'Business Unit Id'
+
+relationship 2559f6f7-3754-5cd3-8aff-80945c004b51
+	fromColumn: ProductSales.'Product Id'
+	toColumn: Product.'Product Id'
+
+relationship df2dbc13-7da7-5965-8f9b-aaf2363d1ac2
+	fromColumn: ProductSales.'Segment Id'
+	toColumn: Segment.'Segment Id'
+
+relationship 173362ec-db3a-5193-87ed-0edcb3c004f3
+	fromColumn: Forecast.'Period Key'
+	toColumn: Month.'Period Key'
+
+relationship 563a6e2c-8821-51c7-8ad6-09392fdd263d
+	fromColumn: Forecast.'Business Unit Id'
+	toColumn: BusinessUnit.'Business Unit Id'
+
+relationship b9a54e72-3891-5d00-b69f-6797488bcc6f
+	fromColumn: Forecast.'Product Id'
+	toColumn: Product.'Product Id'
+
+relationship 8471ec8e-179c-5076-a113-ccf7f45d4e73
+	fromColumn: Forecast.'Segment Id'
+	toColumn: Segment.'Segment Id'
+
+relationship 1de08688-5239-5622-973e-f8031aa5215d
+	fromColumn: VarianceAttribution.'Period Key'
+	toColumn: Month.'Period Key'
+
+relationship c0a5d365-59f3-53a5-ae2b-8df0b35be079
+	fromColumn: VarianceAttribution.'Business Unit Id'
+	toColumn: BusinessUnit.'Business Unit Id'
+
+relationship 8779d302-b3b8-5526-b459-528cf8fe036c
+	fromColumn: Elasticity.'Segment Id'
+	toColumn: Segment.'Segment Id'
+
+relationship ca7147bc-7ed6-5810-ae6a-3a5b71d2ca08
+	fromColumn: ScenarioKpi.'Scenario Key'
+	toColumn: Scenario.'Scenario Key'
+
+relationship 317f1376-fcbe-5ac9-b269-39edcc6f0998
+	fromColumn: ScenarioKpi.'Kpi Key'
+	toColumn: ScenarioMetric.'Kpi Key'
+
+relationship 5d09acc6-32cf-5168-aafe-c02d0d2c1088
+	fromColumn: ScenarioDelta.'Scenario Key'
+	toColumn: Scenario.'Scenario Key'
+
+relationship 63af4542-69c8-5223-a2eb-3c27d2df2fef
+	fromColumn: ScenarioDelta.'Kpi Key'
+	toColumn: ScenarioMetric.'Kpi Key'

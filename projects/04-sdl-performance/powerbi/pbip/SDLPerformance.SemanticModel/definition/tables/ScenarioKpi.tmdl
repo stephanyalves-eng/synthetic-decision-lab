@@ -1,0 +1,65 @@
+table ScenarioKpi
+
+	column 'Scenario Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Scenario Key
+
+	column 'Kpi Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Kpi Key
+
+	column Replications
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Replications
+
+	column Mean
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Mean
+
+	column 'CI Low'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: CI Low
+
+	column 'CI High'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: CI High
+
+	column 'P2.5'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: P2.5
+
+	column 'P97.5'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: P97.5
+
+	column 'Data Origin'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Data Origin
+
+	partition ScenarioKpi = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\scenario_kpi.parquet")),
+				    Selected = Table.SelectColumns(Source, {"scenario_key", "kpi", "n", "mean", "ci_low", "ci_high", "p2_5", "p97_5", "data_origin"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"scenario_key", type text}, {"kpi", type text}, {"n", Int64.Type}, {"mean", type number}, {"ci_low", type number}, {"ci_high", type number}, {"p2_5", type number}, {"p97_5", type number}, {"data_origin", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"scenario_key", "Scenario Key"}, {"kpi", "Kpi Key"}, {"n", "Replications"}, {"mean", "Mean"}, {"ci_low", "CI Low"}, {"ci_high", "CI High"}, {"p2_5", "P2.5"}, {"p97_5", "P97.5"}, {"data_origin", "Data Origin"}})
+				in
+				    Renamed

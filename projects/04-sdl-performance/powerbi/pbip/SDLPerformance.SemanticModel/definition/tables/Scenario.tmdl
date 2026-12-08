@@ -1,0 +1,42 @@
+table Scenario
+
+	column 'Scenario Key'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Scenario Key
+
+	column Scenario
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Scenario
+		sortByColumn: 'Scenario Order'
+
+	column Description
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Description
+
+	column 'Scenario Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Scenario Order
+
+	partition Scenario = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Scenario Key" = text, Scenario = text, Description = text, #"Scenario Order" = Int64.Type],
+				        {
+				            {"A", "A Baseline", "FY2026 driven by the FY2025 drivers, no shock.", 1},
+				            {"S1", "S1 Input cost +10%", "Material cost index 10% higher all year.", 2},
+				            {"S2", "S2 Freight +20%", "Outbound freight per unit 20% higher.", 3},
+				            {"S3", "S3 Price +3%", "List prices 3% higher; volume reacts through the elasticities estimated in M4, never the hidden true ones.", 4},
+				            {"S4", "S4 Volume -5%", "Demand 5% lower in every segment.", 5},
+				            {"S5", "S5 Cost shock with price response", "S1 plus a 3% price increase.", 6}
+				        }
+				    )
+				in
+				    Source

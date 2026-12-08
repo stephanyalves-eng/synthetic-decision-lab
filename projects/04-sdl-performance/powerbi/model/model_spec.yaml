@@ -1,0 +1,261 @@
+# SDL Performance: Power BI semantic model specification.
+#
+# Validated statically by tests/integration/test_perf_powerbi_spec.py (columns exist in the
+# generated Parquet, keys unique, relationships resolve, DAX references exist). DAX results are
+# checked against the Python KPI reference in validation/ (VALIDATION_LOG.md records what was run).
+#
+# Star schema at month grain. Dimensions: Month, BusinessUnit, Segment, Product, Account,
+# CostCenter. Facts: PnL (cost center x account x month, actual / budget / reference forecast) and
+# ProductSales (product x segment x month) are synthetic facts and the company's own plans; Forecast,
+# VarianceAttribution and Elasticity are analytical estimates (tagged); ScenarioKpi and ScenarioDelta
+# are simulated (data_origin = scenario), related only to Scenario and ScenarioMetric.
+# PnL has no product or segment: the P&L measures return blank when Product or Segment is filtered,
+# as the Python reference does (fixed costs are not allocated). Product is not related to Business
+# Unit (ProductSales carries both), so no filter path is ambiguous. Ground-truth tables (gt_*) are
+# never loaded.
+model:
+  name: SDL Performance
+  culture: en-US
+  data_root_parameter: DataRoot      # absolute path of projects/04-sdl-performance/data
+  measures_table: _Measures
+  synthetic_notice: "Synthetic data for portfolio demonstration. Not a real company's financials."
+
+tables:
+  - name: Month
+    kind: dimension
+    layer: raw
+    file: dim_period
+    columns:
+      - {source: period_key,     name: Period Key,  type: int, key: true, hidden: true}
+      - {source: fiscal_year,    name: Fiscal Year, type: int}
+      - {source: fiscal_quarter, name: Quarter,     type: int}
+      - {source: month_label,    name: Month,       type: text, sort_by: Period Key}
+      - {source: period_start,   name: Month Start, type: date, format: mmm yyyy}
+
+  - name: BusinessUnit
+    kind: dimension
+    layer: raw
+    file: dim_business_unit
+    columns:
+      - {source: business_unit_id,   name: Business Unit Id, type: int,  key: true, hidden: true}
+      - {source: business_unit_name, name: Business Unit,    type: text, sort_by: Business Unit Id}
+      - {source: is_operating,       name: Is Operating,     type: bool}
+
+  - name: Segment
+    kind: dimension
+    layer: raw
+    file: dim_customer_segment
+    columns:
+      - {source: segment_id,   name: Segment Id, type: int,  key: true, hidden: true}
+      - {source: segment_name, name: Segment,    type: text, sort_by: Segment Id}
+
+  - name: Product
+    kind: dimension
+    layer: raw
+    file: dim_product
+    columns:
+      - {source: product_id,     name: Product Id,     type: int,  key: true, hidden: true}
+      - {source: product_name,   name: Product,        type: text}
+      - {source: product_family, name: Product Family, type: text}
+
+  - name: Account
+    kind: dimension
+    layer: raw
+    file: dim_account
+    columns:
+      - {source: account_id,     name: Account Id,     type: int,  key: true, hidden: true}
+      - {source: account_name,   name: Account,        type: text, sort_by: Account Id}
+      - {source: pnl_line,       name: P&L Line,       type: text, sort_by: P&L Line Order,
+         labels: {gross_revenue: Gross revenue, deductions: Discounts and rebates, cogs: Cost of goods sold,
+                  selling_expense: Selling expense, operating_expense: Operating expense,
+                  depreciation_amortization: Depreciation and amortization}}
+      - {source: pnl_line_order, name: P&L Line Order, type: int,  hidden: true}
+      - {source: behavior,       name: Cost Behavior,  type: text}
+
+  - name: CostCenter
+    kind: dimension
+    layer: raw
+    file: dim_cost_center
+    columns:
+      - {source: cost_center_id,   name: Cost Center Id, type: int,  key: true, hidden: true}
+      - {source: cost_center_name, name: Cost Center,    type: text}
+      - {source: function,         name: Function,       type: text,
+         labels: {manufacturing: Manufacturing, sales: Sales, marketing: Marketing, corporate: Corporate}}
+
+  - name: Scenario
+    kind: dimension
+    layer: static
+    custom: scenario_static
+    columns:
+      - {name: Scenario Key,   type: text, key: true, derived: true}
+      - {name: Scenario,       type: text, derived: true, sort_by: Scenario Order}
+      - {name: Description,    type: text, derived: true}
+      - {name: Scenario Order, type: int,  derived: true, hidden: true}
+    notes: Generated from config.yaml (scenarios). A is the baseline.
+
+  - name: ScenarioMetric
+    kind: dimension
+    layer: static
+    custom: metric_static
+    columns:
+      - {name: Kpi Key,   type: text, key: true, derived: true, hidden: true}
+      - {name: KPI,       type: text, derived: true, sort_by: KPI Order}
+      - {name: Unit,      type: text, derived: true}
+      - {name: KPI Order, type: int,  derived: true, hidden: true}
+    notes: The KPIS of src/simulation/scenarios.py with names and units from the KPI registry.
+
+  - name: PnL
+    kind: fact
+    layer: curated
+    file: pnl_month
+    grain: cost center x account x month
+    columns:
+      - {source: period_key,       name: Period Key,       type: int,  hidden: true}
+      - {source: business_unit_id, name: Business Unit Id, type: int,  hidden: true}
+      - {source: cost_center_id,   name: Cost Center Id,   type: int,  hidden: true}
+      - {source: account_id,       name: Account Id,       type: int,  hidden: true}
+      - {source: pnl_line,         name: Line,             type: text, hidden: true}
+      - {source: behavior,         name: Behavior,         type: text, hidden: true}
+      - {source: is_above_ebitda,  name: Is Above EBITDA,  type: bool, hidden: true}
+      - {source: actual,           name: Actual,           type: decimal, hidden: true}
+      - {source: budget,           name: Budget,           type: decimal, hidden: true}
+      - {source: forecast,         name: Forecast,         type: decimal, nullable: true, hidden: true}
+      - {source: forecast_version, name: Forecast Version, type: text, nullable: true}
+
+  - name: ProductSales
+    kind: fact
+    layer: curated
+    file: product_segment_month
+    grain: product x segment x month
+    columns:
+      - {source: period_key,        name: Period Key,        type: int, hidden: true}
+      - {source: business_unit_id,  name: Business Unit Id,  type: int, hidden: true}
+      - {source: product_id,        name: Product Id,        type: int, hidden: true}
+      - {source: segment_id,        name: Segment Id,        type: int, hidden: true}
+      - {source: act_quantity,      name: Act Quantity,      type: decimal, hidden: true}
+      - {source: act_net_revenue,   name: Act Net Revenue,   type: decimal, hidden: true}
+      - {source: act_variable_cost, name: Act Variable Cost, type: decimal, hidden: true}
+      - {source: act_contribution,  name: Act Contribution,  type: decimal, hidden: true}
+      - {source: bud_quantity,      name: Bud Quantity,      type: decimal, hidden: true}
+      - {source: bud_net_revenue,   name: Bud Net Revenue,   type: decimal, hidden: true}
+      - {source: bud_variable_cost, name: Bud Variable Cost, type: decimal, hidden: true}
+      - {source: bud_contribution,  name: Bud Contribution,  type: decimal, hidden: true}
+      - {source: fct_net_revenue,   name: Fct Net Revenue,   type: decimal, nullable: true, hidden: true}
+      - {source: fct_contribution,  name: Fct Contribution,  type: decimal, nullable: true, hidden: true}
+
+  - name: Forecast
+    kind: fact
+    layer: curated
+    file: model_forecast
+    grain: origin x target month x product x segment (FY2025 test year, horizons 1 to 3)
+    columns:
+      - {source: origin,                       name: Origin,                type: int}
+      - {source: target,                       name: Period Key,            type: int, hidden: true}
+      - {source: horizon,                      name: Horizon (months),      type: int}
+      - {source: product_id,                   name: Product Id,            type: int, hidden: true}
+      - {source: segment_id,                   name: Segment Id,            type: int, hidden: true}
+      - {source: business_unit_id,             name: Business Unit Id,      type: int, hidden: true}
+      - {source: actual_net_revenue,           name: Actual Net Revenue,    type: decimal, hidden: true}
+      - {source: driver_net_revenue,           name: Driver Net Revenue,    type: decimal, hidden: true}
+      - {source: seasonal_naive_net_revenue,   name: Naive Net Revenue,     type: decimal, hidden: true}
+      - {source: company_budget_net_revenue,   name: Budget Net Revenue,    type: decimal, hidden: true}
+      - {source: company_forecast_net_revenue, name: Company Fct Net Revenue, type: decimal, hidden: true}
+      - {source: data_origin,                  name: Data Origin,           type: text}
+
+  - name: VarianceAttribution
+    kind: fact
+    layer: curated
+    file: variance_attribution
+    grain: business unit x month (EBITDA actual minus budget, split into drivers)
+    row_filter_m: '[period_type] = "month" and [business_unit_id] <> null'
+    columns:
+      - {source: period,              name: Period Key,          type: int, hidden: true}
+      - {source: business_unit_id,    name: Business Unit Id,    type: int, hidden: true}
+      - {source: ebitda_variance,     name: EBITDA Variance,     type: decimal, hidden: true}
+      - {source: volume,              name: Volume,              type: decimal, hidden: true}
+      - {source: mix,                 name: Mix,                 type: decimal, hidden: true}
+      - {source: price,               name: Price,               type: decimal, hidden: true}
+      - {source: variable_cost,       name: Variable Cost,       type: decimal, hidden: true}
+      - {source: new_lost,            name: New Lost,            type: decimal, hidden: true}
+      - {source: fixed_cost,          name: Fixed Cost,          type: decimal, hidden: true}
+      - {source: main_adverse_driver, name: Main Adverse Driver, type: text,
+         labels: {volume: Volume, mix: Mix, price: Price, variable_cost: Variable cost,
+                  new_lost: New or lost products, fixed_cost: Fixed cost, none: None adverse}}
+      - {source: data_origin,         name: Data Origin,         type: text}
+
+  - name: Elasticity
+    kind: fact
+    layer: curated
+    file: elasticity_estimate
+    grain: segment x method (estimated on FY2023 and FY2024)
+    columns:
+      - {source: segment_id,  name: Segment Id,  type: int, hidden: true}
+      - {source: method,      name: Method,      type: text}
+      - {source: elasticity,  name: Elasticity,  type: decimal}
+      - {source: std_error,   name: Std Error,   type: decimal}
+      - {source: ci_low,      name: CI Low,      type: decimal}
+      - {source: ci_high,     name: CI High,     type: decimal}
+      - {source: n_rows,      name: Rows,        type: int}
+      - {source: data_origin, name: Data Origin, type: text}
+
+  - name: ScenarioKpi
+    kind: fact
+    layer: curated
+    file: scenario_kpi
+    grain: scenario x KPI (replication summary)
+    columns:
+      - {source: scenario_key, name: Scenario Key, type: text, hidden: true}
+      - {source: kpi,          name: Kpi Key,      type: text, hidden: true}
+      - {source: n,            name: Replications, type: int}
+      - {source: mean,         name: Mean,         type: decimal, hidden: true}
+      - {source: ci_low,       name: CI Low,       type: decimal, hidden: true}
+      - {source: ci_high,      name: CI High,      type: decimal, hidden: true}
+      - {source: p2_5,         name: P2.5,         type: decimal, hidden: true}
+      - {source: p97_5,        name: P97.5,        type: decimal, hidden: true}
+      - {source: data_origin,  name: Data Origin,  type: text}
+
+  - name: ScenarioDelta
+    kind: fact
+    layer: curated
+    file: scenario_delta
+    grain: scenario x KPI (paired difference against the baseline A)
+    columns:
+      - {source: scenario_key, name: Scenario Key,  type: text, hidden: true}
+      - {source: kpi,          name: Kpi Key,       type: text, hidden: true}
+      - {source: n,            name: Pairs,         type: int}
+      - {source: mean_delta,   name: Delta Mean,    type: decimal, hidden: true}
+      - {source: ci_low,       name: Delta CI Low,  type: decimal, hidden: true}
+      - {source: ci_high,      name: Delta CI High, type: decimal, hidden: true}
+      - {source: p2_5,         name: Delta P2.5,    type: decimal, hidden: true}
+      - {source: p97_5,        name: Delta P97.5,   type: decimal, hidden: true}
+      - {source: data_origin,  name: Data Origin,   type: text}
+
+# from (many side) -> to (one side). All single-direction, many-to-one.
+relationships:
+  - {from: PnL.Period Key,                   to: Month.Period Key}
+  - {from: PnL.Business Unit Id,             to: BusinessUnit.Business Unit Id}
+  - {from: PnL.Cost Center Id,               to: CostCenter.Cost Center Id}
+  - {from: PnL.Account Id,                   to: Account.Account Id}
+  - {from: ProductSales.Period Key,          to: Month.Period Key}
+  - {from: ProductSales.Business Unit Id,    to: BusinessUnit.Business Unit Id}
+  - {from: ProductSales.Product Id,          to: Product.Product Id}
+  - {from: ProductSales.Segment Id,          to: Segment.Segment Id}
+  - {from: Forecast.Period Key,              to: Month.Period Key}
+  - {from: Forecast.Business Unit Id,        to: BusinessUnit.Business Unit Id}
+  - {from: Forecast.Product Id,              to: Product.Product Id}
+  - {from: Forecast.Segment Id,              to: Segment.Segment Id}
+  - {from: VarianceAttribution.Period Key,   to: Month.Period Key}
+  - {from: VarianceAttribution.Business Unit Id, to: BusinessUnit.Business Unit Id}
+  - {from: Elasticity.Segment Id,            to: Segment.Segment Id}
+  - {from: ScenarioKpi.Scenario Key,         to: Scenario.Scenario Key}
+  - {from: ScenarioKpi.Kpi Key,              to: ScenarioMetric.Kpi Key}
+  - {from: ScenarioDelta.Scenario Key,       to: Scenario.Scenario Key}
+  - {from: ScenarioDelta.Kpi Key,            to: ScenarioMetric.Kpi Key}
+
+hierarchies: []
+
+# Deliberately not loaded: the raw transaction and plan tables (their curated facts are loaded),
+# input_cost_index (used by the generator and scenarios only), pvm_component (the PVM measures
+# compute it from ProductSales for any selection), scenario_run (replication detail) and every gt_*
+# ground-truth table.
+excluded_sources: [sales_transaction, cost_transaction, gl_journal_line, budget_sales, budget_fixed_cost, forecast_sales, forecast_fixed_cost, product_price_list, input_cost_index, pvm_component, scenario_run, gt_injected_event, gt_misclassified_document, gt_planning_bias, gt_product_elasticity]
