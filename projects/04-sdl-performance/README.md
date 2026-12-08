@@ -4,7 +4,9 @@ Part of **SIGNAL & STRUCTURE | Synthetic Decision Lab**.
 
 > **All data in this project is synthetic.** The company, its business units, products, customers and ledger are simulated; no real company is described. Money is in currency units (CU). Elasticities, the driver forecast and the variance attribution are analytical estimates. FY2026 results are simulations, not forecasts. The truth used to score the analytics comes from the same generator that made the data.
 
-**Status: M6 done (2026-12-08); release review 13 of 13 in [RELEASE_CHECKLIST.md](../../RELEASE_CHECKLIST.md), CI green.** The generator, curated layer, 27 KPIs, analytics, FY2026 scenarios, an eight-page Power BI report checked in Power BI Desktop, and the publication documents exist. The report is not published. Open gaps are in [docs/backlog.md](../../docs/backlog.md).
+**Status: M6 done (2026-12-08); release review 13 of 13 in [RELEASE_CHECKLIST.md](../../RELEASE_CHECKLIST.md), CI green.** The generator, curated layer, 27 KPIs, analytics, FY2026 scenarios, an eight-page Power BI report checked in Power BI Desktop, and the publication documents exist. Open gaps are in [docs/backlog.md](../../docs/backlog.md).
+
+**Live report (public, synthetic data):** [open in Power BI](https://app.powerbi.com/view?r=eyJrIjoiZmI3NDA5N2EtMDk3Yy00M2JjLThhZGUtNjI1OWQ1NjI1NWM1IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9)
 
 ## Report preview
 
@@ -79,7 +81,7 @@ The build also runs the analytics and the scenarios. Then follow "Open it" in [p
 - One of four segment elasticities misses the truth (Distributors), and the price scenarios depend on these estimates.
 - Scenario sizes are assumptions; there is no capacity limit or competitor reaction. Scenario intervals are narrow because the scenarios share their random draws.
 - Fixed costs are not allocated to segments or products, so P&L KPIs are blank under a segment or product filter.
-- Phone layouts were checked in Desktop's mobile view only; screen-reader use is untested. Checked in Power BI Desktop 2.160.1233.0. The owner has not reviewed the report or the DS 2.0 chart palette yet. The report is not published.
+- Phone layouts were checked in Desktop's mobile view only; screen-reader use is untested. Checked in Power BI Desktop 2.160.1233.0. The owner has not reviewed the DS 2.0 chart palette mapping yet.
 
 ## Documents
 

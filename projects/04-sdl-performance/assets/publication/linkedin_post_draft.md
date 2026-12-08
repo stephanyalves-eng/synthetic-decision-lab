@@ -18,7 +18,7 @@ For FY2026 I simulated cost and price scenarios: a 10% input-cost rise takes 3.7
 
 In Power BI, every KPI matches an independent Python calculation. The data and the "right answers" come from the same generator, so this shows the methods find the structure I planted, not how they would do on a real company.
 
-Live report: (link after the owner publishes)
+Live report (synthetic data): https://app.powerbi.com/view?r=eyJrIjoiZmI3NDA5N2EtMDk3Yy00M2JjLThhZGUtNjI1OWQ1NjI1NWM1IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9
 
 #FinancialPlanning #FPandA #PowerBI #DataAnalytics #SyntheticData
 

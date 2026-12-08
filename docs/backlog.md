@@ -111,7 +111,7 @@ Priority order follows the blueprint: SDL Risk first, then Flow, Control, Perfor
 - [x] **PERF-19** Driver-based forecast with baseline and evaluation _(2026-12-08: vs seasonal naive and company budget on FY2025; wins at product level, loses to the budget at unit level at 3 months)_
 - [ ] **PERF-20** Owner review of the report pages and of the DS 2.0 chart palette mapping (ADR-032) _(2026-12-08: checked by Claude in Desktop only)_
 - [ ] **PERF-21** Check the phone layouts on a real phone and the report with a screen reader _(2026-12-08: Desktop mobile view only)_
-- [ ] **PERF-22** Publish the report (owner, Publish to web) and add the link to the README, case study and post draft
+- [x] **PERF-22** Publish the report (owner, Publish to web) and add the link to the README, case study and post draft _(2026-12-08)_
 
 ## SDL Integrity (05-sdl-integrity, P2, phase 6)
 

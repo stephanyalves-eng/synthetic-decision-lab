@@ -2,7 +2,7 @@
 
 *DRAFT, not published. Synthetic data throughout; the company is simulated, not a real business. Money is in currency units (CU).*
 
-**Live report:** not published yet (the owner decides whether to publish it).
+**Live report:** [Power BI, public link](https://app.powerbi.com/view?r=eyJrIjoiZmI3NDA5N2EtMDk3Yy00M2JjLThhZGUtNjI1OWQ1NjI1NWM1IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9) (synthetic data).
 
 ## The problem
 

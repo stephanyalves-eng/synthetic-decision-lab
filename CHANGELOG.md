@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.37.1] - 2026-12-08: SDL Performance published
+### Added
+- Public Publish to web link for the report (published by the owner) recorded in the project README, case study and LinkedIn draft (PERF-22).
+
 ## [0.37.0] - 2026-12-08: SDL Performance report tables, CI fix
 ### Changed
 - P&L Analysis: the P&L table (8 lines, 3 numbers) is now a waterfall from gross revenue to EBIT (actual, tooltips with budget and variance; increases Deep Forest, decreases mineral bronze, total muted sage). Profitability Drivers: the elasticity table (4 segments) is now a column chart of the instrumented estimate with its 95% interval.
