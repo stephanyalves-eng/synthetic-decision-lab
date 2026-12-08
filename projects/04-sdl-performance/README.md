@@ -4,7 +4,7 @@ Part of **SIGNAL & STRUCTURE | Synthetic Decision Lab**.
 
 > **All data in this project is synthetic.** The company, its business units, products, customers and ledger are simulated; no real company is described. Money is in currency units (CU). Elasticities, the driver forecast and the variance attribution are analytical estimates. FY2026 results are simulations, not forecasts. The truth used to score the analytics comes from the same generator that made the data.
 
-**Status: M6 done (2026-12-08); release review 12 of 13 in [RELEASE_CHECKLIST.md](../../RELEASE_CHECKLIST.md), CI pending.** The generator, curated layer, 27 KPIs, analytics, FY2026 scenarios, an eight-page Power BI report checked in Power BI Desktop, and the publication documents exist. The report is not published. Open gaps are in [docs/backlog.md](../../docs/backlog.md).
+**Status: M6 done (2026-12-08); release review 13 of 13 in [RELEASE_CHECKLIST.md](../../RELEASE_CHECKLIST.md), CI green.** The generator, curated layer, 27 KPIs, analytics, FY2026 scenarios, an eight-page Power BI report checked in Power BI Desktop, and the publication documents exist. The report is not published. Open gaps are in [docs/backlog.md](../../docs/backlog.md).
 
 ## Report preview
 

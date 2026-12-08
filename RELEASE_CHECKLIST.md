@@ -23,7 +23,7 @@ A project may be marked completed only when every box is checked with evidence. 
 | 01-sdl-risk | 2026-11-22 | Review below | **Checklist passed** (13 of 13) |
 | 02-sdl-flow | 2026-12-07 | Review: 02-sdl-flow below | **Checklist passed** (13 of 13) |
 | 03-sdl-control | 2026-12-07 | Review: 03-sdl-control below | **Checklist passed** (13 of 13) |
-| 04-sdl-performance | 2026-12-08 | Review: 04-sdl-performance below | **12 of 13; CI pending** (not committed yet) |
+| 04-sdl-performance | 2026-12-08 | Review: 04-sdl-performance below | **13 of 13** (CI run 47991360477 on 3ab94a1) |
 
 ## Review: 01-sdl-risk (2026-11-22)
 
@@ -109,7 +109,7 @@ Checked item by item. A tick needs evidence from a run in this review or one cit
 | 10 | Limitations and debt | Done | README, A3 section 8, `docs/model_card.md`, `docs/backlog.md` (PERF-16, PERF-20 to PERF-22), QUALITY_REPORT. |
 | 11 | No fabricated results | Done | Every figure traces to a run; estimates and simulations labelled; the A3 plan is labelled illustrative and its untested action says so. |
 | 12 | CHANGELOG, DECISIONS, QUALITY_REPORT | Done | Updated for M5 and M6 (0.35.0, 0.36.0, ADR-032). |
-| 13 | CI green | **Open** | Nothing is committed yet; CI runs on push to main. To close: commit and push with the owner's approval, then record the run here. |
+| 13 | CI green | Done | Run 47989404399 on 00687dd failed on Python 3.11 (`test_demo_aggregates_are_pinned` pinned money sums to the cent; numpy differs on 3.11); fixed in 3ab94a1. Run 47991360477 on 3ab94a1: test (3.11) and test (3.12) passed. |
 
-**Result: 12 of 13 on 2026-12-08; release waits on CI.**
+**Result: 13 of 13 on 2026-12-08.** Open after release (backlog): owner review (PERF-20), real phone and screen reader (PERF-21), publish (PERF-22).
 
