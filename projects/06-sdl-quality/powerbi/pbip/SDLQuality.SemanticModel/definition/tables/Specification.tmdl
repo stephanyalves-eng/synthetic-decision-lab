@@ -1,0 +1,51 @@
+table Specification
+
+	column 'Spec Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Spec Id
+
+	column 'Product Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Product Id
+
+	column 'Characteristic Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Characteristic Id
+
+	column Target
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Target
+
+	column LSL
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: LSL
+
+	column USL
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: USL
+
+	partition Specification = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\raw\specification.parquet")),
+				    Selected = Table.SelectColumns(Source, {"spec_id", "product_id", "characteristic_id", "target", "lsl", "usl"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"spec_id", Int64.Type}, {"product_id", Int64.Type}, {"characteristic_id", Int64.Type}, {"target", type number}, {"lsl", type number}, {"usl", type number}}),
+				    Renamed = Table.RenameColumns(Typed, {{"spec_id", "Spec Id"}, {"product_id", "Product Id"}, {"characteristic_id", "Characteristic Id"}, {"target", "Target"}, {"lsl", "LSL"}, {"usl", "USL"}})
+				in
+				    Renamed

@@ -1,0 +1,152 @@
+# SDL Quality: report page and visual specification. Source of the generated report pages.
+#
+# build_pages.py turns this file into the PBIR pages in pbip/SDLQuality.Report. Layout is checked
+# statically (bounds, overlaps, fields exist, alt text) by tests/integration/test_qual_powerbi_spec.py.
+# What was opened and inspected in Power BI Desktop is recorded in validation/VALIDATION_LOG.md.
+#
+# Canvas 1280 x 720 (16:9), 20 px margins. Standard frame (templates/powerbi-standard-layout, as in
+# projects 2 to 5): title band y 0-56 | navigation y 58-88 | slicers y 100-158 | KPI row y 164-242 |
+# primary y 252-456 | secondary y 468-684 | footer y 686-718. Colors: SA Design System 2.0
+# (docs/design-system/v2/tokens.json) through powerbi/themes/sdl-quality-theme.json.
+# Wording: a signal is a reason to look, not a defect; control limits are not specification limits.
+canvas: {width: 1280, height: 720}
+footer_text: "Synthetic data, not a real plant. A control-chart signal is a reason to look, not a defect; control limits are not specification limits; capability is gated and scenario results are simulations. See Methodology."
+
+pages:
+  - id: quality_overview
+    title: "Quality Executive Overview"
+    question: "Is quality improving, what does poor quality cost, and where are processes unstable?"
+    decisions: ["Decide which processes need stabilization before capability work", "Judge whether yield and cost of poor quality move in the right direction"]
+    visuals:
+      - {id: title, type: textbox, text: "Quality Executive Overview", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: f_year, type: slicer, title: Year, columns: ["Month[Year]"], mode: dropdown, pos: [20, 100, 301, 58], alt: "Year slicer, no selection means 2024 and 2025"}
+      - {id: f_month, type: slicer, title: Month, columns: ["Month[Month]"], mode: dropdown, pos: [333, 100, 301, 58], alt: "Month slicer, no selection means every month of the selected years"}
+      - {id: f_proc, type: slicer, title: Process, columns: ["Process[Process]"], mode: dropdown, pos: [646, 100, 301, 58], alt: "Process slicer: CNC turning, CNC milling, grinding or stamping"}
+      - {id: f_mach, type: slicer, title: Machine, columns: ["Machine[Machine]"], mode: dropdown, pos: [959, 100, 301, 58], alt: "Machine slicer"}
+      - {id: k_fpy, type: card, title: "First pass yield", measures: ["First Pass Yield"], pos: [20, 164, 238, 78], alt: "Share of units that pass final inspection without scrap or rework"}
+      - {id: k_dr, type: card, title: "Defect rate", measures: ["Defect Rate"], pos: [270, 164, 238, 78], alt: "Share of inspected units found defective at final inspection"}
+      - {id: k_ppm, type: card, title: "Customer return PPM", measures: ["Customer Return PPM"], pos: [520, 164, 238, 78], alt: "Units returned by customers per million produced"}
+      - {id: k_copq, type: card, title: "Cost of poor quality (CU)", measures: ["Cost of Poor Quality"], precision: 2, pos: [770, 164, 238, 78], alt: "Scrap, rework and external failure costs, in currency units"}
+      - {id: k_sar, type: card, title: "Stability alert rate", measures: ["Stability Alert Rate"], pos: [1020, 164, 238, 78], alt: "Share of monitored subgroups where a control-chart rule fires; a signal is a reason to look, not a defect"}
+      - {id: p_dr, type: lineChart, title: "Defect rate by production month", columns: ["Month[Month Start]"], measures: ["Defect Rate"], tooltip_measures: ["First Pass Yield", "Scrap Rate", "Rework Rate", "Units Produced", "Batches"], pos: [20, 252, 620, 204], alt: "Line chart of the defect rate in each production month; first pass yield is in the tooltip"}
+      - {id: p_copq, type: clusteredColumnChart, title: "Cost of poor quality by process (CU)", columns: ["Process[Process]"], measures: ["Cost of Poor Quality"], tooltip_measures: ["COPQ Rate", "Units Produced"], order_by: Cost of Poor Quality, pos: [652, 252, 608, 204], alt: "Column chart of the cost of poor quality of each process"}
+      - {id: s_mach, type: clusteredColumnChart, title: "Stability alert rate by machine", columns: ["Machine[Machine]"], measures: ["Stability Alert Rate"], tooltip_measures: ["Stability Alerts", "Subgroups Monitored", "Attribute Alerts", "Calibration On-Time Rate"], pos: [20, 468, 620, 216], alt: "Column chart of the share of monitored subgroups with a control-chart signal on each machine"}
+      - {id: s_status, type: clusteredColumnChart, title: "Streams assessed, capable and provisional by process (2025-H2; blank under a month or year)", columns: ["Process[Process]"], measures: ["Streams Assessed", "Streams Capable", "Streams Provisional"], display: {"Streams Assessed": Assessed, "Streams Capable": Capable, "Streams Provisional": Provisional}, tooltip_measures: ["Capable Share"], pos: [652, 468, 608, 216], alt: "Column chart of the number of streams of each process that pass every capability gate, that are capable, and that are provisional because they are unstable or not normal; the capability window is fixed, so the chart is blank when a month or a year is selected"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: process_stability
+    title: "Process Stability"
+    question: "Is this stream in statistical control, and which rule fired when it was not?"
+    decisions: ["Decide which streams to investigate for a special cause", "See whether the zone rules find a change earlier than the 3-sigma rule"]
+    visuals:
+      - {id: title, type: textbox, text: "Process Stability", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: f_stream, type: slicer, title: "Stream (product | characteristic | machine)", columns: ["Stream[Stream]"], mode: dropdown single-select, pos: [20, 100, 620, 58], alt: "Stream slicer: one product, characteristic and machine is always selected"}
+      - {id: m_note, type: textbox, text: "Control limits come from Phase I (2024-H1) and are the voice of the process. Specification limits are on the Capability page.", pos: [652, 100, 608, 58]}
+      - {id: k_mon, type: card, title: "Subgroups monitored", measures: ["Subgroups Monitored"], pos: [20, 164, 238, 78], alt: "Phase II subgroups of the selected stream"}
+      - {id: k_alerts, type: card, title: "Stability alerts", measures: ["Stability Alerts"], pos: [270, 164, 238, 78], alt: "Monitored subgroups of the selected stream where a control-chart rule fires"}
+      - {id: k_rate, type: card, title: "Stability alert rate", measures: ["Stability Alert Rate"], pos: [520, 164, 238, 78], alt: "Share of the stream's monitored subgroups with a signal; about 3% for a stable stream"}
+      - {id: k_desc, type: card, title: "Chart chosen from the sampling plan", measures: ["Chart Description"], pos: [770, 164, 488, 78], alt: "The control chart chosen for the stream from its subgroup size and data type, the scale and the Phase I subgroups used for the limits"}
+      - {id: p_x, type: lineChart, title: "Location chart: subgroup value with centre line and control limits", columns: ["SpcPoint[Subgroup]"], measures: ["Subgroup Value", "Center Line", "Upper Control Limit", "Lower Control Limit"], display: {"Subgroup Value": Subgroup, "Center Line": Centre line, "Upper Control Limit": UCL, "Lower Control Limit": LCL}, tooltip_measures: ["Signal Rule"], continuous: true, axis: data, pos: [20, 252, 1240, 204], alt: "Control chart of the selected stream: subgroup means or individual values in time order with the Phase I centre line and the upper and lower control limits; hover a point for the rules that fired"}
+      - {id: s_r, type: lineChart, title: "Dispersion chart: range, standard deviation or moving range", columns: ["SpcPoint[Subgroup]"], measures: ["Subgroup Spread", "Spread Center Line", "Spread Upper Limit"], display: {"Subgroup Spread": Spread, "Spread Center Line": Centre line, "Spread Upper Limit": UCL}, continuous: true, pos: [20, 468, 620, 216], alt: "Dispersion control chart of the selected stream with its centre line and upper control limit"}
+      - {id: s_eval, type: clusteredColumnChart, title: "Planted special causes detected, by rule (estimate)", columns: ["RuleEvaluation[Cause Class]"], measures: ["Detection Rate, WE Rules", "Detection Rate, 3 Sigma Only", "Detection Rate, Outside Spec"], display: {"Detection Rate, WE Rules": Western Electric rules, "Detection Rate, 3 Sigma Only": Beyond 3 sigma only, "Detection Rate, Outside Spec": Outside specification}, tooltip_measures: ["Median Delay, WE Rules", "Median Delay, 3 Sigma Only"], pos: [652, 468, 608, 216], alt: "Column chart of the share of planted special causes of each class detected by the Western Electric rules, by the 3-sigma rule alone and by waiting for a subgroup outside the specification, across all streams; median delays in the tooltip"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: capability_analysis
+    title: "Capability Analysis"
+    question: "Can this stream meet its specification, and is the estimate trustworthy?"
+    decisions: ["Decide which streams are capable and which need stabilization or centring first", "Avoid reporting Cpk where the process is unstable or not normal"]
+    visuals:
+      - {id: title, type: textbox, text: "Capability Analysis", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: f_stream, type: slicer, title: "Stream (product | characteristic | machine)", columns: ["Stream[Stream]"], mode: dropdown single-select, pos: [20, 100, 620, 58], alt: "Stream slicer: one product, characteristic and machine is always selected"}
+      - {id: m_note, type: textbox, text: "Window 2025-H2. Cpk only for stable (at most 5% signals) and normal (p of 0.05 or more) streams; otherwise Ppk, marked provisional.", pos: [652, 100, 608, 58]}
+      - {id: k_status, type: card, title: "Capability status", measures: ["Capability Status"], pos: [20, 164, 238, 78], alt: "Gate result of the selected stream: capable, not capable, provisional (unstable or non-normal) or insufficient data"}
+      - {id: k_cpk, type: card, title: "Cpk (assessed streams only)", measures: ["Cpk"], pos: [270, 164, 238, 78], alt: "Within-subgroup capability index; blank unless the stream passes every gate"}
+      - {id: k_ppk, type: card, title: "Ppk (overall)", measures: ["Ppk"], pos: [520, 164, 238, 78], alt: "Overall performance index of the selected stream"}
+      - {id: k_sig, type: card, title: "Window signal share (gate 5%)", measures: ["Window Signal Share"], pos: [770, 164, 238, 78], alt: "Share of the window's subgroups with a control-chart signal; above 5% the stream is unstable"}
+      - {id: k_ad, type: card, title: "Normality p-value (gate 0.05)", measures: ["Normality P Value"], pos: [1020, 164, 238, 78], alt: "Anderson-Darling p-value of the window values on the charted scale; below 0.05 the stream is not normal"}
+      - {id: p_hist, type: stackedColumnChart, title: "Window values against the specification (natural units)", columns: ["CapabilityHistogram[Bin Mid]"], measures: ["Values Inside Spec", "Values Outside Spec"], display: {"Values Inside Spec": Inside specification, "Values Outside Spec": Outside specification}, continuous: true, pos: [20, 252, 820, 204], alt: "Histogram of the selected stream's measured values in the capability window; bins outside the specification limits are shown in a second color"}
+      - {id: p_spec, type: card, title: "Specification limits (voice of the customer)", measures: ["Spec Limits"], pos: [852, 252, 408, 96], alt: "Lower and upper specification limits of the selected stream from the engineering specification; one-sided characteristics have an upper limit only"}
+      - {id: m_specnote, type: textbox, text: "Spec limits: engineering's tolerance. Control limits: the process's own variation (Stability page). In control is not the same as in spec.", pos: [852, 360, 408, 96]}
+      - {id: s_status, type: stackedColumnChart, title: "Streams by process and capability status (all streams)", columns: ["Process[Process]", "Capability[Status]"], measures: ["Streams, Plant"], pos: [20, 468, 620, 216], alt: "Stacked column chart of the number of streams of each process by capability status, not limited to the selected stream"}
+      - {id: s_char, type: clusteredColumnChart, title: "Streams not capable or provisional, by characteristic", columns: ["Characteristic[Characteristic]"], measures: ["Streams Needing Work, Plant"], order_by: "Streams Needing Work, Plant", pos: [652, 468, 608, 216], alt: "Column chart of the number of streams of each characteristic that are not capable or provisional, not limited to the selected stream"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: defect_investigation
+    title: "Defect Investigation"
+    question: "Which defects, causes, machines and shifts drive nonconformities?"
+    decisions: ["Decide where a root-cause team should start", "Judge whether the night shift or specific machines need attention"]
+    visuals:
+      - {id: title, type: textbox, text: "Defect Investigation", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: f_year, type: slicer, title: Year, columns: ["Month[Year]"], mode: dropdown, pos: [20, 100, 301, 58], alt: "Year slicer, no selection means 2024 and 2025"}
+      - {id: f_month, type: slicer, title: Month, columns: ["Month[Month]"], mode: dropdown, pos: [333, 100, 301, 58], alt: "Month slicer, no selection means every month of the selected years"}
+      - {id: f_proc, type: slicer, title: Process, columns: ["Process[Process]"], mode: dropdown, pos: [646, 100, 301, 58], alt: "Process slicer"}
+      - {id: f_type, type: slicer, title: Defect type, columns: ["Defect[Defect Type]"], mode: dropdown, pos: [959, 100, 301, 58], alt: "Defect type slicer; it filters the defect visuals only"}
+      - {id: k_ev, type: card, title: "Defect events", measures: ["Defect Events"], pos: [20, 164, 238, 78], alt: "Defect records from final inspection and customer returns"}
+      - {id: k_units, type: card, title: "Units affected", measures: ["Units Affected"], pos: [270, 164, 238, 78], alt: "Units in the defect records"}
+      - {id: k_dr, type: card, title: "Defect rate", measures: ["Defect Rate"], pos: [520, 164, 238, 78], alt: "Share of inspected units found defective at final inspection"}
+      - {id: k_ret, type: card, title: "Customer return events", measures: ["Customer Returns"], pos: [770, 164, 238, 78], alt: "Defect records reported by customers"}
+      - {id: k_cost, type: card, title: "Defect cost (CU)", measures: ["Defect Cost"], precision: 2, pos: [1020, 164, 238, 78], alt: "Scrap, rework and external failure costs of the defect records"}
+      - {id: p_type, type: clusteredBarChart, title: "Units affected by defect type (Pareto)", columns: ["Defect[Defect Type]"], measures: ["Units Affected"], tooltip_measures: ["Defect Events", "Defect Cost"], order_by: Units Affected, pos: [20, 252, 400, 204], alt: "Bar chart of the units affected by each defect type, largest first"}
+      - {id: p_cause, type: clusteredBarChart, title: "Units affected by recorded root cause (6M)", columns: ["Defect[Root Cause]"], measures: ["Units Affected"], tooltip_measures: ["Defect Events"], order_by: Units Affected, pos: [432, 252, 400, 204], alt: "Bar chart of the units affected by the root cause the quality engineer recorded, largest first; a recorded cause, not a verified one"}
+      - {id: p_trend, type: lineChart, title: "Return PPM by production month (late months incomplete)", columns: ["Month[Month Start]"], measures: ["Customer Return PPM"], tooltip_measures: ["Customer Returns", "Defect Events"], pos: [844, 252, 416, 204], alt: "Line chart of the units returned by customers per million produced in each production month; customers report 7 to 60 days after the batch, so the last two months are not complete"}
+      - {id: s_mach, type: clusteredColumnChart, title: "Defect cost by machine (CU)", columns: ["Machine[Machine]"], measures: ["Defect Cost"], tooltip_measures: ["Defect Events", "Units Affected"], pos: [20, 468, 820, 216], alt: "Column chart of the defect cost on each machine"}
+      - {id: s_shift, type: clusteredColumnChart, title: "Defect rate by shift", columns: ["BatchQuality[Shift]"], measures: ["Defect Rate"], tooltip_measures: ["Units Produced"], sort_by_category: true, pos: [852, 468, 408, 216], alt: "Column chart of the defect rate of the morning, afternoon and night shifts"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: cost_of_poor_quality
+    title: "Cost of Poor Quality"
+    question: "Where does the cost of poor quality concentrate, and is it internal or external?"
+    decisions: ["Decide which family and machine to target for cost reduction", "Weigh external failures against internal scrap and rework"]
+    visuals:
+      - {id: title, type: textbox, text: "Cost of Poor Quality", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: f_year, type: slicer, title: Year, columns: ["Month[Year]"], mode: dropdown, pos: [20, 100, 301, 58], alt: "Year slicer, no selection means 2024 and 2025"}
+      - {id: f_month, type: slicer, title: Month, columns: ["Month[Month]"], mode: dropdown, pos: [333, 100, 301, 58], alt: "Month slicer, no selection means every month of the selected years"}
+      - {id: f_proc, type: slicer, title: Process, columns: ["Process[Process]"], mode: dropdown, pos: [646, 100, 301, 58], alt: "Process slicer"}
+      - {id: f_fam, type: slicer, title: Product family, columns: ["Family[Family]"], mode: dropdown, pos: [959, 100, 301, 58], alt: "Product family slicer"}
+      - {id: k_scrap, type: card, title: "Scrap cost (CU)", measures: ["Scrap Cost"], pos: [20, 164, 238, 78], alt: "Cost of scrapped units"}
+      - {id: k_rework, type: card, title: "Rework cost (CU)", measures: ["Rework Cost"], pos: [270, 164, 238, 78], alt: "Cost of reworked units"}
+      - {id: k_ext, type: card, title: "External failure cost (CU)", measures: ["External Failure Cost"], pos: [520, 164, 238, 78], alt: "Cost of customer returns"}
+      - {id: k_copq, type: card, title: "Cost of poor quality (CU)", measures: ["Cost of Poor Quality"], precision: 2, pos: [770, 164, 238, 78], alt: "Scrap, rework and external failure costs"}
+      - {id: k_rate, type: card, title: "COPQ rate", measures: ["COPQ Rate"], pos: [1020, 164, 238, 78], alt: "Cost of poor quality as a share of production cost"}
+      - {id: p_month, type: stackedColumnChart, title: "Cost of poor quality by production month (CU)", columns: ["Month[Month Start]"], measures: ["Scrap Cost", "Rework Cost", "External Failure Cost"], display: {"Scrap Cost": Scrap, "Rework Cost": Rework, "External Failure Cost": External failure}, pos: [20, 252, 820, 204], alt: "Stacked column chart of scrap, rework and external failure cost in each production month"}
+      - {id: p_fam, type: clusteredColumnChart, title: "COPQ rate by product family", columns: ["Family[Family]"], measures: ["COPQ Rate"], tooltip_measures: ["Cost of Poor Quality"], order_by: COPQ Rate, pos: [852, 252, 408, 204], alt: "Column chart of the cost of poor quality as a share of production cost for each product family"}
+      - {id: s_mach, type: clusteredColumnChart, title: "Cost of poor quality by machine (CU)", columns: ["Machine[Machine]"], measures: ["Cost of Poor Quality"], tooltip_measures: ["COPQ Rate"], pos: [20, 468, 620, 216], alt: "Column chart of the cost of poor quality of each machine"}
+      - {id: s_cost, type: clusteredColumnChart, title: "Appraisal and failure costs (CU)", columns: ["Process[Process]"], measures: ["Appraisal Cost", "Cost of Poor Quality"], display: {"Appraisal Cost": Appraisal (inspection), "Cost of Poor Quality": Failure (COPQ)}, pos: [652, 468, 608, 216], alt: "Column chart of the inspection cost and the cost of poor quality of each process"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: improvement_scenarios
+    title: Improvement Scenarios
+    question: "Which improvement lever lowers the cost of poor quality most in 2026?"
+    decisions: ["Decide whether to stabilize, centre, reduce variation or fix machines first", "Judge the size of each lever against its uncertainty"]
+    visuals:
+      - {id: title, type: textbox, text: Improvement Scenarios, pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: f_kpi, type: slicer, title: KPI, columns: ["ScenarioMetric[KPI]"], mode: dropdown single-select, pos: [20, 100, 300, 58], alt: "KPI slicer, one KPI is always selected"}
+      - {id: m_note, type: textbox, text: "Simulations (data_origin = scenario), not forecasts: 2026 from parameters estimated on 2025-H2, 200 paired replications, changes against Q1 with 95% intervals. Cards: mean COPQ and saving per lever.", pos: [332, 100, 928, 58]}
+      - {id: k_q1, type: card, title: "COPQ 2026, Q1 current (CU)", measures: ["COPQ 2026, Q1 Current"], pos: [20, 164, 238, 78], alt: "Mean simulated cost of poor quality for 2026 if the process stays as in 2025-H2"}
+      - {id: k_q2, type: card, title: "Saving, Q2 stabilize (CU)", measures: ["Saving, Q2 Stabilize"], pos: [270, 164, 238, 78], alt: "Mean COPQ saving when unstable streams run at their Phase I mean and sigma"}
+      - {id: k_q3, type: card, title: "Saving, Q3 centre (CU)", measures: ["Saving, Q3 Center"], pos: [520, 164, 238, 78], alt: "Mean COPQ saving when stable off-target streams are centred"}
+      - {id: k_q4, type: card, title: "Saving, Q4 variation -25% (CU)", measures: ["Saving, Q4 Reduce Variation"], pos: [770, 164, 238, 78], alt: "Mean COPQ saving when within-subgroup sigma falls 25% on stable streams below Cpk 1.33"}
+      - {id: k_q5, type: card, title: "Saving, Q5 fix 3 machines (CU)", measures: ["Saving, Q5 Fix Machines"], pos: [1020, 164, 238, 78], alt: "Mean COPQ saving when the three machines with the highest attribute COPQ fall to the plant median defect rates"}
+      - {id: p_mean, type: clusteredColumnChart, title: Scenario mean (selected KPI), columns: ["Scenario[Scenario Key]"], measures: ["Scenario Mean"], tooltip_measures: ["Scenario P5", "Scenario P95"], tooltip_columns: ["Scenario[Scenario]", "Scenario[Description]"], pos: [20, 252, 620, 204], alt: Column chart of the mean of the selected KPI for each improvement scenario}
+      - {id: p_delta, type: clusteredColumnChart, title: Change against Q1 (selected KPI), columns: ["Scenario[Scenario Key]"], measures: ["Scenario Delta"], tooltip_measures: ["Scenario Delta CI Low", "Scenario Delta CI High"], tooltip_columns: ["Scenario[Scenario]", "Scenario[Description]"], pos: [652, 252, 608, 204], alt: "Column chart of the paired change of the selected KPI for each scenario against the current process Q1"}
+      - {id: s_ci, type: clusteredColumnChart, title: "Change with its 95% interval (lower bound, mean, upper bound)", columns: ["Scenario[Scenario Key]"], measures: ["Scenario Delta CI Low", "Scenario Delta", "Scenario Delta CI High"], display: {"Scenario Delta CI Low": Lower bound, "Scenario Delta": Change, "Scenario Delta CI High": Upper bound}, tooltip_columns: ["Scenario[Scenario]", "Scenario[Description]"], pos: [20, 468, 820, 216], alt: "Column chart of the lower bound, the mean and the upper bound of the paired change for each scenario"}
+      - {id: s_better, type: clusteredBarChart, title: "Replications better than Q1 (selected KPI)", columns: ["Scenario[Scenario Key]"], measures: ["Share of Replications Better"], tooltip_columns: ["Scenario[Scenario]", "Scenario[Description]"], pos: [852, 468, 408, 216], alt: "Bar chart of the share of paired replications in which each scenario has a lower value of the selected KPI than Q1"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: methodology
+    title: "Methodology & Definitions"
+    question: "How are charts, gates and KPIs defined, how were the methods checked, and what are the limits?"
+    decisions: []
+    visuals:
+      - {id: title, type: textbox, text: "Methodology & Definitions", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: m_data, type: textbox, heading: Data and process, text: "All data is synthetic: a machining plant over 2024 and 2025 with 20 machines, 40 products, batches, sampling plans, final inspection, customer returns and gauge calibrations, generated with a fixed seed. Tool wear, coolant temperature, humidity and machine age move the results; special causes (shifts, drifts, variance increases, missed calibrations, attribute spikes, recording errors) were planted after Phase I.\nTheir labels are known to the evaluation only and never reach the limits, gates, models or this report's facts. Currency unit CU: no figure belongs to a real plant.", pos: [20, 104, 610, 330]}
+      - {id: m_kpi, type: textbox, heading: Charts, gates and KPIs, text: "Chart from the sampling plan: I-MR for single parts, Xbar-R for subgroups of 2 to 9, Xbar-S for 10 or more; one-sided form errors on the ln scale; p or Laney p' charts for attribute defects. Limits from Phase I (2024-H1); Western Electric rules on Phase II.\nCapability in 2025-H2: Cp and Cpk only for streams with enough data, at most 5% signals and Anderson-Darling p at least 0.05; otherwise Pp and Ppk, provisional. COPQ = scrap + rework + external failure. Definitions: docs/kpi_definitions.md.", pos: [650, 104, 610, 330]}
+      - {id: m_limits, type: textbox, heading: Limitations, text: "A signal is a reason to look, not a defect, and a planted cause is a synthetic label. Control limits are not specification limits. The zone rules raise about 3% false alarms on stable streams; the attribute chart also signals on clustered defect events. Capability indices are estimates for a synthetic plant, not validated process capability.\nScenarios use a normal approximation and estimated rates, and Q2 assumes a stabilized stream runs at its Phase I sigma. Association models show directions, not causes. One seed and one synthetic world. Details: docs/model_card.md.", pos: [20, 442, 1240, 242]}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}

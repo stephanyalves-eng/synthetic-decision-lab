@@ -1,0 +1,155 @@
+{
+  "config_fingerprint": "2785067b312b765c",
+  "dataset_version": "0.1.0",
+  "generated_at": "2026-12-08T22:26:53+00:00",
+  "mode": "demo",
+  "project": "06-sdl-quality",
+  "seed": 20260106,
+  "synthetic_notice": "Synthetic data. Not real company, supplier, customer or financial data.",
+  "tables": {
+    "association": {
+      "rows": 72,
+      "sha256": "e8e7d7a38070f53e87dca825a3ca237150c9af140b18b2a1be4197399b537f52"
+    },
+    "attribute_chart": {
+      "rows": 20,
+      "sha256": "28f8cf8a521901017230d9fd4857bafa7920c1bbeb3bc956ef65b4a65fd7b526"
+    },
+    "attribute_point": {
+      "rows": 30000,
+      "sha256": "69d598db54604360da624c2f3e7a16e3cdd2b25a43f36da25de35c6d05c8fd2d"
+    },
+    "batch_features": {
+      "rows": 30000,
+      "sha256": "2c1cef3dc84f60864afebfe0ff3d5b6c1df906ab0a8bc9a0df740c6944a2dc9c"
+    },
+    "batch_quality": {
+      "rows": 30000,
+      "sha256": "43b1f61d8a4d00a3edcf9aa31a5168d56a287b936fab6e4179f034561a99b036"
+    },
+    "calibration_event": {
+      "rows": 163,
+      "sha256": "a349414bb506ee97cf4f218ad5210be0b5acf2041df5ea2e98b56c08ea599b09"
+    },
+    "calibration_fact": {
+      "rows": 163,
+      "sha256": "01fb2f225a483b27a2afbaf4478b2bdb47ab2147f0a266919db0e74cde8bd0d2"
+    },
+    "capability": {
+      "rows": 180,
+      "sha256": "eaf74713877709b0f33e2f3be0123de16faf4b6d8d689a9682812dc7f4f73713"
+    },
+    "capability_histogram": {
+      "rows": 3600,
+      "sha256": "08ed7d64f78b73e4b83be0f940bb16513ddf1d3fcac1091f52b7b8941117a2af"
+    },
+    "control_limit": {
+      "rows": 360,
+      "sha256": "5ebec419130a0be031d20a8f68cb7667fcc5fc9af3e422d18980bd2430417826"
+    },
+    "defect_event": {
+      "rows": 15850,
+      "sha256": "74b8058d887cde653563e6e5fa5dec1757dbbcf53a520e2fd809f54b50e02b4d"
+    },
+    "defect_fact": {
+      "rows": 15850,
+      "sha256": "9c4f571058350fa6b6ed9855e216a8f46bb6aa2b3851c39cb113f68c09ec58bd"
+    },
+    "dim_characteristic": {
+      "rows": 12,
+      "sha256": "42e312f96e0f18fe3332b651ca385e6c23ecad004a55926da848a88c3d526f4f"
+    },
+    "dim_family": {
+      "rows": 4,
+      "sha256": "9be315962432af72e46464dc9b4a09fff0c30518751ec1921f59b485c7e32955"
+    },
+    "dim_machine": {
+      "rows": 20,
+      "sha256": "2eaa206581c6552dd6940a48884adde9d5feda5fd40786954809d8fb2e05d80d"
+    },
+    "dim_period": {
+      "rows": 24,
+      "sha256": "b369d3b7cd814fb6d8abb7ab13847e57132882f98bacbf542de83558aabb187b"
+    },
+    "dim_process": {
+      "rows": 4,
+      "sha256": "bacbf03ad4f1f4ba89851a39783c2cc1b83cd3144f918cb7233dedc2e31e14c0"
+    },
+    "dim_process_parameter": {
+      "rows": 4,
+      "sha256": "86ef3376bb95774402209d95b1102d6ca4fae8bedd061076ba3f6e4f5c703d46"
+    },
+    "dim_product": {
+      "rows": 40,
+      "sha256": "188240907de0879555968a47977b2e74efebc208422caf6eaa4a544f4ae1c5ed"
+    },
+    "gt_batch_label": {
+      "rows": 3521,
+      "sha256": "ec63bba7f9c57c8ec267eadb0661e86d5fc6e8388d50db931a1200b0b074d477"
+    },
+    "gt_batch_truth": {
+      "rows": 30000,
+      "sha256": "7b5f4a8a9cf0081596c274f823c11e525e959f5b3177ccbd313e902ad18286ca"
+    },
+    "gt_parameter_effect": {
+      "rows": 5,
+      "sha256": "87090cd7d7f1bfbbfa1303f7c877446ad0c11894c5dd4e2711e619afbfba34b5"
+    },
+    "gt_special_cause": {
+      "rows": 116,
+      "sha256": "876629e120961bec8da8ed28ce9a5c7c87486c912086f097cc4a9a9d9635fae3"
+    },
+    "gt_stream_truth": {
+      "rows": 180,
+      "sha256": "09059c511d51614d4f17c7d3c33cc420efcec99d0da256c5b7712b491ad896cc"
+    },
+    "inspection": {
+      "rows": 30000,
+      "sha256": "e4d0e96ba52db3f387ae135baa6df0ecfdf1eccc911a9785cd54bc046d17a27c"
+    },
+    "measurement": {
+      "rows": 480000,
+      "sha256": "70e9e6571d3ed485a5953bdd33f19694e0ec403f7708cc96f3ecee5e6bc10e0f"
+    },
+    "parameter_reading": {
+      "rows": 120000,
+      "sha256": "39ab9e6f99cd928f55dfe9f184d0ef992b8919414b5436f628a120eb37196d62"
+    },
+    "production_batch": {
+      "rows": 30000,
+      "sha256": "f9e56c73c5a6abc682081fbc355c342fad8be7d7d9038cb0c73258455cb7b13a"
+    },
+    "rule_evaluation": {
+      "rows": 18,
+      "sha256": "d2e22726859952d2e20d981ba37696b9958807f4341dcb85048dfbbf66bc73a6"
+    },
+    "scenario_delta": {
+      "rows": 24,
+      "sha256": "06eb271985f02eb7482ef91386b9fecf117983995f792422444a7091f6609eca"
+    },
+    "scenario_kpi": {
+      "rows": 30,
+      "sha256": "ff48ce217ebd76998b18da883264a2d02a76e58a6031761bddb248f054ed2b83"
+    },
+    "scenario_run": {
+      "rows": 1000,
+      "sha256": "c88555458e548575f6ffe83ce187d3ed5813b1a5d4f9f574c13821cc5fe48ea1"
+    },
+    "spc_point": {
+      "rows": 114000,
+      "sha256": "33b11fe3931dc6125df065df9fbff20c8225e8ceea5f54636a9f5aff07c0fd5f"
+    },
+    "spc_signal": {
+      "rows": 11481,
+      "sha256": "0831a670660682cee61744c2444e54fe0b54553b4b992f46b7b74b4311c8b906"
+    },
+    "spc_stream": {
+      "rows": 180,
+      "sha256": "f8c09dc1128cac2cb43f63d05eff1c016f72fd23a2121ea90bcad9900a6f2530"
+    },
+    "specification": {
+      "rows": 120,
+      "sha256": "2d23c4b52a160ceec50954e865d2cb31c52fac9aa32e23bcc80ddf5fe5cef694"
+    }
+  }
+}

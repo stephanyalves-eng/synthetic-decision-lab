@@ -1,0 +1,127 @@
+relationship 3253edd3-118c-50fb-a505-c679c900f66f
+	fromColumn: Stream.'Product Id'
+	toColumn: Product.'Product Id'
+
+relationship ac27736b-fd19-5d94-9394-96f8e1344aeb
+	fromColumn: Stream.'Characteristic Id'
+	toColumn: Characteristic.'Characteristic Id'
+
+relationship 3d3030f7-15a2-58b7-bf87-73a6cb4bb8ed
+	fromColumn: Stream.'Machine Id'
+	toColumn: Machine.'Machine Id'
+
+relationship 25725cdd-dd08-5bae-9603-719ede32f518
+	fromColumn: Stream.'Family Id'
+	toColumn: Family.'Family Id'
+
+relationship 5c5cdf11-69f3-5c2c-837b-cd90a57f5042
+	fromColumn: Stream.'Process Id'
+	toColumn: Process.'Process Id'
+
+relationship a74d318e-6a3d-5711-8d12-376cc334993f
+	fromColumn: BatchQuality.'Period Key'
+	toColumn: Month.'Period Key'
+
+relationship 1cb1e48f-99c3-5b73-8a23-2a05f4140db0
+	fromColumn: BatchQuality.'Product Id'
+	toColumn: Product.'Product Id'
+
+relationship 7e432683-9229-525b-88ca-2a385591de1b
+	fromColumn: BatchQuality.'Machine Id'
+	toColumn: Machine.'Machine Id'
+
+relationship 9bbade00-2234-5aa5-b60f-0d8dc679deb2
+	fromColumn: BatchQuality.'Family Id'
+	toColumn: Family.'Family Id'
+
+relationship 27a1cb8c-0038-5876-b245-83f23d08a20c
+	fromColumn: BatchQuality.'Process Id'
+	toColumn: Process.'Process Id'
+
+relationship 7915ff94-2deb-5346-936b-d72486203321
+	fromColumn: Defect.'Period Key'
+	toColumn: Month.'Period Key'
+
+relationship d6fe4099-8418-5160-b64b-7c3f845b3d7b
+	fromColumn: Defect.'Product Id'
+	toColumn: Product.'Product Id'
+
+relationship f4992b14-9878-5d5f-8b4d-15115d3fe555
+	fromColumn: Defect.'Machine Id'
+	toColumn: Machine.'Machine Id'
+
+relationship acbde5ed-fdfd-5300-b3da-2209e1df526d
+	fromColumn: Defect.'Family Id'
+	toColumn: Family.'Family Id'
+
+relationship cedc4d42-e8d0-516a-a4fd-c10742615412
+	fromColumn: Defect.'Process Id'
+	toColumn: Process.'Process Id'
+
+relationship 83104fd9-060a-537d-99ad-7afd651fea0b
+	fromColumn: Defect.'Characteristic Id'
+	toColumn: Characteristic.'Characteristic Id'
+
+relationship b457d04c-f530-5994-8e80-620cb717e0de
+	fromColumn: Calibration.'Period Key'
+	toColumn: Month.'Period Key'
+
+relationship 239623d4-acf1-5cd4-aa87-9b6d3bdfea4c
+	fromColumn: Calibration.'Machine Id'
+	toColumn: Machine.'Machine Id'
+
+relationship 60facf5a-fdee-5e82-bf79-021f01280cd2
+	fromColumn: Calibration.'Process Id'
+	toColumn: Process.'Process Id'
+
+relationship e29690bb-fedc-5d7e-be00-4d68dda5383f
+	fromColumn: AttributePoint.'Batch Id'
+	toColumn: BatchQuality.'Batch Id'
+
+relationship 87d635e1-7b54-5a69-8160-7bf413287677
+	fromColumn: SpcPoint.'Stream Id'
+	toColumn: Stream.'Stream Id'
+
+relationship 22bef1a7-b4cb-5603-a104-47470c3213fd
+	fromColumn: SpcPoint.'Period Key'
+	toColumn: Month.'Period Key'
+
+relationship 727c934a-cbce-58e8-87a7-8ccb4470d2ac
+	fromColumn: SpcSignal.'Stream Id'
+	toColumn: Stream.'Stream Id'
+
+relationship d4d520b8-cd42-5ed7-a751-52476b265f58
+	fromColumn: SpcSignal.'Period Key'
+	toColumn: Month.'Period Key'
+
+relationship 3fcd0b39-9650-595f-8aba-83f8077f09e9
+	fromColumn: ControlLimit.'Stream Id'
+	toColumn: Stream.'Stream Id'
+
+relationship d90e48e6-a307-5833-8089-60e0c7415f00
+	fromColumn: Capability.'Stream Id'
+	toColumn: Stream.'Stream Id'
+
+relationship 1aaa39db-06fa-52da-980f-35edc0522881
+	fromColumn: CapabilityHistogram.'Stream Id'
+	toColumn: Stream.'Stream Id'
+
+relationship 2a8fa5b8-7797-5fec-bf92-14421649226a
+	fromColumn: RuleEvaluation.'Method Key'
+	toColumn: Method.'Method Key'
+
+relationship f7d29c45-ba7d-5ee2-9036-02dc0222da6a
+	fromColumn: ScenarioKpi.'Scenario Key'
+	toColumn: Scenario.'Scenario Key'
+
+relationship 00191099-1db3-54ed-b381-3bf0b66df45a
+	fromColumn: ScenarioKpi.'Kpi Key'
+	toColumn: ScenarioMetric.'Kpi Key'
+
+relationship 53a4c3ae-9a72-53bc-91bb-b79c9f3953db
+	fromColumn: ScenarioDelta.'Scenario Key'
+	toColumn: Scenario.'Scenario Key'
+
+relationship da1bb51f-5c67-5e78-82cd-1579b82e94c0
+	fromColumn: ScenarioDelta.'Kpi Key'
+	toColumn: ScenarioMetric.'Kpi Key'

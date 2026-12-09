@@ -1,0 +1,37 @@
+table AttributePoint
+
+	column 'Batch Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Batch Id
+
+	column Phase
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Phase
+
+	column P
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: P
+
+	column Signal
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: Signal
+
+	partition AttributePoint = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\attribute_point.parquet")),
+				    Selected = Table.SelectColumns(Source, {"batch_id", "phase", "p", "signal"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"batch_id", Int64.Type}, {"phase", type text}, {"p", type number}, {"signal", type logical}}),
+				    Labelled = Table.TransformColumns(Typed, {{"phase", each if _ = null then null else Record.FieldOrDefault([#"I" = "Phase I (limits)", #"II" = "Phase II (monitoring)"], _, _), type text}}),
+				    Renamed = Table.RenameColumns(Labelled, {{"batch_id", "Batch Id"}, {"phase", "Phase"}, {"p", "P"}, {"signal", "Signal"}})
+				in
+				    Renamed

@@ -1,0 +1,1247 @@
+{
+  "project": "06-sdl-quality",
+  "passed": true,
+  "n_checks": 110,
+  "n_failed_errors": 0,
+  "n_warnings": 0,
+  "results": [
+    {
+      "name": "primary_key_unique",
+      "table": "dim_period",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "period_key"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_period",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_period",
+      "passed": true,
+      "message": "month within [1, 12]",
+      "severity": "error",
+      "details": {
+        "column": "month",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_period",
+      "passed": true,
+      "message": "quarter within [1, 4]",
+      "severity": "error",
+      "details": {
+        "column": "quarter",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "dim_period",
+      "passed": true,
+      "message": "period_start <= period_end",
+      "severity": "error",
+      "details": {
+        "earlier": "period_start",
+        "later": "period_end",
+        "violations": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_process",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "process_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_process",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_process",
+      "passed": true,
+      "message": "rate_per_hour within [1, None]",
+      "severity": "error",
+      "details": {
+        "column": "rate_per_hour",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_family",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "family_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_family",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "dim_family",
+      "passed": true,
+      "message": "process_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "process_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_characteristic",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "characteristic_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_characteristic",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "dim_characteristic",
+      "passed": true,
+      "message": "family_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "family_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_characteristic",
+      "passed": true,
+      "message": "subgroup_size within [1, 25]",
+      "severity": "error",
+      "details": {
+        "column": "subgroup_size",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_characteristic",
+      "passed": true,
+      "message": "subgroups_per_batch within [1, 5]",
+      "severity": "error",
+      "details": {
+        "column": "subgroups_per_batch",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "dim_characteristic",
+      "passed": true,
+      "message": "data_type uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "data_type",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_process_parameter",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "parameter_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_process_parameter",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "dim_process_parameter",
+      "passed": true,
+      "message": "window_low <= window_high",
+      "severity": "error",
+      "details": {
+        "earlier": "window_low",
+        "later": "window_high",
+        "violations": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_machine",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "machine_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_machine",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "dim_machine",
+      "passed": true,
+      "message": "process_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "process_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_machine",
+      "passed": true,
+      "message": "install_year within [1990, 2025]",
+      "severity": "error",
+      "details": {
+        "column": "install_year",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_product",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "product_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_product",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "dim_product",
+      "passed": true,
+      "message": "family_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "family_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_product",
+      "passed": true,
+      "message": "unit_cost within [0.01, None]",
+      "severity": "error",
+      "details": {
+        "column": "unit_cost",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "specification",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "spec_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "specification",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "specification",
+      "passed": true,
+      "message": "product_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "product_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "specification",
+      "passed": true,
+      "message": "characteristic_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "characteristic_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "specification",
+      "passed": true,
+      "message": "usl within [0.0, None]",
+      "severity": "error",
+      "details": {
+        "column": "usl",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "production_batch",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "batch_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "production_batch",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "production_batch",
+      "passed": true,
+      "message": "product_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "product_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "production_batch",
+      "passed": true,
+      "message": "machine_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "machine_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "production_batch",
+      "passed": true,
+      "message": "quantity_produced within [1, 10000]",
+      "severity": "error",
+      "details": {
+        "column": "quantity_produced",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "production_batch",
+      "passed": true,
+      "message": "start_ts <= end_ts",
+      "severity": "error",
+      "details": {
+        "earlier": "start_ts",
+        "later": "end_ts",
+        "violations": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "production_batch",
+      "passed": true,
+      "message": "shift uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "shift",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "parameter_reading",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "batch_id",
+          "parameter_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "parameter_reading",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "parameter_reading",
+      "passed": true,
+      "message": "batch_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "batch_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "parameter_reading",
+      "passed": true,
+      "message": "parameter_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "parameter_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "measurement",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "measurement_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "measurement",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "measurement",
+      "passed": true,
+      "message": "batch_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "batch_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "measurement",
+      "passed": true,
+      "message": "characteristic_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "characteristic_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "measurement",
+      "passed": true,
+      "message": "subgroup_no within [1, 5]",
+      "severity": "error",
+      "details": {
+        "column": "subgroup_no",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "measurement",
+      "passed": true,
+      "message": "sample_no within [1, 25]",
+      "severity": "error",
+      "details": {
+        "column": "sample_no",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "inspection",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "inspection_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "inspection",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "inspection",
+      "passed": true,
+      "message": "batch_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "batch_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "inspection",
+      "passed": true,
+      "message": "units_defective within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "units_defective",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "inspection",
+      "passed": true,
+      "message": "units_passed within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "units_passed",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "inspection",
+      "passed": true,
+      "message": "inspection_type uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "inspection_type",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "defect_event",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "defect_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "defect_event",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "defect_event",
+      "passed": true,
+      "message": "batch_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "batch_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "defect_event",
+      "passed": true,
+      "message": "inspection_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "inspection_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "defect_event",
+      "passed": true,
+      "message": "characteristic_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "characteristic_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "defect_event",
+      "passed": true,
+      "message": "units_affected within [1, None]",
+      "severity": "error",
+      "details": {
+        "column": "units_affected",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "defect_event",
+      "passed": true,
+      "message": "units_scrapped within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "units_scrapped",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "defect_event",
+      "passed": true,
+      "message": "units_reworked within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "units_reworked",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "defect_event",
+      "passed": true,
+      "message": "units_returned within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "units_returned",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "defect_event",
+      "passed": true,
+      "message": "defect_type uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "defect_type",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "defect_event",
+      "passed": true,
+      "message": "detected_stage uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "detected_stage",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "defect_event",
+      "passed": true,
+      "message": "root_cause uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "root_cause",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "calibration_event",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "calibration_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "calibration_event",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "calibration_event",
+      "passed": true,
+      "message": "machine_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "machine_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "calibration_event",
+      "passed": true,
+      "message": "result uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "result",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "specification_complete",
+      "table": "specification",
+      "passed": true,
+      "message": "one specification per product and characteristic of its family; LSL < target < USL, one-sided limits have only a USL",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "batch_on_capable_machine",
+      "table": "production_batch",
+      "passed": true,
+      "message": "every batch runs on a machine of its product family's process",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "batches_do_not_overlap",
+      "table": "production_batch",
+      "passed": true,
+      "message": "a machine runs one batch at a time",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "batches_in_window",
+      "table": "production_batch",
+      "passed": true,
+      "message": "every batch starts and ends inside the window",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "parameters_per_batch",
+      "table": "parameter_reading",
+      "passed": true,
+      "message": "every batch has one reading per parameter inside its window",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "measurement_characteristic_of_product",
+      "table": "measurement",
+      "passed": true,
+      "message": "every measurement is of a characteristic of the batch's product",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "measurement_during_batch",
+      "table": "measurement",
+      "passed": true,
+      "message": "every measurement is taken while its batch runs",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "measurement_follows_plan",
+      "table": "measurement",
+      "passed": true,
+      "message": "every batch has the planned subgroups of every characteristic, each of the planned size",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "one_sided_values_non_negative",
+      "table": "measurement",
+      "passed": true,
+      "message": "form errors (one-sided characteristics) are never negative",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "inspection_per_batch",
+      "table": "inspection",
+      "passed": true,
+      "message": "one final inspection per batch, after the batch, of every unit; passed + defective = inspected",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "defect_chain_valid",
+      "table": "defect_event",
+      "passed": true,
+      "message": "every defect points to its batch's inspection (final) or none (customer), and the batch to a machine of its product's process",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "defect_after_production",
+      "table": "defect_event",
+      "passed": true,
+      "message": "every defect is found after its batch ends",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "dimensional_defect_has_characteristic",
+      "table": "defect_event",
+      "passed": true,
+      "message": "dimensional defects, and only they, name a characteristic of the batch's product",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "defect_units_add_up",
+      "table": "defect_event",
+      "passed": true,
+      "message": "affected = scrapped + reworked + returned; customer events are returns only",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "inspection_reconciles_defects",
+      "table": "inspection",
+      "passed": true,
+      "message": "units defective at final inspection = units of the batch's final-inspection defects",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "defects_within_batch_size",
+      "table": "defect_event",
+      "passed": true,
+      "message": "a batch never has more defective units than it produced",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "calibration_consistent",
+      "table": "calibration_event",
+      "passed": true,
+      "message": "adjusted exactly when the as-found error exceeds the threshold; each due date follows the previous calibration",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "measurement_volume",
+      "table": "measurement",
+      "passed": true,
+      "message": "480,000 rows against a target of 500,000 (tolerance 10%)",
+      "severity": "warning",
+      "details": {
+        "actual": 480000,
+        "target": 500000
+      }
+    },
+    {
+      "name": "defect_volume",
+      "table": "defect_event",
+      "passed": true,
+      "message": "15,850 rows against a target of 15,000 (tolerance 25%)",
+      "severity": "warning",
+      "details": {
+        "actual": 15850,
+        "target": 15000
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "gt_special_cause",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "cause_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "gt_special_cause",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "gt_special_cause",
+      "passed": true,
+      "message": "start_ts <= end_ts",
+      "severity": "error",
+      "details": {
+        "earlier": "start_ts",
+        "later": "end_ts",
+        "violations": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "gt_special_cause",
+      "passed": true,
+      "message": "cause_class uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "cause_class",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "gt_batch_truth",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "batch_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "gt_batch_truth",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "gt_batch_truth",
+      "passed": true,
+      "message": "escaped_units within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "escaped_units",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "gt_batch_truth",
+      "passed": true,
+      "message": "unreported_escapes within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "unreported_escapes",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "labels_point_to_batches",
+      "table": "gt_batch_label",
+      "passed": true,
+      "message": "every label names an existing batch and cause",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "causes_in_phase_two",
+      "table": "gt_special_cause",
+      "passed": true,
+      "message": "special causes start after the Phase I baseline",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "no_label_columns_in_tables",
+      "table": "tables",
+      "passed": true,
+      "message": "no published table holds a label or truth column",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "batch_quality_reconciles",
+      "table": "batch_quality",
+      "passed": true,
+      "message": "one row per batch; units and dispositions equal the raw tables; COPQ = scrap + rework + external to the cent",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "control_and_spec_limits_apart",
+      "table": "control_limit",
+      "passed": true,
+      "message": "control limits hold no specification column and specifications no control-limit column",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "control_limits_ordered",
+      "table": "control_limit",
+      "passed": true,
+      "message": "two charts per stream with LCL < CL < UCL (dispersion LCL >= 0)",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "chart_follows_decision_table",
+      "table": "spc_stream",
+      "passed": true,
+      "message": "every stream's chart follows the decision table (n = 1 I-MR, 2 to 9 X-bar R, 10+ X-bar S)",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "spc_points_complete",
+      "table": "spc_point",
+      "passed": true,
+      "message": "one point per subgroup; signals only on monitored Phase II points",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "signals_match_points",
+      "table": "spc_signal",
+      "passed": true,
+      "message": "one signal row per fired rule on a point",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "attribute_points_complete",
+      "table": "attribute_point",
+      "passed": true,
+      "message": "one attribute point per inspected batch",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "features_without_labels",
+      "table": "batch_features",
+      "passed": true,
+      "message": "association features hold no label or truth column",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    }
+  ]
+}

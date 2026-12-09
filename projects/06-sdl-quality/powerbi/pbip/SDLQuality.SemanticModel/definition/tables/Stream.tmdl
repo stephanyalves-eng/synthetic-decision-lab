@@ -1,0 +1,77 @@
+table Stream
+
+	column 'Stream Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Stream Id
+
+	column Stream
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Stream
+		sortByColumn: 'Stream Id'
+
+	column 'Product Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Product Id
+
+	column 'Characteristic Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Characteristic Id
+
+	column 'Machine Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Machine Id
+
+	column 'Family Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Family Id
+
+	column 'Process Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Process Id
+
+	column 'Subgroup Size'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Subgroup Size
+
+	column 'Chart Scale'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Chart Scale
+
+	column 'Chart Type'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Chart Type
+
+	partition Stream = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\spc_stream.parquet")),
+				    Selected = Table.SelectColumns(Source, {"stream_id", "stream_label", "product_id", "characteristic_id", "machine_id", "family_id", "process_id", "subgroup_size", "scale", "chart_type"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"stream_id", Int64.Type}, {"stream_label", type text}, {"product_id", Int64.Type}, {"characteristic_id", Int64.Type}, {"machine_id", Int64.Type}, {"family_id", Int64.Type}, {"process_id", Int64.Type}, {"subgroup_size", Int64.Type}, {"scale", type text}, {"chart_type", type text}}),
+				    Labelled = Table.TransformColumns(Typed, {{"scale", each if _ = null then null else Record.FieldOrDefault([#"linear" = "Natural units", #"ln" = "Log scale (ln)"], _, _), type text}}),
+				    Renamed = Table.RenameColumns(Labelled, {{"stream_id", "Stream Id"}, {"stream_label", "Stream"}, {"product_id", "Product Id"}, {"characteristic_id", "Characteristic Id"}, {"machine_id", "Machine Id"}, {"family_id", "Family Id"}, {"process_id", "Process Id"}, {"subgroup_size", "Subgroup Size"}, {"scale", "Chart Scale"}, {"chart_type", "Chart Type"}})
+				in
+				    Renamed

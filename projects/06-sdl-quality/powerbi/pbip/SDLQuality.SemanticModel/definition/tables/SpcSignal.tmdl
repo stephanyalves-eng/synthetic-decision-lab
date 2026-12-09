@@ -1,0 +1,37 @@
+table SpcSignal
+
+	column 'Stream Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Stream Id
+
+	column 'Period Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Period Key
+
+	column Chart
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Chart
+
+	column Rule
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Rule
+
+	partition SpcSignal = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\spc_signal.parquet")),
+				    Selected = Table.SelectColumns(Source, {"stream_id", "period_key", "chart", "rule"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"stream_id", Int64.Type}, {"period_key", Int64.Type}, {"chart", type text}, {"rule", type text}}),
+				    Labelled = Table.TransformColumns(Typed, {{"chart", each if _ = null then null else Record.FieldOrDefault([#"location" = "Location chart", #"dispersion" = "Dispersion chart"], _, _), type text}}),
+				    Renamed = Table.RenameColumns(Labelled, {{"stream_id", "Stream Id"}, {"period_key", "Period Key"}, {"chart", "Chart"}, {"rule", "Rule"}})
+				in
+				    Renamed

@@ -1,0 +1,36 @@
+table Machine
+
+	column 'Machine Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Machine Id
+
+	column Machine
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Machine
+		sortByColumn: 'Machine Id'
+
+	column Line
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Line
+
+	column 'Install Year'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Install Year
+
+	partition Machine = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\raw\dim_machine.parquet")),
+				    Selected = Table.SelectColumns(Source, {"machine_id", "machine_code", "line", "install_year"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"machine_id", Int64.Type}, {"machine_code", type text}, {"line", type text}, {"install_year", Int64.Type}}),
+				    Renamed = Table.RenameColumns(Typed, {{"machine_id", "Machine Id"}, {"machine_code", "Machine"}, {"line", "Line"}, {"install_year", "Install Year"}})
+				in
+				    Renamed

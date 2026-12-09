@@ -1,0 +1,87 @@
+table SpcPoint
+
+	column 'Stream Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Stream Id
+
+	column 'Period Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Period Key
+
+	column Subgroup
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Subgroup
+
+	column 'Subgroup Time'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Subgroup Time
+
+	column Phase
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Phase
+
+	column Monitored
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: Monitored
+
+	column 'In Capability Window'
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: In Capability Window
+
+	column 'Location Value'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Location Value
+
+	column 'Dispersion Value'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Dispersion Value
+
+	column 'Any Signal'
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: Any Signal
+
+	column 'Location Signal'
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: Location Signal
+
+	column 'Dispersion Signal'
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: Dispersion Signal
+
+	partition SpcPoint = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\spc_point.parquet")),
+				    Selected = Table.SelectColumns(Source, {"stream_id", "period_key", "seq", "subgroup_ts", "phase", "monitored", "in_window", "location_value", "dispersion_value", "any_signal", "location_signal", "dispersion_signal"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"stream_id", Int64.Type}, {"period_key", Int64.Type}, {"seq", Int64.Type}, {"subgroup_ts", type date}, {"phase", type text}, {"monitored", type logical}, {"in_window", type logical}, {"location_value", type number}, {"dispersion_value", type number}, {"any_signal", type logical}, {"location_signal", type logical}, {"dispersion_signal", type logical}}),
+				    Labelled = Table.TransformColumns(Typed, {{"phase", each if _ = null then null else Record.FieldOrDefault([#"I" = "Phase I (limits)", #"II" = "Phase II (monitoring)"], _, _), type text}}),
+				    Renamed = Table.RenameColumns(Labelled, {{"stream_id", "Stream Id"}, {"period_key", "Period Key"}, {"seq", "Subgroup"}, {"subgroup_ts", "Subgroup Time"}, {"phase", "Phase"}, {"monitored", "Monitored"}, {"in_window", "In Capability Window"}, {"location_value", "Location Value"}, {"dispersion_value", "Dispersion Value"}, {"any_signal", "Any Signal"}, {"location_signal", "Location Signal"}, {"dispersion_signal", "Dispersion Signal"}})
+				in
+				    Renamed

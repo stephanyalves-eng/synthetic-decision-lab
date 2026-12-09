@@ -1,0 +1,62 @@
+table ControlLimit
+
+	column 'Stream Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Stream Id
+
+	column Chart
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Chart
+
+	column 'Center Line'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Center Line
+
+	column LCL
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: LCL
+
+	column UCL
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: UCL
+
+	column 'Phase I Subgroups'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Phase I Subgroups
+
+	column 'Phase I Excluded'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Phase I Excluded
+
+	column 'Data Origin'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Data Origin
+
+	partition ControlLimit = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\control_limit.parquet")),
+				    Selected = Table.SelectColumns(Source, {"stream_id", "chart", "center_line", "lcl", "ucl", "phase1_subgroups", "phase1_excluded", "data_origin"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"stream_id", Int64.Type}, {"chart", type text}, {"center_line", type number}, {"lcl", type number}, {"ucl", type number}, {"phase1_subgroups", Int64.Type}, {"phase1_excluded", Int64.Type}, {"data_origin", type text}}),
+				    Labelled = Table.TransformColumns(Typed, {{"chart", each if _ = null then null else Record.FieldOrDefault([#"location" = "Location chart", #"dispersion" = "Dispersion chart"], _, _), type text}}),
+				    Renamed = Table.RenameColumns(Labelled, {{"stream_id", "Stream Id"}, {"chart", "Chart"}, {"center_line", "Center Line"}, {"lcl", "LCL"}, {"ucl", "UCL"}, {"phase1_subgroups", "Phase I Subgroups"}, {"phase1_excluded", "Phase I Excluded"}, {"data_origin", "Data Origin"}})
+				in
+				    Renamed

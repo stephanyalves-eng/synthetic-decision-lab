@@ -1,0 +1,70 @@
+table Calibration
+
+	column 'Calibration Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Calibration Id
+
+	column 'Machine Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Machine Id
+
+	column 'Process Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Process Id
+
+	column 'Period Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Period Key
+
+	column 'On Time'
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: On Time
+
+	column 'Days Late'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Days Late
+
+	column 'As-Found Error'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: As-Found Error
+
+	column Result
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Result
+
+	column 'Calibration Cost'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Calibration Cost
+
+	partition Calibration = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\calibration_fact.parquet")),
+				    Selected = Table.SelectColumns(Source, {"calibration_id", "machine_id", "process_id", "period_key", "on_time", "days_late", "as_found_error_pct", "result", "calibration_cost"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"calibration_id", Int64.Type}, {"machine_id", Int64.Type}, {"process_id", Int64.Type}, {"period_key", Int64.Type}, {"on_time", type logical}, {"days_late", Int64.Type}, {"as_found_error_pct", type number}, {"result", type text}, {"calibration_cost", type number}}),
+				    Labelled = Table.TransformColumns(Typed, {{"result", each if _ = null then null else Record.FieldOrDefault([#"pass" = "Pass", #"adjusted" = "Adjusted"], _, _), type text}}),
+				    Renamed = Table.RenameColumns(Labelled, {{"calibration_id", "Calibration Id"}, {"machine_id", "Machine Id"}, {"process_id", "Process Id"}, {"period_key", "Period Key"}, {"on_time", "On Time"}, {"days_late", "Days Late"}, {"as_found_error_pct", "As-Found Error"}, {"result", "Result"}, {"calibration_cost", "Calibration Cost"}})
+				in
+				    Renamed

@@ -1,0 +1,50 @@
+table CapabilityHistogram
+
+	column 'Stream Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Stream Id
+
+	column Bin
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Bin
+
+	column 'Bin Low'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Bin Low
+
+	column 'Bin High'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Bin High
+
+	column 'Bin Mid'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Bin Mid
+
+	column 'Value Count'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Value Count
+
+	partition CapabilityHistogram = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\capability_histogram.parquet")),
+				    Selected = Table.SelectColumns(Source, {"stream_id", "bin_no", "bin_low", "bin_high", "bin_mid", "value_count"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"stream_id", Int64.Type}, {"bin_no", Int64.Type}, {"bin_low", type number}, {"bin_high", type number}, {"bin_mid", type number}, {"value_count", Int64.Type}}),
+				    Renamed = Table.RenameColumns(Typed, {{"stream_id", "Stream Id"}, {"bin_no", "Bin"}, {"bin_low", "Bin Low"}, {"bin_high", "Bin High"}, {"bin_mid", "Bin Mid"}, {"value_count", "Value Count"}})
+				in
+				    Renamed

@@ -1,0 +1,4 @@
+group,streams,mae_cpk,class_agreement
+assessed (gated),1,0.227303,1.000000
+provisional (Cpk not reported),5,0.485201,0.800000
+"all with data, unchecked",6,0.442218,0.833333

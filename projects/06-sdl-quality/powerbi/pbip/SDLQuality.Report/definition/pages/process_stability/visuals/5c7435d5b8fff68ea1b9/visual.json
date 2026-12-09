@@ -1,0 +1,178 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "5c7435d5b8fff68ea1b9",
+  "position": {
+    "x": 20,
+    "y": 252,
+    "z": 19,
+    "height": 204,
+    "width": 1240,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SpcPoint"
+                    }
+                  },
+                  "Property": "Subgroup"
+                }
+              },
+              "queryRef": "SpcPoint.Subgroup",
+              "nativeQueryRef": "Subgroup",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Subgroup Value"
+                }
+              },
+              "queryRef": "_Measures.Subgroup Value",
+              "nativeQueryRef": "Subgroup Value",
+              "displayName": "Subgroup"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Center Line"
+                }
+              },
+              "queryRef": "_Measures.Center Line",
+              "nativeQueryRef": "Center Line",
+              "displayName": "Centre line"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Upper Control Limit"
+                }
+              },
+              "queryRef": "_Measures.Upper Control Limit",
+              "nativeQueryRef": "Upper Control Limit",
+              "displayName": "UCL"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Lower Control Limit"
+                }
+              },
+              "queryRef": "_Measures.Lower Control Limit",
+              "nativeQueryRef": "Lower Control Limit",
+              "displayName": "LCL"
+            }
+          ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Signal Rule"
+                }
+              },
+              "queryRef": "_Measures.Signal Rule",
+              "nativeQueryRef": "Signal Rule"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "categoryAxis": [
+        {
+          "properties": {
+            "axisType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Scalar'"
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Location chart: subgroup value with centre line and control limits'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Control chart of the selected stream: subgroup means or individual values in time order with the Phase I centre line and the upper and lower control limits; hover a point for the rules that fired'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

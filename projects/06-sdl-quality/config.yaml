@@ -8,12 +8,188 @@ project:
 
 generation:
   seed: 20260106
+  # Two calendar years of production, timestamps to the second. SPC phases (docs/kpi_definitions.md
+  # section 5): Phase I (control-limit baseline) = the subgroups of 2024-H1, at least 25 per
+  # stream; Phase II (monitoring) = everything after Phase I; capability window = 2025-H2.
+  start_date: "2024-01-01"
+  end_date: "2025-12-31"
 
-# Demo-mode entity counts. Real counts = GenerationConfig.count(<value>), so
-# dev (scale 0.01), demo (1.0) and stress (10.0) all derive from here.
+# One currency, no FX (as SDL Performance and SDL Integrity): a generic currency unit (CU).
+currency:
+  code: CU
+  name: "currency unit"
+
+# Demo-mode entity counts. Real counts = GenerationConfig.count(<value>), so dev (scale 0.01),
+# demo (1.0) and stress (10.0) all derive from here. One final inspection per production batch, so
+# batches = inspections. Measurements and defect events are consequences of the process (sampling
+# plans, defect mechanisms); they are checked against their targets as warnings, as payments were
+# in SDL Integrity.
 entities_demo:
   measurements: 500000
   inspections: 30000
   defect_events: 15000
   machines: 20
   products: 40
+
+# Minimum machines per process and products per family in any mode (dev scale would give 0).
+min_machines_per_process: 1
+min_products_per_family: 1
+
+# Process types (structural). Each product family runs on the machines of one process.
+processes:
+  - {process_id: 1, name: "CNC turning",    machine_share: 0.30, rate_per_hour: 70}
+  - {process_id: 2, name: "CNC milling",    machine_share: 0.30, rate_per_hour: 45}
+  - {process_id: 3, name: "Grinding",       machine_share: 0.20, rate_per_hour: 80}
+  - {process_id: 4, name: "Stamping press", machine_share: 0.20, rate_per_hour: 120}
+
+families:
+  - {family_id: 1, name: "Shafts",   process_id: 1, product_share: 0.30, unit_cost: [8, 25]}
+  - {family_id: 2, name: "Housings", process_id: 2, product_share: 0.25, unit_cost: [30, 90]}
+  - {family_id: 3, name: "Bushings", process_id: 3, product_share: 0.25, unit_cost: [4, 12]}
+  - {family_id: 4, name: "Brackets", process_id: 4, product_share: 0.20, unit_cost: [3, 10]}
+
+# Quality characteristics and their measurement plans (structural). Every product of the family has
+# a specification for each. subgroup_size = parts measured together; subgroups_per_batch = how
+# often in a batch. One-sided characteristics have an upper limit only (lsl = null). distribution
+# is how the synthetic process behaves (lognormal for the one-sided form errors); it is part of the
+# simulated world, not of the published data, and the analysis has to discover it.
+# target/tolerance ranges: a product's target and half-tolerance are drawn in these ranges;
+# for one-sided characteristics `tolerance` is USL - target. decimals = gauge resolution.
+characteristics:
+  - {characteristic_id: 1,  family_id: 1, name: "Outer diameter",     unit: mm,  subgroup_size: 5,  subgroups_per_batch: 2, one_sided: false, distribution: normal,    target: [12, 40],   tolerance: [0.015, 0.040], decimals: 4, wear_sign: 1}
+  - {characteristic_id: 2,  family_id: 1, name: "Shaft length",       unit: mm,  subgroup_size: 5,  subgroups_per_batch: 1, one_sided: false, distribution: normal,    target: [80, 240],  tolerance: [0.05, 0.15],   decimals: 3, wear_sign: 0}
+  - {characteristic_id: 3,  family_id: 1, name: "Surface roughness",  unit: um,  subgroup_size: 1,  subgroups_per_batch: 1, one_sided: true,  distribution: lognormal, target: [0.6, 1.0], tolerance: [0.6, 1.0],     decimals: 3, wear_sign: 0}
+  - {characteristic_id: 4,  family_id: 2, name: "Bore diameter",      unit: mm,  subgroup_size: 5,  subgroups_per_batch: 2, one_sided: false, distribution: normal,    target: [30, 90],   tolerance: [0.012, 0.030], decimals: 4, wear_sign: -1}
+  - {characteristic_id: 5,  family_id: 2, name: "Flatness",           unit: mm,  subgroup_size: 1,  subgroups_per_batch: 1, one_sided: true,  distribution: lognormal, target: [0.02, 0.04], tolerance: [0.02, 0.04], decimals: 4, wear_sign: 0}
+  - {characteristic_id: 6,  family_id: 2, name: "Hole position",      unit: mm,  subgroup_size: 5,  subgroups_per_batch: 1, one_sided: false, distribution: normal,    target: [20, 60],   tolerance: [0.03, 0.08],   decimals: 3, wear_sign: 0}
+  - {characteristic_id: 7,  family_id: 3, name: "Inner diameter",     unit: mm,  subgroup_size: 10, subgroups_per_batch: 1, one_sided: false, distribution: normal,    target: [8, 30],    tolerance: [0.008, 0.020], decimals: 4, wear_sign: -1}
+  - {characteristic_id: 8,  family_id: 3, name: "Roundness",          unit: mm,  subgroup_size: 1,  subgroups_per_batch: 1, one_sided: true,  distribution: lognormal, target: [0.002, 0.004], tolerance: [0.002, 0.004], decimals: 5, wear_sign: 0}
+  - {characteristic_id: 9,  family_id: 3, name: "Bushing length",     unit: mm,  subgroup_size: 5,  subgroups_per_batch: 1, one_sided: false, distribution: normal,    target: [10, 40],   tolerance: [0.03, 0.08],   decimals: 3, wear_sign: 0}
+  - {characteristic_id: 10, family_id: 4, name: "Hole spacing",       unit: mm,  subgroup_size: 5,  subgroups_per_batch: 2, one_sided: false, distribution: normal,    target: [25, 80],   tolerance: [0.05, 0.12],   decimals: 3, wear_sign: 1}
+  - {characteristic_id: 11, family_id: 4, name: "Bend angle",         unit: deg, subgroup_size: 5,  subgroups_per_batch: 1, one_sided: false, distribution: normal,    target: [45, 120],  tolerance: [0.5, 1.2],     decimals: 2, wear_sign: 0}
+  - {characteristic_id: 12, family_id: 4, name: "Hardness",           unit: HRC, subgroup_size: 1,  subgroups_per_batch: 1, one_sided: false, distribution: normal,    target: [38, 46],   tolerance: [2.0, 4.0],     decimals: 1, wear_sign: 0}
+
+# Process parameters recorded once per batch (structural). Effects on quality are assumptions of
+# the synthetic world, kept in ground truth (gt_parameter_effect) and never published as data.
+process_parameters:
+  - {parameter_id: 1, name: "Coolant temperature", unit: "degC", setpoint: 20.0, window: [16.0, 26.0]}
+  - {parameter_id: 2, name: "Spindle speed",       unit: "pct",  setpoint: 100.0, window: [94.0, 106.0]}
+  - {parameter_id: 3, name: "Tool wear",           unit: "pct",  setpoint: null, window: [0.0, 100.0]}
+  - {parameter_id: 4, name: "Ambient humidity",    unit: "pct",  setpoint: null, window: [20.0, 80.0]}
+
+# ---- Generator parameters (M2). All are assumptions of the synthetic world, not benchmarks. ----
+machines:
+  install_year: [2008, 2023]
+  secondary_route_share: 0.5     # share of products that also run on a second machine of their process
+  secondary_batch_share: 0.25    # share of such a product's batches on the second machine
+
+batches:
+  quantity: [200, 600]           # parts per batch (uniform integer)
+  shift_hours: {A: [6, 14], B: [14, 22], C: [22, 6]}
+
+process:
+  # Per stream (product x characteristic x machine) the in-control process has a within-batch
+  # sigma set from a drawn Cp and a mean offset from the target in sigma units. Older machines get a
+  # lower Cp. These are the synthetic truth, stored in gt_stream_truth.
+  cp_mixture:                    # share, Cp range
+    - [0.75, 1.40, 2.20]
+    - [0.20, 1.15, 1.40]
+    - [0.05, 0.90, 1.15]
+  machine_age_cp_penalty: 0.010  # Cp lost per year of machine age above the youngest
+  offset_sigma: 0.25             # mean offset from target ~ N(0, offset_sigma) in sigma units
+  lognormal_shape: [0.25, 0.45]  # log-sd of the one-sided characteristics
+  batch_offset_sigma: 0.05       # common-cause batch-to-batch mean variation (sigma units)
+  wear_effect_sigma: 0.20        # mean moves by this many sigma at 100% tool wear (x wear_sign)
+  thermal_effect_sigma: 0.025    # mean moves by this many sigma per degC above 20 (two-sided chars)
+  gauge_repeatability: 0.02      # measurement noise sd, share of the tolerance width
+  tool_life_parts: [1500, 4000]  # parts between tool changes, per machine
+
+environment:
+  coolant_temp: {mean: 20.0, seasonal: 2.0, daily: 1.2, noise: 0.8}   # seasonal peak in July
+  humidity: {mean: 48.0, seasonal: 14.0, noise: 6.0}
+  spindle_speed_noise: 1.5
+
+calibration:
+  interval_days: 90
+  drift_per_day: 0.0006          # random-walk sd per day of gauge bias, share of tolerance width
+  adjust_threshold: 0.03         # as-found error above this share of the tolerance -> adjusted
+  cost_per_event: 180.0
+
+# Non-dimensional defect mechanisms (attribute defects found by visual inspection). base_rate =
+# probability that a batch has an occurrence; units = share of the batch affected (Beta mean, k).
+# detection = share of defective units final inspection finds; the rest escape to the customer, who
+# reports reported_share of the escaped units in one return event per batch and mode.
+defect_modes:
+  - {mode: dimensional,    detection: 0.98, rework_share: 0.55}
+  - {mode: burr,           base_rate: 0.042, units_mean: 0.075, units_k: 40, detection: 0.97, rework_share: 0.95, wear_factor: 1.4}
+  - {mode: surface_damage, base_rate: 0.050, units_mean: 0.050, units_k: 40, detection: 0.93, rework_share: 0.50}
+  - {mode: crack,          base_rate: 0.010, units_mean: 0.025, units_k: 30, detection: 0.85, rework_share: 0.00, age_factor: 0.04}
+  - {mode: contamination,  base_rate: 0.025, units_mean: 0.060, units_k: 30, detection: 0.90, rework_share: 0.85, humidity_factor: 0.035}
+night_shift_factor: 1.30         # shift C multiplies the attribute defect rates
+customer_reported_share: 0.80
+customer_lag_days: [7, 60]
+
+# Root cause recorded by the quality engineer (raw fact; 6M categories), by defect mode.
+root_causes: [machine, method, material, measurement, man, environment]
+root_cause_probabilities:
+  dimensional:    [0.50, 0.30, 0.05, 0.05, 0.10, 0.00]
+  burr:           [0.55, 0.30, 0.05, 0.00, 0.10, 0.00]
+  surface_damage: [0.10, 0.30, 0.10, 0.00, 0.45, 0.05]
+  crack:          [0.15, 0.10, 0.65, 0.00, 0.05, 0.05]
+  contamination:  [0.05, 0.15, 0.25, 0.00, 0.10, 0.45]
+
+# Cost policy (CU). Unit cost comes from dim_product; failure costs are multiples of it.
+costs:
+  scrap_factor: 0.90             # scrapped unit: material and conversion lost, 10% salvage
+  rework_factor: 0.35            # reworked unit: labour and machine time
+  external_factor: 4.00          # returned unit: replacement, freight, handling, credit note
+  inspection_cost_per_unit: 0.02
+
+# Special causes injected in Phase II only (labels go to data/ground_truth; never a model input).
+# Demo counts scale with the mode (minimum 2). Durations in batches of the affected stream or
+# days for machine-level causes; magnitudes in sigma units of the stream.
+special_causes:
+  start_after: "2024-07-01"
+  mean_shift:        {count: 30, size: [1.0, 2.5], batches: [15, 60]}
+  drift:             {count: 15, total: [1.5, 3.0], batches: [20, 60]}
+  variance_increase: {count: 15, factor: [1.6, 2.5], batches: [20, 60]}
+  gauge_bias:        {count: 4, rate_per_day: 0.0012, overdue_days: 90}   # missed calibration
+  attribute_spike:   {count: 12, factor: [3.0, 6.0], days: [5, 20]}
+  recording_error:   {count: 40, size: [5.0, 8.0]}
+
+# ---- SPC and capability (M3, M4). docs/kpi_definitions.md sections 5 to 7. ----
+spc:
+  phase1_end: "2024-06-30"
+  phase1_min_subgroups: 25
+  phase1_max_iterations: 3       # drop Phase I subgroups beyond the limits and recompute
+  rules: [WE1, WE2, WE3, WE4]    # Western Electric zone rules on the location chart
+  dispersion_rules: [WE1]
+  laney_threshold: 1.2           # p chart: use Laney p' when sigma_z above this
+capability:
+  window_start: "2025-07-01"
+  window_end: "2025-12-31"
+  min_subgroups: 25
+  min_values: 100
+  stability_max_signal_share: 0.05   # stable = at most 5% of window subgroups signal
+  normality_alpha: 0.05              # Anderson-Darling at 5%
+  capable_cpk: 1.33
+  histogram_bins: 20
+
+association:
+  train_end: "2024-12-31"        # fitted on 2024 batches, checked on 2025
+
+# COPQ scenarios for 2026 (M4; hypothetical, data_origin = scenario). Each replication draws the
+# defective units of every stream and machine from estimated (not true) parameters.
+scenario:
+  replications: 200
+  seed_step: 101
+  baseline: Q1
+  center_threshold_sigma: 0.5
+  variation_reduction: 0.25
+  top_machines: 3
+scenarios:
+  Q1: {name: "Current process", description: "2025-H2 estimated process, volumes and attribute rates carried into 2026."}
+  Q2: {name: "Stabilize unstable streams", description: "Streams that fail the stability gate run at their Phase I mean and sigma."}
+  Q3: {name: "Center off-target streams", description: "Stable streams more than 0.5 sigma off target are centred."}
+  Q4: {name: "Reduce variation", description: "Within sigma -25% on stable streams with Cpk below 1.33."}
+  Q5: {name: "Fix top attribute machines", description: "Attribute defect rates of the 3 machines with the highest attribute COPQ fall to the plant median."}

@@ -1,0 +1,197 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "6a1d9899d0e551b8536a",
+  "position": {
+    "x": 652,
+    "y": 468,
+    "z": 21,
+    "height": 216,
+    "width": 608,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RuleEvaluation"
+                    }
+                  },
+                  "Property": "Cause Class"
+                }
+              },
+              "queryRef": "RuleEvaluation.Cause Class",
+              "nativeQueryRef": "Cause Class",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Detection Rate, WE Rules"
+                }
+              },
+              "queryRef": "_Measures.Detection Rate, WE Rules",
+              "nativeQueryRef": "Detection Rate, WE Rules",
+              "displayName": "Western Electric rules"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Detection Rate, 3 Sigma Only"
+                }
+              },
+              "queryRef": "_Measures.Detection Rate, 3 Sigma Only",
+              "nativeQueryRef": "Detection Rate, 3 Sigma Only",
+              "displayName": "Beyond 3 sigma only"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Detection Rate, Outside Spec"
+                }
+              },
+              "queryRef": "_Measures.Detection Rate, Outside Spec",
+              "nativeQueryRef": "Detection Rate, Outside Spec",
+              "displayName": "Outside specification"
+            }
+          ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Median Delay, WE Rules"
+                }
+              },
+              "queryRef": "_Measures.Median Delay, WE Rules",
+              "nativeQueryRef": "Median Delay, WE Rules"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Median Delay, 3 Sigma Only"
+                }
+              },
+              "queryRef": "_Measures.Median Delay, 3 Sigma Only",
+              "nativeQueryRef": "Median Delay, 3 Sigma Only"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "categoryAxis": [
+        {
+          "properties": {
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Planted special causes detected, by rule (estimate)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Column chart of the share of planted special causes of each class detected by the Western Electric rules, by the 3-sigma rule alone and by waiting for a subgroup outside the specification, across all streams; median delays in the tooltip'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

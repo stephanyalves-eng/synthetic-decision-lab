@@ -1,0 +1,112 @@
+EVALUATE
+VAR Ref = DATATABLE ( "r_yr", INTEGER, "batches", DOUBLE, "units_produced", DOUBLE, "first_pass_yield", DOUBLE, "defect_rate", DOUBLE, "scrap_rate", DOUBLE, "rework_rate", DOUBLE, "customer_return_ppm", DOUBLE, "defect_events", DOUBLE, "scrap_cost", DOUBLE, "rework_cost", DOUBLE, "external_failure_cost", DOUBLE, "copq", DOUBLE, "copq_rate", DOUBLE, "appraisal_cost", DOUBLE, "calibration_on_time_rate", DOUBLE, "subgroups_monitored", DOUBLE, "stability_alerts", DOUBLE, "stability_alert_rate", DOUBLE, "attribute_alerts", DOUBLE, "streams_assessed", DOUBLE, "streams_capable", DOUBLE, "streams_provisional", DOUBLE, "capable_share", DOUBLE, "stream_cpk", DOUBLE, "stream_ppk", DOUBLE, {
+    { 2024, 14951.0, 5981611.0, 0.989382, 0.010618, 0.003095, 0.007523, 456.733144, 7802.0, 367738.95, 357679.26, 257563.56, 982981.77, 0.006838, 119632.22, 0.890244, 28492.0, 1587.0, 0.0557, 582.0, -999, -999, -999, -999, -999, -999 },
+    { 2025, 15049.0, 6037063.0, 0.989432, 0.010568, 0.003221, 0.007346, 426.366265, 8048.0, 372662.35, 341109.11, 229554.64, 943326.1, 0.006549, 120741.26, 0.925926, 57127.0, 4309.0, 0.075428, 1054.0, -999, -999, -999, -999, -999, -999 }
+} )
+VAR T = ADDCOLUMNS (
+    Ref,
+    "m_batches", CALCULATE ( [Batches],
+        FILTER ( ALL ( Month[Year] ), Month[Year] = [r_yr] )
+    ),
+    "m_units_produced", CALCULATE ( [Units Produced],
+        FILTER ( ALL ( Month[Year] ), Month[Year] = [r_yr] )
+    ),
+    "m_first_pass_yield", CALCULATE ( [First Pass Yield],
+        FILTER ( ALL ( Month[Year] ), Month[Year] = [r_yr] )
+    ),
+    "m_defect_rate", CALCULATE ( [Defect Rate],
+        FILTER ( ALL ( Month[Year] ), Month[Year] = [r_yr] )
+    ),
+    "m_scrap_rate", CALCULATE ( [Scrap Rate],
+        FILTER ( ALL ( Month[Year] ), Month[Year] = [r_yr] )
+    ),
+    "m_rework_rate", CALCULATE ( [Rework Rate],
+        FILTER ( ALL ( Month[Year] ), Month[Year] = [r_yr] )
+    ),
+    "m_customer_return_ppm", CALCULATE ( [Customer Return PPM],
+        FILTER ( ALL ( Month[Year] ), Month[Year] = [r_yr] )
+    ),
+    "m_defect_events", CALCULATE ( [Defect Events],
+        FILTER ( ALL ( Month[Year] ), Month[Year] = [r_yr] )
+    ),
+    "m_scrap_cost", CALCULATE ( [Scrap Cost],
+        FILTER ( ALL ( Month[Year] ), Month[Year] = [r_yr] )
+    ),
+    "m_rework_cost", CALCULATE ( [Rework Cost],
+        FILTER ( ALL ( Month[Year] ), Month[Year] = [r_yr] )
+    ),
+    "m_external_failure_cost", CALCULATE ( [External Failure Cost],
+        FILTER ( ALL ( Month[Year] ), Month[Year] = [r_yr] )
+    ),
+    "m_copq", CALCULATE ( [Cost of Poor Quality],
+        FILTER ( ALL ( Month[Year] ), Month[Year] = [r_yr] )
+    ),
+    "m_copq_rate", CALCULATE ( [COPQ Rate],
+        FILTER ( ALL ( Month[Year] ), Month[Year] = [r_yr] )
+    ),
+    "m_appraisal_cost", CALCULATE ( [Appraisal Cost],
+        FILTER ( ALL ( Month[Year] ), Month[Year] = [r_yr] )
+    ),
+    "m_calibration_on_time_rate", CALCULATE ( [Calibration On-Time Rate],
+        FILTER ( ALL ( Month[Year] ), Month[Year] = [r_yr] )
+    ),
+    "m_subgroups_monitored", CALCULATE ( [Subgroups Monitored],
+        FILTER ( ALL ( Month[Year] ), Month[Year] = [r_yr] )
+    ),
+    "m_stability_alerts", CALCULATE ( [Stability Alerts],
+        FILTER ( ALL ( Month[Year] ), Month[Year] = [r_yr] )
+    ),
+    "m_stability_alert_rate", CALCULATE ( [Stability Alert Rate],
+        FILTER ( ALL ( Month[Year] ), Month[Year] = [r_yr] )
+    ),
+    "m_attribute_alerts", CALCULATE ( [Attribute Alerts],
+        FILTER ( ALL ( Month[Year] ), Month[Year] = [r_yr] )
+    ),
+    "m_streams_assessed", CALCULATE ( [Streams Assessed],
+        FILTER ( ALL ( Month[Year] ), Month[Year] = [r_yr] )
+    ),
+    "m_streams_capable", CALCULATE ( [Streams Capable],
+        FILTER ( ALL ( Month[Year] ), Month[Year] = [r_yr] )
+    ),
+    "m_streams_provisional", CALCULATE ( [Streams Provisional],
+        FILTER ( ALL ( Month[Year] ), Month[Year] = [r_yr] )
+    ),
+    "m_capable_share", CALCULATE ( [Capable Share],
+        FILTER ( ALL ( Month[Year] ), Month[Year] = [r_yr] )
+    ),
+    "m_stream_cpk", CALCULATE ( [Cpk],
+        FILTER ( ALL ( Month[Year] ), Month[Year] = [r_yr] )
+    ),
+    "m_stream_ppk", CALCULATE ( [Ppk],
+        FILTER ( ALL ( Month[Year] ), Month[Year] = [r_yr] )
+    )
+)
+RETURN
+ROW (
+    "rows", COUNTROWS ( T ),
+    "maxdiff_batches", MAXX ( T, IF ( [batches] = -999, IF ( ISBLANK ( [m_batches] ), 0, 1 ), ABS ( [m_batches] - [batches] ) ) ),
+    "maxdiff_units_produced", MAXX ( T, IF ( [units_produced] = -999, IF ( ISBLANK ( [m_units_produced] ), 0, 1 ), ABS ( [m_units_produced] - [units_produced] ) ) ),
+    "maxdiff_first_pass_yield", MAXX ( T, IF ( [first_pass_yield] = -999, IF ( ISBLANK ( [m_first_pass_yield] ), 0, 1 ), ABS ( [m_first_pass_yield] - [first_pass_yield] ) ) ),
+    "maxdiff_defect_rate", MAXX ( T, IF ( [defect_rate] = -999, IF ( ISBLANK ( [m_defect_rate] ), 0, 1 ), ABS ( [m_defect_rate] - [defect_rate] ) ) ),
+    "maxdiff_scrap_rate", MAXX ( T, IF ( [scrap_rate] = -999, IF ( ISBLANK ( [m_scrap_rate] ), 0, 1 ), ABS ( [m_scrap_rate] - [scrap_rate] ) ) ),
+    "maxdiff_rework_rate", MAXX ( T, IF ( [rework_rate] = -999, IF ( ISBLANK ( [m_rework_rate] ), 0, 1 ), ABS ( [m_rework_rate] - [rework_rate] ) ) ),
+    "maxdiff_customer_return_ppm", MAXX ( T, IF ( [customer_return_ppm] = -999, IF ( ISBLANK ( [m_customer_return_ppm] ), 0, 1 ), ABS ( [m_customer_return_ppm] - [customer_return_ppm] ) ) ),
+    "maxdiff_defect_events", MAXX ( T, IF ( [defect_events] = -999, IF ( ISBLANK ( [m_defect_events] ), 0, 1 ), ABS ( [m_defect_events] - [defect_events] ) ) ),
+    "maxdiff_scrap_cost", MAXX ( T, IF ( [scrap_cost] = -999, IF ( ISBLANK ( [m_scrap_cost] ), 0, 1 ), ABS ( [m_scrap_cost] - [scrap_cost] ) ) ),
+    "maxdiff_rework_cost", MAXX ( T, IF ( [rework_cost] = -999, IF ( ISBLANK ( [m_rework_cost] ), 0, 1 ), ABS ( [m_rework_cost] - [rework_cost] ) ) ),
+    "maxdiff_external_failure_cost", MAXX ( T, IF ( [external_failure_cost] = -999, IF ( ISBLANK ( [m_external_failure_cost] ), 0, 1 ), ABS ( [m_external_failure_cost] - [external_failure_cost] ) ) ),
+    "maxdiff_copq", MAXX ( T, IF ( [copq] = -999, IF ( ISBLANK ( [m_copq] ), 0, 1 ), ABS ( [m_copq] - [copq] ) ) ),
+    "maxdiff_copq_rate", MAXX ( T, IF ( [copq_rate] = -999, IF ( ISBLANK ( [m_copq_rate] ), 0, 1 ), ABS ( [m_copq_rate] - [copq_rate] ) ) ),
+    "maxdiff_appraisal_cost", MAXX ( T, IF ( [appraisal_cost] = -999, IF ( ISBLANK ( [m_appraisal_cost] ), 0, 1 ), ABS ( [m_appraisal_cost] - [appraisal_cost] ) ) ),
+    "maxdiff_calibration_on_time_rate", MAXX ( T, IF ( [calibration_on_time_rate] = -999, IF ( ISBLANK ( [m_calibration_on_time_rate] ), 0, 1 ), ABS ( [m_calibration_on_time_rate] - [calibration_on_time_rate] ) ) ),
+    "maxdiff_subgroups_monitored", MAXX ( T, IF ( [subgroups_monitored] = -999, IF ( ISBLANK ( [m_subgroups_monitored] ), 0, 1 ), ABS ( [m_subgroups_monitored] - [subgroups_monitored] ) ) ),
+    "maxdiff_stability_alerts", MAXX ( T, IF ( [stability_alerts] = -999, IF ( ISBLANK ( [m_stability_alerts] ), 0, 1 ), ABS ( [m_stability_alerts] - [stability_alerts] ) ) ),
+    "maxdiff_stability_alert_rate", MAXX ( T, IF ( [stability_alert_rate] = -999, IF ( ISBLANK ( [m_stability_alert_rate] ), 0, 1 ), ABS ( [m_stability_alert_rate] - [stability_alert_rate] ) ) ),
+    "maxdiff_attribute_alerts", MAXX ( T, IF ( [attribute_alerts] = -999, IF ( ISBLANK ( [m_attribute_alerts] ), 0, 1 ), ABS ( [m_attribute_alerts] - [attribute_alerts] ) ) ),
+    "maxdiff_streams_assessed", MAXX ( T, IF ( [streams_assessed] = -999, IF ( ISBLANK ( [m_streams_assessed] ), 0, 1 ), ABS ( [m_streams_assessed] - [streams_assessed] ) ) ),
+    "maxdiff_streams_capable", MAXX ( T, IF ( [streams_capable] = -999, IF ( ISBLANK ( [m_streams_capable] ), 0, 1 ), ABS ( [m_streams_capable] - [streams_capable] ) ) ),
+    "maxdiff_streams_provisional", MAXX ( T, IF ( [streams_provisional] = -999, IF ( ISBLANK ( [m_streams_provisional] ), 0, 1 ), ABS ( [m_streams_provisional] - [streams_provisional] ) ) ),
+    "maxdiff_capable_share", MAXX ( T, IF ( [capable_share] = -999, IF ( ISBLANK ( [m_capable_share] ), 0, 1 ), ABS ( [m_capable_share] - [capable_share] ) ) ),
+    "maxdiff_stream_cpk", MAXX ( T, IF ( [stream_cpk] = -999, IF ( ISBLANK ( [m_stream_cpk] ), 0, 1 ), ABS ( [m_stream_cpk] - [stream_cpk] ) ) ),
+    "maxdiff_stream_ppk", MAXX ( T, IF ( [stream_ppk] = -999, IF ( ISBLANK ( [m_stream_ppk] ), 0, 1 ), ABS ( [m_stream_ppk] - [stream_ppk] ) ) )
+)

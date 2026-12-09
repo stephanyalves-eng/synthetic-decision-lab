@@ -1,0 +1,13 @@
+cause_id,machine_id,affects,batches,detected,delay
+8,5,attribute:burr,20,True,2.000000
+30,19,attribute:contamination,22,True,17.000000
+33,11,attribute:crack,39,True,2.000000
+43,8,attribute:burr,18,True,1.000000
+48,10,attribute:surface_damage,41,True,2.000000
+59,4,attribute:crack,18,True,1.000000
+63,16,attribute:contamination,30,False,
+90,6,attribute:crack,11,True,10.000000
+94,5,attribute:contamination,12,True,1.000000
+95,8,attribute:burr,29,True,7.000000
+113,1,attribute:contamination,12,False,
+114,4,attribute:contamination,12,True,1.000000

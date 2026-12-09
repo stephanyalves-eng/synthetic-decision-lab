@@ -1,0 +1,25 @@
+table Process
+
+	column 'Process Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Process Id
+
+	column Process
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Process
+		sortByColumn: 'Process Id'
+
+	partition Process = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\raw\dim_process.parquet")),
+				    Selected = Table.SelectColumns(Source, {"process_id", "process_name"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"process_id", Int64.Type}, {"process_name", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"process_id", "Process Id"}, {"process_name", "Process"}})
+				in
+				    Renamed

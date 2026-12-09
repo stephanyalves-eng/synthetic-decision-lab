@@ -1,0 +1,437 @@
+// SDL Quality: DAX measures.
+//
+// Every KPI mirrors the Python reference in src/analytics/kpis.py (docs/kpi_catalog.md,
+// docs/kpi_definitions.md). Parity gate: each measure must reproduce reports/quality/kpi_monthly_<env>.csv,
+// kpi_yearly, kpi_window, kpi_by_machine and kpi_by_stream (validation/build_parity_query.py builds the
+// queries).
+//
+// Conventions
+//   * Every KPI is a count, a sum or a ratio of sums over the rows in the current filter context.
+//   * A signal is a possible process change, not a defect. Control limits (ControlLimit, voice of
+//     the process) and specification limits (Specification, voice of the customer) are different
+//     measures and never share a chart.
+//   * Undefined values are blank, never zero (Python NaN). Rates are fractions; the format string
+//     shows percentages.
+//   * Batch KPIs ignore Characteristic and Stream (a batch has every characteristic of its product);
+//     the SPC facts are filtered through Stream, so a machine, product, family, process or
+//     characteristic reaches them as in kpis.select.
+//   * Capability KPIs are blank when a month or a year is selected: the capability window is fixed
+//     (2025-H2). Cpk is shown only for exactly one assessed stream, Ppk for exactly one stream with
+//     enough data (provisional unless assessed).
+//   * Evaluation measures read analytical estimates (data_origin = analytical_estimate); scenario
+//     measures read only ScenarioKpi and ScenarioDelta (data_origin = scenario).
+//
+// Header format: "// MEASURE | name: ... | folder: ... | format: ... | kpi: key | hidden: true"
+
+// ------------------------------------------------------------------------------------ production
+// MEASURE | name: Batches | folder: Production | format: #,0 | kpi: batches
+Batches =
+COUNTROWS ( BatchQuality )
+
+// MEASURE | name: Units Produced | folder: Production | format: #,0 | kpi: units_produced
+Units Produced =
+SUM ( BatchQuality[Units Produced] )
+
+// --------------------------------------------------------------------------------------- quality
+// MEASURE | name: First Pass Yield | folder: Quality | format: 0.00% | kpi: first_pass_yield
+First Pass Yield =
+DIVIDE ( SUM ( BatchQuality[Units Passed] ), SUM ( BatchQuality[Units Produced] ) )
+
+// MEASURE | name: Defect Rate | folder: Quality | format: 0.00% | kpi: defect_rate
+Defect Rate =
+DIVIDE ( SUM ( BatchQuality[Units Defective] ), SUM ( BatchQuality[Units Inspected] ) )
+
+// MEASURE | name: Scrap Rate | folder: Quality | format: 0.00% | kpi: scrap_rate
+Scrap Rate =
+DIVIDE ( SUM ( BatchQuality[Units Scrapped] ), SUM ( BatchQuality[Units Produced] ) )
+
+// MEASURE | name: Rework Rate | folder: Quality | format: 0.00% | kpi: rework_rate
+Rework Rate =
+DIVIDE ( SUM ( BatchQuality[Units Reworked] ), SUM ( BatchQuality[Units Produced] ) )
+
+// MEASURE | name: Customer Return PPM | folder: Quality | format: #,0 | kpi: customer_return_ppm
+Customer Return PPM =
+DIVIDE ( SUM ( BatchQuality[Units Returned] ) * 1000000, SUM ( BatchQuality[Units Produced] ) )
+
+// MEASURE | name: Defect Events | folder: Quality | format: #,0 | kpi: defect_events
+Defect Events =
+COUNTROWS ( Defect )
+
+// MEASURE | name: Units Affected | folder: Quality | format: #,0
+Units Affected =
+SUM ( Defect[Units Affected] )
+
+// MEASURE | name: Defect Cost | folder: Quality | format: #,0
+Defect Cost =
+SUM ( Defect[Scrap Cost] ) + SUM ( Defect[Rework Cost] ) + SUM ( Defect[External Cost] )
+
+// MEASURE | name: Customer Returns | folder: Quality | format: #,0
+Customer Returns =
+CALCULATE ( COUNTROWS ( Defect ), KEEPFILTERS ( Defect[Detected At] = "Customer return" ) )
+
+// -------------------------------------------------------------------------- cost of poor quality
+// MEASURE | name: Scrap Cost | folder: Cost of poor quality | format: #,0 | kpi: scrap_cost
+Scrap Cost =
+SUM ( BatchQuality[Scrap Cost] )
+
+// MEASURE | name: Rework Cost | folder: Cost of poor quality | format: #,0 | kpi: rework_cost
+Rework Cost =
+SUM ( BatchQuality[Rework Cost] )
+
+// MEASURE | name: External Failure Cost | folder: Cost of poor quality | format: #,0 | kpi: external_failure_cost
+External Failure Cost =
+SUM ( BatchQuality[External Cost] )
+
+// MEASURE | name: Cost of Poor Quality | folder: Cost of poor quality | format: #,0 | kpi: copq
+Cost of Poor Quality =
+SUM ( BatchQuality[COPQ] )
+
+// MEASURE | name: COPQ Rate | folder: Cost of poor quality | format: 0.00% | kpi: copq_rate
+COPQ Rate =
+DIVIDE ( SUM ( BatchQuality[COPQ] ), SUM ( BatchQuality[Production Cost] ) )
+
+// MEASURE | name: Appraisal Cost | folder: Cost of poor quality | format: #,0 | kpi: appraisal_cost
+Appraisal Cost =
+SUM ( BatchQuality[Inspection Cost] )
+
+// MEASURE | name: Calibration Cost | folder: Cost of poor quality | format: #,0
+Calibration Cost =
+SUM ( Calibration[Calibration Cost] )
+
+// ----------------------------------------------------------------------------- process stability
+// MEASURE | name: Calibration On-Time Rate | folder: Process stability | format: 0.0% | kpi: calibration_on_time_rate
+Calibration On-Time Rate =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( Calibration ), KEEPFILTERS ( Calibration[On Time] = TRUE () ) ),
+    COUNTROWS ( Calibration )
+)
+
+// MEASURE | name: Calibrations | folder: Process stability | format: #,0
+Calibrations =
+COUNTROWS ( Calibration )
+
+// MEASURE | name: Subgroups Monitored | folder: Process stability | format: #,0 | kpi: subgroups_monitored
+Subgroups Monitored =
+CALCULATE ( COUNTROWS ( SpcPoint ), KEEPFILTERS ( SpcPoint[Monitored] = TRUE () ) )
+
+// MEASURE | name: Stability Alerts | folder: Process stability | format: #,0 | kpi: stability_alerts
+Stability Alerts =
+CALCULATE (
+    COUNTROWS ( SpcPoint ),
+    KEEPFILTERS ( SpcPoint[Monitored] = TRUE () ),
+    KEEPFILTERS ( SpcPoint[Any Signal] = TRUE () )
+)
+
+// MEASURE | name: Stability Alert Rate | folder: Process stability | format: 0.0% | kpi: stability_alert_rate
+Stability Alert Rate =
+DIVIDE ( [Stability Alerts], [Subgroups Monitored] )
+
+// MEASURE | name: Attribute Alerts | folder: Process stability | format: #,0 | kpi: attribute_alerts
+Attribute Alerts =
+CALCULATE ( COUNTROWS ( AttributePoint ), KEEPFILTERS ( AttributePoint[Signal] = TRUE () ) )
+
+// MEASURE | name: Signals Fired | folder: Process stability | format: #,0
+Signals Fired =
+COUNTROWS ( SpcSignal )
+
+// ------------------------------------------------------------------------------- control charts
+// MEASURE | name: Subgroup Value | folder: Control charts | format: #,0.#####
+Subgroup Value =
+IF ( HASONEVALUE ( Stream[Stream Id] ), AVERAGE ( SpcPoint[Location Value] ) )
+
+// MEASURE | name: Center Line | folder: Control charts | format: #,0.#####
+Center Line =
+IF (
+    NOT ISBLANK ( [Subgroup Value] ),
+    CALCULATE ( MAX ( ControlLimit[Center Line] ), KEEPFILTERS ( ControlLimit[Chart] = "Location chart" ) )
+)
+
+// MEASURE | name: Upper Control Limit | folder: Control charts | format: #,0.#####
+Upper Control Limit =
+IF (
+    NOT ISBLANK ( [Subgroup Value] ),
+    CALCULATE ( MAX ( ControlLimit[UCL] ), KEEPFILTERS ( ControlLimit[Chart] = "Location chart" ) )
+)
+
+// MEASURE | name: Lower Control Limit | folder: Control charts | format: #,0.#####
+Lower Control Limit =
+IF (
+    NOT ISBLANK ( [Subgroup Value] ),
+    CALCULATE ( MAX ( ControlLimit[LCL] ), KEEPFILTERS ( ControlLimit[Chart] = "Location chart" ) )
+)
+
+// MEASURE | name: Subgroup Spread | folder: Control charts | format: #,0.#####
+Subgroup Spread =
+IF ( HASONEVALUE ( Stream[Stream Id] ), AVERAGE ( SpcPoint[Dispersion Value] ) )
+
+// MEASURE | name: Spread Center Line | folder: Control charts | format: #,0.#####
+Spread Center Line =
+IF (
+    NOT ISBLANK ( [Subgroup Spread] ),
+    CALCULATE ( MAX ( ControlLimit[Center Line] ), KEEPFILTERS ( ControlLimit[Chart] = "Dispersion chart" ) )
+)
+
+// MEASURE | name: Spread Upper Limit | folder: Control charts | format: #,0.#####
+Spread Upper Limit =
+IF (
+    NOT ISBLANK ( [Subgroup Spread] ),
+    CALCULATE ( MAX ( ControlLimit[UCL] ), KEEPFILTERS ( ControlLimit[Chart] = "Dispersion chart" ) )
+)
+
+// MEASURE | name: Signal Rule | folder: Control charts | format: @
+Signal Rule =
+IF (
+    HASONEVALUE ( Stream[Stream Id] ),
+    CONCATENATEX ( VALUES ( SpcSignal[Rule] ), SpcSignal[Rule], ", " )
+)
+
+// MEASURE | name: Chart Description | folder: Control charts | format: @
+Chart Description =
+IF (
+    HASONEVALUE ( Stream[Stream Id] ),
+    SELECTEDVALUE ( Stream[Chart Type] ) & ", n = " & SELECTEDVALUE ( Stream[Subgroup Size] )
+        & ", " & LOWER ( SELECTEDVALUE ( Stream[Chart Scale] ) ) & "; Phase I: "
+        & FORMAT ( CALCULATE ( MAX ( ControlLimit[Phase I Subgroups] ) ), "#,0" ) & " subgroups, "
+        & FORMAT ( CALCULATE ( MAX ( ControlLimit[Phase I Excluded] ) ), "0" ) & " excluded",
+    "Select one stream"
+)
+
+// ------------------------------------------------------------------------------------ capability
+// MEASURE | name: _Capability Context | folder: Capability | format: 0 | hidden: true
+_Capability Context =
+IF ( ISFILTERED ( Month ), 0, 1 )
+
+// MEASURE | name: Streams Assessed | folder: Capability | format: #,0 | kpi: streams_assessed
+Streams Assessed =
+IF (
+    [_Capability Context] = 1,
+    COALESCE ( CALCULATE ( COUNTROWS ( Capability ), KEEPFILTERS ( Capability[Status] IN { "Capable", "Not capable" } ) ), 0 )
+)
+
+// MEASURE | name: Streams Capable | folder: Capability | format: #,0 | kpi: streams_capable
+Streams Capable =
+IF (
+    [_Capability Context] = 1,
+    COALESCE ( CALCULATE ( COUNTROWS ( Capability ), KEEPFILTERS ( Capability[Status] = "Capable" ) ), 0 )
+)
+
+// MEASURE | name: Streams Provisional | folder: Capability | format: #,0 | kpi: streams_provisional
+Streams Provisional =
+IF (
+    [_Capability Context] = 1,
+    COALESCE (
+        CALCULATE (
+            COUNTROWS ( Capability ),
+            KEEPFILTERS ( Capability[Status] IN { "Provisional (unstable)", "Provisional (non-normal)" } )
+        ),
+        0
+    )
+)
+
+// MEASURE | name: Capable Share | folder: Capability | format: 0.0% | kpi: capable_share
+Capable Share =
+IF ( [_Capability Context] = 1, DIVIDE ( [Streams Capable], [Streams Assessed] ) )
+
+// MEASURE | name: Cpk | folder: Capability | format: 0.00 | kpi: stream_cpk
+Cpk =
+IF (
+    [_Capability Context] = 1
+        && COUNTROWS ( Capability ) = 1
+        && SELECTEDVALUE ( Capability[Status] ) IN { "Capable", "Not capable" },
+    MAX ( Capability[Cpk] )
+)
+
+// MEASURE | name: Ppk | folder: Capability | format: 0.00 | kpi: stream_ppk
+Ppk =
+IF ( [_Capability Context] = 1 && COUNTROWS ( Capability ) = 1, MAX ( Capability[Ppk] ) )
+
+// MEASURE | name: Streams | folder: Capability | format: #,0
+Streams =
+COUNTROWS ( Capability )
+
+// MEASURE | name: Capability Status | folder: Capability | format: @
+Capability Status =
+IF ( COUNTROWS ( Capability ) = 1, SELECTEDVALUE ( Capability[Status] ), "Select one stream" )
+
+// MEASURE | name: Window Signal Share | folder: Capability | format: 0.0%
+Window Signal Share =
+IF ( COUNTROWS ( Capability ) = 1, MAX ( Capability[Signal Share] ) )
+
+// MEASURE | name: Normality P Value | folder: Capability | format: 0.000
+Normality P Value =
+IF ( COUNTROWS ( Capability ) = 1, MAX ( Capability[AD P Value] ) )
+
+// MEASURE | name: Spec LSL | folder: Capability | format: #,0.#####
+Spec LSL =
+IF (
+    HASONEVALUE ( Stream[Stream Id] ),
+    CALCULATE (
+        MAX ( Specification[LSL] ),
+        TREATAS ( VALUES ( Stream[Product Id] ), Specification[Product Id] ),
+        TREATAS ( VALUES ( Stream[Characteristic Id] ), Specification[Characteristic Id] )
+    )
+)
+
+// MEASURE | name: Spec USL | folder: Capability | format: #,0.#####
+Spec USL =
+IF (
+    HASONEVALUE ( Stream[Stream Id] ),
+    CALCULATE (
+        MAX ( Specification[USL] ),
+        TREATAS ( VALUES ( Stream[Product Id] ), Specification[Product Id] ),
+        TREATAS ( VALUES ( Stream[Characteristic Id] ), Specification[Characteristic Id] )
+    )
+)
+
+// MEASURE | name: Spec Limits | folder: Capability | format: @
+Spec Limits =
+IF (
+    HASONEVALUE ( Stream[Stream Id] ),
+    IF ( ISBLANK ( [Spec LSL] ), "upper limit only", "LSL " & FORMAT ( [Spec LSL], "#,0.#####" ) )
+        & "  |  USL " & FORMAT ( [Spec USL], "#,0.#####" ) & " " & SELECTEDVALUE ( Characteristic[Unit] ),
+    "Select one stream"
+)
+
+// MEASURE | name: Values Inside Spec | folder: Capability | format: #,0
+Values Inside Spec =
+VAR Lo = COALESCE ( [Spec LSL], -1E300 )
+VAR Hi = [Spec USL]
+RETURN
+    IF (
+        HASONEVALUE ( Stream[Stream Id] ),
+        CALCULATE (
+            SUM ( CapabilityHistogram[Value Count] ),
+            KEEPFILTERS ( CapabilityHistogram[Bin Mid] >= Lo && CapabilityHistogram[Bin Mid] <= Hi )
+        )
+    )
+
+// MEASURE | name: Values Outside Spec | folder: Capability | format: #,0
+Values Outside Spec =
+VAR Lo = COALESCE ( [Spec LSL], -1E300 )
+VAR Hi = [Spec USL]
+RETURN
+    IF (
+        HASONEVALUE ( Stream[Stream Id] ),
+        CALCULATE (
+            SUM ( CapabilityHistogram[Value Count] ),
+            KEEPFILTERS ( CapabilityHistogram[Bin Mid] < Lo || CapabilityHistogram[Bin Mid] > Hi )
+        )
+    )
+
+// MEASURE | name: Streams, Plant | folder: Capability | format: #,0
+Streams, Plant =
+CALCULATE ( COUNTROWS ( Capability ), REMOVEFILTERS ( Stream[Stream], Stream[Stream Id] ) )
+
+// MEASURE | name: Streams Needing Work, Plant | folder: Capability | format: #,0
+Streams Needing Work, Plant =
+CALCULATE (
+    COUNTROWS ( Capability ),
+    REMOVEFILTERS ( Stream[Stream], Stream[Stream Id] ),
+    KEEPFILTERS ( Capability[Status] IN { "Not capable", "Provisional (unstable)", "Provisional (non-normal)" } )
+)
+
+// -------------------------------------------------------------------------- method evaluation
+// MEASURE | name: Detection Rate | folder: Method evaluation | format: 0%
+Detection Rate =
+AVERAGE ( RuleEvaluation[Detection Rate] )
+
+// MEASURE | name: Detection Rate, WE Rules | folder: Method evaluation | format: 0%
+Detection Rate, WE Rules =
+CALCULATE ( [Detection Rate], Method[Method Key] = "we_rules" )
+
+// MEASURE | name: Detection Rate, 3 Sigma Only | folder: Method evaluation | format: 0%
+Detection Rate, 3 Sigma Only =
+CALCULATE ( [Detection Rate], Method[Method Key] = "we1_only" )
+
+// MEASURE | name: Detection Rate, Outside Spec | folder: Method evaluation | format: 0%
+Detection Rate, Outside Spec =
+CALCULATE ( [Detection Rate], Method[Method Key] = "spec_alarm" )
+
+// MEASURE | name: Median Delay | folder: Method evaluation | format: 0.0
+Median Delay =
+AVERAGE ( RuleEvaluation[Median Delay] )
+
+// MEASURE | name: Median Delay, WE Rules | folder: Method evaluation | format: 0.0
+Median Delay, WE Rules =
+CALCULATE ( [Median Delay], Method[Method Key] = "we_rules" )
+
+// MEASURE | name: Median Delay, 3 Sigma Only | folder: Method evaluation | format: 0.0
+Median Delay, 3 Sigma Only =
+CALCULATE ( [Median Delay], Method[Method Key] = "we1_only" )
+
+// MEASURE | name: False Alarm Rate | folder: Method evaluation | format: 0.0%
+False Alarm Rate =
+CALCULATE (
+    AVERAGE ( RuleEvaluation[Signal Share] ),
+    KEEPFILTERS ( RuleEvaluation[Cause Class] = "No cause (false alarms)" )
+)
+
+// MEASURE | name: False Alarm Rate, WE Rules | folder: Method evaluation | format: 0.0%
+False Alarm Rate, WE Rules =
+CALCULATE ( [False Alarm Rate], Method[Method Key] = "we_rules" )
+
+// ------------------------------------------------------------------------------------ scenarios
+// MEASURE | name: Scenario Mean | folder: Scenarios | format: #,0.###
+Scenario Mean =
+SUM ( ScenarioKpi[Mean] )
+
+// MEASURE | name: Scenario P5 | folder: Scenarios | format: #,0.###
+Scenario P5 =
+SUM ( ScenarioKpi[P5] )
+
+// MEASURE | name: Scenario P95 | folder: Scenarios | format: #,0.###
+Scenario P95 =
+SUM ( ScenarioKpi[P95] )
+
+// MEASURE | name: Scenario Delta | folder: Scenarios | format: +#,0.###;-#,0.###;0
+Scenario Delta =
+SUM ( ScenarioDelta[Delta Mean] )
+
+// MEASURE | name: Scenario Delta CI Low | folder: Scenarios | format: +#,0.###;-#,0.###;0
+Scenario Delta CI Low =
+SUM ( ScenarioDelta[Delta CI Low] )
+
+// MEASURE | name: Scenario Delta CI High | folder: Scenarios | format: +#,0.###;-#,0.###;0
+Scenario Delta CI High =
+SUM ( ScenarioDelta[Delta CI High] )
+
+// MEASURE | name: Share of Replications Better | folder: Scenarios | format: 0%
+Share of Replications Better =
+AVERAGE ( ScenarioDelta[Share Better] )
+
+// MEASURE | name: Scenario COPQ | folder: Scenarios | format: #,0
+Scenario COPQ =
+CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( ScenarioMetric ), ScenarioMetric[Kpi Key] = "copq" )
+
+// MEASURE | name: Scenario COPQ Saving | folder: Scenarios | format: #,0
+Scenario COPQ Saving =
+- CALCULATE ( SUM ( ScenarioDelta[Delta Mean] ), REMOVEFILTERS ( ScenarioMetric ), ScenarioMetric[Kpi Key] = "copq" )
+
+// MEASURE | name: COPQ 2026, Q1 Current | folder: Scenarios | format: #,0
+COPQ 2026, Q1 Current =
+CALCULATE ( [Scenario COPQ], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "Q1" )
+
+// MEASURE | name: Saving, Q2 Stabilize | folder: Scenarios | format: #,0
+Saving, Q2 Stabilize =
+CALCULATE ( [Scenario COPQ Saving], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "Q2" )
+
+// MEASURE | name: Saving, Q3 Center | folder: Scenarios | format: #,0
+Saving, Q3 Center =
+CALCULATE ( [Scenario COPQ Saving], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "Q3" )
+
+// MEASURE | name: Saving, Q4 Reduce Variation | folder: Scenarios | format: #,0
+Saving, Q4 Reduce Variation =
+CALCULATE ( [Scenario COPQ Saving], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "Q4" )
+
+// MEASURE | name: Saving, Q5 Fix Machines | folder: Scenarios | format: #,0
+Saving, Q5 Fix Machines =
+CALCULATE ( [Scenario COPQ Saving], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "Q5" )
+
+// -------------------------------------------------------------------------------------- helpers
+// MEASURE | name: Data Status | folder: Helpers | format: @
+Data Status =
+"Synthetic data  |  "
+    & FORMAT ( CALCULATE ( MIN ( Month[Month Start] ), REMOVEFILTERS ( Month ) ), "mmm yyyy" )
+    & " to "
+    & FORMAT ( CALCULATE ( MAX ( Month[Month Start] ), REMOVEFILTERS ( Month ) ), "mmm yyyy" )
+    & "  |  CU"

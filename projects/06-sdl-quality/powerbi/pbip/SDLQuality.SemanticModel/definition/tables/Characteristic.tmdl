@@ -1,0 +1,41 @@
+table Characteristic
+
+	column 'Characteristic Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Characteristic Id
+
+	column Characteristic
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Characteristic
+		sortByColumn: 'Characteristic Id'
+
+	column Unit
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Unit
+
+	column 'Subgroup Size'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Subgroup Size
+
+	column 'One Sided'
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: One Sided
+
+	partition Characteristic = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\raw\dim_characteristic.parquet")),
+				    Selected = Table.SelectColumns(Source, {"characteristic_id", "characteristic_name", "unit", "subgroup_size", "one_sided"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"characteristic_id", Int64.Type}, {"characteristic_name", type text}, {"unit", type text}, {"subgroup_size", Int64.Type}, {"one_sided", type logical}}),
+				    Renamed = Table.RenameColumns(Typed, {{"characteristic_id", "Characteristic Id"}, {"characteristic_name", "Characteristic"}, {"unit", "Unit"}, {"subgroup_size", "Subgroup Size"}, {"one_sided", "One Sided"}})
+				in
+				    Renamed

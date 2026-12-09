@@ -318,3 +318,21 @@ Test split: unit (framework primitives), integration (generate -> validate -> pe
 
 ## SDL Integrity published (2026-12-08)
 - The owner published the report (Publish to web). The public link was opened: Home shows the cover image; Overview shows the new filter row and the same card values as Desktop (alert rate 5.38%, 83 M, 129 M, 841). The link is in the README, case study and post draft (INTG-21).
+
+## SDL Quality M1 to M4 (2026-12-08)
+- Demo build (seed 20260106): 30,000 batches, 480,000 measurements, 15,850 defect events, 116 injected special causes; data quality 110 checks, 0 errors, 0 warnings (dev and demo). Batch quality, Phase I limits and signals and the attribute chart match independent pandas rebuilds; the KPIs match hand-computed fixtures; same seed gives identical content; dev aggregates pinned.
+- Evaluation (analytical estimates against the planted causes): Western Electric rules detect 99.0% of 104 stream causes (false alarm rate 3.4%), 3-sigma alone 97.1% (1.3%), out-of-spec baseline 7.7%; attribute charts 10 of 12 spikes. Gated Cpk error 0.064 against 0.134 for withheld Cpk. Location association: 13 found, 0 missed, 2 spurious; attribute: 3 found, 4 missed, 1 spurious (test AUC 0.54 to 0.61). Scenarios: all four levers save with intervals below zero; Q2 stabilize saves most (119,038 CU a year).
+
+## SDL Quality M5 (2026-12-08)
+- Power BI Desktop 2.160.1233.0: refreshed without error; row counts equal the dataset for all 20 loaded tables; the five parity queries (year, month, capability window, machine, stream) match the Python KPIs, counts and money exactly, ratios and stream Cpk within 5e-7.
+- All eight pages inspected on the desktop and phone layouts through computer use; defects found were fixed in the generators and checked after regeneration (`projects/06-sdl-quality/powerbi/validation/VALIDATION_LOG.md`). Spec tests: 58 pass.
+- Not verified: changing the Stream slicer in Desktop, the histogram's out-of-spec color, a real phone, a screen reader, the owner's review (QUAL-19 to QUAL-21).
+
+## SDL Quality M6 (2026-12-08)
+- The executive summary is generated from the pipeline outputs (`build_executive_summary.py`; it reads no ground truth) and asserts the facts its sentences state. `tests/integration/test_qual_publication.py` (20) checks that every percentage and every thousands-separated amount in the A3, case study, post draft and README is in the summary, and that the summary equals a fresh render.
+- Clean environments: a fresh Python 3.12.10 venv (`requirements-lock.txt`) and a fresh Python 3.11.9 venv (`requirements.txt`), `pip install -e . --no-deps`: **914 passed** in each (16m43s and 12m44s); ruff check and format clean (351 files). Not re-run from clean: the demo-scale generation into the shared `data/` folder used by Power BI.
+- Not done: CI (needs a push; the owner decides), so the release checklist stands at 12 of 13.
+
+## SDL Quality Home cover image (2026-12-08)
+- The owner's cover image was added to Home (cropped below its own title and blended into Ivory 2 by `build_cover.py`), the PBIP regenerated, and Home reopened in Power BI Desktop 2.160.1233.0 on the desktop and phone layouts: no overlap, no clipping. Spec, publication and structure tests rerun: 118 passed.
+- The owner published the report (Publish to web). The public link was opened: Home shows the cover image; Overview shows the same card values as Desktop (first pass yield 98.94%, defect rate 1.06%, return PPM 441, COPQ 1.93M CU, stability alert rate 6.9%). The link is in the README, case study and post draft (QUAL-22).

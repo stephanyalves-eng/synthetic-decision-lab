@@ -1,0 +1,142 @@
+table BatchQuality
+
+	column 'Batch Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Batch Id
+
+	column 'Period Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Period Key
+
+	column 'Product Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Product Id
+
+	column 'Machine Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Machine Id
+
+	column 'Family Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Family Id
+
+	column 'Process Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Process Id
+
+	column Shift
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Shift
+
+	column 'Units Produced'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Units Produced
+
+	column 'Units Inspected'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Units Inspected
+
+	column 'Units Defective'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Units Defective
+
+	column 'Units Passed'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Units Passed
+
+	column 'Units Scrapped'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Units Scrapped
+
+	column 'Units Reworked'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Units Reworked
+
+	column 'Units Returned'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Units Returned
+
+	column 'Scrap Cost'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Scrap Cost
+
+	column 'Rework Cost'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Rework Cost
+
+	column 'External Cost'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: External Cost
+
+	column COPQ
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: COPQ
+
+	column 'Inspection Cost'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Inspection Cost
+
+	column 'Production Cost'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Production Cost
+
+	partition BatchQuality = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\batch_quality.parquet")),
+				    Selected = Table.SelectColumns(Source, {"batch_id", "period_key", "product_id", "machine_id", "family_id", "process_id", "shift", "units_produced", "units_inspected", "units_defective", "units_passed", "units_scrapped", "units_reworked", "units_returned", "scrap_cost", "rework_cost", "external_cost", "copq", "inspection_cost", "production_cost"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"batch_id", Int64.Type}, {"period_key", Int64.Type}, {"product_id", Int64.Type}, {"machine_id", Int64.Type}, {"family_id", Int64.Type}, {"process_id", Int64.Type}, {"shift", type text}, {"units_produced", Int64.Type}, {"units_inspected", Int64.Type}, {"units_defective", Int64.Type}, {"units_passed", Int64.Type}, {"units_scrapped", type number}, {"units_reworked", type number}, {"units_returned", type number}, {"scrap_cost", type number}, {"rework_cost", type number}, {"external_cost", type number}, {"copq", type number}, {"inspection_cost", type number}, {"production_cost", type number}}),
+				    Labelled = Table.TransformColumns(Typed, {{"shift", each if _ = null then null else Record.FieldOrDefault([#"A" = "A (06-14)", #"B" = "B (14-22)", #"C" = "C (night)"], _, _), type text}}),
+				    Renamed = Table.RenameColumns(Labelled, {{"batch_id", "Batch Id"}, {"period_key", "Period Key"}, {"product_id", "Product Id"}, {"machine_id", "Machine Id"}, {"family_id", "Family Id"}, {"process_id", "Process Id"}, {"shift", "Shift"}, {"units_produced", "Units Produced"}, {"units_inspected", "Units Inspected"}, {"units_defective", "Units Defective"}, {"units_passed", "Units Passed"}, {"units_scrapped", "Units Scrapped"}, {"units_reworked", "Units Reworked"}, {"units_returned", "Units Returned"}, {"scrap_cost", "Scrap Cost"}, {"rework_cost", "Rework Cost"}, {"external_cost", "External Cost"}, {"copq", "COPQ"}, {"inspection_cost", "Inspection Cost"}, {"production_cost", "Production Cost"}})
+				in
+				    Renamed

@@ -1,0 +1,130 @@
+EVALUATE
+VAR Ref = DATATABLE ( "r_mach", INTEGER, "batches", DOUBLE, "units_produced", DOUBLE, "first_pass_yield", DOUBLE, "defect_rate", DOUBLE, "scrap_rate", DOUBLE, "rework_rate", DOUBLE, "customer_return_ppm", DOUBLE, "defect_events", DOUBLE, "scrap_cost", DOUBLE, "rework_cost", DOUBLE, "external_failure_cost", DOUBLE, "copq", DOUBLE, "copq_rate", DOUBLE, "appraisal_cost", DOUBLE, "calibration_on_time_rate", DOUBLE, "subgroups_monitored", DOUBLE, "stability_alerts", DOUBLE, "stability_alert_rate", DOUBLE, "attribute_alerts", DOUBLE, "streams_assessed", DOUBLE, "streams_capable", DOUBLE, "streams_provisional", DOUBLE, "capable_share", DOUBLE, "stream_cpk", DOUBLE, "stream_ppk", DOUBLE, {
+    { 1, 1500.0, 603475.0, 0.991418, 0.008582, 0.002361, 0.006221, 394.382534, 610.0, 22138.79, 22899.78, 16136.4, 61174.97, 0.005694, 12069.5, 1.0, 4528.0, 138.0, 0.030477, 82.0, 4.0, 2.0, 2.0, 0.5, -999, -999 },
+    { 2, 1500.0, 610313.0, 0.99058, 0.00942, 0.002766, 0.006654, 407.987377, 647.0, 25769.17, 23574.21, 16905.16, 66248.54, 0.006433, 12206.26, 0.714286, 4504.0, 537.0, 0.119227, 92.0, 0.0, 0.0, 8.0, -999, -999, -999 },
+    { 3, 1500.0, 598351.0, 0.990745, 0.009255, 0.00301, 0.006245, 319.210631, 1377.0, 26009.93, 21193.42, 12468.52, 59671.87, 0.006067, 11967.02, 1.0, 4459.0, 234.0, 0.052478, 56.0, 5.0, 2.0, 5.0, 0.4, -999, -999 },
+    { 4, 1500.0, 597745.0, 0.98667, 0.01333, 0.004733, 0.008597, 506.905118, 852.0, 45718.55, 30044.8, 19717.44, 95480.79, 0.009901, 11954.9, 1.0, 4465.0, 586.0, 0.131243, 93.0, 5.0, 3.0, 7.0, 0.6, -999, -999 },
+    { 5, 1500.0, 596475.0, 0.992256, 0.007744, 0.001871, 0.005873, 358.774467, 395.0, 13094.06, 16157.39, 11598.6, 40850.05, 0.005153, 11929.5, 1.0, 4556.0, 225.0, 0.049385, 95.0, 7.0, 5.0, 2.0, 0.714286, -999, -999 },
+    { 6, 1500.0, 587958.0, 0.988647, 0.011353, 0.003369, 0.007984, 466.019682, 795.0, 37225.71, 35095.05, 23655.04, 95975.8, 0.007543, 11759.16, 0.875, 4487.0, 198.0, 0.044127, 117.0, 5.0, 3.0, 3.0, 0.6, -999, -999 },
+    { 7, 1500.0, 593125.0, 0.99094, 0.00906, 0.002568, 0.006493, 402.950474, 805.0, 67177.07, 69320.67, 50738.4, 187236.14, 0.005797, 11862.5, 0.875, 4537.0, 228.0, 0.050253, 49.0, 6.0, 2.0, 1.0, 0.333333, -999, -999 },
+    { 8, 1500.0, 592546.0, 0.98749, 0.01251, 0.004022, 0.008489, 487.725847, 940.0, 120654.36, 101734.76, 68533.6, 290922.72, 0.008303, 11850.92, 0.875, 4476.0, 271.0, 0.060545, 55.0, 2.0, 2.0, 8.0, 1.0, -999, -999 },
+    { 9, 1500.0, 601157.0, 0.993027, 0.006973, 0.001823, 0.00515, 390.912856, 359.0, 48461.6, 53064.24, 46586.8, 148112.64, 0.004985, 12023.14, 1.0, 4492.0, 257.0, 0.057213, 68.0, 2.0, 1.0, 6.0, 0.5, -999, -999 },
+    { 10, 1500.0, 594460.0, 0.986246, 0.013754, 0.004719, 0.009035, 494.566497, 1276.0, 111092.47, 83401.26, 52719.84, 247213.57, 0.009358, 11889.2, 0.875, 4523.0, 463.0, 0.102366, 121.0, 5.0, 2.0, 1.0, 0.4, -999, -999 },
+    { 11, 1500.0, 603327.0, 0.992124, 0.007876, 0.001823, 0.006053, 338.125096, 474.0, 74323.44, 95997.29, 61878.96, 232199.69, 0.005077, 12066.54, 1.0, 4508.0, 210.0, 0.046584, 83.0, 4.0, 4.0, 1.0, 1.0, -999, -999 },
+    { 12, 1500.0, 610476.0, 0.991348, 0.008652, 0.002415, 0.006238, 448.830093, 553.0, 49030.66, 49260.66, 40508.16, 138799.48, 0.006152, 12209.52, 0.875, 4536.0, 218.0, 0.04806, 62.0, 1.0, 0.0, 2.0, 0.0, -999, -999 },
+    { 13, 1500.0, 601664.0, 0.991326, 0.008674, 0.002458, 0.006216, 453.741623, 755.0, 9661.95, 9859.39, 7834.64, 27355.98, 0.006486, 12033.28, 0.714286, 3396.0, 451.0, 0.132803, 61.0, 3.0, 1.0, 7.0, 0.333333, -999, -999 },
+    { 14, 1500.0, 602620.0, 0.991192, 0.008808, 0.002101, 0.006707, 371.710199, 579.0, 9718.44, 11819.7, 7743.2, 29281.34, 0.005656, 12052.4, 1.0, 3414.0, 241.0, 0.070592, 92.0, 7.0, 6.0, 4.0, 0.857143, -999, -999 },
+    { 15, 1500.0, 603040.0, 0.991437, 0.008563, 0.001988, 0.006575, 432.807111, 332.0, 7765.78, 10220.4, 7795.36, 25781.54, 0.005707, 12060.8, 0.714286, 3360.0, 413.0, 0.122917, 77.0, 3.0, 3.0, 3.0, 1.0, -999, -999 },
+    { 16, 1500.0, 603247.0, 0.982367, 0.017633, 0.006191, 0.011441, 581.851215, 1449.0, 22827.35, 17940.77, 11066.64, 51834.76, 0.010191, 12064.94, 1.0, 3414.0, 194.0, 0.056825, 52.0, 3.0, 1.0, 3.0, 0.333333, -999, -999 },
+    { 17, 1500.0, 598969.0, 0.982807, 0.017193, 0.006, 0.011193, 542.599033, 1122.0, 14121.13, 10166.18, 5635.92, 29923.23, 0.011397, 11979.38, 1.0, 4488.0, 248.0, 0.055258, 141.0, 6.0, 2.0, 2.0, 0.333333, -999, -999 },
+    { 18, 1500.0, 598878.0, 0.991244, 0.008756, 0.002498, 0.006258, 467.540968, 501.0, 8816.66, 8448.54, 7362.04, 24627.24, 0.006751, 11977.56, 1.0, 4572.0, 270.0, 0.059055, 77.0, 7.0, 7.0, 1.0, 1.0, -999, -999 },
+    { 19, 1500.0, 615928.0, 0.98894, 0.01106, 0.002931, 0.008129, 420.503695, 574.0, 14142.67, 15220.57, 8996.68, 38359.92, 0.007189, 12318.56, 0.777778, 4432.0, 291.0, 0.065659, 110.0, 4.0, 3.0, 2.0, 0.75, -999, -999 },
+    { 20, 1500.0, 604920.0, 0.987253, 0.012747, 0.003584, 0.009163, 543.87357, 1455.0, 12651.51, 13369.29, 9236.8, 35257.6, 0.00828, 12098.4, 0.75, 4472.0, 223.0, 0.049866, 53.0, 5.0, 2.0, 3.0, 0.4, -999, -999 }
+} )
+VAR T = ADDCOLUMNS (
+    Ref,
+    "m_batches", CALCULATE ( [Batches],
+        FILTER ( ALL ( Machine[Machine Id] ), Machine[Machine Id] = [r_mach] )
+    ),
+    "m_units_produced", CALCULATE ( [Units Produced],
+        FILTER ( ALL ( Machine[Machine Id] ), Machine[Machine Id] = [r_mach] )
+    ),
+    "m_first_pass_yield", CALCULATE ( [First Pass Yield],
+        FILTER ( ALL ( Machine[Machine Id] ), Machine[Machine Id] = [r_mach] )
+    ),
+    "m_defect_rate", CALCULATE ( [Defect Rate],
+        FILTER ( ALL ( Machine[Machine Id] ), Machine[Machine Id] = [r_mach] )
+    ),
+    "m_scrap_rate", CALCULATE ( [Scrap Rate],
+        FILTER ( ALL ( Machine[Machine Id] ), Machine[Machine Id] = [r_mach] )
+    ),
+    "m_rework_rate", CALCULATE ( [Rework Rate],
+        FILTER ( ALL ( Machine[Machine Id] ), Machine[Machine Id] = [r_mach] )
+    ),
+    "m_customer_return_ppm", CALCULATE ( [Customer Return PPM],
+        FILTER ( ALL ( Machine[Machine Id] ), Machine[Machine Id] = [r_mach] )
+    ),
+    "m_defect_events", CALCULATE ( [Defect Events],
+        FILTER ( ALL ( Machine[Machine Id] ), Machine[Machine Id] = [r_mach] )
+    ),
+    "m_scrap_cost", CALCULATE ( [Scrap Cost],
+        FILTER ( ALL ( Machine[Machine Id] ), Machine[Machine Id] = [r_mach] )
+    ),
+    "m_rework_cost", CALCULATE ( [Rework Cost],
+        FILTER ( ALL ( Machine[Machine Id] ), Machine[Machine Id] = [r_mach] )
+    ),
+    "m_external_failure_cost", CALCULATE ( [External Failure Cost],
+        FILTER ( ALL ( Machine[Machine Id] ), Machine[Machine Id] = [r_mach] )
+    ),
+    "m_copq", CALCULATE ( [Cost of Poor Quality],
+        FILTER ( ALL ( Machine[Machine Id] ), Machine[Machine Id] = [r_mach] )
+    ),
+    "m_copq_rate", CALCULATE ( [COPQ Rate],
+        FILTER ( ALL ( Machine[Machine Id] ), Machine[Machine Id] = [r_mach] )
+    ),
+    "m_appraisal_cost", CALCULATE ( [Appraisal Cost],
+        FILTER ( ALL ( Machine[Machine Id] ), Machine[Machine Id] = [r_mach] )
+    ),
+    "m_calibration_on_time_rate", CALCULATE ( [Calibration On-Time Rate],
+        FILTER ( ALL ( Machine[Machine Id] ), Machine[Machine Id] = [r_mach] )
+    ),
+    "m_subgroups_monitored", CALCULATE ( [Subgroups Monitored],
+        FILTER ( ALL ( Machine[Machine Id] ), Machine[Machine Id] = [r_mach] )
+    ),
+    "m_stability_alerts", CALCULATE ( [Stability Alerts],
+        FILTER ( ALL ( Machine[Machine Id] ), Machine[Machine Id] = [r_mach] )
+    ),
+    "m_stability_alert_rate", CALCULATE ( [Stability Alert Rate],
+        FILTER ( ALL ( Machine[Machine Id] ), Machine[Machine Id] = [r_mach] )
+    ),
+    "m_attribute_alerts", CALCULATE ( [Attribute Alerts],
+        FILTER ( ALL ( Machine[Machine Id] ), Machine[Machine Id] = [r_mach] )
+    ),
+    "m_streams_assessed", CALCULATE ( [Streams Assessed],
+        FILTER ( ALL ( Machine[Machine Id] ), Machine[Machine Id] = [r_mach] )
+    ),
+    "m_streams_capable", CALCULATE ( [Streams Capable],
+        FILTER ( ALL ( Machine[Machine Id] ), Machine[Machine Id] = [r_mach] )
+    ),
+    "m_streams_provisional", CALCULATE ( [Streams Provisional],
+        FILTER ( ALL ( Machine[Machine Id] ), Machine[Machine Id] = [r_mach] )
+    ),
+    "m_capable_share", CALCULATE ( [Capable Share],
+        FILTER ( ALL ( Machine[Machine Id] ), Machine[Machine Id] = [r_mach] )
+    ),
+    "m_stream_cpk", CALCULATE ( [Cpk],
+        FILTER ( ALL ( Machine[Machine Id] ), Machine[Machine Id] = [r_mach] )
+    ),
+    "m_stream_ppk", CALCULATE ( [Ppk],
+        FILTER ( ALL ( Machine[Machine Id] ), Machine[Machine Id] = [r_mach] )
+    )
+)
+RETURN
+ROW (
+    "rows", COUNTROWS ( T ),
+    "maxdiff_batches", MAXX ( T, IF ( [batches] = -999, IF ( ISBLANK ( [m_batches] ), 0, 1 ), ABS ( [m_batches] - [batches] ) ) ),
+    "maxdiff_units_produced", MAXX ( T, IF ( [units_produced] = -999, IF ( ISBLANK ( [m_units_produced] ), 0, 1 ), ABS ( [m_units_produced] - [units_produced] ) ) ),
+    "maxdiff_first_pass_yield", MAXX ( T, IF ( [first_pass_yield] = -999, IF ( ISBLANK ( [m_first_pass_yield] ), 0, 1 ), ABS ( [m_first_pass_yield] - [first_pass_yield] ) ) ),
+    "maxdiff_defect_rate", MAXX ( T, IF ( [defect_rate] = -999, IF ( ISBLANK ( [m_defect_rate] ), 0, 1 ), ABS ( [m_defect_rate] - [defect_rate] ) ) ),
+    "maxdiff_scrap_rate", MAXX ( T, IF ( [scrap_rate] = -999, IF ( ISBLANK ( [m_scrap_rate] ), 0, 1 ), ABS ( [m_scrap_rate] - [scrap_rate] ) ) ),
+    "maxdiff_rework_rate", MAXX ( T, IF ( [rework_rate] = -999, IF ( ISBLANK ( [m_rework_rate] ), 0, 1 ), ABS ( [m_rework_rate] - [rework_rate] ) ) ),
+    "maxdiff_customer_return_ppm", MAXX ( T, IF ( [customer_return_ppm] = -999, IF ( ISBLANK ( [m_customer_return_ppm] ), 0, 1 ), ABS ( [m_customer_return_ppm] - [customer_return_ppm] ) ) ),
+    "maxdiff_defect_events", MAXX ( T, IF ( [defect_events] = -999, IF ( ISBLANK ( [m_defect_events] ), 0, 1 ), ABS ( [m_defect_events] - [defect_events] ) ) ),
+    "maxdiff_scrap_cost", MAXX ( T, IF ( [scrap_cost] = -999, IF ( ISBLANK ( [m_scrap_cost] ), 0, 1 ), ABS ( [m_scrap_cost] - [scrap_cost] ) ) ),
+    "maxdiff_rework_cost", MAXX ( T, IF ( [rework_cost] = -999, IF ( ISBLANK ( [m_rework_cost] ), 0, 1 ), ABS ( [m_rework_cost] - [rework_cost] ) ) ),
+    "maxdiff_external_failure_cost", MAXX ( T, IF ( [external_failure_cost] = -999, IF ( ISBLANK ( [m_external_failure_cost] ), 0, 1 ), ABS ( [m_external_failure_cost] - [external_failure_cost] ) ) ),
+    "maxdiff_copq", MAXX ( T, IF ( [copq] = -999, IF ( ISBLANK ( [m_copq] ), 0, 1 ), ABS ( [m_copq] - [copq] ) ) ),
+    "maxdiff_copq_rate", MAXX ( T, IF ( [copq_rate] = -999, IF ( ISBLANK ( [m_copq_rate] ), 0, 1 ), ABS ( [m_copq_rate] - [copq_rate] ) ) ),
+    "maxdiff_appraisal_cost", MAXX ( T, IF ( [appraisal_cost] = -999, IF ( ISBLANK ( [m_appraisal_cost] ), 0, 1 ), ABS ( [m_appraisal_cost] - [appraisal_cost] ) ) ),
+    "maxdiff_calibration_on_time_rate", MAXX ( T, IF ( [calibration_on_time_rate] = -999, IF ( ISBLANK ( [m_calibration_on_time_rate] ), 0, 1 ), ABS ( [m_calibration_on_time_rate] - [calibration_on_time_rate] ) ) ),
+    "maxdiff_subgroups_monitored", MAXX ( T, IF ( [subgroups_monitored] = -999, IF ( ISBLANK ( [m_subgroups_monitored] ), 0, 1 ), ABS ( [m_subgroups_monitored] - [subgroups_monitored] ) ) ),
+    "maxdiff_stability_alerts", MAXX ( T, IF ( [stability_alerts] = -999, IF ( ISBLANK ( [m_stability_alerts] ), 0, 1 ), ABS ( [m_stability_alerts] - [stability_alerts] ) ) ),
+    "maxdiff_stability_alert_rate", MAXX ( T, IF ( [stability_alert_rate] = -999, IF ( ISBLANK ( [m_stability_alert_rate] ), 0, 1 ), ABS ( [m_stability_alert_rate] - [stability_alert_rate] ) ) ),
+    "maxdiff_attribute_alerts", MAXX ( T, IF ( [attribute_alerts] = -999, IF ( ISBLANK ( [m_attribute_alerts] ), 0, 1 ), ABS ( [m_attribute_alerts] - [attribute_alerts] ) ) ),
+    "maxdiff_streams_assessed", MAXX ( T, IF ( [streams_assessed] = -999, IF ( ISBLANK ( [m_streams_assessed] ), 0, 1 ), ABS ( [m_streams_assessed] - [streams_assessed] ) ) ),
+    "maxdiff_streams_capable", MAXX ( T, IF ( [streams_capable] = -999, IF ( ISBLANK ( [m_streams_capable] ), 0, 1 ), ABS ( [m_streams_capable] - [streams_capable] ) ) ),
+    "maxdiff_streams_provisional", MAXX ( T, IF ( [streams_provisional] = -999, IF ( ISBLANK ( [m_streams_provisional] ), 0, 1 ), ABS ( [m_streams_provisional] - [streams_provisional] ) ) ),
+    "maxdiff_capable_share", MAXX ( T, IF ( [capable_share] = -999, IF ( ISBLANK ( [m_capable_share] ), 0, 1 ), ABS ( [m_capable_share] - [capable_share] ) ) ),
+    "maxdiff_stream_cpk", MAXX ( T, IF ( [stream_cpk] = -999, IF ( ISBLANK ( [m_stream_cpk] ), 0, 1 ), ABS ( [m_stream_cpk] - [stream_cpk] ) ) ),
+    "maxdiff_stream_ppk", MAXX ( T, IF ( [stream_ppk] = -999, IF ( ISBLANK ( [m_stream_ppk] ), 0, 1 ), ABS ( [m_stream_ppk] - [stream_ppk] ) ) )
+)

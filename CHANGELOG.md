@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.43.2] - 2026-12-08: SDL Quality published
+### Added
+- Public Publish to web link for the report (published by the owner) in the project README, case study and LinkedIn draft (QUAL-22). The published copy was opened: Home with the cover image, Overview with the same card values as Desktop.
+
+## [0.43.1] - 2026-12-08: SDL Quality Home cover image
+### Added
+- The owner's cover image on the SDL Quality Home page: `powerbi/build_cover.py` crops it below its embedded title and blends the wall and edges into Ivory 2; the image sits beside the title (hero text 660 px wide). Checked in Power BI Desktop on the desktop and phone layouts; `powerbi/screenshots/01-home.jpg` updated.
+
+## [0.43.0] - 2026-12-08: SDL Quality M6 (publication documents, release review)
+### Added
+- `projects/06-sdl-quality/src/analytics/build_executive_summary.py`: generates `reports/executive/executive_summary.md` from the KPI reference files, the defect log, the capability table and the evaluation and scenario outputs (never the ground truth); asserts the facts its sentences state (QUAL-13).
+- A3 improvement report ("stabilize before you measure capability"), case study and LinkedIn post drafts (not published), project README with screenshots and headline numbers.
+- `tests/integration/test_qual_publication.py` (20): key figures must be in the summary, every percentage and every amount with a thousands separator in the documents must come from it, synthetic and draft markers, no document presents a signal as a defect, the summary equals a fresh render.
+
+## [0.42.0] - 2026-12-08: SDL Quality M5 (Power BI report, validated in Desktop)
+### Added
+- `projects/06-sdl-quality/powerbi/`: snowflake spec (23 tables, 32 relationships; Product, Characteristic, Machine, Family and Process filter the SPC facts through Stream), 25 registry KPIs plus control-chart, capability, method-evaluation and scenario measures (77 in all), generated Power Query, DS 2.0 theme, eight pages (Home, Quality Executive Overview, Process Stability, Capability Analysis, Defect Investigation, Cost of Poor Quality, Improvement Scenarios, Methodology) with phone layouts, generated PBIP, parity queries by year, month, capability window, machine and stream, `run_parity.ps1` (QUAL-11, QUAL-12).
+- `tests/integration/test_qual_powerbi_spec.py` (58 tests): among them, every dimension reaches every fact by one path, capability measures follow the gates, control-limit and specification measures never share a visual. Screenshots of every page.
+
+### Fixed (found in Power BI Desktop)
+- The location control chart was a flat line from a zero baseline; it now scales to its data (ADR-039). The flat first-pass-yield trend became a defect-rate trend; the return PPM trend is labelled incomplete in its last months (returns arrive 7 to 60 days after the batch).
+- Overflowing notes, a cut chart description, a wrapped Ppk title, rotated Pareto labels (now horizontal bars), money cards rounding 1.93M to 2M, the Home model line, and the phone heights of the capability specification card and note; see `powerbi/validation/VALIDATION_LOG.md`.
+
+### Results
+- Row counts equal the dataset for all 20 loaded tables; the five parity queries match the Python KPIs (counts and money exactly, ratios and stream Cpk within 5e-7).
+
+## [0.41.0] - 2026-12-08: SDL Quality M1 to M4 (design, generator, curated layer and SPC, evaluation, association and scenarios)
+### Added
+- `projects/06-sdl-quality/`: KPI definitions written before the generator (`docs/kpi_definitions.md`), data dictionary with ERD, assumptions, architecture, `config.yaml` with seed 20260106 and dev, demo and stress counts (QUAL-01, QUAL-02).
+- Generator on SeedFactory streams: machines, products, characteristics with sampling plans and specifications, batches, process parameter readings (tool wear, coolant temperature, humidity, machine age), measurements, final inspection, defect events with root causes, customer returns and calibrations; 116 special causes injected in Phase II with separate ground truth; table contracts including the defect to batch to machine foreign keys (QUAL-03 to QUAL-06, QUAL-18). Demo: 30,000 batches, 480,000 measurements, 15,850 defect events; 110 checks pass.
+- DuckDB staging, curated and SPC layers: chart choice from subgroup size and data type, Phase I limits with iterative exclusion, Western Electric rules, p and Laney p' attribute charts, gated capability; control limits and specification limits in separate tables; KPI registry of 25 KPIs with generated catalog (QUAL-07, QUAL-08, QUAL-15 to QUAL-17).
+- Evaluation of the rules and gates against the planted causes, association models (OLS with batch-clustered errors, logit; fitted on 2024, checked on 2025) and COPQ scenarios Q1 to Q5 for 2026 on paired random numbers (QUAL-09, QUAL-10); `docs/model_card.md`.
+
 ## [0.40.3] - 2026-12-08: SDL Integrity published
 ### Added
 - Public Publish to web link for the report (published by the owner) in the project README, case study and LinkedIn draft (INTG-21). The published copy was opened: Home with the cover image, Overview with the new filter row and the same card values as Desktop.

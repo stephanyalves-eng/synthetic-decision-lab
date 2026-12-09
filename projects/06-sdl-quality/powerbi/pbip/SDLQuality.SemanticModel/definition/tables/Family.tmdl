@@ -1,0 +1,25 @@
+table Family
+
+	column 'Family Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Family Id
+
+	column Family
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Family
+		sortByColumn: 'Family Id'
+
+	partition Family = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\raw\dim_family.parquet")),
+				    Selected = Table.SelectColumns(Source, {"family_id", "family_name"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"family_id", Int64.Type}, {"family_name", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"family_id", "Family Id"}, {"family_name", "Family"}})
+				in
+				    Renamed

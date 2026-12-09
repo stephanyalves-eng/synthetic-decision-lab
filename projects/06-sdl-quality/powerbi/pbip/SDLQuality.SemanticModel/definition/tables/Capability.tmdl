@@ -1,0 +1,89 @@
+table Capability
+
+	column 'Stream Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Stream Id
+
+	column 'Window Subgroups'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Window Subgroups
+
+	column 'Window Values'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Window Values
+
+	column 'Signal Share'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Signal Share
+
+	column 'AD P Value'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: AD P Value
+
+	column Status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Status
+		sortByColumn: 'Status Order'
+
+	column 'Status Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Status Order
+
+	column Cp
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Cp
+
+	column Cpk
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Cpk
+
+	column Pp
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Pp
+
+	column Ppk
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ppk
+
+	column 'Data Origin'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Data Origin
+
+	partition Capability = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\capability.parquet")),
+				    Selected = Table.SelectColumns(Source, {"stream_id", "window_subgroups", "window_values", "signal_share", "ad_p_value", "status", "cp", "cpk", "pp", "ppk", "data_origin"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"stream_id", Int64.Type}, {"window_subgroups", Int64.Type}, {"window_values", Int64.Type}, {"signal_share", type number}, {"ad_p_value", type number}, {"status", type text}, {"cp", type number}, {"cpk", type number}, {"pp", type number}, {"ppk", type number}, {"data_origin", type text}}),
+				    Labelled = Table.TransformColumns(Typed, {{"status", each if _ = null then null else Record.FieldOrDefault([#"capable" = "Capable", #"not_capable" = "Not capable", #"provisional_unstable" = "Provisional (unstable)", #"provisional_non_normal" = "Provisional (non-normal)", #"insufficient_data" = "Insufficient data"], _, _), type text}}),
+				    Renamed = Table.RenameColumns(Labelled, {{"stream_id", "Stream Id"}, {"window_subgroups", "Window Subgroups"}, {"window_values", "Window Values"}, {"signal_share", "Signal Share"}, {"ad_p_value", "AD P Value"}, {"status", "Status"}, {"cp", "Cp"}, {"cpk", "Cpk"}, {"pp", "Pp"}, {"ppk", "Ppk"}, {"data_origin", "Data Origin"}}),
+				    StatusOrder = Table.AddColumn(Renamed, "Status Order", each Record.FieldOrDefault([#"Capable" = 0, #"Not capable" = 1, #"Provisional (unstable)" = 2, #"Provisional (non-normal)" = 3, #"Insufficient data" = 4], [Status], null), Int64.Type)
+				in
+				    StatusOrder

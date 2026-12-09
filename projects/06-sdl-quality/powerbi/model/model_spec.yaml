@@ -1,0 +1,392 @@
+# SDL Quality: Power BI semantic model specification.
+#
+# Validated statically by tests/integration/test_qual_powerbi_spec.py (columns exist in the
+# generated Parquet, keys unique, relationships resolve, DAX references exist). DAX results are
+# checked against the Python KPI reference in validation/ (VALIDATION_LOG.md records what was run).
+#
+# Star schema at month grain with one snowflake: Stream (product x characteristic x machine) is
+# filtered by Product, Characteristic, Machine, Family and Process and filters the SPC facts
+# (SpcPoint, SpcSignal, ControlLimit, Capability, CapabilityHistogram). Batch facts (BatchQuality,
+# Defect) carry every organizational key themselves; AttributePoint (one row per batch) is filtered
+# through BatchQuality; Calibration carries machine and process. Relationships are single-direction
+# and many-to-one, so no filter reaches a dimension through a fact and no path is ambiguous.
+# Specification is not related: the capability measures read the selected stream's limits with
+# TREATAS. Control limits (ControlLimit) and specification limits (Specification) are different
+# tables and never share a chart (QUAL-17). RuleEvaluation and Association are analytical estimates;
+# ScenarioKpi and ScenarioDelta are simulated (data_origin = scenario) and relate only to Scenario
+# and ScenarioMetric. Ground-truth tables (gt_*) are never loaded.
+model:
+  name: SDL Quality
+  culture: en-US
+  data_root_parameter: DataRoot      # absolute path of projects/06-sdl-quality/data
+  measures_table: _Measures
+  synthetic_notice: "Synthetic data for portfolio demonstration. A signal is a reason to look, not a defect."
+
+tables:
+  - name: Month
+    kind: dimension
+    layer: raw
+    file: dim_period
+    columns:
+      - {source: period_key,   name: Period Key,  type: int, key: true, hidden: true}
+      - {source: year,         name: Year,        type: int}
+      - {source: quarter,      name: Quarter,     type: int}
+      - {source: month_label,  name: Month,       type: text, sort_by: Period Key}
+      - {source: period_start, name: Month Start, type: date, format: mmm yyyy}
+      - {source: period_end,   name: Month End,   type: date, hidden: true}
+
+  - name: Process
+    kind: dimension
+    layer: raw
+    file: dim_process
+    columns:
+      - {source: process_id,   name: Process Id, type: int,  key: true, hidden: true}
+      - {source: process_name, name: Process,    type: text, sort_by: Process Id}
+
+  - name: Family
+    kind: dimension
+    layer: raw
+    file: dim_family
+    columns:
+      - {source: family_id,   name: Family Id, type: int,  key: true, hidden: true}
+      - {source: family_name, name: Family,    type: text, sort_by: Family Id}
+
+  - name: Machine
+    kind: dimension
+    layer: raw
+    file: dim_machine
+    columns:
+      - {source: machine_id,   name: Machine Id,   type: int,  key: true, hidden: true}
+      - {source: machine_code, name: Machine,      type: text, sort_by: Machine Id}
+      - {source: line,         name: Line,         type: text}
+      - {source: install_year, name: Install Year, type: int}
+
+  - name: Product
+    kind: dimension
+    layer: raw
+    file: dim_product
+    columns:
+      - {source: product_id,   name: Product Id,   type: int,  key: true, hidden: true}
+      - {source: product_code, name: Product,      type: text, sort_by: Product Id}
+      - {source: product_name, name: Product Name, type: text}
+      - {source: unit_cost,    name: Unit Cost,    type: decimal, hidden: true}
+
+  - name: Characteristic
+    kind: dimension
+    layer: raw
+    file: dim_characteristic
+    columns:
+      - {source: characteristic_id,   name: Characteristic Id, type: int,  key: true, hidden: true}
+      - {source: characteristic_name, name: Characteristic,    type: text, sort_by: Characteristic Id}
+      - {source: unit,                name: Unit,              type: text}
+      - {source: subgroup_size,       name: Subgroup Size,     type: int}
+      - {source: one_sided,           name: One Sided,         type: bool}
+
+  - name: Stream
+    kind: dimension
+    layer: curated
+    file: spc_stream
+    grain: product x characteristic x machine (the unit of SPC and capability)
+    columns:
+      - {source: stream_id,         name: Stream Id,         type: int,  key: true, hidden: true}
+      - {source: stream_label,      name: Stream,            type: text, sort_by: Stream Id}
+      - {source: product_id,        name: Product Id,        type: int,  hidden: true}
+      - {source: characteristic_id, name: Characteristic Id, type: int,  hidden: true}
+      - {source: machine_id,        name: Machine Id,        type: int,  hidden: true}
+      - {source: family_id,         name: Family Id,         type: int,  hidden: true}
+      - {source: process_id,        name: Process Id,        type: int,  hidden: true}
+      - {source: subgroup_size,     name: Subgroup Size,     type: int}
+      - {source: scale,             name: Chart Scale,       type: text, labels: {linear: Natural units, ln: Log scale (ln)}}
+      - {source: chart_type,        name: Chart Type,        type: text}
+
+  - name: Method
+    kind: dimension
+    layer: static
+    custom: method_static
+    columns:
+      - {name: Method Key,   type: text, key: true, derived: true, hidden: true}
+      - {name: Method,       type: text, derived: true, sort_by: Method Order}
+      - {name: Is Baseline,  type: bool, derived: true}
+      - {name: Method Order, type: int,  derived: true, hidden: true}
+    notes: The METHODS of src/analytics/evaluation.py with readable names.
+
+  - name: Scenario
+    kind: dimension
+    layer: static
+    custom: scenario_static
+    columns:
+      - {name: Scenario Key,   type: text, key: true, derived: true}
+      - {name: Scenario,       type: text, derived: true, sort_by: Scenario Order}
+      - {name: Description,    type: text, derived: true}
+      - {name: Scenario Order, type: int,  derived: true, hidden: true}
+    notes: Generated from config.yaml (scenarios). Q1 is the baseline.
+
+  - name: ScenarioMetric
+    kind: dimension
+    layer: static
+    custom: metric_static
+    columns:
+      - {name: Kpi Key,   type: text, key: true, derived: true, hidden: true}
+      - {name: KPI,       type: text, derived: true, sort_by: KPI Order}
+      - {name: Unit,      type: text, derived: true}
+      - {name: KPI Order, type: int,  derived: true, hidden: true}
+    notes: The KPIS and KPI_LABELS of src/simulation/scenarios.py.
+
+  - name: BatchQuality
+    kind: fact
+    layer: curated
+    file: batch_quality
+    grain: production batch (month of batch end)
+    columns:
+      - {source: batch_id,               name: Batch Id,               type: int, key: true, hidden: true}
+      - {source: period_key,             name: Period Key,             type: int, hidden: true}
+      - {source: product_id,             name: Product Id,             type: int, hidden: true}
+      - {source: machine_id,             name: Machine Id,             type: int, hidden: true}
+      - {source: family_id,              name: Family Id,              type: int, hidden: true}
+      - {source: process_id,             name: Process Id,             type: int, hidden: true}
+      - {source: shift,                  name: Shift,                  type: text, labels: {A: "A (06-14)", B: "B (14-22)", C: "C (night)"}}
+      - {source: units_produced,         name: Units Produced,         type: int, hidden: true}
+      - {source: units_inspected,        name: Units Inspected,        type: int, hidden: true}
+      - {source: units_defective,        name: Units Defective,        type: int, hidden: true}
+      - {source: units_passed,           name: Units Passed,           type: int, hidden: true}
+      - {source: units_scrapped,         name: Units Scrapped,         type: decimal, hidden: true}
+      - {source: units_reworked,         name: Units Reworked,         type: decimal, hidden: true}
+      - {source: units_returned,         name: Units Returned,         type: decimal, hidden: true}
+      - {source: scrap_cost,             name: Scrap Cost,             type: decimal, hidden: true}
+      - {source: rework_cost,            name: Rework Cost,            type: decimal, hidden: true}
+      - {source: external_cost,          name: External Cost,          type: decimal, hidden: true}
+      - {source: copq,                   name: COPQ,                   type: decimal, hidden: true}
+      - {source: inspection_cost,        name: Inspection Cost,        type: decimal, hidden: true}
+      - {source: production_cost,        name: Production Cost,        type: decimal, hidden: true}
+
+  - name: Defect
+    kind: fact
+    layer: curated
+    file: defect_fact
+    grain: defect event (production month of its batch)
+    columns:
+      - {source: defect_id,         name: Defect Id,         type: int, key: true, hidden: true}
+      - {source: batch_id,          name: Batch Id,          type: int, hidden: true}
+      - {source: characteristic_id, name: Characteristic Id, type: int, nullable: true, hidden: true}
+      - {source: period_key,        name: Period Key,        type: int, hidden: true}
+      - {source: product_id,        name: Product Id,        type: int, hidden: true}
+      - {source: machine_id,        name: Machine Id,        type: int, hidden: true}
+      - {source: family_id,         name: Family Id,         type: int, hidden: true}
+      - {source: process_id,        name: Process Id,        type: int, hidden: true}
+      - {source: defect_type,       name: Defect Type,       type: text,
+         labels: {dimensional: Dimensional, burr: Burr, surface_damage: Surface damage, crack: Crack, contamination: Contamination}}
+      - {source: root_cause,        name: Root Cause,        type: text,
+         labels: {machine: Machine, method: Method, material: Material, measurement: Measurement, man: Man, environment: Environment}}
+      - {source: detected_stage,    name: Detected At,       type: text,
+         labels: {final_inspection: Final inspection, customer: Customer return}}
+      - {source: units_affected,    name: Units Affected,    type: int, hidden: true}
+      - {source: scrap_cost,        name: Scrap Cost,        type: decimal, hidden: true}
+      - {source: rework_cost,       name: Rework Cost,       type: decimal, hidden: true}
+      - {source: external_cost,     name: External Cost,     type: decimal, hidden: true}
+
+  - name: Calibration
+    kind: fact
+    layer: curated
+    file: calibration_fact
+    grain: gauge calibration (calibration month)
+    columns:
+      - {source: calibration_id,     name: Calibration Id,     type: int, key: true, hidden: true}
+      - {source: machine_id,         name: Machine Id,         type: int, hidden: true}
+      - {source: process_id,         name: Process Id,         type: int, hidden: true}
+      - {source: period_key,         name: Period Key,         type: int, hidden: true}
+      - {source: on_time,            name: On Time,            type: bool}
+      - {source: days_late,          name: Days Late,          type: int, hidden: true}
+      - {source: as_found_error_pct, name: As-Found Error,     type: decimal, hidden: true}
+      - {source: result,             name: Result,             type: text, labels: {pass: Pass, adjusted: Adjusted}}
+      - {source: calibration_cost,   name: Calibration Cost,   type: decimal, hidden: true}
+
+  - name: AttributePoint
+    kind: fact
+    layer: curated
+    file: attribute_point
+    grain: batch on its machine's p or Laney p' chart (filtered through BatchQuality)
+    columns:
+      - {source: batch_id,   name: Batch Id,   type: int, hidden: true}
+      - {source: phase,      name: Phase,      type: text, labels: {I: "Phase I (limits)", II: "Phase II (monitoring)"}}
+      - {source: p,          name: P,          type: decimal, hidden: true}
+      - {source: signal,     name: Signal,     type: bool, hidden: true}
+
+  - name: SpcPoint
+    kind: fact
+    layer: curated
+    file: spc_point
+    grain: subgroup of a stream (month of the subgroup)
+    columns:
+      - {source: stream_id,         name: Stream Id,         type: int, hidden: true}
+      - {source: period_key,        name: Period Key,        type: int, hidden: true}
+      - {source: seq,               name: Subgroup,          type: int}
+      - {source: subgroup_ts,       name: Subgroup Time,     type: date, hidden: true}
+      - {source: phase,             name: Phase,             type: text, labels: {I: "Phase I (limits)", II: "Phase II (monitoring)"}}
+      - {source: monitored,         name: Monitored,         type: bool, hidden: true}
+      - {source: in_window,         name: In Capability Window, type: bool, hidden: true}
+      - {source: location_value,    name: Location Value,    type: decimal, hidden: true}
+      - {source: dispersion_value,  name: Dispersion Value,  type: decimal, nullable: true, hidden: true}
+      - {source: any_signal,        name: Any Signal,        type: bool, hidden: true}
+      - {source: location_signal,   name: Location Signal,   type: bool, hidden: true}
+      - {source: dispersion_signal, name: Dispersion Signal, type: bool, hidden: true}
+
+  - name: SpcSignal
+    kind: fact
+    layer: curated
+    file: spc_signal
+    grain: subgroup x rule fired (month of the subgroup)
+    columns:
+      - {source: stream_id,  name: Stream Id,  type: int, hidden: true}
+      - {source: period_key, name: Period Key, type: int, hidden: true}
+      - {source: chart,      name: Chart,      type: text, labels: {location: Location chart, dispersion: Dispersion chart}}
+      - {source: rule,       name: Rule,       type: text}
+
+  - name: ControlLimit
+    kind: fact
+    layer: curated
+    file: control_limit
+    grain: stream x chart (Phase I limits; voice of the process)
+    columns:
+      - {source: stream_id,        name: Stream Id,        type: int, hidden: true}
+      - {source: chart,            name: Chart,            type: text, labels: {location: Location chart, dispersion: Dispersion chart}}
+      - {source: center_line,      name: Center Line,      type: decimal, hidden: true}
+      - {source: lcl,              name: LCL,              type: decimal, hidden: true}
+      - {source: ucl,              name: UCL,              type: decimal, hidden: true}
+      - {source: phase1_subgroups, name: Phase I Subgroups, type: int, hidden: true}
+      - {source: phase1_excluded,  name: Phase I Excluded, type: int, hidden: true}
+      - {source: data_origin,      name: Data Origin,      type: text}
+
+  - name: Specification
+    kind: fact
+    layer: raw
+    file: specification
+    grain: product x characteristic (engineering limits; voice of the customer; not related)
+    columns:
+      - {source: spec_id,           name: Spec Id,           type: int, key: true, hidden: true}
+      - {source: product_id,        name: Product Id,        type: int, hidden: true}
+      - {source: characteristic_id, name: Characteristic Id, type: int, hidden: true}
+      - {source: target,            name: Target,            type: decimal, nullable: true, hidden: true}
+      - {source: lsl,               name: LSL,               type: decimal, nullable: true, hidden: true}
+      - {source: usl,               name: USL,               type: decimal, hidden: true}
+
+  - name: Capability
+    kind: fact
+    layer: curated
+    file: capability
+    grain: stream (capability window 2025-H2, gated)
+    columns:
+      - {source: stream_id,        name: Stream Id,        type: int, hidden: true}
+      - {source: window_subgroups, name: Window Subgroups, type: int, hidden: true}
+      - {source: window_values,    name: Window Values,    type: int, hidden: true}
+      - {source: signal_share,     name: Signal Share,     type: decimal, hidden: true}
+      - {source: ad_p_value,       name: AD P Value,       type: decimal, nullable: true, hidden: true}
+      - {source: status,           name: Status,           type: text, sort_by: Status Order,
+         labels: {capable: Capable, not_capable: Not capable, provisional_unstable: Provisional (unstable), provisional_non_normal: Provisional (non-normal), insufficient_data: Insufficient data}}
+      - {name: Status Order, type: int, rank_of: Status, hidden: true}
+      - {source: cp,               name: Cp,               type: decimal, nullable: true, hidden: true}
+      - {source: cpk,              name: Cpk,              type: decimal, nullable: true, hidden: true}
+      - {source: pp,               name: Pp,               type: decimal, nullable: true, hidden: true}
+      - {source: ppk,              name: Ppk,              type: decimal, nullable: true, hidden: true}
+      - {source: data_origin,      name: Data Origin,      type: text}
+
+  - name: CapabilityHistogram
+    kind: fact
+    layer: curated
+    file: capability_histogram
+    grain: stream x bin (natural units, capability window)
+    columns:
+      - {source: stream_id,   name: Stream Id,   type: int, hidden: true}
+      - {source: bin_no,      name: Bin,         type: int, hidden: true}
+      - {source: bin_low,     name: Bin Low,     type: decimal, hidden: true}
+      - {source: bin_high,    name: Bin High,    type: decimal, hidden: true}
+      - {source: bin_mid,     name: Bin Mid,     type: decimal}
+      - {source: value_count, name: Value Count, type: int, hidden: true}
+
+  - name: RuleEvaluation
+    kind: fact
+    layer: curated
+    file: rule_evaluation
+    grain: method x cause class (Phase II, scored against injected special causes)
+    columns:
+      - {source: method,         name: Method Key,     type: text, hidden: true}
+      - {source: cause_class,    name: Cause Class,    type: text,
+         labels: {drift: Drift, gauge_bias: Gauge bias, mean_shift: Mean shift, recording_error: Recording error, variance_increase: Variance increase, "none (false alarm rate)": No cause (false alarms)}}
+      - {source: causes,         name: Causes,         type: int, hidden: true}
+      - {source: detection_rate, name: Detection Rate, type: decimal, nullable: true, hidden: true}
+      - {source: median_delay,   name: Median Delay,   type: decimal, nullable: true, hidden: true}
+      - {source: signal_share,   name: Signal Share,   type: decimal, hidden: true}
+      - {source: data_origin,    name: Data Origin,    type: text}
+
+  - name: ScenarioKpi
+    kind: fact
+    layer: curated
+    file: scenario_kpi
+    grain: scenario x KPI (replication summary)
+    columns:
+      - {source: scenario_key, name: Scenario Key, type: text, hidden: true}
+      - {source: kpi,          name: Kpi Key,      type: text, hidden: true}
+      - {source: mean,         name: Mean,         type: decimal, hidden: true}
+      - {source: ci_low,       name: CI Low,       type: decimal, hidden: true}
+      - {source: ci_high,      name: CI High,      type: decimal, hidden: true}
+      - {source: p05,          name: P5,           type: decimal, hidden: true}
+      - {source: p95,          name: P95,          type: decimal, hidden: true}
+      - {source: data_origin,  name: Data Origin,  type: text}
+
+  - name: ScenarioDelta
+    kind: fact
+    layer: curated
+    file: scenario_delta
+    grain: scenario x KPI (paired difference against the baseline Q1)
+    columns:
+      - {source: scenario_key,  name: Scenario Key,  type: text, hidden: true}
+      - {source: kpi,           name: Kpi Key,       type: text, hidden: true}
+      - {source: baseline_mean, name: Baseline Mean, type: decimal, hidden: true}
+      - {source: delta_mean,    name: Delta Mean,    type: decimal, hidden: true}
+      - {source: ci_low,        name: Delta CI Low,  type: decimal, hidden: true}
+      - {source: ci_high,       name: Delta CI High, type: decimal, hidden: true}
+      - {source: share_better,  name: Share Better,  type: decimal, hidden: true}
+      - {source: data_origin,   name: Data Origin,   type: text}
+
+# from (many side) -> to (one side). All single-direction, many-to-one.
+relationships:
+  - {from: Stream.Product Id,              to: Product.Product Id}
+  - {from: Stream.Characteristic Id,       to: Characteristic.Characteristic Id}
+  - {from: Stream.Machine Id,              to: Machine.Machine Id}
+  - {from: Stream.Family Id,               to: Family.Family Id}
+  - {from: Stream.Process Id,              to: Process.Process Id}
+  - {from: BatchQuality.Period Key,        to: Month.Period Key}
+  - {from: BatchQuality.Product Id,        to: Product.Product Id}
+  - {from: BatchQuality.Machine Id,        to: Machine.Machine Id}
+  - {from: BatchQuality.Family Id,         to: Family.Family Id}
+  - {from: BatchQuality.Process Id,        to: Process.Process Id}
+  - {from: Defect.Period Key,              to: Month.Period Key}
+  - {from: Defect.Product Id,              to: Product.Product Id}
+  - {from: Defect.Machine Id,              to: Machine.Machine Id}
+  - {from: Defect.Family Id,               to: Family.Family Id}
+  - {from: Defect.Process Id,              to: Process.Process Id}
+  - {from: Defect.Characteristic Id,       to: Characteristic.Characteristic Id}
+  - {from: Calibration.Period Key,         to: Month.Period Key}
+  - {from: Calibration.Machine Id,         to: Machine.Machine Id}
+  - {from: Calibration.Process Id,         to: Process.Process Id}
+  - {from: AttributePoint.Batch Id,        to: BatchQuality.Batch Id}
+  - {from: SpcPoint.Stream Id,             to: Stream.Stream Id}
+  - {from: SpcPoint.Period Key,            to: Month.Period Key}
+  - {from: SpcSignal.Stream Id,            to: Stream.Stream Id}
+  - {from: SpcSignal.Period Key,           to: Month.Period Key}
+  - {from: ControlLimit.Stream Id,         to: Stream.Stream Id}
+  - {from: Capability.Stream Id,           to: Stream.Stream Id}
+  - {from: CapabilityHistogram.Stream Id,  to: Stream.Stream Id}
+  - {from: RuleEvaluation.Method Key,      to: Method.Method Key}
+  - {from: ScenarioKpi.Scenario Key,       to: Scenario.Scenario Key}
+  - {from: ScenarioKpi.Kpi Key,            to: ScenarioMetric.Kpi Key}
+  - {from: ScenarioDelta.Scenario Key,     to: Scenario.Scenario Key}
+  - {from: ScenarioDelta.Kpi Key,          to: ScenarioMetric.Kpi Key}
+
+hierarchies: []
+
+# Deliberately not loaded: the raw measurement, inspection, defect and calibration tables (their
+# curated roll-ups are loaded), parameter_reading and batch_features (inputs of the association
+# models), spc_point_base and the other DuckDB working tables, attribute_chart (its limits are on
+# each attribute point), association (in the evaluation report), scenario_run (replication detail)
+# and every gt_* ground-truth table.
+excluded_sources: [measurement, inspection, defect_event, calibration_event, production_batch, parameter_reading, dim_process_parameter, batch_features, attribute_chart, association, scenario_run, gt_special_cause, gt_batch_label, gt_stream_truth, gt_batch_truth, gt_parameter_effect]

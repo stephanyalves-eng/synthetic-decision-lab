@@ -1,0 +1,130 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "a1aaa127d52812e7ac5c",
+  "position": {
+    "x": 20,
+    "y": 252,
+    "z": 20,
+    "height": 204,
+    "width": 820,
+    "tabOrder": 6
+  },
+  "visual": {
+    "visualType": "columnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "CapabilityHistogram"
+                    }
+                  },
+                  "Property": "Bin Mid"
+                }
+              },
+              "queryRef": "CapabilityHistogram.Bin Mid",
+              "nativeQueryRef": "Bin Mid",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Values Inside Spec"
+                }
+              },
+              "queryRef": "_Measures.Values Inside Spec",
+              "nativeQueryRef": "Values Inside Spec",
+              "displayName": "Inside specification"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Values Outside Spec"
+                }
+              },
+              "queryRef": "_Measures.Values Outside Spec",
+              "nativeQueryRef": "Values Outside Spec",
+              "displayName": "Outside specification"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "categoryAxis": [
+        {
+          "properties": {
+            "axisType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Scalar'"
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Window values against the specification (natural units)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Histogram of the selected stream''s measured values in the capability window; bins outside the specification limits are shown in a second color'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
+  "pageOrder": [
+    "home",
+    "quality_overview",
+    "process_stability",
+    "capability_analysis",
+    "defect_investigation",
+    "cost_of_poor_quality",
+    "improvement_scenarios",
+    "methodology"
+  ],
+  "activePageName": "home"
+}

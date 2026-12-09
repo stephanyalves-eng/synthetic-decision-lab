@@ -1,0 +1,40 @@
+table Method
+
+	column 'Method Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Method Key
+
+	column Method
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Method
+		sortByColumn: 'Method Order'
+
+	column 'Is Baseline'
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: Is Baseline
+
+	column 'Method Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Method Order
+
+	partition Method = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Method Key" = text, Method = text, #"Is Baseline" = logical, #"Method Order" = Int64.Type],
+				        {
+				            {"we_rules", "Western Electric rules", false, 1},
+				            {"we1_only", "Beyond 3 sigma only (baseline)", true, 2},
+				            {"spec_alarm", "Outside specification (baseline)", true, 3}
+				        }
+				    )
+				in
+				    Source

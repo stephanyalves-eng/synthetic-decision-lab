@@ -103,3 +103,28 @@ def intg_demo_build(tmp_path_factory):
     out = tmp_path_factory.mktemp("intg_demo_shared")
     cfg, result, report, curated = sys.modules[name].build("demo", out=out)
     return cfg, result, report, curated, out
+
+
+@pytest.fixture(scope="session")
+def qual_demo_build(tmp_path_factory):
+    """One SDL Quality demo build shared by its integration tests (they only read it).
+
+    Returns (cfg, result, report, curated, out).
+    """
+    import importlib.util
+    import sys
+    from pathlib import Path
+
+    name = "sdl_quality_build_session"
+    if name not in sys.modules:
+        path = (
+            Path(__file__).resolve().parents[1]
+            / "projects/06-sdl-quality/src/generation/build_dataset.py"
+        )
+        spec = importlib.util.spec_from_file_location(name, path)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[name] = mod
+        spec.loader.exec_module(mod)
+    out = tmp_path_factory.mktemp("qual_demo_shared")
+    cfg, result, report, curated = sys.modules[name].build("demo", out=out)
+    return cfg, result, report, curated, out

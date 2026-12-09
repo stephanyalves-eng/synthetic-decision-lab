@@ -1,0 +1,19 @@
+method,cause_class,causes,detection_rate,median_delay,signal_share
+we_rules,drift,15,1.000000,7.000000,0.721504
+we_rules,gauge_bias,4,1.000000,24.500000,0.372430
+we_rules,mean_shift,30,0.966667,0.000000,0.897319
+we_rules,recording_error,40,1.000000,0.000000,1.000000
+we_rules,variance_increase,15,1.000000,1.000000,0.484890
+we_rules,none (false alarm rate),80061,,,0.033574
+we1_only,drift,15,0.933333,12.000000,0.428907
+we1_only,gauge_bias,4,1.000000,58.500000,0.072734
+we1_only,mean_shift,30,0.933333,0.000000,0.669719
+we1_only,recording_error,40,1.000000,0.000000,1.000000
+we1_only,variance_increase,15,1.000000,1.000000,0.398352
+we1_only,none (false alarm rate),80061,,,0.012953
+spec_alarm,drift,15,0.066667,99.000000,0.001175
+spec_alarm,gauge_bias,4,0.000000,,0.000000
+spec_alarm,mean_shift,30,0.100000,6.000000,0.005232
+spec_alarm,recording_error,40,0.025000,0.000000,0.025000
+spec_alarm,variance_increase,15,0.200000,7.000000,0.013736
+spec_alarm,none (false alarm rate),80061,,,0.000050

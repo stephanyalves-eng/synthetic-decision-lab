@@ -1,0 +1,564 @@
+table _Measures
+
+	column Placeholder
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	measure Batches = ```
+			COUNTROWS ( BatchQuality )
+			```
+		formatString: #,0
+		displayFolder: Production
+
+	measure 'Units Produced' = ```
+			SUM ( BatchQuality[Units Produced] )
+			```
+		formatString: #,0
+		displayFolder: Production
+
+	measure 'First Pass Yield' = ```
+			DIVIDE ( SUM ( BatchQuality[Units Passed] ), SUM ( BatchQuality[Units Produced] ) )
+			```
+		formatString: 0.00%
+		displayFolder: Quality
+
+	measure 'Defect Rate' = ```
+			DIVIDE ( SUM ( BatchQuality[Units Defective] ), SUM ( BatchQuality[Units Inspected] ) )
+			```
+		formatString: 0.00%
+		displayFolder: Quality
+
+	measure 'Scrap Rate' = ```
+			DIVIDE ( SUM ( BatchQuality[Units Scrapped] ), SUM ( BatchQuality[Units Produced] ) )
+			```
+		formatString: 0.00%
+		displayFolder: Quality
+
+	measure 'Rework Rate' = ```
+			DIVIDE ( SUM ( BatchQuality[Units Reworked] ), SUM ( BatchQuality[Units Produced] ) )
+			```
+		formatString: 0.00%
+		displayFolder: Quality
+
+	measure 'Customer Return PPM' = ```
+			DIVIDE ( SUM ( BatchQuality[Units Returned] ) * 1000000, SUM ( BatchQuality[Units Produced] ) )
+			```
+		formatString: #,0
+		displayFolder: Quality
+
+	measure 'Defect Events' = ```
+			COUNTROWS ( Defect )
+			```
+		formatString: #,0
+		displayFolder: Quality
+
+	measure 'Units Affected' = ```
+			SUM ( Defect[Units Affected] )
+			```
+		formatString: #,0
+		displayFolder: Quality
+
+	measure 'Defect Cost' = ```
+			SUM ( Defect[Scrap Cost] ) + SUM ( Defect[Rework Cost] ) + SUM ( Defect[External Cost] )
+			```
+		formatString: #,0
+		displayFolder: Quality
+
+	measure 'Customer Returns' = ```
+			CALCULATE ( COUNTROWS ( Defect ), KEEPFILTERS ( Defect[Detected At] = "Customer return" ) )
+			```
+		formatString: #,0
+		displayFolder: Quality
+
+	measure 'Scrap Cost' = ```
+			SUM ( BatchQuality[Scrap Cost] )
+			```
+		formatString: #,0
+		displayFolder: Cost of poor quality
+
+	measure 'Rework Cost' = ```
+			SUM ( BatchQuality[Rework Cost] )
+			```
+		formatString: #,0
+		displayFolder: Cost of poor quality
+
+	measure 'External Failure Cost' = ```
+			SUM ( BatchQuality[External Cost] )
+			```
+		formatString: #,0
+		displayFolder: Cost of poor quality
+
+	measure 'Cost of Poor Quality' = ```
+			SUM ( BatchQuality[COPQ] )
+			```
+		formatString: #,0
+		displayFolder: Cost of poor quality
+
+	measure 'COPQ Rate' = ```
+			DIVIDE ( SUM ( BatchQuality[COPQ] ), SUM ( BatchQuality[Production Cost] ) )
+			```
+		formatString: 0.00%
+		displayFolder: Cost of poor quality
+
+	measure 'Appraisal Cost' = ```
+			SUM ( BatchQuality[Inspection Cost] )
+			```
+		formatString: #,0
+		displayFolder: Cost of poor quality
+
+	measure 'Calibration Cost' = ```
+			SUM ( Calibration[Calibration Cost] )
+			```
+		formatString: #,0
+		displayFolder: Cost of poor quality
+
+	measure 'Calibration On-Time Rate' = ```
+			DIVIDE (
+			    CALCULATE ( COUNTROWS ( Calibration ), KEEPFILTERS ( Calibration[On Time] = TRUE () ) ),
+			    COUNTROWS ( Calibration )
+			)
+			```
+		formatString: 0.0%
+		displayFolder: Process stability
+
+	measure Calibrations = ```
+			COUNTROWS ( Calibration )
+			```
+		formatString: #,0
+		displayFolder: Process stability
+
+	measure 'Subgroups Monitored' = ```
+			CALCULATE ( COUNTROWS ( SpcPoint ), KEEPFILTERS ( SpcPoint[Monitored] = TRUE () ) )
+			```
+		formatString: #,0
+		displayFolder: Process stability
+
+	measure 'Stability Alerts' = ```
+			CALCULATE (
+			    COUNTROWS ( SpcPoint ),
+			    KEEPFILTERS ( SpcPoint[Monitored] = TRUE () ),
+			    KEEPFILTERS ( SpcPoint[Any Signal] = TRUE () )
+			)
+			```
+		formatString: #,0
+		displayFolder: Process stability
+
+	measure 'Stability Alert Rate' = ```
+			DIVIDE ( [Stability Alerts], [Subgroups Monitored] )
+			```
+		formatString: 0.0%
+		displayFolder: Process stability
+
+	measure 'Attribute Alerts' = ```
+			CALCULATE ( COUNTROWS ( AttributePoint ), KEEPFILTERS ( AttributePoint[Signal] = TRUE () ) )
+			```
+		formatString: #,0
+		displayFolder: Process stability
+
+	measure 'Signals Fired' = ```
+			COUNTROWS ( SpcSignal )
+			```
+		formatString: #,0
+		displayFolder: Process stability
+
+	measure 'Subgroup Value' = ```
+			IF ( HASONEVALUE ( Stream[Stream Id] ), AVERAGE ( SpcPoint[Location Value] ) )
+			```
+		formatString: #,0.#####
+		displayFolder: Control charts
+
+	measure 'Center Line' = ```
+			IF (
+			    NOT ISBLANK ( [Subgroup Value] ),
+			    CALCULATE ( MAX ( ControlLimit[Center Line] ), KEEPFILTERS ( ControlLimit[Chart] = "Location chart" ) )
+			)
+			```
+		formatString: #,0.#####
+		displayFolder: Control charts
+
+	measure 'Upper Control Limit' = ```
+			IF (
+			    NOT ISBLANK ( [Subgroup Value] ),
+			    CALCULATE ( MAX ( ControlLimit[UCL] ), KEEPFILTERS ( ControlLimit[Chart] = "Location chart" ) )
+			)
+			```
+		formatString: #,0.#####
+		displayFolder: Control charts
+
+	measure 'Lower Control Limit' = ```
+			IF (
+			    NOT ISBLANK ( [Subgroup Value] ),
+			    CALCULATE ( MAX ( ControlLimit[LCL] ), KEEPFILTERS ( ControlLimit[Chart] = "Location chart" ) )
+			)
+			```
+		formatString: #,0.#####
+		displayFolder: Control charts
+
+	measure 'Subgroup Spread' = ```
+			IF ( HASONEVALUE ( Stream[Stream Id] ), AVERAGE ( SpcPoint[Dispersion Value] ) )
+			```
+		formatString: #,0.#####
+		displayFolder: Control charts
+
+	measure 'Spread Center Line' = ```
+			IF (
+			    NOT ISBLANK ( [Subgroup Spread] ),
+			    CALCULATE ( MAX ( ControlLimit[Center Line] ), KEEPFILTERS ( ControlLimit[Chart] = "Dispersion chart" ) )
+			)
+			```
+		formatString: #,0.#####
+		displayFolder: Control charts
+
+	measure 'Spread Upper Limit' = ```
+			IF (
+			    NOT ISBLANK ( [Subgroup Spread] ),
+			    CALCULATE ( MAX ( ControlLimit[UCL] ), KEEPFILTERS ( ControlLimit[Chart] = "Dispersion chart" ) )
+			)
+			```
+		formatString: #,0.#####
+		displayFolder: Control charts
+
+	measure 'Signal Rule' = ```
+			IF (
+			    HASONEVALUE ( Stream[Stream Id] ),
+			    CONCATENATEX ( VALUES ( SpcSignal[Rule] ), SpcSignal[Rule], ", " )
+			)
+			```
+		displayFolder: Control charts
+
+	measure 'Chart Description' = ```
+			IF (
+			    HASONEVALUE ( Stream[Stream Id] ),
+			    SELECTEDVALUE ( Stream[Chart Type] ) & ", n = " & SELECTEDVALUE ( Stream[Subgroup Size] )
+			        & ", " & LOWER ( SELECTEDVALUE ( Stream[Chart Scale] ) ) & "; Phase I: "
+			        & FORMAT ( CALCULATE ( MAX ( ControlLimit[Phase I Subgroups] ) ), "#,0" ) & " subgroups, "
+			        & FORMAT ( CALCULATE ( MAX ( ControlLimit[Phase I Excluded] ) ), "0" ) & " excluded",
+			    "Select one stream"
+			)
+			```
+		displayFolder: Control charts
+
+	measure '_Capability Context' = ```
+			IF ( ISFILTERED ( Month ), 0, 1 )
+			```
+		formatString: 0
+		displayFolder: Capability
+		isHidden
+
+	measure 'Streams Assessed' = ```
+			IF (
+			    [_Capability Context] = 1,
+			    COALESCE ( CALCULATE ( COUNTROWS ( Capability ), KEEPFILTERS ( Capability[Status] IN { "Capable", "Not capable" } ) ), 0 )
+			)
+			```
+		formatString: #,0
+		displayFolder: Capability
+
+	measure 'Streams Capable' = ```
+			IF (
+			    [_Capability Context] = 1,
+			    COALESCE ( CALCULATE ( COUNTROWS ( Capability ), KEEPFILTERS ( Capability[Status] = "Capable" ) ), 0 )
+			)
+			```
+		formatString: #,0
+		displayFolder: Capability
+
+	measure 'Streams Provisional' = ```
+			IF (
+			    [_Capability Context] = 1,
+			    COALESCE (
+			        CALCULATE (
+			            COUNTROWS ( Capability ),
+			            KEEPFILTERS ( Capability[Status] IN { "Provisional (unstable)", "Provisional (non-normal)" } )
+			        ),
+			        0
+			    )
+			)
+			```
+		formatString: #,0
+		displayFolder: Capability
+
+	measure 'Capable Share' = ```
+			IF ( [_Capability Context] = 1, DIVIDE ( [Streams Capable], [Streams Assessed] ) )
+			```
+		formatString: 0.0%
+		displayFolder: Capability
+
+	measure Cpk = ```
+			IF (
+			    [_Capability Context] = 1
+			        && COUNTROWS ( Capability ) = 1
+			        && SELECTEDVALUE ( Capability[Status] ) IN { "Capable", "Not capable" },
+			    MAX ( Capability[Cpk] )
+			)
+			```
+		formatString: 0.00
+		displayFolder: Capability
+
+	measure Ppk = ```
+			IF ( [_Capability Context] = 1 && COUNTROWS ( Capability ) = 1, MAX ( Capability[Ppk] ) )
+			```
+		formatString: 0.00
+		displayFolder: Capability
+
+	measure Streams = ```
+			COUNTROWS ( Capability )
+			```
+		formatString: #,0
+		displayFolder: Capability
+
+	measure 'Capability Status' = ```
+			IF ( COUNTROWS ( Capability ) = 1, SELECTEDVALUE ( Capability[Status] ), "Select one stream" )
+			```
+		displayFolder: Capability
+
+	measure 'Window Signal Share' = ```
+			IF ( COUNTROWS ( Capability ) = 1, MAX ( Capability[Signal Share] ) )
+			```
+		formatString: 0.0%
+		displayFolder: Capability
+
+	measure 'Normality P Value' = ```
+			IF ( COUNTROWS ( Capability ) = 1, MAX ( Capability[AD P Value] ) )
+			```
+		formatString: 0.000
+		displayFolder: Capability
+
+	measure 'Spec LSL' = ```
+			IF (
+			    HASONEVALUE ( Stream[Stream Id] ),
+			    CALCULATE (
+			        MAX ( Specification[LSL] ),
+			        TREATAS ( VALUES ( Stream[Product Id] ), Specification[Product Id] ),
+			        TREATAS ( VALUES ( Stream[Characteristic Id] ), Specification[Characteristic Id] )
+			    )
+			)
+			```
+		formatString: #,0.#####
+		displayFolder: Capability
+
+	measure 'Spec USL' = ```
+			IF (
+			    HASONEVALUE ( Stream[Stream Id] ),
+			    CALCULATE (
+			        MAX ( Specification[USL] ),
+			        TREATAS ( VALUES ( Stream[Product Id] ), Specification[Product Id] ),
+			        TREATAS ( VALUES ( Stream[Characteristic Id] ), Specification[Characteristic Id] )
+			    )
+			)
+			```
+		formatString: #,0.#####
+		displayFolder: Capability
+
+	measure 'Spec Limits' = ```
+			IF (
+			    HASONEVALUE ( Stream[Stream Id] ),
+			    IF ( ISBLANK ( [Spec LSL] ), "upper limit only", "LSL " & FORMAT ( [Spec LSL], "#,0.#####" ) )
+			        & "  |  USL " & FORMAT ( [Spec USL], "#,0.#####" ) & " " & SELECTEDVALUE ( Characteristic[Unit] ),
+			    "Select one stream"
+			)
+			```
+		displayFolder: Capability
+
+	measure 'Values Inside Spec' = ```
+			VAR Lo = COALESCE ( [Spec LSL], -1E300 )
+			VAR Hi = [Spec USL]
+			RETURN
+			    IF (
+			        HASONEVALUE ( Stream[Stream Id] ),
+			        CALCULATE (
+			            SUM ( CapabilityHistogram[Value Count] ),
+			            KEEPFILTERS ( CapabilityHistogram[Bin Mid] >= Lo && CapabilityHistogram[Bin Mid] <= Hi )
+			        )
+			    )
+			```
+		formatString: #,0
+		displayFolder: Capability
+
+	measure 'Values Outside Spec' = ```
+			VAR Lo = COALESCE ( [Spec LSL], -1E300 )
+			VAR Hi = [Spec USL]
+			RETURN
+			    IF (
+			        HASONEVALUE ( Stream[Stream Id] ),
+			        CALCULATE (
+			            SUM ( CapabilityHistogram[Value Count] ),
+			            KEEPFILTERS ( CapabilityHistogram[Bin Mid] < Lo || CapabilityHistogram[Bin Mid] > Hi )
+			        )
+			    )
+			```
+		formatString: #,0
+		displayFolder: Capability
+
+	measure 'Streams, Plant' = ```
+			CALCULATE ( COUNTROWS ( Capability ), REMOVEFILTERS ( Stream[Stream], Stream[Stream Id] ) )
+			```
+		formatString: #,0
+		displayFolder: Capability
+
+	measure 'Streams Needing Work, Plant' = ```
+			CALCULATE (
+			    COUNTROWS ( Capability ),
+			    REMOVEFILTERS ( Stream[Stream], Stream[Stream Id] ),
+			    KEEPFILTERS ( Capability[Status] IN { "Not capable", "Provisional (unstable)", "Provisional (non-normal)" } )
+			)
+			```
+		formatString: #,0
+		displayFolder: Capability
+
+	measure 'Detection Rate' = ```
+			AVERAGE ( RuleEvaluation[Detection Rate] )
+			```
+		formatString: 0%
+		displayFolder: Method evaluation
+
+	measure 'Detection Rate, WE Rules' = ```
+			CALCULATE ( [Detection Rate], Method[Method Key] = "we_rules" )
+			```
+		formatString: 0%
+		displayFolder: Method evaluation
+
+	measure 'Detection Rate, 3 Sigma Only' = ```
+			CALCULATE ( [Detection Rate], Method[Method Key] = "we1_only" )
+			```
+		formatString: 0%
+		displayFolder: Method evaluation
+
+	measure 'Detection Rate, Outside Spec' = ```
+			CALCULATE ( [Detection Rate], Method[Method Key] = "spec_alarm" )
+			```
+		formatString: 0%
+		displayFolder: Method evaluation
+
+	measure 'Median Delay' = ```
+			AVERAGE ( RuleEvaluation[Median Delay] )
+			```
+		formatString: 0.0
+		displayFolder: Method evaluation
+
+	measure 'Median Delay, WE Rules' = ```
+			CALCULATE ( [Median Delay], Method[Method Key] = "we_rules" )
+			```
+		formatString: 0.0
+		displayFolder: Method evaluation
+
+	measure 'Median Delay, 3 Sigma Only' = ```
+			CALCULATE ( [Median Delay], Method[Method Key] = "we1_only" )
+			```
+		formatString: 0.0
+		displayFolder: Method evaluation
+
+	measure 'False Alarm Rate' = ```
+			CALCULATE (
+			    AVERAGE ( RuleEvaluation[Signal Share] ),
+			    KEEPFILTERS ( RuleEvaluation[Cause Class] = "No cause (false alarms)" )
+			)
+			```
+		formatString: 0.0%
+		displayFolder: Method evaluation
+
+	measure 'False Alarm Rate, WE Rules' = ```
+			CALCULATE ( [False Alarm Rate], Method[Method Key] = "we_rules" )
+			```
+		formatString: 0.0%
+		displayFolder: Method evaluation
+
+	measure 'Scenario Mean' = ```
+			SUM ( ScenarioKpi[Mean] )
+			```
+		formatString: #,0.###
+		displayFolder: Scenarios
+
+	measure 'Scenario P5' = ```
+			SUM ( ScenarioKpi[P5] )
+			```
+		formatString: #,0.###
+		displayFolder: Scenarios
+
+	measure 'Scenario P95' = ```
+			SUM ( ScenarioKpi[P95] )
+			```
+		formatString: #,0.###
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta' = ```
+			SUM ( ScenarioDelta[Delta Mean] )
+			```
+		formatString: +#,0.###;-#,0.###;0
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta CI Low' = ```
+			SUM ( ScenarioDelta[Delta CI Low] )
+			```
+		formatString: +#,0.###;-#,0.###;0
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta CI High' = ```
+			SUM ( ScenarioDelta[Delta CI High] )
+			```
+		formatString: +#,0.###;-#,0.###;0
+		displayFolder: Scenarios
+
+	measure 'Share of Replications Better' = ```
+			AVERAGE ( ScenarioDelta[Share Better] )
+			```
+		formatString: 0%
+		displayFolder: Scenarios
+
+	measure 'Scenario COPQ' = ```
+			CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( ScenarioMetric ), ScenarioMetric[Kpi Key] = "copq" )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Scenario COPQ Saving' = ```
+			- CALCULATE ( SUM ( ScenarioDelta[Delta Mean] ), REMOVEFILTERS ( ScenarioMetric ), ScenarioMetric[Kpi Key] = "copq" )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'COPQ 2026, Q1 Current' = ```
+			CALCULATE ( [Scenario COPQ], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "Q1" )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Saving, Q2 Stabilize' = ```
+			CALCULATE ( [Scenario COPQ Saving], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "Q2" )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Saving, Q3 Center' = ```
+			CALCULATE ( [Scenario COPQ Saving], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "Q3" )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Saving, Q4 Reduce Variation' = ```
+			CALCULATE ( [Scenario COPQ Saving], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "Q4" )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Saving, Q5 Fix Machines' = ```
+			CALCULATE ( [Scenario COPQ Saving], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "Q5" )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Data Status' = ```
+			"Synthetic data  |  "
+			    & FORMAT ( CALCULATE ( MIN ( Month[Month Start] ), REMOVEFILTERS ( Month ) ), "mmm yyyy" )
+			    & " to "
+			    & FORMAT ( CALCULATE ( MAX ( Month[Month Start] ), REMOVEFILTERS ( Month ) ), "mmm yyyy" )
+			    & "  |  CU"
+			```
+		displayFolder: Helpers
+
+	partition _Measures = m
+		mode: import
+		source =
+				#table(type table [Placeholder = Int64.Type], {{0}})

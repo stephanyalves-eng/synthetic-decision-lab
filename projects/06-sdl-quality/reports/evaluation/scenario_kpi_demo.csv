@@ -1,0 +1,31 @@
+scenario_key,scenario_name,items_changed,kpi,kpi_label,mean,ci_low,ci_high,p05,p95,data_origin
+Q1,Current process,0,copq,COPQ (CU),959883.546350,956626.408841,963140.683859,920438.116000,1000470.117000,scenario
+Q1,Current process,0,dimensional_cost,Dimensional COPQ (CU),217287.699500,216959.790678,217615.608322,213765.789500,221660.509500,scenario
+Q1,Current process,0,attribute_cost,Attribute COPQ (CU),742595.846850,739342.545559,745849.148141,701052.507000,783947.307000,scenario
+Q1,Current process,0,defective_units,Dimensional defective units,19236.730000,19217.533694,19255.926306,19028.700000,19456.350000,scenario
+Q1,Current process,0,defect_ppm,Dimensional defective PPM,3168.734299,3165.572223,3171.896374,3134.466947,3204.910792,scenario
+Q1,Current process,0,copq_rate,COPQ rate,0.006620,0.006598,0.006643,0.006348,0.006900,scenario
+Q2,Stabilize unstable streams,68,copq,COPQ (CU),840845.644150,837586.392041,844104.896259,801003.543000,881306.743000,scenario
+Q2,Stabilize unstable streams,68,dimensional_cost,Dimensional COPQ (CU),98249.797300,98033.298322,98466.296278,95847.069000,101010.478500,scenario
+Q2,Stabilize unstable streams,68,attribute_cost,Attribute COPQ (CU),742595.846850,739342.545559,745849.148141,701052.507000,783947.307000,scenario
+Q2,Stabilize unstable streams,68,defective_units,Dimensional defective units,9392.025000,9379.275959,9404.774041,9241.900000,9527.000000,scenario
+Q2,Stabilize unstable streams,68,defect_ppm,Dimensional defective PPM,1547.083717,1544.983655,1549.183779,1522.354658,1569.317221,scenario
+Q2,Stabilize unstable streams,68,copq_rate,COPQ rate,0.005799,0.005777,0.005822,0.005524,0.006078,scenario
+Q3,Center off-target streams,12,copq,COPQ (CU),949340.756500,946085.378731,952596.134269,909957.794000,989960.114000,scenario
+Q3,Center off-target streams,12,dimensional_cost,Dimensional COPQ (CU),206744.909650,206417.125106,207072.694194,203183.314000,211162.382500,scenario
+Q3,Center off-target streams,12,attribute_cost,Attribute COPQ (CU),742595.846850,739342.545559,745849.148141,701052.507000,783947.307000,scenario
+Q3,Center off-target streams,12,defective_units,Dimensional defective units,16542.060000,16523.917571,16560.202429,16335.650000,16749.150000,scenario
+Q3,Center off-target streams,12,defect_ppm,Dimensional defective PPM,2724.859833,2721.871355,2727.848311,2690.859333,2758.972345,scenario
+Q3,Center off-target streams,12,copq_rate,COPQ rate,0.006547,0.006525,0.006570,0.006276,0.006828,scenario
+Q4,Reduce variation,39,copq,COPQ (CU),891798.977050,888547.741088,895050.213012,853333.196500,932588.579000,scenario
+Q4,Reduce variation,39,dimensional_cost,Dimensional COPQ (CU),149203.130200,148920.453755,149485.806645,146321.100000,152944.545500,scenario
+Q4,Reduce variation,39,attribute_cost,Attribute COPQ (CU),742595.846850,739342.545559,745849.148141,701052.507000,783947.307000,scenario
+Q4,Reduce variation,39,defective_units,Dimensional defective units,11993.140000,11977.046299,12009.233701,11806.000000,12186.100000,scenario
+Q4,Reduce variation,39,defect_ppm,Dimensional defective PPM,1975.547511,1972.896506,1978.198516,1944.721225,2007.332485,scenario
+Q4,Reduce variation,39,copq_rate,COPQ rate,0.006151,0.006128,0.006173,0.005885,0.006432,scenario
+Q5,Fix top attribute machines,3,copq,COPQ (CU),939314.509200,936147.302019,942481.716381,899852.887500,979529.705500,scenario
+Q5,Fix top attribute machines,3,dimensional_cost,Dimensional COPQ (CU),217287.699500,216959.790678,217615.608322,213765.789500,221660.509500,scenario
+Q5,Fix top attribute machines,3,attribute_cost,Attribute COPQ (CU),722026.809700,718861.101588,725192.517812,681684.041500,764004.645000,scenario
+Q5,Fix top attribute machines,3,defective_units,Dimensional defective units,19236.730000,19217.533694,19255.926306,19028.700000,19456.350000,scenario
+Q5,Fix top attribute machines,3,defect_ppm,Dimensional defective PPM,3168.734299,3165.572223,3171.896374,3134.466947,3204.910792,scenario
+Q5,Fix top attribute machines,3,copq_rate,COPQ rate,0.006478,0.006456,0.006500,0.006206,0.006756,scenario

@@ -139,24 +139,28 @@ Priority order follows the blueprint: SDL Risk first, then Flow, Control, Perfor
 
 ## SDL Quality (06-sdl-quality, P2, phase 6)
 
-- [ ] **QUAL-01** Entity model, ERD (Mermaid) and data dictionary _(in: docs/data_dictionary.md, assets/diagrams)_
-- [ ] **QUAL-02** Config: entity counts for dev/demo/stress via GenerationConfig.count() _(in: config.yaml)_
-- [ ] **QUAL-03** Dimension and entity generators on SeedFactory streams _(in: src/generation)_
-- [ ] **QUAL-04** Causal business rules applied before noise _(in: src/generation)_
-- [ ] **QUAL-05** Anomaly classes and separate ground-truth labels _(in: src/generation, data/ground_truth)_
-- [ ] **QUAL-06** Table contracts (PK, FK, chronology, ranges, units, reconciliation) _(in: tests, data-quality)_
-- [ ] **QUAL-07** Raw -> staging -> curated SQL (DuckDB) with tests _(in: sql, src/transformations)_
-- [ ] **QUAL-08** KPI registry with definitions, grain and verification tests _(in: docs/kpi_catalog.md, src/analytics)_
-- [ ] **QUAL-09** Analytical modules with baselines and documented limitations _(in: src/analytics, docs/model_card.md)_
-- [ ] **QUAL-10** Reproducibility test: same config and seed => identical content _(in: tests)_
-- [ ] **QUAL-11** Star-schema model spec, DAX measures, Power Query, theme (needs brand tokens) _(in: powerbi/)_
-- [ ] **QUAL-12** Wireframes and visual spec; build PBIP only if Power BI Desktop tooling is verified _(in: powerbi/, assets)_
-- [ ] **QUAL-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(in: reports/executive, assets/publication)_
+- [x] **QUAL-01** Entity model, ERD (Mermaid) and data dictionary _(in: docs/data_dictionary.md, assets/diagrams)_ _(done 2026-12-08, M1: docs/data_dictionary.md with Mermaid ERD, layers and tables)_
+- [x] **QUAL-02** Config: entity counts for dev/demo/stress via GenerationConfig.count() _(in: config.yaml)_ _(done 2026-12-08, M1: dev, demo and stress counts, seed 20260106)_
+- [x] **QUAL-03** Dimension and entity generators on SeedFactory streams _(in: src/generation)_ _(done 2026-12-08, M2: every draw from SeedFactory streams)_
+- [x] **QUAL-04** Causal business rules applied before noise _(in: src/generation)_ _(done 2026-12-08, M2: tool wear, coolant, humidity, machine age and shift move the results before measurement noise)_
+- [x] **QUAL-05** Anomaly classes and separate ground-truth labels _(in: src/generation, data/ground_truth)_ _(done 2026-12-08, M2: 116 special causes in 6 classes, ground truth in data/ground_truth)_
+- [x] **QUAL-06** Table contracts (PK, FK, chronology, ranges, units, reconciliation) _(in: tests, data-quality)_ _(done 2026-12-08, M2: 110 checks, 0 errors, 0 warnings)_
+- [x] **QUAL-07** Raw -> staging -> curated SQL (DuckDB) with tests _(in: sql, src/transformations)_ _(done 2026-12-08, M3: sql/10 to 40, pandas rebuild tests)_
+- [x] **QUAL-08** KPI registry with definitions, grain and verification tests _(in: docs/kpi_catalog.md, src/analytics)_ _(done 2026-12-08, M3: 25 KPIs, generated catalog, hand-computed fixtures)_
+- [x] **QUAL-09** Analytical modules with baselines and documented limitations _(in: src/analytics, docs/model_card.md)_ _(done 2026-12-08, M4: rules against 3-sigma and out-of-spec baselines, gates, association, scenarios; docs/model_card.md)_
+- [x] **QUAL-10** Reproducibility test: same config and seed => identical content _(in: tests)_ _(done 2026-12-08, M2: same seed identical content; dev aggregates pinned)_
+- [x] **QUAL-11** Star-schema model spec, DAX measures, Power Query, theme (needs brand tokens) _(in: powerbi/)_ _(done 2026-12-08, M5: 23 tables, 77 measures, DS 2.0 theme; DAX parity with Python in Desktop)_
+- [x] **QUAL-12** Wireframes and visual spec; build PBIP only if Power BI Desktop tooling is verified _(in: powerbi/, assets)_ _(done 2026-12-08, M5: eight pages opened, refreshed and inspected in Desktop on desktop and phone layouts; screenshots)_
+- [x] **QUAL-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(in: reports/executive, assets/publication)_ _(done 2026-12-08, M6: generated executive summary, A3, case study and post drafts, README; tests/integration/test_qual_publication.py)_
 - [ ] **QUAL-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md)_
-- [ ] **QUAL-15** Chart-selection decision table (subgroup size, data type)
-- [ ] **QUAL-16** Normality and stability checks gating capability output
-- [ ] **QUAL-17** Control-limit vs spec-limit separation in the data model
-- [ ] **QUAL-18** Defect -> batch -> machine FK contracts
+- [x] **QUAL-15** Chart-selection decision table (subgroup size, data type) _(done 2026-12-08, M3: spc.chart_for and sql/30_spc.sql, tested)_
+- [x] **QUAL-16** Normality and stability checks gating capability output _(done 2026-12-08, M3: data, stability and normality gates; Cp and Cpk only when all pass, tested)_
+- [x] **QUAL-17** Control-limit vs spec-limit separation in the data model _(done 2026-12-08, M3/M5: separate control_limit and specification tables; no visual shows both, tested)_
+- [x] **QUAL-18** Defect -> batch -> machine FK contracts _(done 2026-12-08, M2: defect -> inspection -> batch -> machine foreign keys in the contracts)_
+- [ ] **QUAL-19** Owner review of the eight report pages and the M6 documents (A3, case study, post draft) _(2026-12-08: checked by Claude in Desktop only)_
+- [ ] **QUAL-20** Check the phone layouts on a real phone and the report with a screen reader; 20-machine charts scroll sideways at phone width _(2026-12-08: Desktop mobile view only)_
+- [ ] **QUAL-21** In Desktop, change the Stream slicer and check the sync between Process Stability and Capability Analysis, and see the histogram's out-of-spec color on a stream with values outside its limits _(2026-12-08: default stream only)_
+- [x] **QUAL-22** Publish the report (owner, Publish to web) and add the link to the README, case study and post draft _(2026-12-08)_
 
 ## SDL Inventory (07-sdl-inventory, P2, phase 6)
 

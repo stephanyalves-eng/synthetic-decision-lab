@@ -1,0 +1,43 @@
+table ScenarioMetric
+
+	column 'Kpi Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Kpi Key
+
+	column KPI
+		dataType: string
+		summarizeBy: none
+		sourceColumn: KPI
+		sortByColumn: 'KPI Order'
+
+	column Unit
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Unit
+
+	column 'KPI Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: KPI Order
+
+	partition ScenarioMetric = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Kpi Key" = text, KPI = text, Unit = text, #"KPI Order" = Int64.Type],
+				        {
+				            {"copq", "COPQ", "CU", 1},
+				            {"dimensional_cost", "Dimensional COPQ", "CU", 2},
+				            {"attribute_cost", "Attribute COPQ", "CU", 3},
+				            {"defective_units", "Dimensional defective units", "count", 4},
+				            {"defect_ppm", "Dimensional defective PPM", "count", 5},
+				            {"copq_rate", "COPQ rate", "ratio", 6}
+				        }
+				    )
+				in
+				    Source

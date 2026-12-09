@@ -1,0 +1,32 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+
+ref table Month
+ref table Process
+ref table Family
+ref table Machine
+ref table Product
+ref table Characteristic
+ref table Stream
+ref table Method
+ref table Scenario
+ref table ScenarioMetric
+ref table BatchQuality
+ref table Defect
+ref table Calibration
+ref table AttributePoint
+ref table SpcPoint
+ref table SpcSignal
+ref table ControlLimit
+ref table Specification
+ref table Capability
+ref table CapabilityHistogram
+ref table RuleEvaluation
+ref table ScenarioKpi
+ref table ScenarioDelta
+ref table _Measures
+
+ref expression DataRoot

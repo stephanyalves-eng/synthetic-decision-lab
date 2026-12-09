@@ -1,0 +1,31 @@
+scenario_key,scenario_name,items_changed,kpi,kpi_label,mean,ci_low,ci_high,p05,p95,data_origin
+Q1,Current process,0,copq,COPQ (CU),14160.624100,13913.716025,14407.532175,11433.874000,17137.622000,scenario
+Q1,Current process,0,dimensional_cost,Dimensional COPQ (CU),7550.330600,7486.985565,7613.675635,6899.576000,8306.771000,scenario
+Q1,Current process,0,attribute_cost,Attribute COPQ (CU),6610.293500,6370.056655,6850.530345,4046.792500,10044.030500,scenario
+Q1,Current process,0,defective_units,Dimensional defective units,915.085000,911.044906,919.125094,870.000000,962.100000,scenario
+Q1,Current process,0,defect_ppm,Dimensional defective PPM,12934.246420,12877.141812,12991.351029,12296.993597,13598.778781,scenario
+Q1,Current process,0,copq_rate,COPQ rate,0.008591,0.008441,0.008740,0.006936,0.010396,scenario
+Q2,Stabilize unstable streams,8,copq,COPQ (CU),6768.459600,6527.316428,7009.602772,4286.651000,10156.799000,scenario
+Q2,Stabilize unstable streams,8,dimensional_cost,Dimensional COPQ (CU),158.166100,147.534449,168.797751,48.940000,291.320000,scenario
+Q2,Stabilize unstable streams,8,attribute_cost,Attribute COPQ (CU),6610.293500,6370.056655,6850.530345,4046.792500,10044.030500,scenario
+Q2,Stabilize unstable streams,8,defective_units,Dimensional defective units,7.865000,7.488173,8.241827,4.000000,13.000000,scenario
+Q2,Stabilize unstable streams,8,defect_ppm,Dimensional defective PPM,111.167649,105.841401,116.493897,56.537902,183.748180,scenario
+Q2,Stabilize unstable streams,8,copq_rate,COPQ rate,0.004106,0.003960,0.004252,0.002600,0.006162,scenario
+Q3,Center off-target streams,0,copq,COPQ (CU),14160.624100,13913.716025,14407.532175,11433.874000,17137.622000,scenario
+Q3,Center off-target streams,0,dimensional_cost,Dimensional COPQ (CU),7550.330600,7486.985565,7613.675635,6899.576000,8306.771000,scenario
+Q3,Center off-target streams,0,attribute_cost,Attribute COPQ (CU),6610.293500,6370.056655,6850.530345,4046.792500,10044.030500,scenario
+Q3,Center off-target streams,0,defective_units,Dimensional defective units,915.085000,911.044906,919.125094,870.000000,962.100000,scenario
+Q3,Center off-target streams,0,defect_ppm,Dimensional defective PPM,12934.246420,12877.141812,12991.351029,12296.993597,13598.778781,scenario
+Q3,Center off-target streams,0,copq_rate,COPQ rate,0.008591,0.008441,0.008740,0.006936,0.010396,scenario
+Q4,Reduce variation,1,copq,COPQ (CU),14041.340800,13794.956366,14287.725234,11331.986500,17021.260500,scenario
+Q4,Reduce variation,1,dimensional_cost,Dimensional COPQ (CU),7431.047300,7368.414963,7493.679637,6842.942500,8187.449500,scenario
+Q4,Reduce variation,1,attribute_cost,Attribute COPQ (CU),6610.293500,6370.056655,6850.530345,4046.792500,10044.030500,scenario
+Q4,Reduce variation,1,defective_units,Dimensional defective units,912.095000,908.057015,916.132985,866.900000,958.150000,scenario
+Q4,Reduce variation,1,defect_ppm,Dimensional defective PPM,12891.984339,12834.909538,12949.059140,12253.176723,13542.947603,scenario
+Q4,Reduce variation,1,copq_rate,COPQ rate,0.008518,0.008369,0.008668,0.006875,0.010326,scenario
+Q5,Fix top attribute machines,3,copq,COPQ (CU),11348.366350,11168.093898,11528.638802,9353.006500,13649.844000,scenario
+Q5,Fix top attribute machines,3,dimensional_cost,Dimensional COPQ (CU),7550.330600,7486.985565,7613.675635,6899.576000,8306.771000,scenario
+Q5,Fix top attribute machines,3,attribute_cost,Attribute COPQ (CU),3798.035750,3629.272631,3966.798869,1965.889500,5965.210000,scenario
+Q5,Fix top attribute machines,3,defective_units,Dimensional defective units,915.085000,911.044906,919.125094,870.000000,962.100000,scenario
+Q5,Fix top attribute machines,3,defect_ppm,Dimensional defective PPM,12934.246420,12877.141812,12991.351029,12296.993597,13598.778781,scenario
+Q5,Fix top attribute machines,3,copq_rate,COPQ rate,0.006884,0.006775,0.006994,0.005674,0.008281,scenario
