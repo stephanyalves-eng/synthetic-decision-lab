@@ -336,3 +336,4 @@ Test split: unit (framework primitives), integration (generate -> validate -> pe
 ## SDL Quality Home cover image (2026-12-08)
 - The owner's cover image was added to Home (cropped below its own title and blended into Ivory 2 by `build_cover.py`), the PBIP regenerated, and Home reopened in Power BI Desktop 2.160.1233.0 on the desktop and phone layouts: no overlap, no clipping. Spec, publication and structure tests rerun: 118 passed.
 - The owner published the report (Publish to web). The public link was opened: Home shows the cover image; Overview shows the same card values as Desktop (first pass yield 98.94%, defect rate 1.06%, return PPM 441, COPQ 1.93M CU, stability alert rate 6.9%). The link is in the README, case study and post draft (QUAL-22).
+- CI run 48205757219 on 0c197ff: test (3.11) and test (3.12) passed. Release checklist 13 of 13.

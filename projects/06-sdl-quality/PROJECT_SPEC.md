@@ -12,7 +12,7 @@
 
 ## Status
 
-**Not started.** Only the scaffold and this specification exist (Phase 1). No dataset has been generated, no KPI has been verified and no Power BI asset exists.
+**Not started** when this specification was written (Phase 1); it records the original scope. M1 to M6 are done (2026-12-08): KPI definitions before the generator, generator with planted special causes and separate ground truth, DuckDB curated and SPC layers, 25-KPI registry, gated capability, rule and gate evaluation, association models, COPQ scenarios, and the Power BI report (opened, refreshed and checked in Desktop with DAX parity). M6: generated executive summary, A3 report, case study and post drafts, README, publication test; release review in RELEASE_CHECKLIST.md. Current status is in the README.
 
 ## Business objective
 

@@ -4,7 +4,7 @@ Part of **SIGNAL & STRUCTURE | Synthetic Decision Lab**.
 
 > **All data in this project is synthetic.** The plant, its machines, products, measurements and defects are simulated; no real plant is described. Money is in currency units (CU). A control-chart signal is a reason to look, not a defect, and control limits are not specification limits. Special causes are injected synthetic patterns used only to score the methods; capability, detection and association results are analytical estimates and the 2026 results are simulations, not forecasts.
 
-**Status: M6 documents written (2026-12-08); release review pending in [RELEASE_CHECKLIST.md](../../RELEASE_CHECKLIST.md), CI not yet run.** The generator, curated layer and SPC, 25 KPIs, gated capability, association models, COPQ scenarios, an eight-page Power BI report checked in Power BI Desktop, and the publication documents exist. Open gaps are in [docs/backlog.md](../../docs/backlog.md).
+**Status: M6 done (2026-12-08); release review 13 of 13 in [RELEASE_CHECKLIST.md](../../RELEASE_CHECKLIST.md), CI green.** The generator, curated layer and SPC, 25 KPIs, gated capability, association models, COPQ scenarios, an eight-page Power BI report checked in Power BI Desktop, and the publication documents exist. Open gaps are in [docs/backlog.md](../../docs/backlog.md).
 
 **Live report (public, synthetic data):** [open in Power BI](https://app.powerbi.com/view?r=eyJrIjoiN2U0M2YxNzUtYTljMi00YTg5LTkyM2MtYTYzOTBhOGU2ZmE3IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9)
 

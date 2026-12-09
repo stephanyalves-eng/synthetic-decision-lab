@@ -152,7 +152,7 @@ Priority order follows the blueprint: SDL Risk first, then Flow, Control, Perfor
 - [x] **QUAL-11** Star-schema model spec, DAX measures, Power Query, theme (needs brand tokens) _(in: powerbi/)_ _(done 2026-12-08, M5: 23 tables, 77 measures, DS 2.0 theme; DAX parity with Python in Desktop)_
 - [x] **QUAL-12** Wireframes and visual spec; build PBIP only if Power BI Desktop tooling is verified _(in: powerbi/, assets)_ _(done 2026-12-08, M5: eight pages opened, refreshed and inspected in Desktop on desktop and phone layouts; screenshots)_
 - [x] **QUAL-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(in: reports/executive, assets/publication)_ _(done 2026-12-08, M6: generated executive summary, A3, case study and post drafts, README; tests/integration/test_qual_publication.py)_
-- [ ] **QUAL-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md)_
+- [x] **QUAL-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md)_ _(done 2026-12-08: 13 of 13, CI run 48205757219 on 0c197ff)_
 - [x] **QUAL-15** Chart-selection decision table (subgroup size, data type) _(done 2026-12-08, M3: spc.chart_for and sql/30_spc.sql, tested)_
 - [x] **QUAL-16** Normality and stability checks gating capability output _(done 2026-12-08, M3: data, stability and normality gates; Cp and Cpk only when all pass, tested)_
 - [x] **QUAL-17** Control-limit vs spec-limit separation in the data model _(done 2026-12-08, M3/M5: separate control_limit and specification tables; no visual shows both, tested)_

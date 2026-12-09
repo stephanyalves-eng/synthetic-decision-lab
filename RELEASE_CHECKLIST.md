@@ -155,6 +155,6 @@ Checked item by item. A tick needs evidence from a run in this review or one cit
 | 10 | Limitations and debt | Done | README, A3 section 8, `docs/model_card.md`, `docs/backlog.md` (QUAL-19 to QUAL-22), QUALITY_REPORT, ADR-039 (the one exception to the zero-baseline rule). |
 | 11 | No fabricated results | Done | Every figure traces to a run. Estimates and simulations are labelled, and so is the illustrative A3 plan. The summary asserts the facts its sentences state. |
 | 12 | CHANGELOG, DECISIONS, QUALITY_REPORT | Done | Updated for M1 to M6 (0.41.0 to 0.43.0, ADR-037 to ADR-040). |
-| 13 | CI green | Open | Needs a commit and push; not done without the owner's go-ahead. |
+| 13 | CI green | Done | Push of 0c197ff to main (owner request): run 48205757219, test (3.11) passed in 4m3s and test (3.12) in 4m25s (https://github.com/stephanyalves-eng/synthetic-decision-lab/actions/runs/48205757219). |
 
-**Result: 12 of 13 on 2026-12-08.** Not released until CI is green.
+**Result: 13 of 13 on 2026-12-08.** Open after release (backlog): owner review (QUAL-19), real phone and screen reader (QUAL-20), Stream slicer check in Desktop (QUAL-21). Published 2026-12-08 (QUAL-22).

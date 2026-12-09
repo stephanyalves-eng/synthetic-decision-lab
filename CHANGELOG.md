@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.43.3] - 2026-12-08: SDL Quality released
+### Changed
+- Release review 13 of 13: CI run 48205757219 on 0c197ff passed on Python 3.11 and 3.12 (QUAL-14). README, PROJECT_SPEC status, backlog and quality report updated.
+
 ## [0.43.2] - 2026-12-08: SDL Quality published
 ### Added
 - Public Publish to web link for the report (published by the owner) in the project README, case study and LinkedIn draft (QUAL-22). The published copy was opened: Home with the cover image, Overview with the same card values as Desktop.
