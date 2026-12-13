@@ -205,13 +205,13 @@ Priority order follows the blueprint: SDL Risk first, then Flow, Control, Perfor
 - [x] **LIQD-11** Star-schema model spec, DAX measures, Power Query, theme (needs brand tokens) _(in: powerbi/)_ _(2026-12-13: generated PBIP; opened in Desktop, refreshed, parity run)_
 - [x] **LIQD-12** Wireframes and visual spec; build PBIP only if Power BI Desktop tooling is verified _(in: powerbi/, assets)_ _(2026-12-13: seven pages inspected on the desktop layout, screenshots; phone layouts not inspected beyond one screen (LIQD-19))_
 - [x] **LIQD-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(in: reports/executive, assets/publication)_ _(2026-12-13: executive summary, A3, case study, post draft (drafts, not published), README with screenshots)_
-- [ ] **LIQD-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md; 2026-12-13: 11 of 13, open: clean environment, CI)_
+- [ ] **LIQD-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md; 2026-12-13: 12 of 13, open: clean environment)_
 - [x] **LIQD-15** Opening + flows = closing reconciliation contract _(2026-12-13: bank balances reconcile with the ledger (contract and test))_
 - [x] **LIQD-16** Payment-delay distribution assumptions document _(2026-12-13: docs/assumptions.md)_
 - [x] **LIQD-17** 13-week forecast vs actual backtest with baseline _(2026-12-13: backtest of 40 origins against naive_average and seasonal_naive)_
 - [x] **LIQD-18** Monte Carlo with replicate()/summarize() and percentile-at-risk labelled as simulated _(2026-12-13: 400 paired replications, Liquidity-at-Risk labelled simulated)_
 - [ ] **LIQD-19** Phone layouts of all pages (published Home shows the cover image after the owner republished), slicer dropdowns and tooltips by hand, screen reader (only the first screen of the forecast phone view was seen)
-- [ ] **LIQD-20** Clean-environment run (fresh venv) and CI on Python 3.11 and 3.12 (needs a push; owner to decide)
+- [ ] **LIQD-20** Clean-environment run (fresh venv) _(2026-12-13: CI on Python 3.11 and 3.12 passed, runs 49087131025 and 49087972969; no fresh-venv run)_
 - [x] **LIQD-21** Home hero image _(2026-12-13: owner's cover image added via powerbi/build_cover.py; Home reopened in Desktop)_
 - [ ] **LIQD-22** Cap the funding gap by the undrawn revolver or show both as a net position; today the gap is a shortfall against the policy minimum and is shown next to the revolver
 - [ ] **LIQD-23** Revenue shock only reaches ending cash within 13 weeks; extend the horizon or add a lagged-cash view; lumpy capex is over-forecast

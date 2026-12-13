@@ -27,7 +27,7 @@ A project may be marked completed only when every box is checked with evidence. 
 | 05-sdl-integrity | 2026-12-08 | Review: 05-sdl-integrity below | **13 of 13** (CI run 48130062996 on a4c1c5a) |
 | 06-sdl-quality | 2026-12-08 | Review: 06-sdl-quality below | **12 of 13** (CI not run: needs a push, owner to decide) |
 | 07-sdl-inventory | 2026-12-12 | Review: 07-sdl-inventory below | **Not passed: 11 of 13** (CI run 49059884429 green; pages not inspected in Desktop, clean environment not run) |
-| 08-sdl-liquidity | 2026-12-13 | Review: 08-sdl-liquidity below | **Not passed: 11 of 13** (clean environment and CI not run; phone layouts and hand-used slicers not verified) |
+| 08-sdl-liquidity | 2026-12-13 | Review: 08-sdl-liquidity below | **Not passed: 12 of 13** (CI runs 49087131025 on 2315c1c and 49087972969 on 283852b green on Python 3.11 and 3.12; clean environment not run; phone layouts and hand-used slicers not verified) |
 
 ## Review: 01-sdl-risk (2026-11-22)
 
@@ -189,7 +189,7 @@ Checked item by item. A tick needs evidence from a run in this review.
 
 | # | Item | Status | Evidence / gap |
 |---|---|---|---|
-| 1 | Clean environment | Not done | Tests ran in the working venv (Python 3.12), counts in QUALITY_REPORT. Ruff check and format clean. No fresh venv, no Python 3.11 run (LIQD-20). |
+| 1 | Clean environment | Not done | Tests ran in the working venv (Python 3.12), counts in QUALITY_REPORT. Ruff check and format clean. No fresh venv locally; CI ran the suite on Python 3.11 and 3.12 (item 13) (LIQD-20). |
 | 2 | Core business rules | Done | 116 contract checks, 0 errors (demo); bank balances reconcile with the ledger; receipts trace to invoices and fall on business days (`test_liq_generator.py`, `test_liq_curated.py`). |
 | 3 | KPIs vs hand-computed fixtures | Done | `tests/unit/test_liq_kpis.py` (25 KPIs). DAX parity in Desktop on year, month, window, segment, region and category: largest difference 5.7e-07 (VALIDATION_LOG). |
 | 4 | Analytical module | Done | Forecast against two baselines on 40 backtest origins using only information up to each origin; Monte Carlo agrees with the analytic expectation (noise-free test); no ground-truth column in features (tested). Weak spots reported (forecast bias at long horizons, capex). |
@@ -201,6 +201,6 @@ Checked item by item. A tick needs evidence from a run in this review.
 | 10 | Limitations and debt | Done | README, model card, backlog LIQD-19 to LIQD-24, QUALITY_REPORT, ADR-045 and ADR-046. |
 | 11 | No fabricated results | Done | Every figure traces to a run; unverified items are named as such. |
 | 12 | CHANGELOG, DECISIONS, QUALITY_REPORT | Done | 0.45.0; ADR-045 and ADR-046. |
-| 13 | CI green | Not done | Not pushed; CI has not run. |
+| 13 | CI green | Done | Pushed 2026-12-13. Run 49087131025 (2315c1c) and run 49087972969 (283852b): test (3.11) and test (3.12) passed. The run for 5ddf228 (docs only) had not finished when this was written. |
 
-**Result: 11 of 13 on 2026-12-13; not released.** Open: clean-environment run and CI (LIQD-20, needs an owner-approved push), owner review, phone and slicer checks (LIQD-19). No report was published.
+**Result: 12 of 13 on 2026-12-13; not released.** Open: clean-environment run (LIQD-20), owner review, phone and slicer checks (LIQD-19). The owner published the report (Publish to web); the link is in the README, case study and post draft.
