@@ -1,0 +1,127 @@
+{
+  "config_fingerprint": "0c58bc98b88bbba3",
+  "dataset_version": "0.1.0",
+  "generated_at": "2026-12-13T05:48:22+00:00",
+  "mode": "demo",
+  "project": "08-sdl-liquidity",
+  "seed": 20260108,
+  "synthetic_notice": "Synthetic data. Not real company, supplier, customer or financial data.",
+  "tables": {
+    "account_week": {
+      "rows": 624,
+      "sha256": "bbec6fcdf5983d58b96ea0f08fde9c304ceb4bfe7c173aa79e3882bf976519fb"
+    },
+    "bank_balance": {
+      "rows": 4368,
+      "sha256": "b4067815b596518387b32997902b1f9b12db06cd7f6afc7a9a77b946cc282d10"
+    },
+    "capex_payment": {
+      "rows": 18,
+      "sha256": "4f75ba5919859801346fcd95eab563f150cd1de1571859fa2f7d13af6eae6f5c"
+    },
+    "cash_forecast": {
+      "rows": 1599,
+      "sha256": "529e6f6d5eeef55f97d828b96a4ba63b364f9ee7d36d286693fbe72b775aff7d"
+    },
+    "cash_transaction": {
+      "rows": 106604,
+      "sha256": "25aa8d068c6667db1df88eb0df35450a1c88fdba7ffa39d17ae5e15a46c0045d"
+    },
+    "cash_week": {
+      "rows": 104,
+      "sha256": "01114ebab42fa8cd63fd0e8490b68320f8f0cf518e430cfca18942eb381bb79f"
+    },
+    "customer_week": {
+      "rows": 41600,
+      "sha256": "eed7a5e08061918d0b0f3a18cc3de688de99d95b1f97c3e59ded98c36083df7e"
+    },
+    "debt_schedule": {
+      "rows": 78,
+      "sha256": "76a972986db67c09d06c9ce8b5b94db23905b7ccac4b1efdeda6cbcef0d01248"
+    },
+    "dim_bank_account": {
+      "rows": 6,
+      "sha256": "c6432972125e8c0d91a1ce47e2384b94ea14ec33777dd529777f70f7476f8955"
+    },
+    "dim_calendar": {
+      "rows": 728,
+      "sha256": "b68914b8b747a04111d403bf9bc28710e65cc7a65f4ac68b2e07dd383370c20a"
+    },
+    "dim_customer": {
+      "rows": 400,
+      "sha256": "b8d53fdfda1c5bea288c08f7f1f1efd2161770b4cd4da30c8192c3816b88860b"
+    },
+    "dim_debt_facility": {
+      "rows": 3,
+      "sha256": "db1ace187ea81ba85da1475d15f2d65b848b850ca8aa1344873d327f85e9b0c9"
+    },
+    "dim_period": {
+      "rows": 24,
+      "sha256": "5983166066ae3ff5681ff2f48b06dd3a4d10cb885dcc54e1b9cd79fea1beb39e"
+    },
+    "dim_supplier": {
+      "rows": 300,
+      "sha256": "e749f214d7a0636a27d1c7cd0cfd5fc095d5d2caf340f6f2d44c9e1377d96423"
+    },
+    "dim_treasury_policy": {
+      "rows": 1,
+      "sha256": "503aa8caa20b22baf999c43b63df51bffa438baf4068e085526cc7d857030e89"
+    },
+    "forecast_origin": {
+      "rows": 123,
+      "sha256": "ec895248659c237add1b5e71b10d62d5b22bcc730cc4febf71fa818123a529d8"
+    },
+    "gt_customer_truth": {
+      "rows": 400,
+      "sha256": "8727c14b8221be8d6d40f33db9e59e7bbfc7e0207f50f47288c50498781f541a"
+    },
+    "gt_event": {
+      "rows": 39,
+      "sha256": "16089d06f72e2a5b047d6f3789d3fa32135f65217aac607e58d1753e32590d95"
+    },
+    "gt_receivable_truth": {
+      "rows": 64489,
+      "sha256": "3b2681737461d0ee20d57e35145a3a9c0ef43413da02c77889d65820b4ec503d"
+    },
+    "operating_expense": {
+      "rows": 208,
+      "sha256": "28af743e694d83acee36d52aebc90f45f5d431baf1d597651230bf2d1b5152cc"
+    },
+    "payable": {
+      "rows": 48147,
+      "sha256": "26f2e1cbc985a8a3db8a334f6a3bf0b642491a46394153ac8462bfc9a21cc7ee"
+    },
+    "payroll_run": {
+      "rows": 52,
+      "sha256": "5ad1b2754fb0618a8e61ee331cb339cc22963a6be86075eb39d10c9b35b21f6f"
+    },
+    "receivable": {
+      "rows": 64489,
+      "sha256": "1608016b508ffea3401cbac7bce60584a2d66be6cc684ec0b36fec6a8d1a825f"
+    },
+    "scenario_def": {
+      "rows": 10,
+      "sha256": "f1f2f75a6c62fd90575bea00783c9a10f423e3e2eaa2f90213d85ecd369dcb0b"
+    },
+    "scenario_delta": {
+      "rows": 63,
+      "sha256": "1dc8dbdb62b48767a5905e7c71ae84cdf005326352f017575f68ff7df3a2587e"
+    },
+    "scenario_kpi": {
+      "rows": 70,
+      "sha256": "c42cf54455db6d0dd96031c9e8fcaed1a0b57812eff349bdaf1f264f97f1ee1e"
+    },
+    "scenario_path": {
+      "rows": 130,
+      "sha256": "94c878b338dfedbadd2a3b5dbe884e0a1b0ea2174d0a2704086ab53f418a6a52"
+    },
+    "scenario_sensitivity": {
+      "rows": 18,
+      "sha256": "16d8178feecc43aaa1fc697c3c5e29d055643f54ff0a419c56ec66db87a2a091"
+    },
+    "supplier_week": {
+      "rows": 31200,
+      "sha256": "878277bd576b8a7548987ad041010be012bef994b20f658a235a80404d22a62c"
+    }
+  }
+}

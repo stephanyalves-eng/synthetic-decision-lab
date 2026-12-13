@@ -1,0 +1,191 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "6ba0afb0521f445df187",
+  "position": {
+    "x": 20,
+    "y": 252,
+    "z": 19,
+    "height": 204,
+    "width": 620,
+    "tabOrder": 5
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ScenarioPath"
+                    }
+                  },
+                  "Property": "Week Start"
+                }
+              },
+              "queryRef": "ScenarioPath.Week Start",
+              "nativeQueryRef": "Week Start",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Path P5"
+                }
+              },
+              "queryRef": "_Measures.Path P5",
+              "nativeQueryRef": "Path P5",
+              "displayName": "5th percentile"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Path P50"
+                }
+              },
+              "queryRef": "_Measures.Path P50",
+              "nativeQueryRef": "Path P50",
+              "displayName": "Median"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Path P95"
+                }
+              },
+              "queryRef": "_Measures.Path P95",
+              "nativeQueryRef": "Path P95",
+              "displayName": "95th percentile"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Policy Minimum Cash"
+                }
+              },
+              "queryRef": "_Measures.Policy Minimum Cash",
+              "nativeQueryRef": "Policy Minimum Cash",
+              "displayName": "Policy minimum"
+            }
+          ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Path Mean"
+                }
+              },
+              "queryRef": "_Measures.Path Mean",
+              "nativeQueryRef": "Path Mean"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "valueAxis": [
+        {
+          "properties": {
+            "start": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Weekly cash of the selected scenario: 5th, 50th and 95th percentile (CU)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Line chart of the 5th, 50th and 95th percentile of the weekly closing cash across replications, with the policy minimum'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

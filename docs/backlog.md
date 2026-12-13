@@ -192,21 +192,27 @@ Priority order follows the blueprint: SDL Risk first, then Flow, Control, Perfor
 
 ## SDL Liquidity (08-sdl-liquidity, P2, phase 6)
 
-- [ ] **LIQD-01** Entity model, ERD (Mermaid) and data dictionary _(in: docs/data_dictionary.md, assets/diagrams)_
-- [ ] **LIQD-02** Config: entity counts for dev/demo/stress via GenerationConfig.count() _(in: config.yaml)_
-- [ ] **LIQD-03** Dimension and entity generators on SeedFactory streams _(in: src/generation)_
-- [ ] **LIQD-04** Causal business rules applied before noise _(in: src/generation)_
-- [ ] **LIQD-05** Anomaly classes and separate ground-truth labels _(in: src/generation, data/ground_truth)_
-- [ ] **LIQD-06** Table contracts (PK, FK, chronology, ranges, units, reconciliation) _(in: tests, data-quality)_
-- [ ] **LIQD-07** Raw -> staging -> curated SQL (DuckDB) with tests _(in: sql, src/transformations)_
-- [ ] **LIQD-08** KPI registry with definitions, grain and verification tests _(in: docs/kpi_catalog.md, src/analytics)_
-- [ ] **LIQD-09** Analytical modules with baselines and documented limitations _(in: src/analytics, docs/model_card.md)_
-- [ ] **LIQD-10** Reproducibility test: same config and seed => identical content _(in: tests)_
-- [ ] **LIQD-11** Star-schema model spec, DAX measures, Power Query, theme (needs brand tokens) _(in: powerbi/)_
-- [ ] **LIQD-12** Wireframes and visual spec; build PBIP only if Power BI Desktop tooling is verified _(in: powerbi/, assets)_
-- [ ] **LIQD-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(in: reports/executive, assets/publication)_
-- [ ] **LIQD-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md)_
-- [ ] **LIQD-15** Opening + flows = closing reconciliation contract
-- [ ] **LIQD-16** Payment-delay distribution assumptions document
-- [ ] **LIQD-17** 13-week forecast vs actual backtest with baseline
-- [ ] **LIQD-18** Monte Carlo with replicate()/summarize() and percentile-at-risk labelled as simulated
+- [x] **LIQD-01** Entity model, ERD (Mermaid) and data dictionary _(in: docs/data_dictionary.md, assets/diagrams)_ _(2026-12-13: docs/data_dictionary.md, Mermaid ERD in docs/architecture.md; assets/diagrams is empty)_
+- [x] **LIQD-02** Config: entity counts for dev/demo/stress via GenerationConfig.count() _(in: config.yaml)_ _(2026-12-13: config.yaml with dev, demo and stress counts)_
+- [x] **LIQD-03** Dimension and entity generators on SeedFactory streams _(in: src/generation)_ _(2026-12-13: src/generation on SeedFactory streams)_
+- [x] **LIQD-04** Causal business rules applied before noise _(in: src/generation)_ _(2026-12-13: causal test: slower payers collect a smaller share in the same window)_
+- [x] **LIQD-05** Anomaly classes and separate ground-truth labels _(in: src/generation, data/ground_truth)_ _(2026-12-13: planted late payers and events in data/ground_truth, kept out of observable tables (tested))_
+- [x] **LIQD-06** Table contracts (PK, FK, chronology, ranges, units, reconciliation) _(in: tests, data-quality)_ _(2026-12-13: 116 checks on demo, 0 errors)_
+- [x] **LIQD-07** Raw -> staging -> curated SQL (DuckDB) with tests _(in: sql, src/transformations)_ _(2026-12-13: sql/10_staging, 20_curated; curated tests)_
+- [x] **LIQD-08** KPI registry with definitions, grain and verification tests _(in: docs/kpi_catalog.md, src/analytics)_ _(2026-12-13: 25 KPIs, unit tests with hand-computed fixtures, DAX parity in Desktop)_
+- [x] **LIQD-09** Analytical modules with baselines and documented limitations _(in: src/analytics, docs/model_card.md)_ _(2026-12-13: forecast with two baselines, docs/model_card.md)_
+- [x] **LIQD-10** Reproducibility test: same config and seed => identical content _(in: tests)_ _(2026-12-13: same seed identical, another seed differs; dev aggregates pinned)_
+- [x] **LIQD-11** Star-schema model spec, DAX measures, Power Query, theme (needs brand tokens) _(in: powerbi/)_ _(2026-12-13: generated PBIP; opened in Desktop, refreshed, parity run)_
+- [x] **LIQD-12** Wireframes and visual spec; build PBIP only if Power BI Desktop tooling is verified _(in: powerbi/, assets)_ _(2026-12-13: seven pages inspected on the desktop layout, screenshots; phone layouts not inspected beyond one screen (LIQD-19))_
+- [x] **LIQD-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(in: reports/executive, assets/publication)_ _(2026-12-13: executive summary, A3, case study, post draft (drafts, not published), README with screenshots)_
+- [ ] **LIQD-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md; 2026-12-13: 11 of 13, open: clean environment, CI)_
+- [x] **LIQD-15** Opening + flows = closing reconciliation contract _(2026-12-13: bank balances reconcile with the ledger (contract and test))_
+- [x] **LIQD-16** Payment-delay distribution assumptions document _(2026-12-13: docs/assumptions.md)_
+- [x] **LIQD-17** 13-week forecast vs actual backtest with baseline _(2026-12-13: backtest of 40 origins against naive_average and seasonal_naive)_
+- [x] **LIQD-18** Monte Carlo with replicate()/summarize() and percentile-at-risk labelled as simulated _(2026-12-13: 400 paired replications, Liquidity-at-Risk labelled simulated)_
+- [ ] **LIQD-19** Phone layouts of all pages, slicer dropdowns and tooltips by hand, screen reader (only the first screen of the forecast phone view was seen)
+- [ ] **LIQD-20** Clean-environment run (fresh venv) and CI on Python 3.11 and 3.12 (needs a push; owner to decide)
+- [ ] **LIQD-21** Home hero image (`assets/brand/liquidity-hero-blended.png` is absent, so Home has an empty band)
+- [ ] **LIQD-22** Cap the funding gap by the undrawn revolver or show both as a net position; today the gap is a shortfall against the policy minimum and is shown next to the revolver
+- [ ] **LIQD-23** Revenue shock only reaches ending cash within 13 weeks; extend the horizon or add a lagged-cash view; lumpy capex is over-forecast
+- [ ] **LIQD-24** Dev build warning: account 1 overdrawn on 14 days; unexplained "cyclic reference" on one Desktop load of ScenarioMetric (transient)

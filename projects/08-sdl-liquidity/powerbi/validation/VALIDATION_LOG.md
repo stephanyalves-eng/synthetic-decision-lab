@@ -1,0 +1,53 @@
+# SDL Liquidity: Power BI validation log
+
+Only what was actually run is recorded.
+
+## Static checks (no Desktop)
+
+`tests/integration/test_liq_powerbi_spec.py`: columns exist in the generated data, types and nullability, keys, sort-by columns, relationships resolve (many-to-one), measures reference real fields, all 25 registry KPIs have one measure with the registry name, generated files equal the generators, bounds and overlaps, alt text, DS 2.0 tokens only, phone layouts, parity queries equal the generator.
+
+## Power BI Desktop, 2026-12-13 (demo data, local copy generated with `build_tmdl.py --out ... --data-root ...`)
+
+Run: opened the generated PBIP in Desktop, Refresh now, Apply changes, Save (data cache written).
+The final model loaded all 17 tables without a load error. On one earlier open a refresh reported a
+"cyclic reference" for ScenarioMetric (16 queries blocked); closing the dialog and applying the pending
+changes loaded everything, and the cause was not found (transient; not seen on the final open).
+
+### DAX parity against the Python KPI reference files (`run_parity.ps1`, AdomdClient, final model)
+
+| Group | Rows compared | Measures | Largest absolute difference |
+|---|---|---|---|
+| year | 2 | 25 | 4.7e-07 |
+| month | 24 | 25 | 5.0e-07 |
+| window (all data) | 1 | 25 | 4.7e-07 |
+| segment | 3 | 25 | 5.7e-07 |
+| region | 2 | 25 | 4.9e-07 |
+| category | 4 | 25 | 4.8e-07 |
+
+All 25 registry KPIs match to floating-point precision in every grouping. The scenario cards, path,
+sensitivity and Data Status measures are not covered by the parity query; they were inspected on the pages below.
+
+### Pages inspected on the desktop layout (screenshots in `../screenshots/`)
+
+Home, Treasury Overview, Thirteen-Week Cash Forecast, Receivables & Payables, Liquidity Stress Testing,
+Scenario Comparison, Methodology & Definitions. Treasury cards agree with the Python run
+(closing cash 8.22M, net cash flow 3.48M); Forecast cards agree with the evaluation report
+(minimum forecast cash 6.96M, policy minimum 3.37M, backtest error 4.5%); the stress cards agree
+(S0 6.88M, S1 1.91M, S5 -5.91M, funding gap S5 9.28M, breach frequency S1 95%).
+
+Defects found while inspecting, fixed in the specs and re-inspected:
+1. KPI cards rounded millions to whole numbers (8M for 8.22M): `precision: 2` on every money card.
+2. The two collection-delay charts were column charts on a numeric axis (hairline bars): now line charts on a continuous axis that follows the data (the lines cross zero).
+3. On Liquidity Stress Testing the single-select Scenario slicer filtered the two scenario-comparison bar charts down to S0: the page now sets visual interactions so the slicer drives only the cash path.
+4. Line-chart axis titles were truncated ("Closing cash an..."): axis titles hidden on line charts (the chart title names the measure).
+5. The forward-forecast chart showed a flat policy line across the 2025 backtest weeks: it now uses `Forward Policy Minimum`, blank outside the forward weeks.
+
+Series colors checked against `docs/design-system/v2/tokens.json`: all six theme data colors are tokens.
+
+### Not verified
+
+- Phone layout: opened in Desktop's phone view for the forecast page and the first screen (title, slicer, note, two cards) was legible; the rest of the phone canvases were not scrolled or inspected on any page.
+- Slicer dropdown behaviour and tooltips were not exercised by hand (the page and slicer state was checked only as rendered: Scenario slicer shows "S0 Baseline", KPI slicer "Minimum Cash").
+- Home page: no hero image (the optional asset is absent), so there is an empty band under the introduction.
+- Only the demo scale was opened; stress scale not opened in Desktop.
+- The published (Service) report does not exist; nothing was published.

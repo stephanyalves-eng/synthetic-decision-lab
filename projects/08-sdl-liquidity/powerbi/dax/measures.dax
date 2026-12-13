@@ -1,0 +1,391 @@
+// SDL Liquidity: DAX measures.
+//
+// Every KPI mirrors the Python reference in src/analytics/kpis.py (docs/kpi_catalog.md,
+// docs/kpi_definitions.md). Parity gate: each registry measure must reproduce
+// reports/quality/kpi_monthly_<env>.csv, kpi_yearly, kpi_window, kpi_by_segment, kpi_by_region and
+// kpi_by_category (validation/build_parity_query.py builds the queries).
+//
+// Conventions
+//   * Flows add the weeks in the filter context. Balances (closing cash, receivables, payables,
+//     revolver) are snapshots at the last week of the selection: VAR lw = MAX ( Week Start ); opening
+//     cash is at the first week. Cash KPIs read the consolidated CashWeek and ignore customer and
+//     supplier filters, as in Python.
+//   * Forecast KPIs always read the ledger model (backtest origins, or the forward origin for the
+//     minimum and the gap) and ignore the month selection. The "selected method" measures follow the
+//     Method and Origin slicers.
+//   * Undefined values are blank, never zero (Python NaN). Rates are fractions.
+//   * Forecast measures are analytical estimates; scenario measures are simulations.
+//
+// Header format: "// MEASURE | name: ... | folder: ... | format: ... | kpi: key | hidden: true"
+
+// -------------------- cash
+
+// MEASURE | name: Opening Cash Balance | folder: Cash | format: #,0 | kpi: opening_cash
+Opening Cash Balance =
+VAR fw = MIN ( CashWeek[Week Start] )
+RETURN
+    CALCULATE ( SUM ( CashWeek[Opening Cash] ), CashWeek[Week Start] = fw )
+
+// MEASURE | name: Closing Cash Balance | folder: Cash | format: #,0 | kpi: closing_cash
+Closing Cash Balance =
+VAR lw = MAX ( CashWeek[Week Start] )
+RETURN
+    CALCULATE ( SUM ( CashWeek[Closing Cash] ), CashWeek[Week Start] = lw )
+
+// MEASURE | name: Net Cash Flow | folder: Cash | format: #,0 | kpi: net_cash_flow
+Net Cash Flow =
+SUM ( CashWeek[Net Cash Flow] )
+
+// MEASURE | name: Cash Receipts | folder: Cash | format: #,0 | kpi: total_receipts
+Cash Receipts =
+SUM ( CashWeek[Receipts] )
+
+// MEASURE | name: Cash Disbursements | folder: Cash | format: #,0 | kpi: total_disbursements
+Cash Disbursements =
+SUM ( CashWeek[Total Disbursements] )
+
+// MEASURE | name: Revolver Drawn | folder: Cash | format: #,0 | kpi: revolver_drawn
+Revolver Drawn =
+VAR lw = MAX ( CashWeek[Week Start] )
+RETURN
+    CALCULATE ( SUM ( CashWeek[Revolver Drawn End] ), CashWeek[Week Start] = lw )
+
+// MEASURE | name: Lowest Daily Cash | folder: Cash | format: #,0 | kpi: lowest_daily_cash
+Lowest Daily Cash =
+MIN ( CashWeek[Min Daily Cash] )
+
+// MEASURE | name: Weeks of Cash Cover | folder: Cash | format: #,0.0 | kpi: weeks_of_cash_cover
+Weeks of Cash Cover =
+DIVIDE (
+    [Closing Cash Balance],
+    DIVIDE ( [Cash Disbursements], DISTINCTCOUNT ( CashWeek[Week Start] ) )
+)
+
+// -------------------- receivables
+
+// MEASURE | name: Invoiced Sales | folder: Receivables | format: #,0 | kpi: invoiced
+Invoiced Sales =
+SUM ( CustomerWeek[Invoiced] )
+
+// MEASURE | name: Collected | folder: Receivables | format: #,0 | kpi: collected
+Collected =
+SUM ( CustomerWeek[Collected] )
+
+// MEASURE | name: Receivables Balance | folder: Receivables | format: #,0 | kpi: receivables_balance
+Receivables Balance =
+VAR lw = MAX ( CustomerWeek[Week Start] )
+RETURN
+    CALCULATE ( SUM ( CustomerWeek[Ar End] ), CustomerWeek[Week Start] = lw )
+
+// MEASURE | name: Overdue Receivables | folder: Receivables | format: #,0 | kpi: overdue_receivables
+Overdue Receivables =
+VAR lw = MAX ( CustomerWeek[Week Start] )
+RETURN
+    IF (
+        ISBLANK ( lw ),
+        BLANK (),
+        CALCULATE (
+            SUM ( CustomerWeek[Ar 1 30] ) + SUM ( CustomerWeek[Ar 31 60] ) + SUM ( CustomerWeek[Ar 61 90] ) + SUM ( CustomerWeek[Ar 90p] ),
+            CustomerWeek[Week Start] = lw
+        )
+    )
+
+// MEASURE | name: Overdue Share | folder: Receivables | format: 0.0% | kpi: overdue_share
+Overdue Share =
+DIVIDE ( [Overdue Receivables], [Receivables Balance] )
+
+// MEASURE | name: DSO | folder: Receivables | format: #,0.0 | kpi: dso
+DSO =
+DIVIDE ( 7 * SUM ( CustomerWeek[Ar End] ), SUM ( CustomerWeek[Invoiced] ) )
+
+// MEASURE | name: Average Days Late | folder: Receivables | format: #,0.0 | kpi: average_days_late
+Average Days Late =
+DIVIDE ( SUM ( CustomerWeek[Delay Amount Days] ), SUM ( CustomerWeek[Collected] ) )
+
+// -------------------- payables
+
+// MEASURE | name: Purchases Invoiced | folder: Payables | format: #,0 | kpi: purchases
+Purchases Invoiced =
+SUM ( SupplierWeek[Purchases] )
+
+// MEASURE | name: Paid to Suppliers | folder: Payables | format: #,0 | kpi: supplier_paid
+Paid to Suppliers =
+SUM ( SupplierWeek[Paid] )
+
+// MEASURE | name: Payables Balance | folder: Payables | format: #,0 | kpi: payables_balance
+Payables Balance =
+VAR lw = MAX ( SupplierWeek[Week Start] )
+RETURN
+    CALCULATE ( SUM ( SupplierWeek[Ap End] ), SupplierWeek[Week Start] = lw )
+
+// MEASURE | name: DPO | folder: Payables | format: #,0.0 | kpi: dpo
+DPO =
+DIVIDE ( 7 * SUM ( SupplierWeek[Ap End] ), SUM ( SupplierWeek[Purchases] ) )
+
+// MEASURE | name: Average Days Paid vs Due | folder: Payables | format: #,0.0 | kpi: average_days_paid_vs_due
+Average Days Paid vs Due =
+DIVIDE ( SUM ( SupplierWeek[Delay Amount Days] ), SUM ( SupplierWeek[Paid] ) )
+
+// MEASURE | name: Cash Conversion Cycle | folder: Payables | format: #,0.0 | kpi: cash_conversion_cycle
+Cash Conversion Cycle =
+IF ( ISBLANK ( [DSO] ) || ISBLANK ( [DPO] ), BLANK (), [DSO] - [DPO] )
+
+// MEASURE | name: Account Closing Balance | folder: Cash | format: #,0
+Account Closing Balance =
+VAR lw = MAX ( AccountWeek[Week Start] )
+RETURN
+    CALCULATE ( SUM ( AccountWeek[Closing Balance] ), AccountWeek[Week Start] = lw )
+
+// -------------------- forecast (analytical estimates)
+
+// MEASURE | name: Forecast Error | folder: Forecast | format: 0.0% | kpi: forecast_error
+Forecast Error =
+CALCULATE (
+    DIVIDE ( SUM ( CashForecast[Abs Net Error] ), SUM ( CashForecast[Actual Gross] ) ),
+    CashForecast[Method] = "ledger_model",
+    CashForecast[Is Backtest] = 1
+)
+
+// MEASURE | name: Forecast Cash Bias | folder: Forecast | format: #,0 | kpi: forecast_bias
+Forecast Cash Bias =
+CALCULATE (
+    AVERAGE ( CashForecast[Closing Error] ),
+    CashForecast[Method] = "ledger_model",
+    CashForecast[Is Backtest] = 1
+)
+
+// MEASURE | name: Minimum Forecast Cash | folder: Forecast | format: #,0 | kpi: minimum_forecast_cash
+Minimum Forecast Cash =
+CALCULATE (
+    MIN ( CashForecast[Forecast Closing Cash] ),
+    CashForecast[Method] = "ledger_model",
+    CashForecast[Is Backtest] = 0
+)
+
+// MEASURE | name: Funding Gap | folder: Forecast | format: #,0 | kpi: funding_gap
+Funding Gap =
+VAR m = [Minimum Forecast Cash]
+RETURN
+    IF ( ISBLANK ( m ), BLANK (), MAX ( 0, MAX ( TreasuryPolicy[Min Cash] ) - m ) )
+
+// -------------------- forecast helpers (follow the Method and Origin slicers)
+
+// MEASURE | name: Policy Minimum Cash | folder: Cash | format: #,0
+Policy Minimum Cash =
+CALCULATE ( MAX ( TreasuryPolicy[Min Cash] ), ALL ( TreasuryPolicy ) )
+
+// MEASURE | name: Revolver Limit | folder: Cash | format: #,0
+Revolver Limit =
+CALCULATE ( MAX ( TreasuryPolicy[Revolver Limit] ), ALL ( TreasuryPolicy ) )
+
+// MEASURE | name: Undrawn Revolver | folder: Cash | format: #,0
+Undrawn Revolver =
+[Revolver Limit] - [Revolver Drawn]
+
+// MEASURE | name: Forward Closing Cash | folder: Forecast | format: #,0
+Forward Closing Cash =
+CALCULATE (
+    SUM ( CashForecast[Forecast Closing Cash] ),
+    CashForecast[Method] = "ledger_model",
+    CashForecast[Is Backtest] = 0
+)
+
+// MEASURE | name: Forward Policy Minimum | folder: Forecast | format: #,0
+Forward Policy Minimum =
+IF ( NOT ISBLANK ( [Forward Closing Cash] ), [Policy Minimum Cash] )
+
+// MEASURE | name: Forward Receipts | folder: Forecast | format: #,0
+Forward Receipts =
+CALCULATE (
+    SUM ( CashForecast[Receipts] ),
+    CashForecast[Method] = "ledger_model",
+    CashForecast[Is Backtest] = 0
+)
+
+// MEASURE | name: Forward Disbursements | folder: Forecast | format: #,0
+Forward Disbursements =
+CALCULATE (
+    SUM ( CashForecast[Total Disbursements] ),
+    CashForecast[Method] = "ledger_model",
+    CashForecast[Is Backtest] = 0
+)
+
+// MEASURE | name: Forward Net Cash Flow | folder: Forecast | format: #,0
+Forward Net Cash Flow =
+[Forward Receipts] - [Forward Disbursements]
+
+// MEASURE | name: Backtest Forecast Error | folder: Forecast | format: 0.0%
+Backtest Forecast Error =
+CALCULATE (
+    DIVIDE ( SUM ( CashForecast[Abs Net Error] ), SUM ( CashForecast[Actual Gross] ) ),
+    CashForecast[Is Backtest] = 1
+)
+
+// MEASURE | name: Backtest Cash Bias | folder: Forecast | format: #,0
+Backtest Cash Bias =
+CALCULATE ( AVERAGE ( CashForecast[Closing Error] ), CashForecast[Is Backtest] = 1 )
+
+// MEASURE | name: Backtest Forecast Closing Cash | folder: Forecast | format: #,0
+Backtest Forecast Closing Cash =
+CALCULATE ( AVERAGE ( CashForecast[Forecast Closing Cash] ), CashForecast[Is Backtest] = 1 )
+
+// MEASURE | name: Backtest Actual Closing Cash | folder: Forecast | format: #,0
+Backtest Actual Closing Cash =
+CALCULATE ( AVERAGE ( CashForecast[Actual Closing Cash] ), CashForecast[Is Backtest] = 1 )
+
+// -------------------- aging at the last week
+
+// MEASURE | name: AR Current | folder: Receivables | format: #,0
+AR Current =
+VAR lw = MAX ( CustomerWeek[Week Start] )
+RETURN
+    CALCULATE ( SUM ( CustomerWeek[Ar Current] ), CustomerWeek[Week Start] = lw )
+
+// MEASURE | name: AR 1-30 Days | folder: Receivables | format: #,0
+AR 1-30 Days =
+VAR lw = MAX ( CustomerWeek[Week Start] )
+RETURN
+    CALCULATE ( SUM ( CustomerWeek[Ar 1 30] ), CustomerWeek[Week Start] = lw )
+
+// MEASURE | name: AR 31-60 Days | folder: Receivables | format: #,0
+AR 31-60 Days =
+VAR lw = MAX ( CustomerWeek[Week Start] )
+RETURN
+    CALCULATE ( SUM ( CustomerWeek[Ar 31 60] ), CustomerWeek[Week Start] = lw )
+
+// MEASURE | name: AR Over 60 Days | folder: Receivables | format: #,0
+AR Over 60 Days =
+VAR lw = MAX ( CustomerWeek[Week Start] )
+RETURN
+    CALCULATE ( SUM ( CustomerWeek[Ar 61 90] ) + SUM ( CustomerWeek[Ar 90p] ), CustomerWeek[Week Start] = lw )
+
+// MEASURE | name: AP Current | folder: Payables | format: #,0
+AP Current =
+VAR lw = MAX ( SupplierWeek[Week Start] )
+RETURN
+    CALCULATE ( SUM ( SupplierWeek[Ap Current] ), SupplierWeek[Week Start] = lw )
+
+// MEASURE | name: AP Overdue | folder: Payables | format: #,0
+AP Overdue =
+VAR lw = MAX ( SupplierWeek[Week Start] )
+RETURN
+    CALCULATE (
+        SUM ( SupplierWeek[Ap 1 30] ) + SUM ( SupplierWeek[Ap 31 60] ) + SUM ( SupplierWeek[Ap 61 90] ) + SUM ( SupplierWeek[Ap 90p] ),
+        SupplierWeek[Week Start] = lw
+    )
+
+// -------------------- scenarios (simulations, data_origin = scenario)
+
+// MEASURE | name: Scenario Mean | folder: Scenarios | format: #,0.###
+Scenario Mean =
+SUM ( ScenarioKpi[Mean] )
+
+// MEASURE | name: Scenario P5 | folder: Scenarios | format: #,0.###
+Scenario P5 =
+SUM ( ScenarioKpi[P5] )
+
+// MEASURE | name: Scenario P95 | folder: Scenarios | format: #,0.###
+Scenario P95 =
+SUM ( ScenarioKpi[P95] )
+
+// MEASURE | name: Scenario Delta | folder: Scenarios | format: +#,0.###;-#,0.###;0
+Scenario Delta =
+SUM ( ScenarioDelta[Delta Mean] )
+
+// MEASURE | name: Scenario Delta CI Low | folder: Scenarios | format: +#,0.###;-#,0.###;0
+Scenario Delta CI Low =
+SUM ( ScenarioDelta[Delta CI Low] )
+
+// MEASURE | name: Scenario Delta CI High | folder: Scenarios | format: +#,0.###;-#,0.###;0
+Scenario Delta CI High =
+SUM ( ScenarioDelta[Delta CI High] )
+
+// MEASURE | name: Minimum Cash, S0 Baseline | folder: Scenarios | format: #,0
+Minimum Cash, S0 Baseline =
+CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( Scenario ), REMOVEFILTERS ( ScenarioMetric ), ScenarioKpi[Run Key] = "S0", ScenarioKpi[Kpi Key] = "min_cash" )
+
+// MEASURE | name: Minimum Cash, S1 Delayed | folder: Scenarios | format: #,0
+Minimum Cash, S1 Delayed =
+CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( Scenario ), REMOVEFILTERS ( ScenarioMetric ), ScenarioKpi[Run Key] = "S1", ScenarioKpi[Kpi Key] = "min_cash" )
+
+// MEASURE | name: Minimum Cash, S5 Severe | folder: Scenarios | format: #,0
+Minimum Cash, S5 Severe =
+CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( Scenario ), REMOVEFILTERS ( ScenarioMetric ), ScenarioKpi[Run Key] = "S5", ScenarioKpi[Kpi Key] = "min_cash" )
+
+// MEASURE | name: Minimum Cash, S5 with Levers | folder: Scenarios | format: #,0
+Minimum Cash, S5 with Levers =
+CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( Scenario ), REMOVEFILTERS ( ScenarioMetric ), ScenarioKpi[Run Key] = "S5+L4", ScenarioKpi[Kpi Key] = "min_cash" )
+
+// MEASURE | name: Funding Gap, S5 Severe | folder: Scenarios | format: #,0
+Funding Gap, S5 Severe =
+CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( Scenario ), REMOVEFILTERS ( ScenarioMetric ), ScenarioKpi[Run Key] = "S5", ScenarioKpi[Kpi Key] = "funding_gap" )
+
+// MEASURE | name: Breach Frequency, S1 Delayed | folder: Scenarios | format: 0%
+Breach Frequency, S1 Delayed =
+CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( Scenario ), REMOVEFILTERS ( ScenarioMetric ), ScenarioKpi[Run Key] = "S1", ScenarioKpi[Kpi Key] = "breach_frequency" )
+
+// MEASURE | name: Liquidity-at-Risk, S0 Baseline | folder: Scenarios | format: #,0
+Liquidity-at-Risk, S0 Baseline =
+CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( Scenario ), REMOVEFILTERS ( ScenarioMetric ), ScenarioKpi[Run Key] = "S0", ScenarioKpi[Kpi Key] = "liquidity_at_risk" )
+
+// MEASURE | name: Breach Frequency | folder: Scenarios | format: 0%
+Breach Frequency =
+CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( ScenarioMetric ), ScenarioKpi[Kpi Key] = "breach_frequency" )
+
+// MEASURE | name: Scenario Min Cash | folder: Scenarios | format: #,0
+Scenario Min Cash =
+CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( ScenarioMetric ), ScenarioKpi[Kpi Key] = "min_cash" )
+
+// MEASURE | name: Scenario Funding Gap | folder: Scenarios | format: #,0
+Scenario Funding Gap =
+CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( ScenarioMetric ), ScenarioKpi[Kpi Key] = "funding_gap" )
+
+// MEASURE | name: Scenario Min Cash P5 | folder: Scenarios | format: #,0
+Scenario Min Cash P5 =
+CALCULATE ( SUM ( ScenarioKpi[P5] ), REMOVEFILTERS ( ScenarioMetric ), ScenarioKpi[Kpi Key] = "min_cash" )
+
+// MEASURE | name: Scenario Min Cash P95 | folder: Scenarios | format: #,0
+Scenario Min Cash P95 =
+CALCULATE ( SUM ( ScenarioKpi[P95] ), REMOVEFILTERS ( ScenarioMetric ), ScenarioKpi[Kpi Key] = "min_cash" )
+
+// MEASURE | name: Path Mean | folder: Scenarios | format: #,0
+Path Mean =
+AVERAGE ( ScenarioPath[Mean] )
+
+// MEASURE | name: Path P5 | folder: Scenarios | format: #,0
+Path P5 =
+AVERAGE ( ScenarioPath[P5] )
+
+// MEASURE | name: Path P50 | folder: Scenarios | format: #,0
+Path P50 =
+AVERAGE ( ScenarioPath[P50] )
+
+// MEASURE | name: Path P95 | folder: Scenarios | format: #,0
+Path P95 =
+AVERAGE ( ScenarioPath[P95] )
+
+// MEASURE | name: Sensitivity Min Cash | folder: Scenarios | format: #,0
+Sensitivity Min Cash =
+AVERAGE ( ScenarioSensitivity[Mean Min Cash] )
+
+// MEASURE | name: Sensitivity Funding Gap | folder: Scenarios | format: #,0
+Sensitivity Funding Gap =
+AVERAGE ( ScenarioSensitivity[Mean Funding Gap] )
+
+// MEASURE | name: Sensitivity Breach Frequency | folder: Scenarios | format: 0%
+Sensitivity Breach Frequency =
+AVERAGE ( ScenarioSensitivity[Breach Frequency] )
+
+// MEASURE | name: Sensitivity End Cash | folder: Scenarios | format: #,0
+Sensitivity End Cash =
+AVERAGE ( ScenarioSensitivity[Mean End Cash] )
+
+// -------------------- helpers
+
+// MEASURE | name: Data Status | folder: Helpers | format: @
+Data Status =
+"Synthetic data  |  "
+    & FORMAT ( CALCULATE ( MIN ( Month[Month Start] ), REMOVEFILTERS ( Month ) ), "mmm yyyy" )
+    & " to "
+    & FORMAT ( CALCULATE ( MAX ( Month[Month Start] ), REMOVEFILTERS ( Month ) ), "mmm yyyy" )
+    & "  |  CU"

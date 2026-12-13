@@ -1,0 +1,656 @@
+# SDL Liquidity: Power BI semantic model specification.
+#
+# Validated statically by tests/integration/test_liq_powerbi_spec.py (columns exist in the generated
+# Parquet, keys unique, relationships resolve, DAX references exist). DAX results are checked against
+# the Python KPI reference in validation/ (VALIDATION_LOG.md records what was run).
+#
+# Star schema at week grain. CashWeek (consolidated cash), CustomerWeek, SupplierWeek and AccountWeek
+# relate to Month by Period Key (a week belongs to the month of its Monday); CustomerWeek and
+# SupplierWeek also to Customer and Supplier, AccountWeek to BankAccount. Relationships are
+# single-direction and many-to-one. CashForecast (analytical estimate) is not related to Month: it has
+# its own Origin Week and Method fields and the forecast KPIs always read the ledger model.
+# ScenarioKpi, ScenarioDelta and ScenarioPath (simulations, data_origin = scenario) relate only to
+# Scenario (run key) and ScenarioMetric. ScenarioSensitivity stands alone. Ground-truth tables (gt_*)
+# are never loaded.
+model:
+  name: SDL Liquidity
+  culture: en-US
+  data_root_parameter: DataRoot
+  measures_table: _Measures
+  synthetic_notice: Synthetic data for portfolio demonstration. Stress-test results are simulations, not forecasts.
+tables:
+- name: Month
+  kind: dimension
+  layer: raw
+  file: dim_period
+  columns:
+  - source: period_key
+    name: Period Key
+    type: int
+    hidden: true
+    key: true
+  - source: year
+    name: Year
+    type: int
+  - source: quarter
+    name: Quarter
+    type: int
+  - source: month_label
+    name: Month
+    type: text
+    sort_by: Period Key
+  - source: period_start
+    name: Month Start
+    type: date
+    format: mmm yyyy
+  - source: period_end
+    name: Month End
+    type: date
+    hidden: true
+- name: Customer
+  kind: dimension
+  layer: raw
+  file: dim_customer
+  columns:
+  - source: customer_id
+    name: Customer Id
+    type: int
+    hidden: true
+    key: true
+  - source: customer_name
+    name: Customer
+    type: text
+    sort_by: Customer Id
+  - source: segment
+    name: Segment
+    type: text
+  - source: region
+    name: Region
+    type: text
+  - source: payment_terms_days
+    name: Payment Terms Days
+    type: int
+- name: Supplier
+  kind: dimension
+  layer: raw
+  file: dim_supplier
+  columns:
+  - source: supplier_id
+    name: Supplier Id
+    type: int
+    hidden: true
+    key: true
+  - source: supplier_name
+    name: Supplier
+    type: text
+    sort_by: Supplier Id
+  - source: category
+    name: Category
+    type: text
+  - source: payment_terms_days
+    name: Payment Terms Days
+    type: int
+- name: BankAccount
+  kind: dimension
+  layer: raw
+  file: dim_bank_account
+  columns:
+  - source: account_id
+    name: Account Id
+    type: int
+    hidden: true
+    key: true
+  - source: account_name
+    name: Account
+    type: text
+    sort_by: Account Id
+  - source: role
+    name: Role
+    type: text
+- name: TreasuryPolicy
+  kind: dimension
+  layer: raw
+  file: dim_treasury_policy
+  columns:
+  - source: policy_id
+    name: Policy Id
+    type: int
+    hidden: true
+    key: true
+  - source: min_cash
+    name: Min Cash
+    type: decimal
+    hidden: true
+  - source: revolver_limit
+    name: Revolver Limit
+    type: decimal
+    hidden: true
+- name: Scenario
+  kind: dimension
+  layer: static
+  custom: scenario_static
+  columns:
+  - name: Run Key
+    type: text
+    key: true
+    derived: true
+  - name: Scenario
+    type: text
+    derived: true
+    sort_by: Scenario Order
+  - name: Description
+    type: text
+    derived: true
+  - name: Run Type
+    type: text
+    derived: true
+  - name: Scenario Order
+    type: int
+    derived: true
+    hidden: true
+  notes: 'Generated from config.yaml: S0 to S5 and the levers L1 to L4 applied to S5 (run keys S5+L1 to S5+L4).'
+- name: ScenarioMetric
+  kind: dimension
+  layer: static
+  custom: metric_static
+  columns:
+  - name: Kpi Key
+    type: text
+    key: true
+    derived: true
+    hidden: true
+  - name: KPI
+    type: text
+    derived: true
+    sort_by: KPI Order
+  - name: Unit
+    type: text
+    derived: true
+  - name: KPI Order
+    type: int
+    derived: true
+    hidden: true
+  notes: The KPIS of src/simulation/scenarios.py.
+- name: CashWeek
+  kind: fact
+  layer: curated
+  file: cash_week
+  grain: week (month of the week's Monday), consolidated over the six accounts
+  columns:
+  - source: period_key
+    name: Period Key
+    type: int
+    hidden: true
+  - source: week_start
+    name: Week Start
+    type: date
+  - source: opening_cash
+    name: Opening Cash
+    type: decimal
+    hidden: true
+  - source: receipts
+    name: Receipts
+    type: decimal
+    hidden: true
+  - source: supplier_payments
+    name: Supplier Payments
+    type: decimal
+    hidden: true
+  - source: payroll
+    name: Payroll
+    type: decimal
+    hidden: true
+  - source: operating_expenses
+    name: Operating Expenses
+    type: decimal
+    hidden: true
+  - source: capex
+    name: Capex
+    type: decimal
+    hidden: true
+  - source: debt_principal
+    name: Debt Principal
+    type: decimal
+    hidden: true
+  - source: debt_interest
+    name: Debt Interest
+    type: decimal
+    hidden: true
+  - source: total_disbursements
+    name: Total Disbursements
+    type: decimal
+    hidden: true
+  - source: net_cash_flow
+    name: Net Cash Flow
+    type: decimal
+    hidden: true
+  - source: revolver_net
+    name: Revolver Net
+    type: decimal
+    hidden: true
+  - source: closing_cash
+    name: Closing Cash
+    type: decimal
+    hidden: true
+  - source: min_daily_cash
+    name: Min Daily Cash
+    type: decimal
+    hidden: true
+  - source: revolver_drawn_end
+    name: Revolver Drawn End
+    type: decimal
+    hidden: true
+- name: CustomerWeek
+  kind: fact
+  layer: curated
+  file: customer_week
+  grain: customer x week
+  columns:
+  - source: customer_id
+    name: Customer Id
+    type: int
+    hidden: true
+  - source: period_key
+    name: Period Key
+    type: int
+    hidden: true
+  - source: week_start
+    name: Week Start
+    type: date
+  - source: invoiced
+    name: Invoiced
+    type: decimal
+    hidden: true
+  - source: collected
+    name: Collected
+    type: decimal
+    hidden: true
+  - source: delay_amount_days
+    name: Delay Amount Days
+    type: decimal
+    hidden: true
+  - source: coll_on_time
+    name: Coll On Time
+    type: decimal
+    hidden: true
+  - source: coll_1_15
+    name: Coll 1 15
+    type: decimal
+    hidden: true
+  - source: coll_16_30
+    name: Coll 16 30
+    type: decimal
+    hidden: true
+  - source: coll_31p
+    name: Coll 31p
+    type: decimal
+    hidden: true
+  - source: ar_end
+    name: Ar End
+    type: decimal
+    hidden: true
+  - source: ar_current
+    name: Ar Current
+    type: decimal
+    hidden: true
+  - source: ar_1_30
+    name: Ar 1 30
+    type: decimal
+    hidden: true
+  - source: ar_31_60
+    name: Ar 31 60
+    type: decimal
+    hidden: true
+  - source: ar_61_90
+    name: Ar 61 90
+    type: decimal
+    hidden: true
+  - source: ar_90p
+    name: Ar 90p
+    type: decimal
+    hidden: true
+- name: SupplierWeek
+  kind: fact
+  layer: curated
+  file: supplier_week
+  grain: supplier x week
+  columns:
+  - source: supplier_id
+    name: Supplier Id
+    type: int
+    hidden: true
+  - source: period_key
+    name: Period Key
+    type: int
+    hidden: true
+  - source: week_start
+    name: Week Start
+    type: date
+  - source: purchases
+    name: Purchases
+    type: decimal
+    hidden: true
+  - source: paid
+    name: Paid
+    type: decimal
+    hidden: true
+  - source: delay_amount_days
+    name: Delay Amount Days
+    type: decimal
+    hidden: true
+  - source: ap_end
+    name: Ap End
+    type: decimal
+    hidden: true
+  - source: ap_current
+    name: Ap Current
+    type: decimal
+    hidden: true
+  - source: ap_1_30
+    name: Ap 1 30
+    type: decimal
+    hidden: true
+  - source: ap_31_60
+    name: Ap 31 60
+    type: decimal
+    hidden: true
+  - source: ap_61_90
+    name: Ap 61 90
+    type: decimal
+    hidden: true
+  - source: ap_90p
+    name: Ap 90p
+    type: decimal
+    hidden: true
+- name: AccountWeek
+  kind: fact
+  layer: curated
+  file: account_week
+  grain: bank account x week
+  columns:
+  - source: account_id
+    name: Account Id
+    type: int
+    hidden: true
+  - source: period_key
+    name: Period Key
+    type: int
+    hidden: true
+  - source: week_start
+    name: Week Start
+    type: date
+  - source: closing_balance
+    name: Closing Balance
+    type: decimal
+    hidden: true
+  - source: min_balance
+    name: Min Balance
+    type: decimal
+    hidden: true
+- name: CashForecast
+  kind: fact
+  layer: curated
+  file: cash_forecast
+  grain: origin x method x horizon week (analytical estimate)
+  columns:
+  - source: origin_week
+    name: Origin Week
+    type: date
+  - source: target_week
+    name: Target Week
+    type: date
+  - source: horizon
+    name: Horizon
+    type: int
+  - source: method
+    name: Method
+    type: text
+  - source: receipts
+    name: Receipts
+    type: decimal
+    hidden: true
+  - source: supplier_payments
+    name: Supplier Payments
+    type: decimal
+    hidden: true
+  - source: payroll
+    name: Payroll
+    type: decimal
+    hidden: true
+  - source: operating_expenses
+    name: Operating Expenses
+    type: decimal
+    hidden: true
+  - source: capex
+    name: Capex
+    type: decimal
+    hidden: true
+  - source: debt_service
+    name: Debt Service
+    type: decimal
+    hidden: true
+  - source: total_disbursements
+    name: Total Disbursements
+    type: decimal
+    hidden: true
+  - source: net_cash_flow
+    name: Net Cash Flow
+    type: decimal
+    hidden: true
+  - source: forecast_closing_cash
+    name: Forecast Closing Cash
+    type: decimal
+    hidden: true
+  - source: actual_receipts
+    name: Actual Receipts
+    type: decimal
+    hidden: true
+    nullable: true
+  - source: actual_disbursements
+    name: Actual Disbursements
+    type: decimal
+    hidden: true
+    nullable: true
+  - source: actual_net_cash_flow
+    name: Actual Net Cash Flow
+    type: decimal
+    hidden: true
+    nullable: true
+  - source: actual_closing_cash
+    name: Actual Closing Cash
+    type: decimal
+    hidden: true
+    nullable: true
+  - source: is_backtest
+    name: Is Backtest
+    type: int
+  - source: actual_gross
+    name: Actual Gross
+    type: decimal
+    hidden: true
+    nullable: true
+  - source: abs_net_error
+    name: Abs Net Error
+    type: decimal
+    hidden: true
+    nullable: true
+  - source: closing_error
+    name: Closing Error
+    type: decimal
+    hidden: true
+    nullable: true
+- name: ScenarioKpi
+  kind: fact
+  layer: curated
+  file: scenario_kpi
+  grain: run x KPI (scenario)
+  columns:
+  - source: run_key
+    name: Run Key
+    type: text
+    hidden: true
+  - source: kpi_key
+    name: Kpi Key
+    type: text
+    hidden: true
+  - source: mean
+    name: Mean
+    type: decimal
+    hidden: true
+  - source: p05
+    name: P5
+    type: decimal
+    hidden: true
+    nullable: true
+  - source: p50
+    name: P50
+    type: decimal
+    hidden: true
+    nullable: true
+  - source: p95
+    name: P95
+    type: decimal
+    hidden: true
+    nullable: true
+- name: ScenarioDelta
+  kind: fact
+  layer: curated
+  file: scenario_delta
+  grain: run x KPI, paired against the base run (scenario)
+  columns:
+  - source: run_key
+    name: Run Key
+    type: text
+    hidden: true
+  - source: kpi_key
+    name: Kpi Key
+    type: text
+    hidden: true
+  - source: delta
+    name: Delta Mean
+    type: decimal
+    hidden: true
+  - source: ci_low
+    name: Delta CI Low
+    type: decimal
+    hidden: true
+    nullable: true
+  - source: ci_high
+    name: Delta CI High
+    type: decimal
+    hidden: true
+    nullable: true
+- name: ScenarioPath
+  kind: fact
+  layer: curated
+  file: scenario_path
+  grain: run x horizon week (scenario)
+  columns:
+  - source: run_key
+    name: Run Key
+    type: text
+    hidden: true
+  - source: week_index
+    name: Week
+    type: int
+  - source: week_start
+    name: Week Start
+    type: date
+  - source: mean
+    name: Mean
+    type: decimal
+    hidden: true
+  - source: p05
+    name: P5
+    type: decimal
+    hidden: true
+  - source: p25
+    name: P25
+    type: decimal
+    hidden: true
+  - source: p50
+    name: P50
+    type: decimal
+    hidden: true
+  - source: p75
+    name: P75
+    type: decimal
+    hidden: true
+  - source: p95
+    name: P95
+    type: decimal
+    hidden: true
+- name: ScenarioSensitivity
+  kind: fact
+  layer: curated
+  file: scenario_sensitivity
+  grain: parameter x value (scenario)
+  columns:
+  - source: parameter_label
+    name: Parameter
+    type: text
+  - source: value
+    name: Value
+    type: decimal
+  - source: mean_min_cash
+    name: Mean Min Cash
+    type: decimal
+    hidden: true
+  - source: p05_min_cash
+    name: P5 Min Cash
+    type: decimal
+    hidden: true
+  - source: mean_end_cash
+    name: Mean End Cash
+    type: decimal
+    hidden: true
+  - source: mean_funding_gap
+    name: Mean Funding Gap
+    type: decimal
+    hidden: true
+  - source: breach_frequency
+    name: Breach Frequency
+    type: decimal
+    hidden: true
+relationships:
+- from: CashWeek.Period Key
+  to: Month.Period Key
+- from: CustomerWeek.Period Key
+  to: Month.Period Key
+- from: SupplierWeek.Period Key
+  to: Month.Period Key
+- from: AccountWeek.Period Key
+  to: Month.Period Key
+- from: CustomerWeek.Customer Id
+  to: Customer.Customer Id
+- from: SupplierWeek.Supplier Id
+  to: Supplier.Supplier Id
+- from: AccountWeek.Account Id
+  to: BankAccount.Account Id
+- from: ScenarioKpi.Run Key
+  to: Scenario.Run Key
+- from: ScenarioKpi.Kpi Key
+  to: ScenarioMetric.Kpi Key
+- from: ScenarioDelta.Run Key
+  to: Scenario.Run Key
+- from: ScenarioDelta.Kpi Key
+  to: ScenarioMetric.Kpi Key
+- from: ScenarioPath.Run Key
+  to: Scenario.Run Key
+hierarchies: []
+excluded_sources:
+- receivable
+- payable
+- cash_transaction
+- bank_balance
+- payroll_run
+- operating_expense
+- capex_payment
+- debt_schedule
+- dim_calendar
+- dim_debt_facility
+- forecast_origin
+- scenario_def
+- gt_event
+- gt_customer_truth
+- gt_receivable_truth

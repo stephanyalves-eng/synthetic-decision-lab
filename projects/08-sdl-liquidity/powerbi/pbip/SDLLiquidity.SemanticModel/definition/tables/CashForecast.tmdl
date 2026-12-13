@@ -1,0 +1,137 @@
+table CashForecast
+
+	column 'Origin Week'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Origin Week
+
+	column 'Target Week'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Target Week
+
+	column Horizon
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Horizon
+
+	column Method
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Method
+
+	column Receipts
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Receipts
+
+	column 'Supplier Payments'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Supplier Payments
+
+	column Payroll
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Payroll
+
+	column 'Operating Expenses'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Operating Expenses
+
+	column Capex
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Capex
+
+	column 'Debt Service'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Debt Service
+
+	column 'Total Disbursements'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Total Disbursements
+
+	column 'Net Cash Flow'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Net Cash Flow
+
+	column 'Forecast Closing Cash'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Forecast Closing Cash
+
+	column 'Actual Receipts'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Actual Receipts
+
+	column 'Actual Disbursements'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Actual Disbursements
+
+	column 'Actual Net Cash Flow'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Actual Net Cash Flow
+
+	column 'Actual Closing Cash'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Actual Closing Cash
+
+	column 'Is Backtest'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Is Backtest
+
+	column 'Actual Gross'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Actual Gross
+
+	column 'Abs Net Error'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Abs Net Error
+
+	column 'Closing Error'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Closing Error
+
+	partition CashForecast = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\cash_forecast.parquet")),
+				    Selected = Table.SelectColumns(Source, {"origin_week", "target_week", "horizon", "method", "receipts", "supplier_payments", "payroll", "operating_expenses", "capex", "debt_service", "total_disbursements", "net_cash_flow", "forecast_closing_cash", "actual_receipts", "actual_disbursements", "actual_net_cash_flow", "actual_closing_cash", "is_backtest", "actual_gross", "abs_net_error", "closing_error"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"origin_week", type date}, {"target_week", type date}, {"horizon", Int64.Type}, {"method", type text}, {"receipts", type number}, {"supplier_payments", type number}, {"payroll", type number}, {"operating_expenses", type number}, {"capex", type number}, {"debt_service", type number}, {"total_disbursements", type number}, {"net_cash_flow", type number}, {"forecast_closing_cash", type number}, {"actual_receipts", type number}, {"actual_disbursements", type number}, {"actual_net_cash_flow", type number}, {"actual_closing_cash", type number}, {"is_backtest", Int64.Type}, {"actual_gross", type number}, {"abs_net_error", type number}, {"closing_error", type number}}),
+				    Renamed = Table.RenameColumns(Typed, {{"origin_week", "Origin Week"}, {"target_week", "Target Week"}, {"horizon", "Horizon"}, {"method", "Method"}, {"receipts", "Receipts"}, {"supplier_payments", "Supplier Payments"}, {"payroll", "Payroll"}, {"operating_expenses", "Operating Expenses"}, {"capex", "Capex"}, {"debt_service", "Debt Service"}, {"total_disbursements", "Total Disbursements"}, {"net_cash_flow", "Net Cash Flow"}, {"forecast_closing_cash", "Forecast Closing Cash"}, {"actual_receipts", "Actual Receipts"}, {"actual_disbursements", "Actual Disbursements"}, {"actual_net_cash_flow", "Actual Net Cash Flow"}, {"actual_closing_cash", "Actual Closing Cash"}, {"is_backtest", "Is Backtest"}, {"actual_gross", "Actual Gross"}, {"abs_net_error", "Abs Net Error"}, {"closing_error", "Closing Error"}})
+				in
+				    Renamed

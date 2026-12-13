@@ -1,0 +1,109 @@
+table CashWeek
+
+	column 'Period Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Period Key
+
+	column 'Week Start'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Week Start
+
+	column 'Opening Cash'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Opening Cash
+
+	column Receipts
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Receipts
+
+	column 'Supplier Payments'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Supplier Payments
+
+	column Payroll
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Payroll
+
+	column 'Operating Expenses'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Operating Expenses
+
+	column Capex
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Capex
+
+	column 'Debt Principal'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Debt Principal
+
+	column 'Debt Interest'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Debt Interest
+
+	column 'Total Disbursements'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Total Disbursements
+
+	column 'Net Cash Flow'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Net Cash Flow
+
+	column 'Revolver Net'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Revolver Net
+
+	column 'Closing Cash'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Closing Cash
+
+	column 'Min Daily Cash'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Min Daily Cash
+
+	column 'Revolver Drawn End'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Revolver Drawn End
+
+	partition CashWeek = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\cash_week.parquet")),
+				    Selected = Table.SelectColumns(Source, {"period_key", "week_start", "opening_cash", "receipts", "supplier_payments", "payroll", "operating_expenses", "capex", "debt_principal", "debt_interest", "total_disbursements", "net_cash_flow", "revolver_net", "closing_cash", "min_daily_cash", "revolver_drawn_end"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"period_key", Int64.Type}, {"week_start", type date}, {"opening_cash", type number}, {"receipts", type number}, {"supplier_payments", type number}, {"payroll", type number}, {"operating_expenses", type number}, {"capex", type number}, {"debt_principal", type number}, {"debt_interest", type number}, {"total_disbursements", type number}, {"net_cash_flow", type number}, {"revolver_net", type number}, {"closing_cash", type number}, {"min_daily_cash", type number}, {"revolver_drawn_end", type number}}),
+				    Renamed = Table.RenameColumns(Typed, {{"period_key", "Period Key"}, {"week_start", "Week Start"}, {"opening_cash", "Opening Cash"}, {"receipts", "Receipts"}, {"supplier_payments", "Supplier Payments"}, {"payroll", "Payroll"}, {"operating_expenses", "Operating Expenses"}, {"capex", "Capex"}, {"debt_principal", "Debt Principal"}, {"debt_interest", "Debt Interest"}, {"total_disbursements", "Total Disbursements"}, {"net_cash_flow", "Net Cash Flow"}, {"revolver_net", "Revolver Net"}, {"closing_cash", "Closing Cash"}, {"min_daily_cash", "Min Daily Cash"}, {"revolver_drawn_end", "Revolver Drawn End"}})
+				in
+				    Renamed

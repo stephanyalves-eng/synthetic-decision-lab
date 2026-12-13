@@ -1,0 +1,25 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+
+ref table Month
+ref table Customer
+ref table Supplier
+ref table BankAccount
+ref table TreasuryPolicy
+ref table Scenario
+ref table ScenarioMetric
+ref table CashWeek
+ref table CustomerWeek
+ref table SupplierWeek
+ref table AccountWeek
+ref table CashForecast
+ref table ScenarioKpi
+ref table ScenarioDelta
+ref table ScenarioPath
+ref table ScenarioSensitivity
+ref table _Measures
+
+ref expression DataRoot

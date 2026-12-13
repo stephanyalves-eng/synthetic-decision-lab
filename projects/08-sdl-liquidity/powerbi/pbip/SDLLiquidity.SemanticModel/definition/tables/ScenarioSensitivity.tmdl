@@ -1,0 +1,52 @@
+table ScenarioSensitivity
+
+	column Parameter
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Parameter
+
+	column Value
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Value
+
+	column 'Mean Min Cash'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Mean Min Cash
+
+	column 'P5 Min Cash'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: P5 Min Cash
+
+	column 'Mean End Cash'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Mean End Cash
+
+	column 'Mean Funding Gap'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Mean Funding Gap
+
+	column 'Breach Frequency'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Breach Frequency
+
+	partition ScenarioSensitivity = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\scenario_sensitivity.parquet")),
+				    Selected = Table.SelectColumns(Source, {"parameter_label", "value", "mean_min_cash", "p05_min_cash", "mean_end_cash", "mean_funding_gap", "breach_frequency"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"parameter_label", type text}, {"value", type number}, {"mean_min_cash", type number}, {"p05_min_cash", type number}, {"mean_end_cash", type number}, {"mean_funding_gap", type number}, {"breach_frequency", type number}}),
+				    Renamed = Table.RenameColumns(Typed, {{"parameter_label", "Parameter"}, {"value", "Value"}, {"mean_min_cash", "Mean Min Cash"}, {"p05_min_cash", "P5 Min Cash"}, {"mean_end_cash", "Mean End Cash"}, {"mean_funding_gap", "Mean Funding Gap"}, {"breach_frequency", "Breach Frequency"}})
+				in
+				    Renamed

@@ -1,0 +1,48 @@
+table ScenarioKpi
+
+	column 'Run Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Run Key
+
+	column 'Kpi Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Kpi Key
+
+	column Mean
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Mean
+
+	column P5
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: P5
+
+	column P50
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: P50
+
+	column P95
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: P95
+
+	partition ScenarioKpi = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\scenario_kpi.parquet")),
+				    Selected = Table.SelectColumns(Source, {"run_key", "kpi_key", "mean", "p05", "p50", "p95"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"run_key", type text}, {"kpi_key", type text}, {"mean", type number}, {"p05", type number}, {"p50", type number}, {"p95", type number}}),
+				    Renamed = Table.RenameColumns(Typed, {{"run_key", "Run Key"}, {"kpi_key", "Kpi Key"}, {"mean", "Mean"}, {"p05", "P5"}, {"p50", "P50"}, {"p95", "P95"}})
+				in
+				    Renamed

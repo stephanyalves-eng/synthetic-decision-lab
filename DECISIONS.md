@@ -202,6 +202,16 @@ Scenario results (`data_origin = scenario`) load into two tables related only to
 **Why:** Rules 2, 7 and 11.
 **Consequences:** The six report pages and the phone layouts were not inspected in Desktop (INVT-19); DAX parity was run on all 27 KPIs.
 
+## ADR-045: SDL Liquidity: stress tests are paired simulations, the funding gap is not capped (2026-12-13)
+**Decision:** Receipts follow the segment's empirical conditional delay distribution shifted by the customer's recent delay; the same model drives the forecast and the Monte Carlo, run with common random numbers so each scenario is a paired change against its base (S0, or S5 for the levers) with a 95% interval. Invoices overdue beyond any observed delay are treated as never paid. The funding gap is the shortfall of the mean lowest weekly closing cash against the policy minimum (one week of average outflows) and is not capped by the undrawn revolver, which is shown next to it. Breach frequency and Liquidity-at-Risk are simulated and labelled `scenario`; the forecast and its backtest are `analytical_estimate`. Scenario tables use `run_key` because `tag_origin` overwrites a `scenario_key` column.
+**Why:** Rules 5 and 6: a stress result is not a forecast or a validated risk probability. Paired deltas keep intervals narrow (about 20,000 to 50,000 CU on million-CU changes).
+**Consequences:** One seed and one synthetic world; minimum cash is over weekly closings; a revenue shock moves ending cash but not the 13-week minimum (LIQD-22, LIQD-23).
+
+## ADR-046: SDL Liquidity Power BI and publication documents (2026-12-13)
+**Decision:** The PBIP generators are copied from project 7 and adapted (rule 11): facts are CashWeek, CustomerWeek, SupplierWeek, AccountWeek, CashForecast and the four scenario tables; the single-select Scenario slicer drives the cash path only (page-level visual interactions set to NoFilter on the two scenario bar charts); the delay-sensitivity charts are lines on a continuous axis that follows the data because they cross zero (the zero-baseline rule is waived for them, tested). The executive summary, A3, case study and post draft are generated from the reference files by `build_executive_summary.py`, and a test checks that the documents quote only figures in the summary.
+**Why:** Rules 2, 7 and 11; defects were found by opening the pages in Desktop.
+**Consequences:** Phone layouts, slicer dropdowns and tooltips were not exercised by hand (LIQD-19); no report was published.
+
 ## ADR-009: Pinned regression values are aggregates, not byte hashes
 **Decision:** Regression tests pin seed-stream values and dataset aggregates. Byte-level frame hashes are used only for same-run reproducibility comparisons.
 **Why:** Hashes can change with pandas serialization behavior without any real drift.

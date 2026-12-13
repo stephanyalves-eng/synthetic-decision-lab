@@ -1,0 +1,134 @@
+EVALUATE
+VAR Ref = DATATABLE ( "r_pk", INTEGER, "opening_cash", DOUBLE, "closing_cash", DOUBLE, "net_cash_flow", DOUBLE, "total_receipts", DOUBLE, "total_disbursements", DOUBLE, "revolver_drawn", DOUBLE, "lowest_daily_cash", DOUBLE, "weeks_of_cash_cover", DOUBLE, "invoiced", DOUBLE, "collected", DOUBLE, "receivables_balance", DOUBLE, "overdue_receivables", DOUBLE, "overdue_share", DOUBLE, "dso", DOUBLE, "average_days_late", DOUBLE, "purchases", DOUBLE, "supplier_paid", DOUBLE, "payables_balance", DOUBLE, "dpo", DOUBLE, "average_days_paid_vs_due", DOUBLE, "cash_conversion_cycle", DOUBLE, "forecast_error", DOUBLE, "forecast_bias", DOUBLE, "minimum_forecast_cash", DOUBLE, "funding_gap", DOUBLE, {
+    { 202401, 4737003.28, 5431280.23, 694276.95, 17490970.56, 16796693.61, 0.0, 4619061.79, 1.616771, 17065494.12, 17490970.56, 31271447.37, 7029597.75, 0.224793, 64.07781, 12.072248, 9219671.04, 9211798.21, 12629099.36, 48.460592, 0.980803, 15.617218, 0.045127, -227502.992964, 6962008.528604, 0.0 },
+    { 202402, 5431280.23, 6449108.36, 1017828.13, 14351846.41, 13334018.28, 0.0, 5785405.5, 1.934633, 12818707.88, 14351846.41, 29738308.84, 6260634.79, 0.210524, 66.899675, 12.319285, 6879961.06, 7893257.88, 11615802.54, 49.002664, 0.9858, 17.897011, 0.045127, -227502.992964, 6962008.528604, 0.0 },
+    { 202403, 6449108.36, 8085008.27, 1635899.91, 13794122.64, 12158222.73, 0.0, 6917007.2, 2.659931, 12789168.65, 13794122.64, 28733354.85, 6440244.3, 0.224138, 63.746055, 12.341022, 6806769.49, 7044687.59, 11377884.44, 47.08183, 1.014249, 16.664225, 0.045127, -227502.992964, 6962008.528604, 0.0 },
+    { 202404, 8085008.27, 9395023.9, 1310015.63, 15770353.79, 14460338.16, 0.0, 8631341.07, 3.248549, 15766813.79, 15770353.79, 28729814.85, 6242924.79, 0.217298, 63.37483, 12.534906, 8814484.57, 8297287.32, 11895081.69, 46.54072, 0.963914, 16.83411, 0.045127, -227502.992964, 6962008.528604, 0.0 },
+    { 202405, 9395023.9, 9596018.53, 200994.63, 13195092.83, 12994098.2, 0.0, 8036785.23, 2.953962, 12398695.14, 13195092.83, 27933417.16, 5821484.62, 0.208406, 64.239097, 12.475319, 6711082.28, 7095583.29, 11510580.68, 48.173443, 0.945049, 16.065655, 0.045127, -227502.992964, 6962008.528604, 0.0 },
+    { 202406, 9596018.53, 9316623.25, -279395.28, 12537436.61, 12816831.89, 0.0, 8140545.29, 2.907621, 12977511.82, 12537436.61, 28373492.37, 5845430.77, 0.206017, 60.879908, 12.081253, 7016371.34, 6914734.2, 11612217.82, 45.114803, 1.05837, 15.765105, 0.045127, -227502.992964, 6962008.528604, 0.0 },
+    { 202407, 9316623.25, 8203381.96, -1113241.29, 15768956.79, 16882198.08, 0.0, 8203381.96, 2.429595, 17337425.96, 15768956.79, 29941961.54, 5514922.97, 0.184187, 59.657266, 12.124937, 9151420.23, 8783416.75, 11980221.3, 45.62561, 1.055693, 14.031657, 0.045127, -227502.992964, 6962008.528604, 0.0 },
+    { 202408, 8203381.96, 8831166.13, 627784.17, 12955760.43, 12327976.26, 0.0, 8397842.64, 2.865407, 13448299.7, 12955760.43, 30434500.81, 6237445.21, 0.204947, 63.988953, 11.684358, 7768100.78, 7125720.82, 12622601.26, 44.596785, 0.89429, 19.392169, 0.045127, -227502.992964, 6962008.528604, 0.0 },
+    { 202409, 8831166.13, 5144614.1, -3686552.03, 17282013.14, 20968565.17, 0.0, 4961310.77, 1.226744, 17023173.98, 17282013.14, 30175661.65, 6135497.46, 0.203326, 61.946308, 11.707954, 10173423.26, 9080095.6, 13715928.92, 45.508283, 0.886622, 16.438025, 0.045127, -227502.992964, 6962008.528604, 0.0 },
+    { 202410, 5144614.1, 4397862.23, -746751.87, 12961118.02, 13707869.89, 0.0, 4397862.23, 1.28331, 14212275.07, 12961118.02, 31426818.7, 6243517.92, 0.198668, 60.483297, 11.921847, 8164842.01, 8049798.73, 13830972.2, 47.339219, 1.082458, 13.144078, 0.045127, -227502.992964, 6962008.528604, 0.0 },
+    { 202411, 4397862.23, 4711894.36, 314032.13, 13863830.76, 13549798.63, 0.0, 3789931.63, 1.390986, 14125402.24, 13863830.76, 31688390.18, 6797010.4, 0.214495, 62.6462, 11.831689, 8276228.98, 8347269.8, 13759931.38, 46.024108, 0.763025, 16.622092, 0.045127, -227502.992964, 6962008.528604, 0.0 },
+    { 202412, 4711894.36, 3492620.63, -1219273.73, 17572280.86, 18791554.59, 0.0, 3492620.63, 0.929306, 17511298.01, 17572280.86, 31627407.33, 6935951.16, 0.219302, 63.047511, 11.358431, 10445204.85, 10282458.87, 13922677.36, 46.774038, 0.847727, 16.273473, 0.045127, -227502.992964, 6962008.528604, 0.0 },
+    { 202501, 3492620.63, 3489275.32, -3345.31, 14038788.68, 14042133.99, 0.0, 3489275.32, 0.993944, 14178675.61, 14038788.68, 31767294.26, 6473942.63, 0.203793, 62.405953, 12.140129, 7912686.09, 8247024.8, 13588338.65, 49.16277, 0.920704, 13.243183, 0.045127, -227502.992964, 6962008.528604, 0.0 },
+    { 202502, 3489275.32, 4210056.62, -466218.7, 13815590.46, 14281809.16, 1187000.0, 3607046.92, 1.179138, 13813018.28, 13815590.46, 31764722.08, 7158692.06, 0.225366, 64.585489, 12.08696, 7549369.3, 8381583.66, 12756124.29, 48.482354, 1.03108, 16.103135, 0.045127, -227502.992964, 6962008.528604, 0.0 },
+    { 202503, 4210056.62, 4840840.78, 1817784.16, 17896985.36, 16079201.2, 0.0, 4436404.94, 1.505311, 16738373.57, 17896985.36, 30606110.29, 6494189.85, 0.212186, 64.25467, 12.140342, 9090126.83, 9834941.36, 12011309.76, 48.004812, 0.885831, 16.249858, 0.045127, -227502.992964, 6962008.528604, 0.0 },
+    { 202504, 4840840.78, 4890930.64, 50089.86, 13498507.7, 13448417.84, 0.0, 4174501.13, 1.454723, 12645959.64, 13498507.7, 29753562.23, 6588748.96, 0.221444, 67.091683, 11.972181, 6756771.73, 7467537.94, 11300543.55, 47.77163, 0.895372, 19.320054, 0.045127, -227502.992964, 6962008.528604, 0.0 },
+    { 202505, 4890930.64, 5355931.88, 465001.24, 12665675.56, 12200674.32, 0.0, 4594882.09, 1.755946, 12042462.76, 12665675.56, 29130349.43, 7170672.38, 0.246158, 68.054, 12.269338, 6693981.01, 6947732.56, 11046792.0, 47.077561, 0.96862, 20.976439, 0.045127, -227502.992964, 6962008.528604, 0.0 },
+    { 202506, 5355931.88, 5687311.5, 331379.62, 16725375.37, 16393995.75, 0.0, 5236918.6, 1.734571, 16228646.89, 16725375.37, 28633620.95, 5706832.69, 0.199305, 61.995045, 13.212325, 9717950.61, 8572574.15, 12192168.46, 41.689912, 1.042131, 20.305133, 0.045127, -227502.992964, 6962008.528604, 0.0 },
+    { 202507, 5687311.5, 4251770.08, -1435541.42, 12042259.75, 13477801.17, 0.0, 4251770.08, 1.261859, 13993515.64, 12042259.75, 30584876.84, 6615398.08, 0.216296, 60.087922, 12.926523, 7953267.18, 7191027.69, 12954407.95, 45.322744, 1.029965, 14.765179, 0.045127, -227502.992964, 6962008.528604, 0.0 },
+    { 202508, 4251770.08, 3662897.51, -588872.57, 12704224.42, 13293096.99, 0.0, 3662897.51, 1.102195, 15769618.64, 12704224.42, 33650271.06, 7062106.79, 0.209868, 57.283115, 11.923341, 8467225.03, 7973911.93, 13447721.05, 43.874162, 0.958611, 13.408953, 0.045127, -227502.992964, 6962008.528604, 0.0 },
+    { 202509, 3662897.51, 4713082.43, 1050184.92, 17678341.58, 16628156.66, 0.0, 3409520.6, 1.417199, 17921751.39, 17678341.58, 33893680.87, 7513493.39, 0.221678, 66.844429, 12.497545, 10686684.27, 10120888.26, 14013517.06, 45.180159, 0.921618, 21.66427, 0.045127, -227502.992964, 6962008.528604, 0.0 },
+    { 202510, 4713082.43, 5824694.25, 1111611.82, 14953129.84, 13841518.02, 0.0, 4278904.51, 1.683253, 15867125.52, 14953129.84, 34807676.55, 8291647.55, 0.238213, 61.14424, 12.42026, 9543603.06, 8326406.57, 15230713.55, 43.227318, 1.028479, 17.916922, 0.045127, -227502.992964, 6962008.528604, 0.0 },
+    { 202511, 5824694.25, 6521832.19, 697137.94, 14771067.75, 14073929.81, 0.0, 5444583.54, 1.853592, 15955894.04, 14771067.75, 35992502.84, 8178782.51, 0.227236, 61.813744, 12.838779, 8919300.74, 8775417.41, 15374596.88, 47.731299, 0.87676, 14.082445, 0.045127, -227502.992964, 6962008.528604, 0.0 },
+    { 202512, 6521832.19, 8219773.03, 1697940.84, 15420592.86, 13722652.02, 0.0, 5791854.58, 2.395972, 16707502.31, 15420592.86, 37279412.29, 7812576.44, 0.209568, 61.423586, 12.37162, 8510087.57, 9535283.92, 14349400.53, 48.490264, 0.926745, 12.933321, 0.045127, -227502.992964, 6962008.528604, 0.0 }
+} )
+VAR T = ADDCOLUMNS (
+    Ref,
+    "m_opening_cash", CALCULATE ( [Opening Cash Balance],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_closing_cash", CALCULATE ( [Closing Cash Balance],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_net_cash_flow", CALCULATE ( [Net Cash Flow],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_total_receipts", CALCULATE ( [Cash Receipts],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_total_disbursements", CALCULATE ( [Cash Disbursements],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_revolver_drawn", CALCULATE ( [Revolver Drawn],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_lowest_daily_cash", CALCULATE ( [Lowest Daily Cash],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_weeks_of_cash_cover", CALCULATE ( [Weeks of Cash Cover],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_invoiced", CALCULATE ( [Invoiced Sales],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_collected", CALCULATE ( [Collected],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_receivables_balance", CALCULATE ( [Receivables Balance],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_overdue_receivables", CALCULATE ( [Overdue Receivables],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_overdue_share", CALCULATE ( [Overdue Share],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_dso", CALCULATE ( [DSO],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_average_days_late", CALCULATE ( [Average Days Late],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_purchases", CALCULATE ( [Purchases Invoiced],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_supplier_paid", CALCULATE ( [Paid to Suppliers],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_payables_balance", CALCULATE ( [Payables Balance],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_dpo", CALCULATE ( [DPO],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_average_days_paid_vs_due", CALCULATE ( [Average Days Paid vs Due],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_cash_conversion_cycle", CALCULATE ( [Cash Conversion Cycle],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_forecast_error", CALCULATE ( [Forecast Error],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_forecast_bias", CALCULATE ( [Forecast Cash Bias],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_minimum_forecast_cash", CALCULATE ( [Minimum Forecast Cash],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    ),
+    "m_funding_gap", CALCULATE ( [Funding Gap],
+        FILTER ( ALL ( Month[Period Key] ), Month[Period Key] = [r_pk] )
+    )
+)
+RETURN
+ROW (
+    "rows", COUNTROWS ( T ),
+    "maxdiff_opening_cash", MAXX ( T, IF ( [opening_cash] = -999, IF ( ISBLANK ( [m_opening_cash] ), 0, 1 ), ABS ( [m_opening_cash] - [opening_cash] ) ) ),
+    "maxdiff_closing_cash", MAXX ( T, IF ( [closing_cash] = -999, IF ( ISBLANK ( [m_closing_cash] ), 0, 1 ), ABS ( [m_closing_cash] - [closing_cash] ) ) ),
+    "maxdiff_net_cash_flow", MAXX ( T, IF ( [net_cash_flow] = -999, IF ( ISBLANK ( [m_net_cash_flow] ), 0, 1 ), ABS ( [m_net_cash_flow] - [net_cash_flow] ) ) ),
+    "maxdiff_total_receipts", MAXX ( T, IF ( [total_receipts] = -999, IF ( ISBLANK ( [m_total_receipts] ), 0, 1 ), ABS ( [m_total_receipts] - [total_receipts] ) ) ),
+    "maxdiff_total_disbursements", MAXX ( T, IF ( [total_disbursements] = -999, IF ( ISBLANK ( [m_total_disbursements] ), 0, 1 ), ABS ( [m_total_disbursements] - [total_disbursements] ) ) ),
+    "maxdiff_revolver_drawn", MAXX ( T, IF ( [revolver_drawn] = -999, IF ( ISBLANK ( [m_revolver_drawn] ), 0, 1 ), ABS ( [m_revolver_drawn] - [revolver_drawn] ) ) ),
+    "maxdiff_lowest_daily_cash", MAXX ( T, IF ( [lowest_daily_cash] = -999, IF ( ISBLANK ( [m_lowest_daily_cash] ), 0, 1 ), ABS ( [m_lowest_daily_cash] - [lowest_daily_cash] ) ) ),
+    "maxdiff_weeks_of_cash_cover", MAXX ( T, IF ( [weeks_of_cash_cover] = -999, IF ( ISBLANK ( [m_weeks_of_cash_cover] ), 0, 1 ), ABS ( [m_weeks_of_cash_cover] - [weeks_of_cash_cover] ) ) ),
+    "maxdiff_invoiced", MAXX ( T, IF ( [invoiced] = -999, IF ( ISBLANK ( [m_invoiced] ), 0, 1 ), ABS ( [m_invoiced] - [invoiced] ) ) ),
+    "maxdiff_collected", MAXX ( T, IF ( [collected] = -999, IF ( ISBLANK ( [m_collected] ), 0, 1 ), ABS ( [m_collected] - [collected] ) ) ),
+    "maxdiff_receivables_balance", MAXX ( T, IF ( [receivables_balance] = -999, IF ( ISBLANK ( [m_receivables_balance] ), 0, 1 ), ABS ( [m_receivables_balance] - [receivables_balance] ) ) ),
+    "maxdiff_overdue_receivables", MAXX ( T, IF ( [overdue_receivables] = -999, IF ( ISBLANK ( [m_overdue_receivables] ), 0, 1 ), ABS ( [m_overdue_receivables] - [overdue_receivables] ) ) ),
+    "maxdiff_overdue_share", MAXX ( T, IF ( [overdue_share] = -999, IF ( ISBLANK ( [m_overdue_share] ), 0, 1 ), ABS ( [m_overdue_share] - [overdue_share] ) ) ),
+    "maxdiff_dso", MAXX ( T, IF ( [dso] = -999, IF ( ISBLANK ( [m_dso] ), 0, 1 ), ABS ( [m_dso] - [dso] ) ) ),
+    "maxdiff_average_days_late", MAXX ( T, IF ( [average_days_late] = -999, IF ( ISBLANK ( [m_average_days_late] ), 0, 1 ), ABS ( [m_average_days_late] - [average_days_late] ) ) ),
+    "maxdiff_purchases", MAXX ( T, IF ( [purchases] = -999, IF ( ISBLANK ( [m_purchases] ), 0, 1 ), ABS ( [m_purchases] - [purchases] ) ) ),
+    "maxdiff_supplier_paid", MAXX ( T, IF ( [supplier_paid] = -999, IF ( ISBLANK ( [m_supplier_paid] ), 0, 1 ), ABS ( [m_supplier_paid] - [supplier_paid] ) ) ),
+    "maxdiff_payables_balance", MAXX ( T, IF ( [payables_balance] = -999, IF ( ISBLANK ( [m_payables_balance] ), 0, 1 ), ABS ( [m_payables_balance] - [payables_balance] ) ) ),
+    "maxdiff_dpo", MAXX ( T, IF ( [dpo] = -999, IF ( ISBLANK ( [m_dpo] ), 0, 1 ), ABS ( [m_dpo] - [dpo] ) ) ),
+    "maxdiff_average_days_paid_vs_due", MAXX ( T, IF ( [average_days_paid_vs_due] = -999, IF ( ISBLANK ( [m_average_days_paid_vs_due] ), 0, 1 ), ABS ( [m_average_days_paid_vs_due] - [average_days_paid_vs_due] ) ) ),
+    "maxdiff_cash_conversion_cycle", MAXX ( T, IF ( [cash_conversion_cycle] = -999, IF ( ISBLANK ( [m_cash_conversion_cycle] ), 0, 1 ), ABS ( [m_cash_conversion_cycle] - [cash_conversion_cycle] ) ) ),
+    "maxdiff_forecast_error", MAXX ( T, IF ( [forecast_error] = -999, IF ( ISBLANK ( [m_forecast_error] ), 0, 1 ), ABS ( [m_forecast_error] - [forecast_error] ) ) ),
+    "maxdiff_forecast_bias", MAXX ( T, IF ( [forecast_bias] = -999, IF ( ISBLANK ( [m_forecast_bias] ), 0, 1 ), ABS ( [m_forecast_bias] - [forecast_bias] ) ) ),
+    "maxdiff_minimum_forecast_cash", MAXX ( T, IF ( [minimum_forecast_cash] = -999, IF ( ISBLANK ( [m_minimum_forecast_cash] ), 0, 1 ), ABS ( [m_minimum_forecast_cash] - [minimum_forecast_cash] ) ) ),
+    "maxdiff_funding_gap", MAXX ( T, IF ( [funding_gap] = -999, IF ( ISBLANK ( [m_funding_gap] ), 0, 1 ), ABS ( [m_funding_gap] - [funding_gap] ) ) )
+)

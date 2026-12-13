@@ -1,0 +1,41 @@
+table Customer
+
+	column 'Customer Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Customer Id
+
+	column Customer
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Customer
+		sortByColumn: 'Customer Id'
+
+	column Segment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Segment
+
+	column Region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Region
+
+	column 'Payment Terms Days'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Payment Terms Days
+
+	partition Customer = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\raw\dim_customer.parquet")),
+				    Selected = Table.SelectColumns(Source, {"customer_id", "customer_name", "segment", "region", "payment_terms_days"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"customer_id", Int64.Type}, {"customer_name", type text}, {"segment", type text}, {"region", type text}, {"payment_terms_days", Int64.Type}}),
+				    Renamed = Table.RenameColumns(Typed, {{"customer_id", "Customer Id"}, {"customer_name", "Customer"}, {"segment", "Segment"}, {"region", "Region"}, {"payment_terms_days", "Payment Terms Days"}})
+				in
+				    Renamed

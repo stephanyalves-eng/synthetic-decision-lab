@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.45.0] - 2026-12-13: SDL Liquidity (project 8) M1 to M6
+### Added
+- `projects/08-sdl-liquidity`: generator (400 customers, 300 suppliers, six bank accounts, about 60,000 customer and 45,000 supplier invoices, payroll, expenses, capex, three debt facilities, 104 weeks, business-day payments, planted late and deteriorating payers), data contracts (116 checks on demo, 0 errors; bank balances reconcile with the ledger), DuckDB curated layer, 25 KPIs, a 13-week ledger forecast with an empirical conditional delay distribution and a backtest of 40 origins against `naive_average` and `seasonal_naive`, and a Monte Carlo engine with common random numbers (scenarios S0 to S5, levers L1 to L4, sensitivity sweeps, paired 95% intervals).
+- Power BI: model spec (16 tables), measures, generated Power Query, DS 2.0 theme, six pages plus Home, phone layouts, parity queries. DAX parity on 25 KPIs in six groupings run in Desktop: largest difference 5.7e-07.
+- M6: generated executive summary, A3 report, case study and LinkedIn post draft (not published), docs, project README with screenshots, `tests/integration/test_liq_publication.py`.
+- Tests: `test_liq_*` in unit, integration and regression; `_liq_support.py` helper module (not a conftest: a conftest in `tests/integration` broke the regression import of `conftest`).
+### Fixed (found while building and in Desktop)
+- Simulator: invoices overdue beyond any observed delay are treated as never paid, matching the analytic distribution (week-1 receipts bias at tenth scale; demo outputs unchanged).
+- Desktop inspection: money cards now show two decimals, delay-sensitivity charts are lines on a continuous axis, the Scenario slicer no longer filters the scenario bar charts on the stress page, line-chart axis titles hidden, forward policy line only over the forward weeks (VALIDATION_LOG).
+### Not verified
+- Phone layouts beyond one screen, slicer dropdowns and tooltips by hand, screen reader, clean environment, CI (LIQD-19, LIQD-20).
+
 ## [0.44.0] - 2026-12-12: SDL Inventory (project 7) M1 to M6
 ### Added
 - `projects/07-sdl-inventory`: generator (5,000 SKUs, 4 warehouses, 200 suppliers, about 5,400 positions, 104 weeks, legacy (s, Q) policy simulated daily, lost sales, planted obsolescence, demand spikes and supplier degradation), 87 contract checks, DuckDB curated layer, 27 KPIs (INVT-01 to INVT-10).

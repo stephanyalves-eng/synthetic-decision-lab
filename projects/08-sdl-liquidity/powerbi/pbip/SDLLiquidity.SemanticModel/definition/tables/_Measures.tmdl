@@ -1,0 +1,509 @@
+table _Measures
+
+	column Placeholder
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	measure 'Opening Cash Balance' = ```
+			VAR fw = MIN ( CashWeek[Week Start] )
+			RETURN
+			    CALCULATE ( SUM ( CashWeek[Opening Cash] ), CashWeek[Week Start] = fw )
+			```
+		formatString: #,0
+		displayFolder: Cash
+
+	measure 'Closing Cash Balance' = ```
+			VAR lw = MAX ( CashWeek[Week Start] )
+			RETURN
+			    CALCULATE ( SUM ( CashWeek[Closing Cash] ), CashWeek[Week Start] = lw )
+			```
+		formatString: #,0
+		displayFolder: Cash
+
+	measure 'Net Cash Flow' = ```
+			SUM ( CashWeek[Net Cash Flow] )
+			```
+		formatString: #,0
+		displayFolder: Cash
+
+	measure 'Cash Receipts' = ```
+			SUM ( CashWeek[Receipts] )
+			```
+		formatString: #,0
+		displayFolder: Cash
+
+	measure 'Cash Disbursements' = ```
+			SUM ( CashWeek[Total Disbursements] )
+			```
+		formatString: #,0
+		displayFolder: Cash
+
+	measure 'Revolver Drawn' = ```
+			VAR lw = MAX ( CashWeek[Week Start] )
+			RETURN
+			    CALCULATE ( SUM ( CashWeek[Revolver Drawn End] ), CashWeek[Week Start] = lw )
+			```
+		formatString: #,0
+		displayFolder: Cash
+
+	measure 'Lowest Daily Cash' = ```
+			MIN ( CashWeek[Min Daily Cash] )
+			```
+		formatString: #,0
+		displayFolder: Cash
+
+	measure 'Weeks of Cash Cover' = ```
+			DIVIDE (
+			    [Closing Cash Balance],
+			    DIVIDE ( [Cash Disbursements], DISTINCTCOUNT ( CashWeek[Week Start] ) )
+			)
+			```
+		formatString: #,0.0
+		displayFolder: Cash
+
+	measure 'Invoiced Sales' = ```
+			SUM ( CustomerWeek[Invoiced] )
+			```
+		formatString: #,0
+		displayFolder: Receivables
+
+	measure Collected = ```
+			SUM ( CustomerWeek[Collected] )
+			```
+		formatString: #,0
+		displayFolder: Receivables
+
+	measure 'Receivables Balance' = ```
+			VAR lw = MAX ( CustomerWeek[Week Start] )
+			RETURN
+			    CALCULATE ( SUM ( CustomerWeek[Ar End] ), CustomerWeek[Week Start] = lw )
+			```
+		formatString: #,0
+		displayFolder: Receivables
+
+	measure 'Overdue Receivables' = ```
+			VAR lw = MAX ( CustomerWeek[Week Start] )
+			RETURN
+			    IF (
+			        ISBLANK ( lw ),
+			        BLANK (),
+			        CALCULATE (
+			            SUM ( CustomerWeek[Ar 1 30] ) + SUM ( CustomerWeek[Ar 31 60] ) + SUM ( CustomerWeek[Ar 61 90] ) + SUM ( CustomerWeek[Ar 90p] ),
+			            CustomerWeek[Week Start] = lw
+			        )
+			    )
+			```
+		formatString: #,0
+		displayFolder: Receivables
+
+	measure 'Overdue Share' = ```
+			DIVIDE ( [Overdue Receivables], [Receivables Balance] )
+			```
+		formatString: 0.0%
+		displayFolder: Receivables
+
+	measure DSO = ```
+			DIVIDE ( 7 * SUM ( CustomerWeek[Ar End] ), SUM ( CustomerWeek[Invoiced] ) )
+			```
+		formatString: #,0.0
+		displayFolder: Receivables
+
+	measure 'Average Days Late' = ```
+			DIVIDE ( SUM ( CustomerWeek[Delay Amount Days] ), SUM ( CustomerWeek[Collected] ) )
+			```
+		formatString: #,0.0
+		displayFolder: Receivables
+
+	measure 'Purchases Invoiced' = ```
+			SUM ( SupplierWeek[Purchases] )
+			```
+		formatString: #,0
+		displayFolder: Payables
+
+	measure 'Paid to Suppliers' = ```
+			SUM ( SupplierWeek[Paid] )
+			```
+		formatString: #,0
+		displayFolder: Payables
+
+	measure 'Payables Balance' = ```
+			VAR lw = MAX ( SupplierWeek[Week Start] )
+			RETURN
+			    CALCULATE ( SUM ( SupplierWeek[Ap End] ), SupplierWeek[Week Start] = lw )
+			```
+		formatString: #,0
+		displayFolder: Payables
+
+	measure DPO = ```
+			DIVIDE ( 7 * SUM ( SupplierWeek[Ap End] ), SUM ( SupplierWeek[Purchases] ) )
+			```
+		formatString: #,0.0
+		displayFolder: Payables
+
+	measure 'Average Days Paid vs Due' = ```
+			DIVIDE ( SUM ( SupplierWeek[Delay Amount Days] ), SUM ( SupplierWeek[Paid] ) )
+			```
+		formatString: #,0.0
+		displayFolder: Payables
+
+	measure 'Cash Conversion Cycle' = ```
+			IF ( ISBLANK ( [DSO] ) || ISBLANK ( [DPO] ), BLANK (), [DSO] - [DPO] )
+			```
+		formatString: #,0.0
+		displayFolder: Payables
+
+	measure 'Account Closing Balance' = ```
+			VAR lw = MAX ( AccountWeek[Week Start] )
+			RETURN
+			    CALCULATE ( SUM ( AccountWeek[Closing Balance] ), AccountWeek[Week Start] = lw )
+			```
+		formatString: #,0
+		displayFolder: Cash
+
+	measure 'Forecast Error' = ```
+			CALCULATE (
+			    DIVIDE ( SUM ( CashForecast[Abs Net Error] ), SUM ( CashForecast[Actual Gross] ) ),
+			    CashForecast[Method] = "ledger_model",
+			    CashForecast[Is Backtest] = 1
+			)
+			```
+		formatString: 0.0%
+		displayFolder: Forecast
+
+	measure 'Forecast Cash Bias' = ```
+			CALCULATE (
+			    AVERAGE ( CashForecast[Closing Error] ),
+			    CashForecast[Method] = "ledger_model",
+			    CashForecast[Is Backtest] = 1
+			)
+			```
+		formatString: #,0
+		displayFolder: Forecast
+
+	measure 'Minimum Forecast Cash' = ```
+			CALCULATE (
+			    MIN ( CashForecast[Forecast Closing Cash] ),
+			    CashForecast[Method] = "ledger_model",
+			    CashForecast[Is Backtest] = 0
+			)
+			```
+		formatString: #,0
+		displayFolder: Forecast
+
+	measure 'Funding Gap' = ```
+			VAR m = [Minimum Forecast Cash]
+			RETURN
+			    IF ( ISBLANK ( m ), BLANK (), MAX ( 0, MAX ( TreasuryPolicy[Min Cash] ) - m ) )
+			```
+		formatString: #,0
+		displayFolder: Forecast
+
+	measure 'Policy Minimum Cash' = ```
+			CALCULATE ( MAX ( TreasuryPolicy[Min Cash] ), ALL ( TreasuryPolicy ) )
+			```
+		formatString: #,0
+		displayFolder: Cash
+
+	measure 'Revolver Limit' = ```
+			CALCULATE ( MAX ( TreasuryPolicy[Revolver Limit] ), ALL ( TreasuryPolicy ) )
+			```
+		formatString: #,0
+		displayFolder: Cash
+
+	measure 'Undrawn Revolver' = ```
+			[Revolver Limit] - [Revolver Drawn]
+			```
+		formatString: #,0
+		displayFolder: Cash
+
+	measure 'Forward Closing Cash' = ```
+			CALCULATE (
+			    SUM ( CashForecast[Forecast Closing Cash] ),
+			    CashForecast[Method] = "ledger_model",
+			    CashForecast[Is Backtest] = 0
+			)
+			```
+		formatString: #,0
+		displayFolder: Forecast
+
+	measure 'Forward Policy Minimum' = ```
+			IF ( NOT ISBLANK ( [Forward Closing Cash] ), [Policy Minimum Cash] )
+			```
+		formatString: #,0
+		displayFolder: Forecast
+
+	measure 'Forward Receipts' = ```
+			CALCULATE (
+			    SUM ( CashForecast[Receipts] ),
+			    CashForecast[Method] = "ledger_model",
+			    CashForecast[Is Backtest] = 0
+			)
+			```
+		formatString: #,0
+		displayFolder: Forecast
+
+	measure 'Forward Disbursements' = ```
+			CALCULATE (
+			    SUM ( CashForecast[Total Disbursements] ),
+			    CashForecast[Method] = "ledger_model",
+			    CashForecast[Is Backtest] = 0
+			)
+			```
+		formatString: #,0
+		displayFolder: Forecast
+
+	measure 'Forward Net Cash Flow' = ```
+			[Forward Receipts] - [Forward Disbursements]
+			```
+		formatString: #,0
+		displayFolder: Forecast
+
+	measure 'Backtest Forecast Error' = ```
+			CALCULATE (
+			    DIVIDE ( SUM ( CashForecast[Abs Net Error] ), SUM ( CashForecast[Actual Gross] ) ),
+			    CashForecast[Is Backtest] = 1
+			)
+			```
+		formatString: 0.0%
+		displayFolder: Forecast
+
+	measure 'Backtest Cash Bias' = ```
+			CALCULATE ( AVERAGE ( CashForecast[Closing Error] ), CashForecast[Is Backtest] = 1 )
+			```
+		formatString: #,0
+		displayFolder: Forecast
+
+	measure 'Backtest Forecast Closing Cash' = ```
+			CALCULATE ( AVERAGE ( CashForecast[Forecast Closing Cash] ), CashForecast[Is Backtest] = 1 )
+			```
+		formatString: #,0
+		displayFolder: Forecast
+
+	measure 'Backtest Actual Closing Cash' = ```
+			CALCULATE ( AVERAGE ( CashForecast[Actual Closing Cash] ), CashForecast[Is Backtest] = 1 )
+			```
+		formatString: #,0
+		displayFolder: Forecast
+
+	measure 'AR Current' = ```
+			VAR lw = MAX ( CustomerWeek[Week Start] )
+			RETURN
+			    CALCULATE ( SUM ( CustomerWeek[Ar Current] ), CustomerWeek[Week Start] = lw )
+			```
+		formatString: #,0
+		displayFolder: Receivables
+
+	measure 'AR 1-30 Days' = ```
+			VAR lw = MAX ( CustomerWeek[Week Start] )
+			RETURN
+			    CALCULATE ( SUM ( CustomerWeek[Ar 1 30] ), CustomerWeek[Week Start] = lw )
+			```
+		formatString: #,0
+		displayFolder: Receivables
+
+	measure 'AR 31-60 Days' = ```
+			VAR lw = MAX ( CustomerWeek[Week Start] )
+			RETURN
+			    CALCULATE ( SUM ( CustomerWeek[Ar 31 60] ), CustomerWeek[Week Start] = lw )
+			```
+		formatString: #,0
+		displayFolder: Receivables
+
+	measure 'AR Over 60 Days' = ```
+			VAR lw = MAX ( CustomerWeek[Week Start] )
+			RETURN
+			    CALCULATE ( SUM ( CustomerWeek[Ar 61 90] ) + SUM ( CustomerWeek[Ar 90p] ), CustomerWeek[Week Start] = lw )
+			```
+		formatString: #,0
+		displayFolder: Receivables
+
+	measure 'AP Current' = ```
+			VAR lw = MAX ( SupplierWeek[Week Start] )
+			RETURN
+			    CALCULATE ( SUM ( SupplierWeek[Ap Current] ), SupplierWeek[Week Start] = lw )
+			```
+		formatString: #,0
+		displayFolder: Payables
+
+	measure 'AP Overdue' = ```
+			VAR lw = MAX ( SupplierWeek[Week Start] )
+			RETURN
+			    CALCULATE (
+			        SUM ( SupplierWeek[Ap 1 30] ) + SUM ( SupplierWeek[Ap 31 60] ) + SUM ( SupplierWeek[Ap 61 90] ) + SUM ( SupplierWeek[Ap 90p] ),
+			        SupplierWeek[Week Start] = lw
+			    )
+			```
+		formatString: #,0
+		displayFolder: Payables
+
+	measure 'Scenario Mean' = ```
+			SUM ( ScenarioKpi[Mean] )
+			```
+		formatString: #,0.###
+		displayFolder: Scenarios
+
+	measure 'Scenario P5' = ```
+			SUM ( ScenarioKpi[P5] )
+			```
+		formatString: #,0.###
+		displayFolder: Scenarios
+
+	measure 'Scenario P95' = ```
+			SUM ( ScenarioKpi[P95] )
+			```
+		formatString: #,0.###
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta' = ```
+			SUM ( ScenarioDelta[Delta Mean] )
+			```
+		formatString: +#,0.###;-#,0.###;0
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta CI Low' = ```
+			SUM ( ScenarioDelta[Delta CI Low] )
+			```
+		formatString: +#,0.###;-#,0.###;0
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta CI High' = ```
+			SUM ( ScenarioDelta[Delta CI High] )
+			```
+		formatString: +#,0.###;-#,0.###;0
+		displayFolder: Scenarios
+
+	measure 'Minimum Cash, S0 Baseline' = ```
+			CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( Scenario ), REMOVEFILTERS ( ScenarioMetric ), ScenarioKpi[Run Key] = "S0", ScenarioKpi[Kpi Key] = "min_cash" )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Minimum Cash, S1 Delayed' = ```
+			CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( Scenario ), REMOVEFILTERS ( ScenarioMetric ), ScenarioKpi[Run Key] = "S1", ScenarioKpi[Kpi Key] = "min_cash" )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Minimum Cash, S5 Severe' = ```
+			CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( Scenario ), REMOVEFILTERS ( ScenarioMetric ), ScenarioKpi[Run Key] = "S5", ScenarioKpi[Kpi Key] = "min_cash" )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Minimum Cash, S5 with Levers' = ```
+			CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( Scenario ), REMOVEFILTERS ( ScenarioMetric ), ScenarioKpi[Run Key] = "S5+L4", ScenarioKpi[Kpi Key] = "min_cash" )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Funding Gap, S5 Severe' = ```
+			CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( Scenario ), REMOVEFILTERS ( ScenarioMetric ), ScenarioKpi[Run Key] = "S5", ScenarioKpi[Kpi Key] = "funding_gap" )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Breach Frequency, S1 Delayed' = ```
+			CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( Scenario ), REMOVEFILTERS ( ScenarioMetric ), ScenarioKpi[Run Key] = "S1", ScenarioKpi[Kpi Key] = "breach_frequency" )
+			```
+		formatString: 0%
+		displayFolder: Scenarios
+
+	measure 'Liquidity-at-Risk, S0 Baseline' = ```
+			CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( Scenario ), REMOVEFILTERS ( ScenarioMetric ), ScenarioKpi[Run Key] = "S0", ScenarioKpi[Kpi Key] = "liquidity_at_risk" )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Breach Frequency' = ```
+			CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( ScenarioMetric ), ScenarioKpi[Kpi Key] = "breach_frequency" )
+			```
+		formatString: 0%
+		displayFolder: Scenarios
+
+	measure 'Scenario Min Cash' = ```
+			CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( ScenarioMetric ), ScenarioKpi[Kpi Key] = "min_cash" )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Scenario Funding Gap' = ```
+			CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( ScenarioMetric ), ScenarioKpi[Kpi Key] = "funding_gap" )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Scenario Min Cash P5' = ```
+			CALCULATE ( SUM ( ScenarioKpi[P5] ), REMOVEFILTERS ( ScenarioMetric ), ScenarioKpi[Kpi Key] = "min_cash" )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Scenario Min Cash P95' = ```
+			CALCULATE ( SUM ( ScenarioKpi[P95] ), REMOVEFILTERS ( ScenarioMetric ), ScenarioKpi[Kpi Key] = "min_cash" )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Path Mean' = ```
+			AVERAGE ( ScenarioPath[Mean] )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Path P5' = ```
+			AVERAGE ( ScenarioPath[P5] )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Path P50' = ```
+			AVERAGE ( ScenarioPath[P50] )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Path P95' = ```
+			AVERAGE ( ScenarioPath[P95] )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Sensitivity Min Cash' = ```
+			AVERAGE ( ScenarioSensitivity[Mean Min Cash] )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Sensitivity Funding Gap' = ```
+			AVERAGE ( ScenarioSensitivity[Mean Funding Gap] )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Sensitivity Breach Frequency' = ```
+			AVERAGE ( ScenarioSensitivity[Breach Frequency] )
+			```
+		formatString: 0%
+		displayFolder: Scenarios
+
+	measure 'Sensitivity End Cash' = ```
+			AVERAGE ( ScenarioSensitivity[Mean End Cash] )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Data Status' = ```
+			"Synthetic data  |  "
+			    & FORMAT ( CALCULATE ( MIN ( Month[Month Start] ), REMOVEFILTERS ( Month ) ), "mmm yyyy" )
+			    & " to "
+			    & FORMAT ( CALCULATE ( MAX ( Month[Month Start] ), REMOVEFILTERS ( Month ) ), "mmm yyyy" )
+			    & "  |  CU"
+			```
+		displayFolder: Helpers
+
+	partition _Measures = m
+		mode: import
+		source =
+				#table(type table [Placeholder = Int64.Type], {{0}})

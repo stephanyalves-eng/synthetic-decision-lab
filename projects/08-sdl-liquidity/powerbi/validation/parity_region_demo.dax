@@ -1,0 +1,112 @@
+EVALUATE
+VAR Ref = DATATABLE ( "r_reg", STRING, "opening_cash", DOUBLE, "closing_cash", DOUBLE, "net_cash_flow", DOUBLE, "total_receipts", DOUBLE, "total_disbursements", DOUBLE, "revolver_drawn", DOUBLE, "lowest_daily_cash", DOUBLE, "weeks_of_cash_cover", DOUBLE, "invoiced", DOUBLE, "collected", DOUBLE, "receivables_balance", DOUBLE, "overdue_receivables", DOUBLE, "overdue_share", DOUBLE, "dso", DOUBLE, "average_days_late", DOUBLE, "purchases", DOUBLE, "supplier_paid", DOUBLE, "payables_balance", DOUBLE, "dpo", DOUBLE, "average_days_paid_vs_due", DOUBLE, "cash_conversion_cycle", DOUBLE, "forecast_error", DOUBLE, "forecast_bias", DOUBLE, "minimum_forecast_cash", DOUBLE, "funding_gap", DOUBLE, {
+    { "North", 4737003.28, 8219773.03, 3482769.75, 353754322.17, 350271552.42, 0.0, 3409520.6, 2.440553, 173926149.72, 170098038.12, 18664429.98, 4047574.34, 0.21686, 60.695617, 10.985449, 201228613.31, 199500439.31, 14349400.53, 46.402792, 0.953619, 14.292825, 0.045127, -227502.992964, 6962008.528604, 0.0 },
+    { "South", 4737003.28, 8219773.03, 3482769.75, 353754322.17, 350271552.42, 0.0, 3409520.6, 2.440553, 185410660.93, 183656284.05, 18614982.31, 3765002.1, 0.202257, 64.963263, 13.358187, 201228613.31, 199500439.31, 14349400.53, 46.402792, 0.953619, 18.560472, 0.045127, -227502.992964, 6962008.528604, 0.0 }
+} )
+VAR T = ADDCOLUMNS (
+    Ref,
+    "m_opening_cash", CALCULATE ( [Opening Cash Balance],
+        FILTER ( ALL ( Customer[Region] ), Customer[Region] = [r_reg] )
+    ),
+    "m_closing_cash", CALCULATE ( [Closing Cash Balance],
+        FILTER ( ALL ( Customer[Region] ), Customer[Region] = [r_reg] )
+    ),
+    "m_net_cash_flow", CALCULATE ( [Net Cash Flow],
+        FILTER ( ALL ( Customer[Region] ), Customer[Region] = [r_reg] )
+    ),
+    "m_total_receipts", CALCULATE ( [Cash Receipts],
+        FILTER ( ALL ( Customer[Region] ), Customer[Region] = [r_reg] )
+    ),
+    "m_total_disbursements", CALCULATE ( [Cash Disbursements],
+        FILTER ( ALL ( Customer[Region] ), Customer[Region] = [r_reg] )
+    ),
+    "m_revolver_drawn", CALCULATE ( [Revolver Drawn],
+        FILTER ( ALL ( Customer[Region] ), Customer[Region] = [r_reg] )
+    ),
+    "m_lowest_daily_cash", CALCULATE ( [Lowest Daily Cash],
+        FILTER ( ALL ( Customer[Region] ), Customer[Region] = [r_reg] )
+    ),
+    "m_weeks_of_cash_cover", CALCULATE ( [Weeks of Cash Cover],
+        FILTER ( ALL ( Customer[Region] ), Customer[Region] = [r_reg] )
+    ),
+    "m_invoiced", CALCULATE ( [Invoiced Sales],
+        FILTER ( ALL ( Customer[Region] ), Customer[Region] = [r_reg] )
+    ),
+    "m_collected", CALCULATE ( [Collected],
+        FILTER ( ALL ( Customer[Region] ), Customer[Region] = [r_reg] )
+    ),
+    "m_receivables_balance", CALCULATE ( [Receivables Balance],
+        FILTER ( ALL ( Customer[Region] ), Customer[Region] = [r_reg] )
+    ),
+    "m_overdue_receivables", CALCULATE ( [Overdue Receivables],
+        FILTER ( ALL ( Customer[Region] ), Customer[Region] = [r_reg] )
+    ),
+    "m_overdue_share", CALCULATE ( [Overdue Share],
+        FILTER ( ALL ( Customer[Region] ), Customer[Region] = [r_reg] )
+    ),
+    "m_dso", CALCULATE ( [DSO],
+        FILTER ( ALL ( Customer[Region] ), Customer[Region] = [r_reg] )
+    ),
+    "m_average_days_late", CALCULATE ( [Average Days Late],
+        FILTER ( ALL ( Customer[Region] ), Customer[Region] = [r_reg] )
+    ),
+    "m_purchases", CALCULATE ( [Purchases Invoiced],
+        FILTER ( ALL ( Customer[Region] ), Customer[Region] = [r_reg] )
+    ),
+    "m_supplier_paid", CALCULATE ( [Paid to Suppliers],
+        FILTER ( ALL ( Customer[Region] ), Customer[Region] = [r_reg] )
+    ),
+    "m_payables_balance", CALCULATE ( [Payables Balance],
+        FILTER ( ALL ( Customer[Region] ), Customer[Region] = [r_reg] )
+    ),
+    "m_dpo", CALCULATE ( [DPO],
+        FILTER ( ALL ( Customer[Region] ), Customer[Region] = [r_reg] )
+    ),
+    "m_average_days_paid_vs_due", CALCULATE ( [Average Days Paid vs Due],
+        FILTER ( ALL ( Customer[Region] ), Customer[Region] = [r_reg] )
+    ),
+    "m_cash_conversion_cycle", CALCULATE ( [Cash Conversion Cycle],
+        FILTER ( ALL ( Customer[Region] ), Customer[Region] = [r_reg] )
+    ),
+    "m_forecast_error", CALCULATE ( [Forecast Error],
+        FILTER ( ALL ( Customer[Region] ), Customer[Region] = [r_reg] )
+    ),
+    "m_forecast_bias", CALCULATE ( [Forecast Cash Bias],
+        FILTER ( ALL ( Customer[Region] ), Customer[Region] = [r_reg] )
+    ),
+    "m_minimum_forecast_cash", CALCULATE ( [Minimum Forecast Cash],
+        FILTER ( ALL ( Customer[Region] ), Customer[Region] = [r_reg] )
+    ),
+    "m_funding_gap", CALCULATE ( [Funding Gap],
+        FILTER ( ALL ( Customer[Region] ), Customer[Region] = [r_reg] )
+    )
+)
+RETURN
+ROW (
+    "rows", COUNTROWS ( T ),
+    "maxdiff_opening_cash", MAXX ( T, IF ( [opening_cash] = -999, IF ( ISBLANK ( [m_opening_cash] ), 0, 1 ), ABS ( [m_opening_cash] - [opening_cash] ) ) ),
+    "maxdiff_closing_cash", MAXX ( T, IF ( [closing_cash] = -999, IF ( ISBLANK ( [m_closing_cash] ), 0, 1 ), ABS ( [m_closing_cash] - [closing_cash] ) ) ),
+    "maxdiff_net_cash_flow", MAXX ( T, IF ( [net_cash_flow] = -999, IF ( ISBLANK ( [m_net_cash_flow] ), 0, 1 ), ABS ( [m_net_cash_flow] - [net_cash_flow] ) ) ),
+    "maxdiff_total_receipts", MAXX ( T, IF ( [total_receipts] = -999, IF ( ISBLANK ( [m_total_receipts] ), 0, 1 ), ABS ( [m_total_receipts] - [total_receipts] ) ) ),
+    "maxdiff_total_disbursements", MAXX ( T, IF ( [total_disbursements] = -999, IF ( ISBLANK ( [m_total_disbursements] ), 0, 1 ), ABS ( [m_total_disbursements] - [total_disbursements] ) ) ),
+    "maxdiff_revolver_drawn", MAXX ( T, IF ( [revolver_drawn] = -999, IF ( ISBLANK ( [m_revolver_drawn] ), 0, 1 ), ABS ( [m_revolver_drawn] - [revolver_drawn] ) ) ),
+    "maxdiff_lowest_daily_cash", MAXX ( T, IF ( [lowest_daily_cash] = -999, IF ( ISBLANK ( [m_lowest_daily_cash] ), 0, 1 ), ABS ( [m_lowest_daily_cash] - [lowest_daily_cash] ) ) ),
+    "maxdiff_weeks_of_cash_cover", MAXX ( T, IF ( [weeks_of_cash_cover] = -999, IF ( ISBLANK ( [m_weeks_of_cash_cover] ), 0, 1 ), ABS ( [m_weeks_of_cash_cover] - [weeks_of_cash_cover] ) ) ),
+    "maxdiff_invoiced", MAXX ( T, IF ( [invoiced] = -999, IF ( ISBLANK ( [m_invoiced] ), 0, 1 ), ABS ( [m_invoiced] - [invoiced] ) ) ),
+    "maxdiff_collected", MAXX ( T, IF ( [collected] = -999, IF ( ISBLANK ( [m_collected] ), 0, 1 ), ABS ( [m_collected] - [collected] ) ) ),
+    "maxdiff_receivables_balance", MAXX ( T, IF ( [receivables_balance] = -999, IF ( ISBLANK ( [m_receivables_balance] ), 0, 1 ), ABS ( [m_receivables_balance] - [receivables_balance] ) ) ),
+    "maxdiff_overdue_receivables", MAXX ( T, IF ( [overdue_receivables] = -999, IF ( ISBLANK ( [m_overdue_receivables] ), 0, 1 ), ABS ( [m_overdue_receivables] - [overdue_receivables] ) ) ),
+    "maxdiff_overdue_share", MAXX ( T, IF ( [overdue_share] = -999, IF ( ISBLANK ( [m_overdue_share] ), 0, 1 ), ABS ( [m_overdue_share] - [overdue_share] ) ) ),
+    "maxdiff_dso", MAXX ( T, IF ( [dso] = -999, IF ( ISBLANK ( [m_dso] ), 0, 1 ), ABS ( [m_dso] - [dso] ) ) ),
+    "maxdiff_average_days_late", MAXX ( T, IF ( [average_days_late] = -999, IF ( ISBLANK ( [m_average_days_late] ), 0, 1 ), ABS ( [m_average_days_late] - [average_days_late] ) ) ),
+    "maxdiff_purchases", MAXX ( T, IF ( [purchases] = -999, IF ( ISBLANK ( [m_purchases] ), 0, 1 ), ABS ( [m_purchases] - [purchases] ) ) ),
+    "maxdiff_supplier_paid", MAXX ( T, IF ( [supplier_paid] = -999, IF ( ISBLANK ( [m_supplier_paid] ), 0, 1 ), ABS ( [m_supplier_paid] - [supplier_paid] ) ) ),
+    "maxdiff_payables_balance", MAXX ( T, IF ( [payables_balance] = -999, IF ( ISBLANK ( [m_payables_balance] ), 0, 1 ), ABS ( [m_payables_balance] - [payables_balance] ) ) ),
+    "maxdiff_dpo", MAXX ( T, IF ( [dpo] = -999, IF ( ISBLANK ( [m_dpo] ), 0, 1 ), ABS ( [m_dpo] - [dpo] ) ) ),
+    "maxdiff_average_days_paid_vs_due", MAXX ( T, IF ( [average_days_paid_vs_due] = -999, IF ( ISBLANK ( [m_average_days_paid_vs_due] ), 0, 1 ), ABS ( [m_average_days_paid_vs_due] - [average_days_paid_vs_due] ) ) ),
+    "maxdiff_cash_conversion_cycle", MAXX ( T, IF ( [cash_conversion_cycle] = -999, IF ( ISBLANK ( [m_cash_conversion_cycle] ), 0, 1 ), ABS ( [m_cash_conversion_cycle] - [cash_conversion_cycle] ) ) ),
+    "maxdiff_forecast_error", MAXX ( T, IF ( [forecast_error] = -999, IF ( ISBLANK ( [m_forecast_error] ), 0, 1 ), ABS ( [m_forecast_error] - [forecast_error] ) ) ),
+    "maxdiff_forecast_bias", MAXX ( T, IF ( [forecast_bias] = -999, IF ( ISBLANK ( [m_forecast_bias] ), 0, 1 ), ABS ( [m_forecast_bias] - [forecast_bias] ) ) ),
+    "maxdiff_minimum_forecast_cash", MAXX ( T, IF ( [minimum_forecast_cash] = -999, IF ( ISBLANK ( [m_minimum_forecast_cash] ), 0, 1 ), ABS ( [m_minimum_forecast_cash] - [minimum_forecast_cash] ) ) ),
+    "maxdiff_funding_gap", MAXX ( T, IF ( [funding_gap] = -999, IF ( ISBLANK ( [m_funding_gap] ), 0, 1 ), ABS ( [m_funding_gap] - [funding_gap] ) ) )
+)

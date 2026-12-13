@@ -1,0 +1,86 @@
+table SupplierWeek
+
+	column 'Supplier Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Supplier Id
+
+	column 'Period Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Period Key
+
+	column 'Week Start'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Week Start
+
+	column Purchases
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Purchases
+
+	column Paid
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Paid
+
+	column 'Delay Amount Days'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Delay Amount Days
+
+	column 'Ap End'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ap End
+
+	column 'Ap Current'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ap Current
+
+	column 'Ap 1 30'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ap 1 30
+
+	column 'Ap 31 60'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ap 31 60
+
+	column 'Ap 61 90'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ap 61 90
+
+	column 'Ap 90p'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ap 90p
+
+	partition SupplierWeek = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\supplier_week.parquet")),
+				    Selected = Table.SelectColumns(Source, {"supplier_id", "period_key", "week_start", "purchases", "paid", "delay_amount_days", "ap_end", "ap_current", "ap_1_30", "ap_31_60", "ap_61_90", "ap_90p"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"supplier_id", Int64.Type}, {"period_key", Int64.Type}, {"week_start", type date}, {"purchases", type number}, {"paid", type number}, {"delay_amount_days", type number}, {"ap_end", type number}, {"ap_current", type number}, {"ap_1_30", type number}, {"ap_31_60", type number}, {"ap_61_90", type number}, {"ap_90p", type number}}),
+				    Renamed = Table.RenameColumns(Typed, {{"supplier_id", "Supplier Id"}, {"period_key", "Period Key"}, {"week_start", "Week Start"}, {"purchases", "Purchases"}, {"paid", "Paid"}, {"delay_amount_days", "Delay Amount Days"}, {"ap_end", "Ap End"}, {"ap_current", "Ap Current"}, {"ap_1_30", "Ap 1 30"}, {"ap_31_60", "Ap 31 60"}, {"ap_61_90", "Ap 61 90"}, {"ap_90p", "Ap 90p"}})
+				in
+				    Renamed

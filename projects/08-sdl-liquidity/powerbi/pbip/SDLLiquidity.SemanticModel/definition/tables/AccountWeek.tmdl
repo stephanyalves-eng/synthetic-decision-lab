@@ -1,0 +1,44 @@
+table AccountWeek
+
+	column 'Account Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Account Id
+
+	column 'Period Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Period Key
+
+	column 'Week Start'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Week Start
+
+	column 'Closing Balance'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Closing Balance
+
+	column 'Min Balance'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Min Balance
+
+	partition AccountWeek = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\account_week.parquet")),
+				    Selected = Table.SelectColumns(Source, {"account_id", "period_key", "week_start", "closing_balance", "min_balance"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"account_id", Int64.Type}, {"period_key", Int64.Type}, {"week_start", type date}, {"closing_balance", type number}, {"min_balance", type number}}),
+				    Renamed = Table.RenameColumns(Typed, {{"account_id", "Account Id"}, {"period_key", "Period Key"}, {"week_start", "Week Start"}, {"closing_balance", "Closing Balance"}, {"min_balance", "Min Balance"}})
+				in
+				    Renamed

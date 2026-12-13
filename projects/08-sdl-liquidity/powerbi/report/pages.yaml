@@ -1,0 +1,129 @@
+# SDL Liquidity: report page and visual specification. Source of the generated report pages.
+#
+# build_pages.py turns this file into the PBIR pages in pbip/SDLLiquidity.Report. Layout is checked
+# statically (bounds, overlaps, fields exist, alt text) by tests/integration/test_liq_powerbi_spec.py.
+# What was opened and inspected in Power BI Desktop is recorded in validation/VALIDATION_LOG.md.
+#
+# Canvas 1280 x 720 (16:9), 20 px margins. Standard frame (templates/powerbi-standard-layout):
+# title band y 0-56 | navigation y 58-88 | slicers y 100-158 | KPI row y 164-242 | primary y 252-456 |
+# secondary y 468-684 | footer y 686-718. Colors: SA Design System 2.0 (docs/design-system/v2/tokens.json)
+# through powerbi/themes/sdl-liquidity-theme.json. Bar charts are sized for about 96 px plus 20 px per category.
+# Wording: a forecast is an analytical estimate, a stress test a simulation, a funding gap a shortfall against the policy.
+canvas: {width: 1280, height: 720}
+footer_text: "Synthetic data, not a real company. The forecast is an analytical estimate; stress-test results are simulations, not forecasts or validated risk probabilities. See Methodology."
+
+pages:
+  - id: treasury_overview
+    title: "Treasury Overview"
+    question: "How much cash do we hold, where does it come from and go, and how long does it last?"
+    decisions: ["Decide whether to draw or repay the revolver", "Judge whether cash is building or draining"]
+    visuals:
+      - {id: title, type: textbox, text: "Treasury Overview", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: f_year, type: slicer, title: Year, columns: ["Month[Year]"], mode: dropdown, pos: [20, 100, 614, 58], alt: "Year slicer, no selection means 2024 and 2025"}
+      - {id: f_month, type: slicer, title: Month, columns: ["Month[Month]"], mode: dropdown, pos: [646, 100, 614, 58], alt: "Month slicer, no selection means every month of the selected years"}
+      - {id: k_close, type: card, title: "Closing cash (CU)", measures: ["Closing Cash Balance"], precision: 2, pos: [20, 164, 238, 78], alt: "Cash in all bank accounts at the end of the last week of the selection"}
+      - {id: k_net, type: card, title: "Net cash flow (CU)", measures: ["Net Cash Flow"], precision: 2, pos: [270, 164, 238, 78], alt: "Receipts less disbursements of the selection, before revolver draws and repayments"}
+      - {id: k_cover, type: card, title: "Weeks of cash cover", measures: ["Weeks of Cash Cover"], pos: [520, 164, 238, 78], alt: "Average weeks of disbursements that the closing cash covers"}
+      - {id: k_low, type: card, title: "Lowest daily cash (CU)", measures: ["Lowest Daily Cash"], precision: 2, pos: [770, 164, 238, 78], alt: "Lowest end-of-day consolidated cash in the selection"}
+      - {id: k_rev, type: card, title: "Revolver drawn (CU)", measures: ["Revolver Drawn"], pos: [1020, 164, 238, 78], alt: "Drawn balance of the revolving credit facility at the end of the selection"}
+      - {id: p_cash, type: lineChart, title: "Closing cash by week against the policy minimum (CU)", columns: ["CashWeek[Week Start]"], measures: ["Closing Cash Balance", "Policy Minimum Cash"], display: {"Closing Cash Balance": Closing cash, "Policy Minimum Cash": Policy minimum}, tooltip_measures: ["Revolver Drawn", "Net Cash Flow", "Opening Cash Balance"], pos: [20, 252, 820, 204], alt: "Line chart of the consolidated closing cash of each week and the minimum cash policy"}
+      - {id: p_acct, type: clusteredBarChart, title: "Closing cash by bank account (CU)", columns: ["BankAccount[Account]"], measures: ["Account Closing Balance"], order_by: Account Closing Balance, pos: [852, 252, 408, 204], alt: "Bar chart of the closing balance of each of the six bank accounts at the end of the selection"}
+      - {id: s_flow, type: clusteredColumnChart, title: "Receipts and disbursements by month (CU)", columns: ["Month[Month Start]"], measures: ["Cash Receipts", "Cash Disbursements"], display: {"Cash Receipts": Receipts, "Cash Disbursements": Disbursements}, pos: [20, 468, 820, 216], alt: "Column chart of the cash received from customers and the cash paid out in each month"}
+      - {id: s_net, type: clusteredColumnChart, title: "Net cash flow by month (CU)", columns: ["Month[Month Start]"], measures: ["Net Cash Flow"], pos: [852, 468, 408, 216], alt: "Column chart of the net cash flow of each month"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: cash_forecast
+    title: "Thirteen-Week Cash Forecast"
+    question: "Does cash stay above the policy minimum over the next 13 weeks, and how far can the forecast be trusted?"
+    decisions: ["Decide whether to arrange funding before a gap opens", "Judge how much weight the forecast deserves"]
+    visuals:
+      - {id: title, type: textbox, text: "Thirteen-Week Cash Forecast", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: f_method, type: slicer, title: "Method (backtest charts)", columns: ["CashForecast[Method]"], mode: dropdown, pos: [20, 100, 300, 58], alt: "Forecast method slicer; it applies to the backtest charts at the bottom, the forward forecast always uses the ledger model"}
+      - {id: m_note, type: textbox, text: "Analytical estimate, not a prediction: the forward forecast starts on the Monday after the last week and uses only what is known then. Funding gap = policy minimum less the lowest forecast closing cash, before any revolver draw.", pos: [332, 100, 928, 58]}
+      - {id: k_min, type: card, title: "Minimum forecast cash (CU)", measures: ["Minimum Forecast Cash"], precision: 2, pos: [20, 164, 238, 78], alt: "Lowest weekly closing cash of the next 13 weeks in the ledger forecast, before any revolver draw. Analytical estimate"}
+      - {id: k_gap, type: card, title: "Funding gap (CU)", measures: ["Funding Gap"], precision: 2, pos: [270, 164, 238, 78], alt: "Shortfall of the lowest forecast cash against the policy minimum; zero when the forecast stays above it. Analytical estimate"}
+      - {id: k_pol, type: card, title: "Policy minimum (CU)", measures: ["Policy Minimum Cash"], precision: 2, pos: [520, 164, 238, 78], alt: "Minimum cash policy: one week of average outflows. Analytical estimate"}
+      - {id: k_und, type: card, title: "Undrawn revolver (CU)", measures: ["Undrawn Revolver"], precision: 2, pos: [770, 164, 238, 78], alt: "Revolver limit less the drawn balance at the end of the history"}
+      - {id: k_err, type: card, title: "Backtest forecast error", measures: ["Forecast Error"], pos: [1020, 164, 238, 78], alt: "Absolute error of the weekly net cash flow of the ledger model over the actual gross flows in the backtest. Analytical estimate"}
+      - {id: p_fwd, type: lineChart, title: "Forecast closing cash against the policy minimum (CU)", columns: ["CashForecast[Target Week]"], measures: ["Forward Closing Cash", "Forward Policy Minimum"], display: {"Forward Closing Cash": Forecast closing cash, "Forward Policy Minimum": Policy minimum}, pos: [20, 252, 620, 204], alt: "Line chart of the forecast closing cash of the next 13 weeks and the policy minimum. Analytical estimate"}
+      - {id: p_flow, type: clusteredColumnChart, title: "Forecast receipts and disbursements by week (CU)", columns: ["CashForecast[Target Week]"], measures: ["Forward Receipts", "Forward Disbursements"], display: {"Forward Receipts": Receipts, "Forward Disbursements": Disbursements}, pos: [652, 252, 608, 204], alt: "Column chart of the forecast cash received and paid in each of the next 13 weeks. Analytical estimate"}
+      - {id: s_err, type: clusteredColumnChart, title: "Backtest error by horizon and method", columns: ["CashForecast[Horizon]", "CashForecast[Method]"], measures: ["Backtest Forecast Error"], tooltip_measures: ["Forecast Cash Bias"], pos: [20, 468, 620, 216], alt: "Column chart of the forecast error by weeks ahead for each method, over 40 backtest origins. Analytical estimate"}
+      - {id: s_bias, type: clusteredColumnChart, title: "Backtest closing cash bias by horizon (CU)", columns: ["CashForecast[Horizon]"], measures: ["Backtest Cash Bias"], pos: [652, 468, 608, 216], alt: "Column chart of the mean forecast closing cash less the actual by weeks ahead; negative means the forecast was too low. Analytical estimate"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: receivables_payables
+    title: "Receivables & Payables"
+    question: "How fast do customers pay, how fast do we pay, and where is cash tied up?"
+    decisions: ["Decide which segments to chase for collection", "Judge whether stretching supplier payments is possible"]
+    visuals:
+      - {id: title, type: textbox, text: "Receivables & Payables", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: f_year, type: slicer, title: Year, columns: ["Month[Year]"], mode: dropdown, pos: [20, 100, 301, 58], alt: "Year slicer, no selection means 2024 and 2025"}
+      - {id: f_month, type: slicer, title: Month, columns: ["Month[Month]"], mode: dropdown, pos: [333, 100, 301, 58], alt: "Month slicer, no selection means every month of the selected years"}
+      - {id: f_seg, type: slicer, title: Customer segment, columns: ["Customer[Segment]"], mode: dropdown, pos: [646, 100, 301, 58], alt: "Customer segment slicer; it filters the receivables measures"}
+      - {id: f_cat, type: slicer, title: Supplier category, columns: ["Supplier[Category]"], mode: dropdown, pos: [959, 100, 301, 58], alt: "Supplier category slicer; it filters the payables measures"}
+      - {id: k_ar, type: card, title: "Receivables (CU)", measures: ["Receivables Balance"], precision: 2, pos: [20, 164, 238, 78], alt: "Customer invoices issued and not yet paid at the end of the selection"}
+      - {id: k_over, type: card, title: "Overdue share", measures: ["Overdue Share"], pos: [270, 164, 238, 78], alt: "Share of the receivables balance that is past due"}
+      - {id: k_dso, type: card, title: "DSO (days)", measures: ["DSO"], pos: [520, 164, 238, 78], alt: "Days sales outstanding: average receivables over invoicing, in days"}
+      - {id: k_dpo, type: card, title: "DPO (days)", measures: ["DPO"], pos: [770, 164, 238, 78], alt: "Days payable outstanding: average payables over purchases, in days"}
+      - {id: k_ccc, type: card, title: "Cash conversion cycle (days)", measures: ["Cash Conversion Cycle"], pos: [1020, 164, 238, 78], alt: "DSO less DPO; there is no inventory in this model"}
+      - {id: p_dso, type: lineChart, title: "DSO and DPO by month (days)", columns: ["Month[Month Start]"], measures: ["DSO", "DPO"], tooltip_measures: ["Cash Conversion Cycle", "Purchases Invoiced", "Paid to Suppliers", "Payables Balance", "Average Days Paid vs Due"], pos: [20, 252, 620, 204], alt: "Line chart of days sales outstanding and days payable outstanding in each month"}
+      - {id: p_age, type: stackedColumnChart, title: "Receivables by age and segment (CU)", columns: ["Customer[Segment]"], measures: ["AR Current", "AR 1-30 Days", "AR 31-60 Days", "AR Over 60 Days"], display: {"AR Current": Not due, "AR 1-30 Days": 1-30 days, "AR 31-60 Days": 31-60 days, "AR Over 60 Days": Over 60 days}, pos: [652, 252, 608, 204], alt: "Stacked column chart of the receivables not yet due and overdue by age, for each customer segment"}
+      - {id: s_late, type: clusteredColumnChart, title: "Average days paid after due by segment", columns: ["Customer[Segment]"], measures: ["Average Days Late"], tooltip_measures: ["Collected", "Overdue Share", "Invoiced Sales", "Overdue Receivables"], pos: [20, 468, 620, 216], alt: "Column chart of the amount-weighted days between the due date and the payment, by customer segment"}
+      - {id: s_ap, type: stackedColumnChart, title: "Payables not yet due and overdue by supplier category (CU)", columns: ["Supplier[Category]"], measures: ["AP Current", "AP Overdue"], display: {"AP Current": Not due, "AP Overdue": Overdue}, pos: [652, 468, 608, 216], alt: "Stacked column chart of the open supplier invoices not yet due and overdue, by supplier category"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: stress_testing
+    title: "Liquidity Stress Testing"
+    question: "How low can cash fall in the next 13 weeks under adverse conditions, and how sensitive is it to payment delays?"
+    decisions: ["Decide when a funding gap opens under delayed collections", "Judge how much headroom the revolver gives"]
+    no_interaction: {f_scn: [s_min, s_gap]}  # the scenario slicer drives the cash path only
+    visuals:
+      - {id: title, type: textbox, text: "Liquidity Stress Testing", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: f_scn, type: slicer, title: Scenario, columns: ["Scenario[Scenario]"], mode: dropdown single-select, pos: [20, 100, 400, 58], alt: "Scenario slicer for the cash path, one scenario is always selected"}
+      - {id: m_note, type: textbox, text: "Simulations (data_origin = scenario), not forecasts: 400 paired replications of the next 13 weeks with common random numbers. Breach frequency is a simulated frequency, not a validated risk probability.", pos: [432, 100, 828, 58]}
+      - {id: k_s0, type: card, title: "Min cash, baseline (CU)", measures: ["Minimum Cash, S0 Baseline"], precision: 2, pos: [20, 164, 238, 78], alt: "Mean lowest weekly cash of the baseline simulation"}
+      - {id: k_s1, type: card, title: "Min cash, S1 delayed (CU)", measures: ["Minimum Cash, S1 Delayed"], precision: 2, pos: [270, 164, 238, 78], alt: "Mean lowest weekly cash when every customer pays 10 days later"}
+      - {id: k_s5, type: card, title: "Min cash, S5 severe (CU)", measures: ["Minimum Cash, S5 Severe"], precision: 2, pos: [520, 164, 238, 78], alt: "Mean lowest weekly cash in the severe combined scenario; negative means cash would run out before any revolver draw"}
+      - {id: k_gap, type: card, title: "Funding gap, S5 (CU)", measures: ["Funding Gap, S5 Severe"], precision: 2, pos: [770, 164, 238, 78], alt: "Mean shortfall against the policy minimum in the severe combined scenario"}
+      - {id: k_br, type: card, title: "Breach freq., S1", measures: ["Breach Frequency, S1 Delayed"], pos: [1020, 164, 238, 78], alt: "Simulated share of replications in which cash falls below the policy minimum when customers pay 10 days later"}
+      - {id: p_path, type: lineChart, title: "Weekly cash of the selected scenario: 5th, 50th and 95th percentile (CU)", columns: ["ScenarioPath[Week Start]"], measures: ["Path P5", "Path P50", "Path P95", "Policy Minimum Cash"], display: {"Path P5": 5th percentile, "Path P50": Median, "Path P95": 95th percentile, "Policy Minimum Cash": Policy minimum}, tooltip_measures: ["Path Mean"], pos: [20, 252, 620, 204], alt: "Line chart of the 5th, 50th and 95th percentile of the weekly closing cash across replications, with the policy minimum"}
+      - {id: p_sens, type: lineChart, continuous: true, axis: data, title: "Minimum cash by collection delay (days later, CU)", columns: ["ScenarioSensitivity[Value]"], measures: ["Sensitivity Min Cash"], tooltip_measures: ["Sensitivity Funding Gap", "Sensitivity Breach Frequency"], pos: [652, 252, 608, 204], alt: "Line chart of the mean lowest cash when every customer pays a number of days later; it falls steeply with the delay"}
+      - {id: s_min, type: clusteredColumnChart, title: "Mean minimum cash by scenario (CU)", columns: ["Scenario[Run Key]"], measures: ["Scenario Min Cash"], tooltip_measures: ["Scenario Min Cash P5", "Scenario Min Cash P95", "Scenario Funding Gap", "Breach Frequency"], tooltip_columns: ["Scenario[Scenario]", "Scenario[Description]"], pos: [20, 468, 620, 216], alt: "Column chart of the mean lowest weekly cash of each stress scenario and of the levers applied to the severe scenario"}
+      - {id: s_gap, type: clusteredColumnChart, title: "Mean funding gap by scenario (CU)", columns: ["Scenario[Run Key]"], measures: ["Scenario Funding Gap"], tooltip_columns: ["Scenario[Scenario]"], pos: [652, 468, 608, 216], alt: "Column chart of the mean shortfall against the policy minimum of each stress scenario"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: scenario_comparison
+    title: "Scenario Comparison"
+    question: "Which lever recovers the most cash under the severe scenario, and how certain is the difference?"
+    decisions: ["Decide which levers to prepare first", "Judge each lever against its uncertainty"]
+    visuals:
+      - {id: title, type: textbox, text: "Scenario Comparison", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: f_kpi, type: slicer, title: KPI, columns: ["ScenarioMetric[KPI]"], mode: dropdown single-select, pos: [20, 100, 300, 58], alt: "KPI slicer, one KPI is always selected"}
+      - {id: m_note, type: textbox, text: "Simulations, not forecasts. Levers L1 to L4 are applied on top of the severe scenario S5; the change is paired against S5 (stress scenarios against S0) with 95% intervals. Common random numbers keep the intervals narrow.", pos: [332, 100, 928, 58]}
+      - {id: k_lar, type: card, title: "Liquidity-at-Risk, baseline", measures: ["Liquidity-at-Risk, S0 Baseline"], precision: 2, pos: [20, 164, 238, 78], alt: "Mean minimum cash less its 5th percentile in the baseline simulation; a simulated quantile, not a validated risk measure"}
+      - {id: k_s5, type: card, title: "Min cash, S5 severe (CU)", measures: ["Minimum Cash, S5 Severe"], precision: 2, pos: [270, 164, 238, 78], alt: "Mean lowest weekly cash in the severe combined scenario"}
+      - {id: k_lev, type: card, title: "Min cash, S5 + all levers (CU)", measures: ["Minimum Cash, S5 with Levers"], precision: 2, pos: [520, 164, 238, 78], alt: "Mean lowest weekly cash in the severe scenario with all three levers"}
+      - {id: k_gap, type: card, title: "Funding gap, S5 (CU)", measures: ["Funding Gap, S5 Severe"], precision: 2, pos: [770, 164, 238, 78], alt: "Mean shortfall against the policy minimum in the severe scenario"}
+      - {id: k_und, type: card, title: "Undrawn revolver (CU)", measures: ["Undrawn Revolver"], precision: 2, pos: [1020, 164, 238, 78], alt: "Revolver limit less the drawn balance at the end of the history"}
+      - {id: p_mean, type: clusteredColumnChart, title: "Scenario mean (selected KPI)", columns: ["Scenario[Run Key]"], measures: ["Scenario Mean"], tooltip_measures: ["Scenario P5", "Scenario P95"], tooltip_columns: ["Scenario[Scenario]", "Scenario[Description]"], pos: [20, 252, 620, 204], alt: "Column chart of the mean of the selected KPI for each scenario and lever"}
+      - {id: p_ci, type: clusteredColumnChart, title: "Change against the base run with its 95% interval (selected KPI)", columns: ["Scenario[Run Key]"], measures: ["Scenario Delta CI Low", "Scenario Delta", "Scenario Delta CI High"], display: {"Scenario Delta CI Low": Lower bound, "Scenario Delta": Change, "Scenario Delta CI High": Upper bound}, tooltip_columns: ["Scenario[Scenario]", "Scenario[Description]"], pos: [652, 252, 608, 204], alt: "Column chart of the lower bound, the mean and the upper bound of the paired change of the selected KPI for each run against its base run"}
+      - {id: s_sens, type: lineChart, continuous: true, axis: data, title: "Ending cash by collection delay (days later, CU)", columns: ["ScenarioSensitivity[Value]"], measures: ["Sensitivity End Cash"], pos: [20, 468, 620, 216], alt: "Line chart of the mean cash at the end of the 13 weeks when every customer pays a number of days later"}
+      - {id: s_br, type: clusteredColumnChart, title: "Breach frequency by scenario", columns: ["Scenario[Run Key]"], measures: ["Breach Frequency"], tooltip_columns: ["Scenario[Scenario]"], pos: [652, 468, 608, 216], alt: "Column chart of the simulated share of replications in which cash falls below the policy minimum, for each run"}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}
+
+  - id: methodology
+    title: "Methodology & Definitions"
+    question: "How are the forecast, the stress tests and the KPIs defined, and what are the limits?"
+    decisions: []
+    visuals:
+      - {id: title, type: textbox, text: "Methodology & Definitions", pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: ["Data Status"], pos: [900, 58, 360, 30], alt: "Data status line, shows the synthetic data notice, the period covered and the currency unit"}
+      - {id: m_data, type: textbox, heading: Data and process, text: "All data is synthetic: 400 customers and 300 suppliers, about 60,000 customer and 45,000 supplier invoices, payroll, operating expenses, capex and three debt facilities, booked daily on six bank accounts over 104 weeks (2024 and 2025). A week belongs to the month of its Monday. Payments happen on business days.\nLate customer payments are planted per customer and some customers deteriorate; their labels are known to the evaluation only and never reach the forecast or this report's facts. Currency unit CU: no figure belongs to a real company.", pos: [20, 104, 610, 330]}
+      - {id: m_kpi, type: textbox, heading: Forecast, stress tests and KPIs, text: "Forecast: open invoices are collected with the segment's empirical delay distribution, shifted by the customer's recent delay; future invoicing follows the run-rate and last year's seasonality through the payment lag; payroll, expenses, debt are known. Backtest: 40 origins, only what was known at each origin, against a 13-week average and last year's week.\nStress tests: Monte Carlo of the same model with a collection-speed shock, slow customers, noise and capex surprises; 400 paired replications; scenarios S0 to S5 and levers L1 to L4 on S5. Minimum cash is over weekly closings. Definitions: docs/kpi_definitions.md.", pos: [650, 104, 610, 330]}
+      - {id: m_limits, type: textbox, heading: Limitations, text: "Stress-test results are simulations under stated assumptions, not forecasts; breach frequencies and Liquidity-at-Risk are simulated, not validated risk probabilities or regulatory measures. The funding gap is a shortfall against the policy minimum and is not capped by the undrawn revolver, shown next to it. A revenue shock reaches cash only after the collection lag, so it moves ending cash but not the 13-week minimum. Lumpy capex is the largest forecast residual, and the forecast closing cash is biased low at long horizons. There is no inventory (the cash conversion cycle is DSO less DPO). One seed and one synthetic world. Details: docs/model_card.md and docs/assumptions.md.", pos: [20, 442, 1240, 242]}
+      - {id: footer, type: textbox, text: footer, pos: [20, 686, 1240, 32]}

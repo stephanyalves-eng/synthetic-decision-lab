@@ -1,0 +1,151 @@
+{
+  "name": "SDL Liquidity (IBM Plex Sans)",
+  "dataColors": [
+    "#06402B",
+    "#8FAF9E",
+    "#C97A3A",
+    "#376C8C",
+    "#705477",
+    "#A6B0A9"
+  ],
+  "background": "#F6F3E8",
+  "foreground": "#2B2F2E",
+  "tableAccent": "#06402B",
+  "good": "#235F46",
+  "neutral": "#A6B0A9",
+  "bad": "#9B3434",
+  "minimum": "#FBF9F4",
+  "center": "#6F857A",
+  "maximum": "#06402B",
+  "null": "#2B2F2E",
+  "textClasses": {
+    "callout": {
+      "fontSize": 28,
+      "fontFace": "IBM Plex Sans",
+      "color": "#06402B"
+    },
+    "title": {
+      "fontSize": 12,
+      "fontFace": "IBM Plex Sans",
+      "color": "#2B2F2E"
+    },
+    "header": {
+      "fontSize": 12,
+      "fontFace": "IBM Plex Sans",
+      "color": "#2B2F2E"
+    },
+    "label": {
+      "fontSize": 10,
+      "fontFace": "IBM Plex Sans",
+      "color": "#4F615A"
+    }
+  },
+  "visualStyles": {
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#FBF9F4"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#06402B"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "*": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F6F3E8"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E7E2D9"
+              }
+            },
+            "radius": 6
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "title": [
+          {
+            "show": true,
+            "fontColor": {
+              "solid": {
+                "color": "#2B2F2E"
+              }
+            },
+            "fontSize": 12,
+            "fontFamily": "IBM Plex Sans",
+            "alignment": "left"
+          }
+        ],
+        "categoryAxis": [
+          {
+            "gridlineShow": false,
+            "labelColor": {
+              "solid": {
+                "color": "#4F615A"
+              }
+            },
+            "fontFamily": "IBM Plex Sans",
+            "fontSize": 10
+          }
+        ],
+        "valueAxis": [
+          {
+            "gridlineShow": true,
+            "gridlineColor": {
+              "solid": {
+                "color": "#E7E2D9"
+              }
+            },
+            "labelColor": {
+              "solid": {
+                "color": "#4F615A"
+              }
+            },
+            "fontFamily": "IBM Plex Sans",
+            "fontSize": 10
+          }
+        ],
+        "legend": [
+          {
+            "labelColor": {
+              "solid": {
+                "color": "#4F615A"
+              }
+            },
+            "fontFamily": "IBM Plex Sans",
+            "fontSize": 10
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,51 @@
+table Scenario
+
+	column 'Run Key'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Run Key
+
+	column Scenario
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Scenario
+		sortByColumn: 'Scenario Order'
+
+	column Description
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Description
+
+	column 'Run Type'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Run Type
+
+	column 'Scenario Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Scenario Order
+
+	partition Scenario = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Run Key" = text, Scenario = text, Description = text, #"Run Type" = text, #"Scenario Order" = Int64.Type],
+				        {
+				            {"S0", "S0 Baseline", "Forward 13 weeks with the payment behaviour observed in the history; only the Monte Carlo noise.", "stress", 1},
+				            {"S1", "S1 Delayed collections", "Every customer pays 10 days later than in the baseline.", "stress", 2},
+				            {"S2", "S2 Top customers slip", "The 10 largest customers by open receivables pay 30 days later.", "stress", 3},
+				            {"S3", "S3 Revenue shock", "Invoicing falls 15% from the first week of the horizon.", "stress", 4},
+				            {"S4", "S4 Supplier terms squeeze", "Every supplier is paid 15 days earlier than its terms today.", "stress", 5},
+				            {"S5", "S5 Severe combined", "Collections 7 days later, top 10 customers 30 days later, suppliers paid 15 days earlier.", "stress", 6},
+				            {"S5+L1", "S5+L1 S5 + Accelerate collections", "Collect 30% faster from customers, at a 1% early-payment discount on the invoices pulled forward; applied to S5.", "lever", 7},
+				            {"S5+L2", "S5+L2 S5 + Defer capex", "Planned and run-rate capital expenditure is deferred past the horizon; applied to S5.", "lever", 8},
+				            {"S5+L3", "S5+L3 S5 + Stretch payables", "Pay suppliers 10 days later within a squeeze; applied to S5.", "lever", 9},
+				            {"S5+L4", "S5+L4 S5 + All three levers", "L1, L2 and L3 together; applied to S5.", "lever", 10}
+				        }
+				    )
+				in
+				    Source

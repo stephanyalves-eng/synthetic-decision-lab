@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
+  "pageOrder": [
+    "home",
+    "treasury_overview",
+    "cash_forecast",
+    "receivables_payables",
+    "stress_testing",
+    "scenario_comparison",
+    "methodology"
+  ],
+  "activePageName": "home"
+}

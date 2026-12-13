@@ -8,12 +8,157 @@ project:
 
 generation:
   seed: 20260108
+  # Two calendar years of daily bank data, analysed by week (104 Monday-start weeks, 728 days). A
+  # week belongs to the month of its Monday. Analysis periods (docs/kpi_catalog.md): the 13-week
+  # backtest uses forecast origins at weeks 53 to 92 (information up to the origin only); the
+  # forward forecast and the stress tests start on the Monday after the last week (2025-12-29).
+  start_date: "2024-01-01"
+  end_date: "2025-12-28"
 
-# Demo-mode entity counts. Real counts = GenerationConfig.count(<value>), so
-# dev (scale 0.01), demo (1.0) and stress (10.0) all derive from here.
+# One currency, no FX (as the other SDL projects): a generic currency unit (CU).
+currency:
+  code: CU
+  name: "currency unit"
+
+# Demo-mode entity counts. Real counts = GenerationConfig.count(<value>), so dev (scale 0.01),
+# demo (1.0) and stress (10.0) all derive from here. Receivables and payables are the invoices
+# issued inside the history; invoices issued before the start that are still open at the start are
+# carried in on top of that count (they make up the opening balances of receivables and payables).
+# Money amounts are set relative to the generated revenue, so a smaller scale shrinks the number of
+# invoices and keeps the same business.
 entities_demo:
   customers: 400
   suppliers: 300
   receivables: 60000
   payables: 45000
   bank_accounts: 6
+min_customers: 20
+min_suppliers: 15
+bank_accounts_fixed: 6               # structural, never scaled
+
+# ---- Customers: segment, payment terms, size and how late they pay (assumptions of the world) ----
+# invoice_median = median invoice (CU); weight = relative invoice frequency; bias_days = mean days
+# paid after the due date (negative = early), sd_days = spread of that delay per customer.
+segments:
+  - {name: "Enterprise", share: 0.10, terms_days: [45, 60],     invoice_median: 12000, weight: 5.0, bias_days: [8, 20], sd_days: [6, 14]}
+  - {name: "Mid-market", share: 0.35, terms_days: [30, 45, 60], invoice_median: 3500,  weight: 2.0, bias_days: [3, 12], sd_days: [5, 12]}
+  - {name: "Small business", share: 0.55, terms_days: [30, 45], invoice_median: 900,   weight: 1.0, bias_days: [-2, 8], sd_days: [4, 10]}
+regions: ["North", "South"]
+
+receivables:
+  customer_weight_sigma: 0.9         # lognormal spread of invoice frequency across customers
+  customer_scale_sigma: 0.35         # lognormal spread of a customer's typical invoice size
+  invoice_sigma: 0.6                 # lognormal spread of one invoice around the customer's size
+  seasonality: {amplitude: 0.10, peak_month: 11}
+  growth_per_year: 0.06
+  delay_skew_sigma: 0.7              # shape of the right-skewed delay around the customer's mean
+  min_delay_days: -10
+  max_delay_days: 150
+  lookback_days: 130                 # invoices issued before the start are generated back this far
+  dispute_probability: 0.015
+  dispute_extra_days: [30, 90]
+  dispute_never_paid_share: 0.12     # share of disputed invoices that are never paid (bad debt)
+
+payables:
+  cogs_ratio: 0.56                   # supplier invoices of the history = this share of customer invoices
+  purchase_lead_weeks: 3             # purchases lead sales by this many weeks
+  supplier_weight_sigma: 0.8
+  supplier_scale_sigma: 0.4
+  invoice_sigma: 0.7
+  terms_days: [30, 45, 60]
+  pay_delay: {mean: 0.5, sd: 2.5, min: -5, max: 10}   # the company pays close to the due date
+
+# Planted events (labels go to data/ground_truth; never a model input).
+events:
+  customer_deterioration: {share: 0.06, start_week: [45, 85], shift_days: [10, 25]}
+  supplier_terms_squeeze: {share: 0.05, start_week: [50, 85], terms_cut_days: 15}
+
+# ---- Costs and financing, as ratios of the average weekly revenue (invoiced) of the history ----
+payroll:
+  weekly_ratio: 0.225                # payroll per week as a share of average weekly revenue
+  raise_each_january: 0.035
+  headcount_growth_share_of_revenue: 0.4
+  noise_sd: 0.015
+  first_payday: "2024-01-05"         # every second Friday
+operating_expenses:
+  # weekly_ratio = share of average weekly revenue, paid in `cadence` events; day = day of month
+  - {category: "Rent", cadence: monthly, day: 1, weekly_ratio: 0.017, noise_sd: 0.0}
+  - {category: "Utilities", cadence: monthly, day: 12, weekly_ratio: 0.006, noise_sd: 0.12}
+  - {category: "Software & IT", cadence: monthly, day: 5, weekly_ratio: 0.012, noise_sd: 0.05}
+  - {category: "Professional fees", cadence: monthly, day: 20, weekly_ratio: 0.008, noise_sd: 0.30}
+  - {category: "Insurance", cadence: quarterly, day: 15, weekly_ratio: 0.007, noise_sd: 0.0}
+  - {category: "Marketing", cadence: weekly, day: 2, weekly_ratio: 0.016, noise_sd: 0.35}
+capex:
+  weekly_ratio: 0.035                # average capital expenditure per week
+  projects_demo: 9                   # projects in the two years
+  installments: [1, 3]
+  sigma: 0.5
+debt:
+  term_loans:
+    - {facility_id: 1, name: "Term loan A", annual_rate: 0.065, outstanding_years_of_revenue: 0.20, remaining_months: 48}
+    - {facility_id: 2, name: "Equipment loan B", annual_rate: 0.074, outstanding_years_of_revenue: 0.06, remaining_months: 30}
+  revolver: {facility_id: 3, name: "Revolving credit facility", annual_rate: 0.0875, limit_years_of_revenue: 0.10}
+
+treasury:
+  opening_cash_weeks_of_outflows: 1.0   # opening cash in the operating account
+  reserve_months_of_debt_service: 1.0   # restricted reserve account, fixed
+  min_cash_weeks_of_outflows: 1.0       # minimum operating cash policy
+  revolver_draw_target: 1.25            # a draw restores this multiple of the minimum cash
+  revolver_repay_above: 2.0             # repay when cash exceeds this multiple of the minimum
+  revolver_repay_to: 1.5
+  draw_round: 1000
+
+# ---- Analysis (docs/kpi_catalog.md, docs/model_card.md) ----
+analysis:
+  aging_buckets: ["Current", "1-30", "31-60", "61-90", "90+"]
+forecast:
+  horizon_weeks: 13
+  first_origin_week: 52               # zero-based week index of the first backtest origin (week 53)
+  last_origin_week: 91
+  lag_window_days: [330, 150]         # invoices issued 330 to 150 days before the origin give the payment lag profile
+  run_rate_weeks: 13
+  delay_window_days: 180              # a customer's recent delay is measured on payments of the last 180 days
+  shrink_obs: 8                       # a customer's delay is shrunk toward its segment with this many observations
+  seasonal_min_weeks: 65              # invoicing seasonality from last year needs 65 weeks of history before the origin
+  capex_window_weeks: 26
+  seasonal_lag_weeks: 52
+
+# ---- Stress tests of the next 13 weeks (hypothetical, data_origin = scenario) ----
+scenario:
+  replications: 400
+  seed_step: 101
+  percentiles: [0.05, 0.25, 0.5, 0.75, 0.95]
+  tail: 0.05                          # liquidity-at-risk quantile
+  baseline: S0
+  # Monte Carlo assumptions (docs/assumptions.md): the common collection-speed shock, the number of
+  # customers that may turn slow, the invoicing noise and capex surprises
+  global_delay_sd_days: 2.0
+  slow_customer_probability: 0.03
+  slow_customer_extra_days: [10, 25]
+  slow_customer_top_n: 40
+  invoicing_noise_sd: 0.08
+  capex_surprise_probability: 0.04
+  capex_surprise_weeks_of_capex: 3.0
+  opex_noise_sd: 0.04
+  delay_shift_days: 10                # S1
+  top_n_slip: 10                      # S2
+  top_n_slip_days: 30
+  revenue_shock: -0.15                # S3, applies to invoices issued after the origin
+  supplier_squeeze_days: 15           # S4, all suppliers
+  severe_delay_shift_days: 7          # S5 combines S1 (7 days), S2 and S4
+  lever_collections_speedup: 0.30     # L1: share of the delay removed
+  lever_collections_discount: 0.01    # L1: early-payment discount on the accelerated invoices
+  lever_capex_deferral: 1.0           # L2: share of unspent capex deferred past the horizon
+  lever_payables_stretch_days: 10     # L3
+scenarios:
+  S0: {name: "Baseline", description: "Forward 13 weeks with the payment behaviour observed in the history; only the Monte Carlo noise."}
+  S1: {name: "Delayed collections", description: "Every customer pays 10 days later than in the baseline."}
+  S2: {name: "Top customers slip", description: "The 10 largest customers by open receivables pay 30 days later."}
+  S3: {name: "Revenue shock", description: "Invoicing falls 15% from the first week of the horizon."}
+  S4: {name: "Supplier terms squeeze", description: "Every supplier is paid 15 days earlier than its terms today."}
+  S5: {name: "Severe combined", description: "Collections 7 days later, top 10 customers 30 days later, suppliers paid 15 days earlier."}
+levers:
+  L1: {name: "Accelerate collections", description: "Collect 30% faster from customers, at a 1% early-payment discount on the invoices pulled forward; applied to S5."}
+  L2: {name: "Defer capex", description: "Planned and run-rate capital expenditure is deferred past the horizon; applied to S5."}
+  L3: {name: "Stretch payables", description: "Pay suppliers 10 days later within a squeeze; applied to S5."}
+  L4: {name: "All three levers", description: "L1, L2 and L3 together; applied to S5."}

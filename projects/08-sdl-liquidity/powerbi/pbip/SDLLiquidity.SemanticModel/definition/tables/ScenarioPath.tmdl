@@ -1,0 +1,66 @@
+table ScenarioPath
+
+	column 'Run Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Run Key
+
+	column Week
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Week
+
+	column 'Week Start'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Week Start
+
+	column Mean
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Mean
+
+	column P5
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: P5
+
+	column P25
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: P25
+
+	column P50
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: P50
+
+	column P75
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: P75
+
+	column P95
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: P95
+
+	partition ScenarioPath = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\scenario_path.parquet")),
+				    Selected = Table.SelectColumns(Source, {"run_key", "week_index", "week_start", "mean", "p05", "p25", "p50", "p75", "p95"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"run_key", type text}, {"week_index", Int64.Type}, {"week_start", type date}, {"mean", type number}, {"p05", type number}, {"p25", type number}, {"p50", type number}, {"p75", type number}, {"p95", type number}}),
+				    Renamed = Table.RenameColumns(Typed, {{"run_key", "Run Key"}, {"week_index", "Week"}, {"week_start", "Week Start"}, {"mean", "Mean"}, {"p05", "P5"}, {"p25", "P25"}, {"p50", "P50"}, {"p75", "P75"}, {"p95", "P95"}})
+				in
+				    Renamed

@@ -1,0 +1,47 @@
+relationship 3f81273f-5dd2-5bb9-add6-d221233c4be0
+	fromColumn: CashWeek.'Period Key'
+	toColumn: Month.'Period Key'
+
+relationship 4b5f406d-7699-5949-9833-0841722670bc
+	fromColumn: CustomerWeek.'Period Key'
+	toColumn: Month.'Period Key'
+
+relationship 7c8f252a-f521-583f-bc11-3a887d0904a3
+	fromColumn: SupplierWeek.'Period Key'
+	toColumn: Month.'Period Key'
+
+relationship cc43ad26-f8bf-5dfb-9b62-2433ad6f7d1b
+	fromColumn: AccountWeek.'Period Key'
+	toColumn: Month.'Period Key'
+
+relationship 170c1b99-790a-5207-b0fe-0272d3884a7f
+	fromColumn: CustomerWeek.'Customer Id'
+	toColumn: Customer.'Customer Id'
+
+relationship bd404acf-5368-5e8e-b1e2-87b50a1a434a
+	fromColumn: SupplierWeek.'Supplier Id'
+	toColumn: Supplier.'Supplier Id'
+
+relationship e1eb71df-4b13-5b25-8e35-b13a27cbce07
+	fromColumn: AccountWeek.'Account Id'
+	toColumn: BankAccount.'Account Id'
+
+relationship 6fb80916-6bbb-5396-83ad-3218d546227e
+	fromColumn: ScenarioKpi.'Run Key'
+	toColumn: Scenario.'Run Key'
+
+relationship d207e831-021d-5af5-b83e-072d0a2401a7
+	fromColumn: ScenarioKpi.'Kpi Key'
+	toColumn: ScenarioMetric.'Kpi Key'
+
+relationship c3bd1bd3-7e32-5231-a2f3-398fad32f162
+	fromColumn: ScenarioDelta.'Run Key'
+	toColumn: Scenario.'Run Key'
+
+relationship 4074794c-0516-5a03-b89c-5e4aa31cf4ec
+	fromColumn: ScenarioDelta.'Kpi Key'
+	toColumn: ScenarioMetric.'Kpi Key'
+
+relationship 371fa7c7-12cc-5e77-9903-57415e299159
+	fromColumn: ScenarioPath.'Run Key'
+	toColumn: Scenario.'Run Key'

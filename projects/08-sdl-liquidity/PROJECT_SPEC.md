@@ -14,6 +14,8 @@
 
 **Not started.** Only the scaffold and this specification exist (Phase 1). No dataset has been generated, no KPI has been verified and no Power BI asset exists.
 
+**Delivered 2026-12-13 (M1 to M6, after the Phase 1 line above):** generator with data contracts (116 data checks, no errors, on the demo build), curated DuckDB layer, 25 KPIs verified against hand-computed fixtures, a 13-week ledger forecast with a chronological backtest against two baselines, a Monte Carlo stress engine (scenarios S0 to S5, levers L1 to L4, sensitivities, common random numbers), a generated Power BI project with DAX parity on all 25 KPIs checked in Desktop and all seven pages inspected on the desktop layout, generated executive summary, A3 report, case study and post draft (drafts, not published). Not verified: phone layouts beyond one screen, slicer dropdowns and tooltips by hand, CI. See [README.md](README.md), RELEASE_CHECKLIST.md and docs/backlog.md (LIQD-01 to LIQD-18).
+
 ## Business objective
 
 Forecast short-term liquidity and evaluate the effect of adverse operating conditions.

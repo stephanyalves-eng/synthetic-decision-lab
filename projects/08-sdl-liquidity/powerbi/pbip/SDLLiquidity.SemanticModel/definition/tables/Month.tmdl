@@ -1,0 +1,50 @@
+table Month
+
+	column 'Period Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Period Key
+
+	column Year
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Year
+
+	column Quarter
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Quarter
+
+	column Month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Period Key'
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: mmm yyyy
+		summarizeBy: none
+		sourceColumn: Month Start
+
+	column 'Month End'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Month End
+
+	partition Month = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\raw\dim_period.parquet")),
+				    Selected = Table.SelectColumns(Source, {"period_key", "year", "quarter", "month_label", "period_start", "period_end"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"period_key", Int64.Type}, {"year", Int64.Type}, {"quarter", Int64.Type}, {"month_label", type text}, {"period_start", type date}, {"period_end", type date}}),
+				    Renamed = Table.RenameColumns(Typed, {{"period_key", "Period Key"}, {"year", "Year"}, {"quarter", "Quarter"}, {"month_label", "Month"}, {"period_start", "Month Start"}, {"period_end", "Month End"}})
+				in
+				    Renamed

@@ -1,0 +1,110 @@
+table CustomerWeek
+
+	column 'Customer Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Customer Id
+
+	column 'Period Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Period Key
+
+	column 'Week Start'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Week Start
+
+	column Invoiced
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Invoiced
+
+	column Collected
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Collected
+
+	column 'Delay Amount Days'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Delay Amount Days
+
+	column 'Coll On Time'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Coll On Time
+
+	column 'Coll 1 15'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Coll 1 15
+
+	column 'Coll 16 30'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Coll 16 30
+
+	column 'Coll 31p'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Coll 31p
+
+	column 'Ar End'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ar End
+
+	column 'Ar Current'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ar Current
+
+	column 'Ar 1 30'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ar 1 30
+
+	column 'Ar 31 60'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ar 31 60
+
+	column 'Ar 61 90'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ar 61 90
+
+	column 'Ar 90p'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ar 90p
+
+	partition CustomerWeek = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\customer_week.parquet")),
+				    Selected = Table.SelectColumns(Source, {"customer_id", "period_key", "week_start", "invoiced", "collected", "delay_amount_days", "coll_on_time", "coll_1_15", "coll_16_30", "coll_31p", "ar_end", "ar_current", "ar_1_30", "ar_31_60", "ar_61_90", "ar_90p"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"customer_id", Int64.Type}, {"period_key", Int64.Type}, {"week_start", type date}, {"invoiced", type number}, {"collected", type number}, {"delay_amount_days", type number}, {"coll_on_time", type number}, {"coll_1_15", type number}, {"coll_16_30", type number}, {"coll_31p", type number}, {"ar_end", type number}, {"ar_current", type number}, {"ar_1_30", type number}, {"ar_31_60", type number}, {"ar_61_90", type number}, {"ar_90p", type number}}),
+				    Renamed = Table.RenameColumns(Typed, {{"customer_id", "Customer Id"}, {"period_key", "Period Key"}, {"week_start", "Week Start"}, {"invoiced", "Invoiced"}, {"collected", "Collected"}, {"delay_amount_days", "Delay Amount Days"}, {"coll_on_time", "Coll On Time"}, {"coll_1_15", "Coll 1 15"}, {"coll_16_30", "Coll 16 30"}, {"coll_31p", "Coll 31p"}, {"ar_end", "Ar End"}, {"ar_current", "Ar Current"}, {"ar_1_30", "Ar 1 30"}, {"ar_31_60", "Ar 31 60"}, {"ar_61_90", "Ar 61 90"}, {"ar_90p", "Ar 90p"}})
+				in
+				    Renamed

@@ -1,0 +1,1311 @@
+{
+  "project": "08-sdl-liquidity",
+  "passed": true,
+  "n_checks": 117,
+  "n_failed_errors": 0,
+  "n_warnings": 1,
+  "results": [
+    {
+      "name": "primary_key_unique",
+      "table": "dim_period",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "period_key"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_period",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_period",
+      "passed": true,
+      "message": "month within [1, 12]",
+      "severity": "error",
+      "details": {
+        "column": "month",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_period",
+      "passed": true,
+      "message": "quarter within [1, 4]",
+      "severity": "error",
+      "details": {
+        "column": "quarter",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "dim_period",
+      "passed": true,
+      "message": "period_start <= period_end",
+      "severity": "error",
+      "details": {
+        "earlier": "period_start",
+        "later": "period_end",
+        "violations": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_calendar",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "date_key"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_calendar",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_customer",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "customer_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_customer",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_customer",
+      "passed": true,
+      "message": "payment_terms_days within [1, 120]",
+      "severity": "error",
+      "details": {
+        "column": "payment_terms_days",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_supplier",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "supplier_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_supplier",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_supplier",
+      "passed": true,
+      "message": "payment_terms_days within [1, 120]",
+      "severity": "error",
+      "details": {
+        "column": "payment_terms_days",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_bank_account",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "account_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_bank_account",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_bank_account",
+      "passed": true,
+      "message": "opening_balance within [0.0, None]",
+      "severity": "error",
+      "details": {
+        "column": "opening_balance",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_debt_facility",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "facility_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_debt_facility",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_debt_facility",
+      "passed": true,
+      "message": "annual_rate within [0.0, 0.5]",
+      "severity": "error",
+      "details": {
+        "column": "annual_rate",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_debt_facility",
+      "passed": true,
+      "message": "amount_limit within [0.0, None]",
+      "severity": "error",
+      "details": {
+        "column": "amount_limit",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "dim_debt_facility",
+      "passed": true,
+      "message": "facility_type uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "facility_type",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_treasury_policy",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "policy_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_treasury_policy",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_treasury_policy",
+      "passed": true,
+      "message": "min_cash within [0.0, None]",
+      "severity": "error",
+      "details": {
+        "column": "min_cash",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "receivable",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "receivable_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "receivable",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "receivable",
+      "passed": true,
+      "message": "customer_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "customer_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "receivable",
+      "passed": true,
+      "message": "amount within [0.01, None]",
+      "severity": "error",
+      "details": {
+        "column": "amount",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "receivable",
+      "passed": true,
+      "message": "terms_days within [1, 120]",
+      "severity": "error",
+      "details": {
+        "column": "terms_days",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "receivable",
+      "passed": true,
+      "message": "invoice_date <= due_date",
+      "severity": "error",
+      "details": {
+        "earlier": "invoice_date",
+        "later": "due_date",
+        "violations": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "receivable",
+      "passed": true,
+      "message": "invoice_date <= paid_date",
+      "severity": "error",
+      "details": {
+        "earlier": "invoice_date",
+        "later": "paid_date",
+        "violations": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "payable",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "payable_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "payable",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "payable",
+      "passed": true,
+      "message": "supplier_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "supplier_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "payable",
+      "passed": true,
+      "message": "amount within [0.01, None]",
+      "severity": "error",
+      "details": {
+        "column": "amount",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "payable",
+      "passed": true,
+      "message": "terms_days within [1, 120]",
+      "severity": "error",
+      "details": {
+        "column": "terms_days",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "payable",
+      "passed": true,
+      "message": "invoice_date <= due_date",
+      "severity": "error",
+      "details": {
+        "earlier": "invoice_date",
+        "later": "due_date",
+        "violations": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "payable",
+      "passed": true,
+      "message": "invoice_date <= paid_date",
+      "severity": "error",
+      "details": {
+        "earlier": "invoice_date",
+        "later": "paid_date",
+        "violations": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "payroll_run",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "payroll_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "payroll_run",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "payroll_run",
+      "passed": true,
+      "message": "amount within [0.01, None]",
+      "severity": "error",
+      "details": {
+        "column": "amount",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "operating_expense",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "expense_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "operating_expense",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "operating_expense",
+      "passed": true,
+      "message": "amount within [0.01, None]",
+      "severity": "error",
+      "details": {
+        "column": "amount",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "capex_payment",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "capex_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "capex_payment",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "capex_payment",
+      "passed": true,
+      "message": "amount within [0.01, None]",
+      "severity": "error",
+      "details": {
+        "column": "amount",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "debt_schedule",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "schedule_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "debt_schedule",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "debt_schedule",
+      "passed": true,
+      "message": "facility_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "facility_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "debt_schedule",
+      "passed": true,
+      "message": "principal_due within [0.0, None]",
+      "severity": "error",
+      "details": {
+        "column": "principal_due",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "debt_schedule",
+      "passed": true,
+      "message": "interest_due within [0.0, None]",
+      "severity": "error",
+      "details": {
+        "column": "interest_due",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "debt_schedule",
+      "passed": true,
+      "message": "balance_after within [0.0, None]",
+      "severity": "error",
+      "details": {
+        "column": "balance_after",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "cash_transaction",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "txn_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "cash_transaction",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "cash_transaction",
+      "passed": true,
+      "message": "account_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "account_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "cash_transaction",
+      "passed": true,
+      "message": "customer_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "customer_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "cash_transaction",
+      "passed": true,
+      "message": "supplier_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "supplier_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "cash_transaction",
+      "passed": true,
+      "message": "facility_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "facility_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "cash_transaction",
+      "passed": true,
+      "message": "flow_type uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "flow_type",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "bank_balance",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "account_id",
+          "balance_date"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "bank_balance",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "bank_balance",
+      "passed": true,
+      "message": "account_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "account_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "bank_balance",
+      "passed": true,
+      "message": "total_inflows within [0.0, None]",
+      "severity": "error",
+      "details": {
+        "column": "total_inflows",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "bank_balance",
+      "passed": true,
+      "message": "total_outflows within [0.0, None]",
+      "severity": "error",
+      "details": {
+        "column": "total_outflows",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "gt_event",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "event_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "gt_event",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "gt_event",
+      "passed": true,
+      "message": "event_type uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "event_type",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "gt_customer_truth",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "customer_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "gt_customer_truth",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "gt_receivable_truth",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "receivable_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "gt_receivable_truth",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "opening_plus_flows_equals_closing",
+      "table": "bank_balance",
+      "passed": true,
+      "message": "opening balance + inflows - outflows = closing balance for every account and day",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "opening_equals_previous_closing",
+      "table": "bank_balance",
+      "passed": true,
+      "message": "each day opens at the previous close and the first day at the account's opening balance",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "ledger_matches_bank_balance",
+      "table": "bank_balance",
+      "passed": true,
+      "message": "the day's change in each account equals the sum of its cash transactions",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "bank_balance_covers_every_day",
+      "table": "bank_balance",
+      "passed": true,
+      "message": "one balance per account and day over the whole history",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "transactions_inside_history",
+      "table": "cash_transaction",
+      "passed": true,
+      "message": "every cash transaction falls inside the history",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "transaction_ids_follow_time",
+      "table": "cash_transaction",
+      "passed": true,
+      "message": "transaction ids are assigned in date order",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "external_flows_on_business_days",
+      "table": "cash_transaction",
+      "passed": true,
+      "message": "no external cash movement on a Saturday or Sunday",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "receipts_trace_to_receivables",
+      "table": "cash_transaction",
+      "passed": true,
+      "message": "each paid receivable has one receipt of its amount on its paid date (a late payment moves cash later)",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "payments_trace_to_payables",
+      "table": "cash_transaction",
+      "passed": true,
+      "message": "each paid payable has one payment of its amount on its paid date",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "payroll_reconciles",
+      "table": "cash_transaction",
+      "passed": true,
+      "message": "payroll cash movements equal the payroll_run rows (dates and total)",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "operating_expense_reconciles",
+      "table": "cash_transaction",
+      "passed": true,
+      "message": "operating_expense cash movements equal the operating_expense rows (dates and total)",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "capex_reconciles",
+      "table": "cash_transaction",
+      "passed": true,
+      "message": "capex cash movements equal the capex_payment rows (dates and total)",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "debt_principal_follows_schedule",
+      "table": "cash_transaction",
+      "passed": true,
+      "message": "debt_principal paid equals the schedule through the end of the history",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "debt_interest_follows_schedule",
+      "table": "cash_transaction",
+      "passed": true,
+      "message": "debt_interest paid equals the schedule through the end of the history",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "revolver_interest_follows_draws",
+      "table": "cash_transaction",
+      "passed": true,
+      "message": "revolver interest is only paid after a draw",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "transfers_net_to_zero",
+      "table": "cash_transaction",
+      "passed": true,
+      "message": "every internal transfer has an equal and opposite leg",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "revolver_within_limit",
+      "table": "cash_transaction",
+      "passed": true,
+      "message": "the drawn revolver balance stays between zero and the limit",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "total_cash_not_negative",
+      "table": "bank_balance",
+      "passed": true,
+      "message": "consolidated cash is never negative",
+      "severity": "warning",
+      "details": {}
+    },
+    {
+      "name": "account_not_overdrawn",
+      "table": "bank_balance",
+      "passed": false,
+      "message": "account 1 is overdrawn on 14 days",
+      "severity": "warning",
+      "details": {}
+    },
+    {
+      "name": "due_date_follows_terms",
+      "table": "receivable",
+      "passed": true,
+      "message": "due date = invoice date + terms",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "payment_after_invoice",
+      "table": "receivable",
+      "passed": true,
+      "message": "every payment comes after its invoice",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "payment_on_business_day",
+      "table": "receivable",
+      "passed": true,
+      "message": "payments fall on business days",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "carried_in_invoices_open_at_start",
+      "table": "receivable",
+      "passed": true,
+      "message": "carried-in invoices were issued before the start and are still open on it",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "due_date_follows_terms",
+      "table": "payable",
+      "passed": true,
+      "message": "due date = invoice date + terms",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "payment_after_invoice",
+      "table": "payable",
+      "passed": true,
+      "message": "every payment comes after its invoice",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "payment_on_business_day",
+      "table": "payable",
+      "passed": true,
+      "message": "payments fall on business days",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "carried_in_invoices_open_at_start",
+      "table": "payable",
+      "passed": true,
+      "message": "carried-in invoices were issued before the start and are still open on it",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "payroll_every_14_days",
+      "table": "payroll_run",
+      "passed": true,
+      "message": "payroll runs every second Friday",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "receivable_volume",
+      "table": "receivable",
+      "passed": true,
+      "message": "576 rows against a target of 600 (tolerance 10%)",
+      "severity": "warning",
+      "details": {
+        "actual": 576,
+        "target": 600
+      }
+    },
+    {
+      "name": "payable_volume",
+      "table": "payable",
+      "passed": true,
+      "message": "444 rows against a target of 450 (tolerance 10%)",
+      "severity": "warning",
+      "details": {
+        "actual": 444,
+        "target": 450
+      }
+    },
+    {
+      "name": "events_point_to_entities",
+      "table": "gt_event",
+      "passed": true,
+      "message": "every event labels an existing customer or supplier",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "ground_truth_separate_from_tables",
+      "table": "gt_event",
+      "passed": true,
+      "message": "ground truth tables are kept apart from the model-visible tables",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "receivable_truth_covers_receivables",
+      "table": "gt_receivable_truth",
+      "passed": true,
+      "message": "one truth row per receivable",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "no_label_columns_in_tables",
+      "table": "dataset",
+      "passed": true,
+      "message": "no published table holds a label or truth column",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "cash_week_one_row_per_week",
+      "table": "cash_week",
+      "passed": true,
+      "message": "one row per week of the history",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "net_cash_flow_matches_ledger",
+      "table": "cash_week",
+      "passed": true,
+      "message": "weekly net cash flow sums to the external ledger flows excluding revolver principal",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "opening_plus_flows_equals_closing_week",
+      "table": "cash_week",
+      "passed": true,
+      "message": "opening cash + net cash flow + net revolver draw = closing cash in every week",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "week_opens_at_previous_close",
+      "table": "cash_week",
+      "passed": true,
+      "message": "each week opens at the previous week's close",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "closing_cash_matches_bank",
+      "table": "cash_week",
+      "passed": true,
+      "message": "the last closing cash equals the sum of the bank balances on the last day",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "customer_week_ar_reconciles",
+      "table": "customer_week",
+      "passed": true,
+      "message": "invoiced amounts equal the receivables issued in the history",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "ar_balance_matches_open_invoices",
+      "table": "customer_week",
+      "passed": true,
+      "message": "the last receivables balance equals the invoices still open on the last day",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "ap_balance_matches_open_invoices",
+      "table": "supplier_week",
+      "passed": true,
+      "message": "the last payables balance equals the invoices still open on the last day",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "aging_buckets_sum_to_balance",
+      "table": "customer_week",
+      "passed": true,
+      "message": "the five aging buckets add up to the receivables balance",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "account_week_sums_to_closing_cash",
+      "table": "account_week",
+      "passed": true,
+      "message": "account balances add up to the consolidated closing cash",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "features_without_labels",
+      "table": "cash_week",
+      "passed": true,
+      "message": "the curated facts hold no label or truth column",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    }
+  ]
+}

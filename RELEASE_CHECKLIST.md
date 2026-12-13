@@ -27,6 +27,7 @@ A project may be marked completed only when every box is checked with evidence. 
 | 05-sdl-integrity | 2026-12-08 | Review: 05-sdl-integrity below | **13 of 13** (CI run 48130062996 on a4c1c5a) |
 | 06-sdl-quality | 2026-12-08 | Review: 06-sdl-quality below | **12 of 13** (CI not run: needs a push, owner to decide) |
 | 07-sdl-inventory | 2026-12-12 | Review: 07-sdl-inventory below | **Not passed: 11 of 13** (CI run 49059884429 green; pages not inspected in Desktop, clean environment not run) |
+| 08-sdl-liquidity | 2026-12-13 | Review: 08-sdl-liquidity below | **Not passed: 11 of 13** (clean environment and CI not run; phone layouts and hand-used slicers not verified) |
 
 ## Review: 01-sdl-risk (2026-11-22)
 
@@ -181,3 +182,25 @@ Checked item by item. A tick needs evidence from a run in this review.
 | 13 | CI green | Done | Push of c94f28c failed CI (the fresh-render test needs generated data that is not in git); fixed by skipping it when the data is absent. Run 49059884429: test (3.11) and test (3.12) passed. |
 
 **Result: 11 of 13 on 2026-12-13; not released.** Open: page inspection and screenshots (INVT-19), owner review (INVT-20), clean-environment run (INVT-21). The owner published the report (Publish to web); the link is in the README, case study and post draft.
+
+## Review: 08-sdl-liquidity (2026-12-13)
+
+Checked item by item. A tick needs evidence from a run in this review.
+
+| # | Item | Status | Evidence / gap |
+|---|---|---|---|
+| 1 | Clean environment | Not done | Tests ran in the working venv (Python 3.12), counts in QUALITY_REPORT. Ruff check and format clean. No fresh venv, no Python 3.11 run (LIQD-20). |
+| 2 | Core business rules | Done | 116 contract checks, 0 errors (demo); bank balances reconcile with the ledger; receipts trace to invoices and fall on business days (`test_liq_generator.py`, `test_liq_curated.py`). |
+| 3 | KPIs vs hand-computed fixtures | Done | `tests/unit/test_liq_kpis.py` (25 KPIs). DAX parity in Desktop on year, month, window, segment, region and category: largest difference 5.7e-07 (VALIDATION_LOG). |
+| 4 | Analytical module | Done | Forecast against two baselines on 40 backtest origins using only information up to each origin; Monte Carlo agrees with the analytic expectation (noise-free test); no ground-truth column in features (tested). Weak spots reported (forecast bias at long horizons, capex). |
+| 5 | Reproducibility | Done | Same seed identical, another seed differs; dev aggregates pinned (`test_liq_pinned.py`); scenarios paired and deterministic. |
+| 6 | Power BI opened and inspected | Done, with gaps | Desktop (PBIP generated locally): refreshed, parity run, all seven pages inspected on the desktop layout; five defects fixed and re-inspected. Not verified: phone layouts beyond one screen, slicer dropdowns and tooltips by hand (LIQD-19). |
+| 7 | Visuals from the real implementation | Done | Screenshots in `powerbi/screenshots/` taken from Desktop on the demo data. |
+| 8 | Synthetic labelling | Done | Summary, A3, case study, post draft and README say "synthetic"; footer on every page (tested). |
+| 9 | README and traceability | Done | Headline numbers come from the generated executive summary; `test_liq_publication.py` checks quoted figures and the fresh render. |
+| 10 | Limitations and debt | Done | README, model card, backlog LIQD-19 to LIQD-24, QUALITY_REPORT, ADR-045 and ADR-046. |
+| 11 | No fabricated results | Done | Every figure traces to a run; unverified items are named as such. |
+| 12 | CHANGELOG, DECISIONS, QUALITY_REPORT | Done | 0.45.0; ADR-045 and ADR-046. |
+| 13 | CI green | Not done | Not pushed; CI has not run. |
+
+**Result: 11 of 13 on 2026-12-13; not released.** Open: clean-environment run and CI (LIQD-20, needs an owner-approved push), owner review, phone and slicer checks (LIQD-19). No report was published.

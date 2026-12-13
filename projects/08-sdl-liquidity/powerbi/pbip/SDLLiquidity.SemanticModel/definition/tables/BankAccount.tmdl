@@ -1,0 +1,30 @@
+table BankAccount
+
+	column 'Account Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Account Id
+
+	column Account
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Account
+		sortByColumn: 'Account Id'
+
+	column Role
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Role
+
+	partition BankAccount = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\raw\dim_bank_account.parquet")),
+				    Selected = Table.SelectColumns(Source, {"account_id", "account_name", "role"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"account_id", Int64.Type}, {"account_name", type text}, {"role", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"account_id", "Account Id"}, {"account_name", "Account"}, {"role", "Role"}})
+				in
+				    Renamed
