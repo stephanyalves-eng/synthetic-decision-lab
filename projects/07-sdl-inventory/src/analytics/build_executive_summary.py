@@ -29,6 +29,7 @@ NOTICE = (
     "simulations (`data_origin = scenario`), not forecasts and not validated risk probabilities. "
     "Excess and slow-moving stock are exposure, not a loss.*"
 )
+REPORT_URL = "https://app.powerbi.com/view?r=eyJrIjoiOGRiNDMyNzAtMjZkYy00Nzk2LThlZjItZGE2MmYxNjU2ZTMxIiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9"
 SCEN = {
     "I2": "I2 Optimized policy",
     "I3": "I3 Reduce stock only",
@@ -222,6 +223,8 @@ A generator with planted events (obsolescence, demand spikes, supplier degradati
 - Reducing stock only changes the cost by {_cu(s3["saving"])} CU: less inventory, more lost margin.
 - Holdout WAPE {_pct(f["wape_best"])} overall and {_pct(f["wape_inter"])} for intermittent demand.
 
+Published report (Publish to web, synthetic data): {REPORT_URL}
+
 ## What it does not show
 
 Everything is synthetic and one seed. The simulated current policy beats the history, there is no seasonality, and theoretical and simulated savings differ and are never added.
@@ -243,6 +246,8 @@ I built a synthetic distribution network (5,000 SKUs, 4 warehouses, 200 supplier
 - Only reducing stock did not pay: less inventory, more lost sales.
 
 Simulations, not forecasts, and all data is synthetic.
+
+Report: {REPORT_URL}
 
 #InventoryOptimization #SupplyChain #PowerBI #Python
 """

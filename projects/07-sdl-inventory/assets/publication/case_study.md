@@ -17,6 +17,8 @@ A generator with planted events (obsolescence, demand spikes, supplier degradati
 - Reducing stock only changes the cost by -16,536 CU: less inventory, more lost margin.
 - Holdout WAPE 30.7% overall and 86.7% for intermittent demand.
 
+Published report (Publish to web, synthetic data): https://app.powerbi.com/view?r=eyJrIjoiOGRiNDMyNzAtMjZkYy00Nzk2LThlZjItZGE2MmYxNjU2ZTMxIiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9
+
 ## What it does not show
 
 Everything is synthetic and one seed. The simulated current policy beats the history, there is no seasonality, and theoretical and simulated savings differ and are never added.

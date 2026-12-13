@@ -26,7 +26,7 @@ A project may be marked completed only when every box is checked with evidence. 
 | 04-sdl-performance | 2026-12-08 | Review: 04-sdl-performance below | **13 of 13** (CI run 47991360477 on 3ab94a1) |
 | 05-sdl-integrity | 2026-12-08 | Review: 05-sdl-integrity below | **13 of 13** (CI run 48130062996 on a4c1c5a) |
 | 06-sdl-quality | 2026-12-08 | Review: 06-sdl-quality below | **12 of 13** (CI not run: needs a push, owner to decide) |
-| 07-sdl-inventory | 2026-12-12 | Review: 07-sdl-inventory below | **Not passed: 10 of 13** (pages not inspected in Desktop, clean environment and CI not run) |
+| 07-sdl-inventory | 2026-12-12 | Review: 07-sdl-inventory below | **Not passed: 11 of 13** (CI run 49059884429 green; pages not inspected in Desktop, clean environment not run) |
 
 ## Review: 01-sdl-risk (2026-11-22)
 
@@ -178,6 +178,6 @@ Checked item by item. A tick needs evidence from a run in this review.
 | 10 | Limitations and debt | Done | README, model card, backlog INVT-19 to INVT-23, QUALITY_REPORT, ADR-041 to ADR-044. |
 | 11 | No fabricated results | Done | Every figure traces to a run; unverified items are named as such. |
 | 12 | CHANGELOG, DECISIONS, QUALITY_REPORT | Done | 0.44.0; ADR-041 to ADR-044. |
-| 13 | CI green | Not done | Nothing pushed; CI needs a push (owner to decide). |
+| 13 | CI green | Done | Push of c94f28c failed CI (the fresh-render test needs generated data that is not in git); fixed by skipping it when the data is absent. Run 49059884429: test (3.11) and test (3.12) passed. |
 
-**Result: 10 of 13 on 2026-12-12; not released.** Open: page inspection and screenshots (INVT-19), owner review (INVT-20), clean environment and CI (INVT-21).
+**Result: 11 of 13 on 2026-12-13; not released.** Open: page inspection and screenshots (INVT-19), owner review (INVT-20), clean-environment run (INVT-21). The owner published the report (Publish to web); the link is in the README, case study and post draft.

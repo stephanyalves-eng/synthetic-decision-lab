@@ -12,4 +12,6 @@ I built a synthetic distribution network (5,000 SKUs, 4 warehouses, 200 supplier
 
 Simulations, not forecasts, and all data is synthetic.
 
+Report: https://app.powerbi.com/view?r=eyJrIjoiOGRiNDMyNzAtMjZkYy00Nzk2LThlZjItZGE2MmYxNjU2ZTMxIiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9
+
 #InventoryOptimization #SupplyChain #PowerBI #Python
