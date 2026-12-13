@@ -112,7 +112,10 @@ def _query(v: dict, kind: str) -> dict:
     for i, ref in enumerate(v.get("columns", [])):
         t, c = _split(ref)
         role = col_role
-        if kind in ("stackedColumnChart", "clusteredBarChart", "lineChart") and i > 0:
+        if (
+            kind in ("stackedColumnChart", "clusteredBarChart", "clusteredColumnChart", "lineChart")
+            and i > 0
+        ):
             role = "Series"  # a second column splits the bars or lines, e.g. one line per method
         active = kind not in ("tableEx", "slicer")
         add(role, _projection(_col(t, c), t, c, active, v.get("display", {}).get(c)))
@@ -477,12 +480,20 @@ def visual_json(
             }
         ]
         objects["legend"] = [{"properties": {"show": _lit(False)}}]
-    if kind in ("clusteredBarChart", "clusteredColumnChart", "waterfallChart"):
+    if kind in (
+        "clusteredBarChart",
+        "clusteredColumnChart",
+        "waterfallChart",
+        "stackedColumnChart",
+    ):
         # axis titles repeat the chart title and take the room the bars need (scrollbars appeared)
         objects["categoryAxis"] = [
             {"properties": {"showAxisTitle": _lit(False), "fontSize": _lit(9)}}
         ]
-        objects["valueAxis"] = [{"properties": {"showAxisTitle": _lit(False), "fontSize": _lit(9)}}]
+        value_axis = {"showAxisTitle": _lit(False), "fontSize": _lit(9)}
+        if v.get("axis_units_none"):  # counts: 4,000 and not "4 Mil"
+            value_axis["labelDisplayUnits"] = _lit(1)
+        objects["valueAxis"] = [{"properties": value_axis}]
     if kind == "clusteredBarChart":
         # long category names were cut at the default label width (Desktop check, 2026-12-08)
         objects["categoryAxis"][0]["properties"]["maxMarginFactor"] = _lit(40)

@@ -23,13 +23,17 @@
                       "Entity": "ForecastEvaluation"
                     }
                   },
-                  "Property": "Method"
+                  "Property": "Demand Class"
                 }
               },
-              "queryRef": "ForecastEvaluation.Method",
-              "nativeQueryRef": "Method",
+              "queryRef": "ForecastEvaluation.Demand Class",
+              "nativeQueryRef": "Demand Class",
               "active": true
-            },
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
             {
               "field": {
                 "Column": {
@@ -38,11 +42,11 @@
                       "Entity": "ForecastEvaluation"
                     }
                   },
-                  "Property": "Demand Class"
+                  "Property": "Method"
                 }
               },
-              "queryRef": "ForecastEvaluation.Demand Class",
-              "nativeQueryRef": "Demand Class",
+              "queryRef": "ForecastEvaluation.Method",
+              "nativeQueryRef": "Method",
               "active": true
             }
           ]

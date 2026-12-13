@@ -76,7 +76,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Saving, I3 reduce stock only (CU)'"
+                  "Value": "'Saving, I3 stock only (CU)'"
                 }
               }
             }

@@ -29,7 +29,11 @@
               "queryRef": "Scenario.Scenario Key",
               "nativeQueryRef": "Scenario Key",
               "active": true
-            },
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
             {
               "field": {
                 "Column": {

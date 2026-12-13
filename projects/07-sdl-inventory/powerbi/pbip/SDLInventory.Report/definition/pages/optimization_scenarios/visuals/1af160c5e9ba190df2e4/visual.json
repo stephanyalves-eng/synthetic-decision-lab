@@ -29,7 +29,11 @@
               "queryRef": "Policy.Service Policy",
               "nativeQueryRef": "Service Policy",
               "active": true
-            },
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
             {
               "field": {
                 "Column": {

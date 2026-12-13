@@ -187,7 +187,7 @@ Priority order follows the blueprint: SDL Risk first, then Flow, Control, Perfor
 - [ ] **INVT-20** Owner review of the report pages and the M6 documents; real phone and screen reader
 - [ ] **INVT-21** Clean-environment run (fresh venv) _(2026-12-13: CI on Python 3.11 and 3.12 passed, run 49059884429)_
 - [ ] **INVT-22** Simulated current policy serves more demand (99.3%) than the 2025 history (98.8%): calibrate the simulator inputs so absolute savings are not optimistic
-- [ ] **INVT-24** Fix the defects seen on the published report (I3 card clipped, crowded forecast-error chart, truncated axis title, 'flat' wording) and republish _(2026-12-13)_
+- [ ] **INVT-24** Fix the defects seen on the published report (I3 card clipped, crowded forecast-error chart, truncated axis title, 'flat' wording) and republish _(2026-12-13: fixed in the generator and PBIP regenerated, spec tests pass; not yet seen rendered and not republished, so the item stays open)_
 - [ ] **INVT-23** Seasonality in the forecast; a better model for intermittent and lumpy demand (holdout WAPE 87% to 92%)
 
 ## SDL Liquidity (08-sdl-liquidity, P2, phase 6)
