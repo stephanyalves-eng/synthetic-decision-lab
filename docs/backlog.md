@@ -164,24 +164,30 @@ Priority order follows the blueprint: SDL Risk first, then Flow, Control, Perfor
 
 ## SDL Inventory (07-sdl-inventory, P2, phase 6)
 
-- [ ] **INVT-01** Entity model, ERD (Mermaid) and data dictionary _(in: docs/data_dictionary.md, assets/diagrams)_
-- [ ] **INVT-02** Config: entity counts for dev/demo/stress via GenerationConfig.count() _(in: config.yaml)_
-- [ ] **INVT-03** Dimension and entity generators on SeedFactory streams _(in: src/generation)_
-- [ ] **INVT-04** Causal business rules applied before noise _(in: src/generation)_
-- [ ] **INVT-05** Anomaly classes and separate ground-truth labels _(in: src/generation, data/ground_truth)_
-- [ ] **INVT-06** Table contracts (PK, FK, chronology, ranges, units, reconciliation) _(in: tests, data-quality)_
-- [ ] **INVT-07** Raw -> staging -> curated SQL (DuckDB) with tests _(in: sql, src/transformations)_
-- [ ] **INVT-08** KPI registry with definitions, grain and verification tests _(in: docs/kpi_catalog.md, src/analytics)_
-- [ ] **INVT-09** Analytical modules with baselines and documented limitations _(in: src/analytics, docs/model_card.md)_
-- [ ] **INVT-10** Reproducibility test: same config and seed => identical content _(in: tests)_
-- [ ] **INVT-11** Star-schema model spec, DAX measures, Power Query, theme (needs brand tokens) _(in: powerbi/)_
-- [ ] **INVT-12** Wireframes and visual spec; build PBIP only if Power BI Desktop tooling is verified _(in: powerbi/, assets)_
-- [ ] **INVT-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(in: reports/executive, assets/publication)_
-- [ ] **INVT-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md)_
-- [ ] **INVT-15** Safety stock formula document with lead-time variance term
-- [ ] **INVT-16** MOQ-aware replenishment simulator with non-negative stock invariant
-- [ ] **INVT-17** Savings: theoretical vs simulated reporting split
-- [ ] **INVT-18** Cost vs service frontier
+- [x] **INVT-01** Entity model, ERD (Mermaid) and data dictionary _(in: docs/data_dictionary.md, assets/diagrams)_ _(2026-12-12: docs/data_dictionary.md generated from the dev build; no ERD diagram drawn)_
+- [x] **INVT-02** Config: entity counts for dev/demo/stress via GenerationConfig.count() _(in: config.yaml)_ _(2026-12-12)_
+- [x] **INVT-03** Dimension and entity generators on SeedFactory streams _(in: src/generation)_ _(2026-12-12)_
+- [x] **INVT-04** Causal business rules applied before noise _(in: src/generation)_ _(2026-12-12: legacy policy simulated daily with lost sales before noise)_
+- [x] **INVT-05** Anomaly classes and separate ground-truth labels _(in: src/generation, data/ground_truth)_ _(2026-12-12: obsolescence, demand spikes and supplier degradation in gt_* tables)_
+- [x] **INVT-06** Table contracts (PK, FK, chronology, ranges, units, reconciliation) _(in: tests, data-quality)_ _(2026-12-12: 87 checks)_
+- [x] **INVT-07** Raw -> staging -> curated SQL (DuckDB) with tests _(in: sql, src/transformations)_ _(2026-12-12)_
+- [x] **INVT-08** KPI registry with definitions, grain and verification tests _(in: docs/kpi_catalog.md, src/analytics)_ _(2026-12-12: 27 KPIs, hand-computed fixtures)_
+- [x] **INVT-09** Analytical modules with baselines and documented limitations _(in: src/analytics, docs/model_card.md)_ _(2026-12-12: forecast, safety stock, scenarios; limitations in docs/model_card.md)_
+- [x] **INVT-10** Reproducibility test: same config and seed => identical content _(in: tests)_ _(2026-12-12: tests/integration/test_inv_generator.py)_
+- [x] **INVT-11** Star-schema model spec, DAX measures, Power Query, theme (needs brand tokens) _(in: powerbi/)_ _(2026-12-12)_
+- [ ] **INVT-12** Wireframes and visual spec; build PBIP only if Power BI Desktop tooling is verified _(in: powerbi/, assets)_ _(2026-12-12: PBIP generated and opened in Desktop, DAX parity done; the six pages and phone layouts were not inspected in Desktop, so the item stays open)_
+- [ ] **INVT-13** Findings, recommendations, README, case study and LinkedIn copy from real outputs _(in: reports/executive, assets/publication)_ _(2026-12-12: executive summary, A3, case study and post draft generated and tested; the README has no screenshots because the pages were not captured)_
+- [ ] **INVT-14** Definition of Done review against RELEASE_CHECKLIST.md _(in: RELEASE_CHECKLIST.md)_ _(2026-12-12: review recorded, 11 of 13; clean environment and CI not run)_
+- [x] **INVT-15** Safety stock formula document with lead-time variance term _(2026-12-12: docs/safety_stock.md)_
+- [x] **INVT-16** MOQ-aware replenishment simulator with non-negative stock invariant _(2026-12-12: invariant asserted daily; tests/unit/test_inv_analytics.py)_
+- [x] **INVT-17** Savings: theoretical vs simulated reporting split _(2026-12-12: savings_summary and Power BI Basis split)_
+- [x] **INVT-18** Cost vs service frontier _(2026-12-12: nearly flat in the demo build, lowest cost at a 99.5% target)_
+
+- [ ] **INVT-19** Inspect the six report pages and the phone layouts in Power BI Desktop and capture screenshots (README, VALIDATION_LOG, DESIGN_QA_CHECKLIST) _(2026-12-12: the page tabs could not be driven in this environment)_
+- [ ] **INVT-20** Owner review of the report pages and the M6 documents; real phone and screen reader
+- [ ] **INVT-21** Run CI on Python 3.11 and 3.12 (needs a push, owner to decide) and a clean-environment run
+- [ ] **INVT-22** Simulated current policy serves more demand (99.3%) than the 2025 history (98.8%): calibrate the simulator inputs so absolute savings are not optimistic
+- [ ] **INVT-23** Seasonality in the forecast; a better model for intermittent and lumpy demand (holdout WAPE 87% to 92%)
 
 ## SDL Liquidity (08-sdl-liquidity, P2, phase 6)
 

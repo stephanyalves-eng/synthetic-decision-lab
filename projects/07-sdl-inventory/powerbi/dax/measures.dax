@@ -1,0 +1,324 @@
+// SDL Inventory: DAX measures.
+//
+// Every KPI mirrors the Python reference in src/analytics/kpis.py (docs/kpi_catalog.md,
+// docs/kpi_definitions.md). Parity gate: each registry measure must reproduce
+// reports/quality/kpi_monthly_<env>.csv, kpi_yearly, kpi_window, kpi_by_warehouse, kpi_by_category and
+// kpi_by_segment (validation/build_parity_query.py builds the queries).
+//
+// Conventions
+//   * Flow KPIs are ratios of sums over the position-weeks in the filter context. Stock KPIs
+//     (Inventory Value, Active Positions, Excess, Slow-Moving, Exposure) are snapshots at the last
+//     week of the selection: VAR lw = MAX ( Week Start ). Order KPIs read the orders placed in the
+//     selection (month of the order date).
+//   * Undefined values are blank, never zero (Python NaN). Rates are fractions.
+//   * Forecast measures read analytical estimates; recommendation, scenario, savings (simulated),
+//     service and frontier measures read simulations. Theoretical and simulated savings sit side by
+//     side and are never added.
+//
+// Header format: "// MEASURE | name: ... | folder: ... | format: ... | kpi: key | hidden: true"
+
+// -------------------- inventory flow
+
+// MEASURE | name: Units Demanded | folder: Inventory flow | format: #,0 | kpi: units_demanded
+Units Demanded =
+SUM ( PositionWeek[Units Demanded] )
+
+// MEASURE | name: Units Lost | folder: Inventory flow | format: #,0 | kpi: units_lost
+Units Lost =
+SUM ( PositionWeek[Units Lost] )
+
+// MEASURE | name: Service Level | folder: Inventory flow | format: 0.0% | kpi: service_level
+Service Level =
+DIVIDE ( SUM ( PositionWeek[Units Fulfilled] ), SUM ( PositionWeek[Units Demanded] ) )
+
+// MEASURE | name: Stockout Frequency | folder: Inventory flow | format: 0.0% | kpi: stockout_frequency
+Stockout Frequency =
+DIVIDE ( SUM ( PositionWeek[Stockout Week] ), COUNTROWS ( PositionWeek ) )
+
+// MEASURE | name: Lost Margin | folder: Inventory flow | format: #,0 | kpi: lost_margin
+Lost Margin =
+SUM ( PositionWeek[Lost Margin] )
+
+// MEASURE | name: Consumption Cost | folder: Inventory flow | format: #,0 | kpi: consumption_cost
+Consumption Cost =
+SUM ( PositionWeek[Consumption Cost] )
+
+// MEASURE | name: Average Inventory Value | folder: Inventory flow | format: #,0 | kpi: average_inventory_value
+Average Inventory Value =
+DIVIDE ( SUM ( PositionWeek[Avg Inventory Value] ), DISTINCTCOUNT ( PositionWeek[Week Start] ) )
+
+// MEASURE | name: Inventory Turnover | folder: Inventory flow | format: 0.00 | kpi: inventory_turnover
+Inventory Turnover =
+DIVIDE ( 52 * SUM ( PositionWeek[Consumption Cost] ), SUM ( PositionWeek[Avg Inventory Value] ) )
+
+// MEASURE | name: Days of Inventory | folder: Inventory flow | format: #,0.0 | kpi: days_of_inventory
+Days of Inventory =
+DIVIDE ( 7 * SUM ( PositionWeek[Avg Inventory Value] ), SUM ( PositionWeek[Consumption Cost] ) )
+
+// MEASURE | name: Carrying Cost | folder: Inventory flow | format: #,0 | kpi: carrying_cost
+Carrying Cost =
+SUM ( PositionWeek[Carrying Cost] )
+
+// -------------------- inventory stock (snapshot of the last week of the selection)
+
+// MEASURE | name: Inventory Value | folder: Inventory stock | format: #,0 | kpi: inventory_value
+Inventory Value =
+VAR lw = MAX ( PositionWeek[Week Start] )
+RETURN
+    CALCULATE ( SUM ( PositionWeek[End Inventory Value] ), PositionWeek[Week Start] = lw )
+
+// MEASURE | name: Active Positions | folder: Inventory stock | format: #,0 | kpi: active_positions
+Active Positions =
+VAR lw = MAX ( PositionWeek[Week Start] )
+RETURN
+    CALCULATE ( COUNTROWS ( PositionWeek ), PositionWeek[Week Start] = lw )
+
+// MEASURE | name: Excess Inventory | folder: Inventory stock | format: #,0 | kpi: excess_inventory
+Excess Inventory =
+VAR lw = MAX ( PositionWeek[Week Start] )
+RETURN
+    CALCULATE ( SUM ( PositionWeek[Excess Value] ), PositionWeek[Week Start] = lw )
+
+// MEASURE | name: Slow-Moving Inventory | folder: Inventory stock | format: #,0 | kpi: slow_moving_inventory
+Slow-Moving Inventory =
+VAR lw = MAX ( PositionWeek[Week Start] )
+RETURN
+    CALCULATE ( SUM ( PositionWeek[Slow Moving Value] ), PositionWeek[Week Start] = lw )
+
+// MEASURE | name: Working Capital Exposure | folder: Inventory stock | format: #,0 | kpi: working_capital_exposure
+Working Capital Exposure =
+[Excess Inventory] + [Slow-Moving Inventory]
+
+// MEASURE | name: Exposure Share | folder: Inventory stock | format: 0.0% | kpi: exposure_share
+Exposure Share =
+DIVIDE ( [Working Capital Exposure], [Inventory Value] )
+
+// -------------------- replenishment
+
+// MEASURE | name: Orders Placed | folder: Replenishment | format: #,0 | kpi: orders_placed
+Orders Placed =
+COUNTROWS ( Orders )
+
+// MEASURE | name: Orders Received | folder: Replenishment | format: #,0 | kpi: orders_received
+Orders Received =
+SUM ( Orders[Received Flag] )
+
+// MEASURE | name: Ordering Cost | folder: Replenishment | format: #,0 | kpi: ordering_cost
+Ordering Cost =
+SUM ( Orders[Order Cost] )
+
+// MEASURE | name: Procurement Spend | folder: Replenishment | format: #,0 | kpi: procurement_spend
+Procurement Spend =
+SUM ( Orders[Spend] )
+
+// MEASURE | name: Purchase Price Variance | folder: Replenishment | format: #,0 | kpi: purchase_price_variance
+Purchase Price Variance =
+SUM ( Orders[Price Variance] )
+
+// MEASURE | name: On-Time Rate | folder: Replenishment | format: 0.0% | kpi: on_time_rate
+On-Time Rate =
+DIVIDE ( SUM ( Orders[On Time Flag] ), SUM ( Orders[Received Flag] ) )
+
+// MEASURE | name: In-Full Rate | folder: Replenishment | format: 0.0% | kpi: in_full_rate
+In-Full Rate =
+DIVIDE ( SUM ( Orders[In Full Flag] ), SUM ( Orders[Received Flag] ) )
+
+// MEASURE | name: OTIF Rate | folder: Replenishment | format: 0.0% | kpi: otif_rate
+OTIF Rate =
+DIVIDE ( SUM ( Orders[OTIF Flag] ), SUM ( Orders[Received Flag] ) )
+
+// MEASURE | name: Average Lead Time | folder: Replenishment | format: 0.0 | kpi: average_lead_time
+Average Lead Time =
+DIVIDE ( SUM ( Orders[Lead Time Days] ), SUM ( Orders[Received Flag] ) )
+
+// MEASURE | name: Lead Time Std Dev | folder: Replenishment | format: 0.0 | kpi: lead_time_std_dev
+Lead Time Std Dev =
+IF ( COUNT ( Orders[Lead Time Days] ) > 0, STDEV.P ( Orders[Lead Time Days] ) )
+
+// MEASURE | name: Average Delay vs Quote | folder: Replenishment | format: +0.0;-0.0;0.0 | kpi: average_delay_vs_quote
+Average Delay vs Quote =
+DIVIDE ( SUM ( Orders[Delay Days] ), SUM ( Orders[Received Flag] ) )
+
+// -------------------- policy recommendations (data_origin = scenario: the I2 policy against the current one)
+
+// MEASURE | name: Positions Reviewed | folder: Recommendations | format: #,0
+Positions Reviewed =
+COUNTROWS ( PolicyRecommendation )
+
+// MEASURE | name: Positions, Reduce Safety Stock | folder: Recommendations | format: #,0
+Positions, Reduce Safety Stock =
+CALCULATE ( COUNTROWS ( PolicyRecommendation ), PolicyRecommendation[Action] = "reduce safety stock" )
+
+// MEASURE | name: Positions, Increase Safety Stock | folder: Recommendations | format: #,0
+Positions, Increase Safety Stock =
+CALCULATE ( COUNTROWS ( PolicyRecommendation ), PolicyRecommendation[Action] = "increase safety stock" )
+
+// MEASURE | name: Positions, Keep | folder: Recommendations | format: #,0
+Positions, Keep =
+CALCULATE ( COUNTROWS ( PolicyRecommendation ), PolicyRecommendation[Action] = "keep" )
+
+// MEASURE | name: Current Safety Stock Units, Total | folder: Recommendations | format: #,0
+Current Safety Stock Units, Total =
+SUM ( PolicyRecommendation[Current Safety Stock Units] )
+
+// MEASURE | name: Recommended Safety Stock Units, Total | folder: Recommendations | format: #,0
+Recommended Safety Stock Units, Total =
+SUM ( PolicyRecommendation[Recommended Safety Stock Units] )
+
+// MEASURE | name: Safety Stock Change Value, Total | folder: Recommendations | format: +#,0;-#,0;0
+Safety Stock Change Value, Total =
+SUM ( PolicyRecommendation[Safety Stock Change Value] )
+
+// -------------------- forecast evaluation (analytical estimate, holdout weeks 79 to 104)
+
+// MEASURE | name: WAPE | folder: Forecast | format: 0.0%
+WAPE =
+AVERAGE ( ForecastEvaluation[WAPE] )
+
+// MEASURE | name: Forecast Bias | folder: Forecast | format: +0.0%;-0.0%;0.0%
+Forecast Bias =
+AVERAGE ( ForecastEvaluation[Bias] )
+
+// -------------------- scenarios (simulations, data_origin = scenario)
+
+// MEASURE | name: Scenario Mean | folder: Scenarios | format: #,0.###
+Scenario Mean =
+SUM ( ScenarioKpi[Mean] )
+
+// MEASURE | name: Scenario P5 | folder: Scenarios | format: #,0.###
+Scenario P5 =
+SUM ( ScenarioKpi[P5] )
+
+// MEASURE | name: Scenario P95 | folder: Scenarios | format: #,0.###
+Scenario P95 =
+SUM ( ScenarioKpi[P95] )
+
+// MEASURE | name: Scenario Delta | folder: Scenarios | format: +#,0.###;-#,0.###;0
+Scenario Delta =
+SUM ( ScenarioDelta[Delta Mean] )
+
+// MEASURE | name: Scenario Delta CI Low | folder: Scenarios | format: +#,0.###;-#,0.###;0
+Scenario Delta CI Low =
+SUM ( ScenarioDelta[Delta CI Low] )
+
+// MEASURE | name: Scenario Delta CI High | folder: Scenarios | format: +#,0.###;-#,0.###;0
+Scenario Delta CI High =
+SUM ( ScenarioDelta[Delta CI High] )
+
+// MEASURE | name: Share of Replications Better | folder: Scenarios | format: 0%
+Share of Replications Better =
+AVERAGE ( ScenarioDelta[Share Better] )
+
+// MEASURE | name: Scenario Total Cost | folder: Scenarios | format: #,0
+Scenario Total Cost =
+CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( ScenarioMetric ), ScenarioMetric[Kpi Key] = "total_cost" )
+
+// MEASURE | name: Scenario Total Cost Saving | folder: Scenarios | format: #,0
+Scenario Total Cost Saving =
+- CALCULATE ( SUM ( ScenarioDelta[Delta Mean] ), REMOVEFILTERS ( ScenarioMetric ), ScenarioMetric[Kpi Key] = "total_cost" )
+
+// MEASURE | name: Total Cost, I1 Current | folder: Scenarios | format: #,0
+Total Cost, I1 Current =
+CALCULATE ( [Scenario Total Cost], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "I1" )
+
+// MEASURE | name: Saving, I2 Optimized | folder: Scenarios | format: +#,0;-#,0;0
+Saving, I2 Optimized =
+CALCULATE ( [Scenario Total Cost Saving], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "I2" )
+
+// MEASURE | name: Saving, I3 Reduce Stock Only | folder: Scenarios | format: +#,0;-#,0;0
+Saving, I3 Reduce Stock Only =
+CALCULATE ( [Scenario Total Cost Saving], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "I3" )
+
+// MEASURE | name: Saving, I4 Higher Service | folder: Scenarios | format: +#,0;-#,0;0
+Saving, I4 Higher Service =
+CALCULATE ( [Scenario Total Cost Saving], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "I4" )
+
+// MEASURE | name: Saving, I5 Faster Suppliers | folder: Scenarios | format: +#,0;-#,0;0
+Saving, I5 Faster Suppliers =
+CALCULATE ( [Scenario Total Cost Saving], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "I5" )
+
+// -------------------- savings: theoretical (analytical estimate) and simulated (scenario) are never added
+
+// MEASURE | name: Net Saving, Theoretical | folder: Savings | format: #,0
+Net Saving, Theoretical =
+CALCULATE ( SUM ( SavingsSummary[Net Saving] ), SavingsSummary[Basis] = "theoretical" )
+
+// MEASURE | name: Net Saving, Simulated | folder: Savings | format: #,0
+Net Saving, Simulated =
+CALCULATE ( SUM ( SavingsSummary[Net Saving] ), SavingsSummary[Basis] = "simulated" )
+
+// MEASURE | name: Net Saving, Simulated CI Low | folder: Savings | format: #,0
+Net Saving, Simulated CI Low =
+CALCULATE ( SUM ( SavingsSummary[Net CI Low] ), SavingsSummary[Basis] = "simulated" )
+
+// MEASURE | name: Net Saving, Simulated CI High | folder: Savings | format: #,0
+Net Saving, Simulated CI High =
+CALCULATE ( SUM ( SavingsSummary[Net CI High] ), SavingsSummary[Basis] = "simulated" )
+
+// MEASURE | name: Inventory Reduction, Theoretical | folder: Savings | format: #,0
+Inventory Reduction, Theoretical =
+CALCULATE ( SUM ( SavingsSummary[Inventory Reduction] ), SavingsSummary[Basis] = "theoretical" )
+
+// MEASURE | name: Inventory Reduction, Simulated | folder: Savings | format: #,0
+Inventory Reduction, Simulated =
+CALCULATE ( SUM ( SavingsSummary[Inventory Reduction] ), SavingsSummary[Basis] = "simulated" )
+
+// MEASURE | name: Saving Net | folder: Savings | format: #,0
+Saving Net =
+SUM ( SavingsSummary[Net Saving] )
+
+// -------------------- service and frontier (simulations)
+
+// MEASURE | name: Simulated Fill Rate by Policy | folder: Service | format: 0.0%
+Simulated Fill Rate by Policy =
+AVERAGE ( ScenarioService[Simulated Fill Rate] )
+
+// MEASURE | name: Policy Target Fill Rate | folder: Service | format: 0.0%
+Policy Target Fill Rate =
+AVERAGE ( ScenarioService[Policy Target] )
+
+// MEASURE | name: Demand Share Below Target | folder: Service | format: 0.0%
+Demand Share Below Target =
+AVERAGE ( ScenarioService[Demand Share Below Target] )
+
+// MEASURE | name: Segment Fill Rate | folder: Service | format: 0.0%
+Segment Fill Rate =
+AVERAGE ( ScenarioSegment[Segment Fill Rate] )
+
+// MEASURE | name: Segment Average Inventory | folder: Service | format: #,0
+Segment Average Inventory =
+SUM ( ScenarioSegment[Segment Avg Inventory Value] )
+
+// MEASURE | name: Frontier Fill Rate | folder: Frontier | format: 0.0%
+Frontier Fill Rate =
+AVERAGE ( ScenarioFrontier[Frontier Fill] )
+
+// MEASURE | name: Frontier Total Cost | folder: Frontier | format: #,0
+Frontier Total Cost =
+SUM ( ScenarioFrontier[Frontier Cost] )
+
+// MEASURE | name: Frontier Holding Cost | folder: Frontier | format: #,0
+Frontier Holding Cost =
+SUM ( ScenarioFrontier[Frontier Holding] )
+
+// MEASURE | name: Frontier Ordering Cost | folder: Frontier | format: #,0
+Frontier Ordering Cost =
+SUM ( ScenarioFrontier[Frontier Ordering] )
+
+// MEASURE | name: Frontier Lost Margin | folder: Frontier | format: #,0
+Frontier Lost Margin =
+SUM ( ScenarioFrontier[Frontier Lost Margin] )
+
+// MEASURE | name: Frontier Inventory Value | folder: Frontier | format: #,0
+Frontier Inventory Value =
+SUM ( ScenarioFrontier[Frontier Inventory] )
+
+// -------------------- helpers
+
+// MEASURE | name: Data Status | folder: Helpers | format: @
+Data Status =
+"Synthetic data  |  "
+    & FORMAT ( CALCULATE ( MIN ( Month[Month Start] ), REMOVEFILTERS ( Month ) ), "mmm yyyy" )
+    & " to "
+    & FORMAT ( CALCULATE ( MAX ( Month[Month Start] ), REMOVEFILTERS ( Month ) ), "mmm yyyy" )
+    & "  |  CU"

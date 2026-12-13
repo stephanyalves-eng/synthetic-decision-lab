@@ -1,0 +1,46 @@
+table ScenarioSegment
+
+	column 'Scenario Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Scenario Key
+
+	column 'ABC Class'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ABC Class
+
+	column 'Segment Avg Inventory Value'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Segment Avg Inventory Value
+
+	column 'Segment Fill Rate'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Segment Fill Rate
+
+	column 'Segment Total Cost'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Segment Total Cost
+
+	column 'Data Origin'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Data Origin
+
+	partition ScenarioSegment = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\scenario_segment.parquet")),
+				    Selected = Table.SelectColumns(Source, {"scenario", "abc_class", "avg_inventory_value", "fill_rate", "total_cost", "data_origin"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"scenario", type text}, {"abc_class", type text}, {"avg_inventory_value", type number}, {"fill_rate", type number}, {"total_cost", type number}, {"data_origin", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"scenario", "Scenario Key"}, {"abc_class", "ABC Class"}, {"avg_inventory_value", "Segment Avg Inventory Value"}, {"fill_rate", "Segment Fill Rate"}, {"total_cost", "Segment Total Cost"}, {"data_origin", "Data Origin"}})
+				in
+				    Renamed

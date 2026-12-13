@@ -1,0 +1,1002 @@
+{
+  "project": "07-sdl-inventory",
+  "passed": true,
+  "n_checks": 87,
+  "n_failed_errors": 0,
+  "n_warnings": 0,
+  "results": [
+    {
+      "name": "primary_key_unique",
+      "table": "dim_period",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "period_key"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_period",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_period",
+      "passed": true,
+      "message": "month within [1, 12]",
+      "severity": "error",
+      "details": {
+        "column": "month",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_period",
+      "passed": true,
+      "message": "quarter within [1, 4]",
+      "severity": "error",
+      "details": {
+        "column": "quarter",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "dim_period",
+      "passed": true,
+      "message": "period_start <= period_end",
+      "severity": "error",
+      "details": {
+        "earlier": "period_start",
+        "later": "period_end",
+        "violations": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_warehouse",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "warehouse_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_warehouse",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_category",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "category_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_category",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_category",
+      "passed": true,
+      "message": "holding_rate within [0.0, 1.0]",
+      "severity": "error",
+      "details": {
+        "column": "holding_rate",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_category",
+      "passed": true,
+      "message": "markup within [0.0, 5.0]",
+      "severity": "error",
+      "details": {
+        "column": "markup",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_service_policy",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "policy_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_service_policy",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_service_policy",
+      "passed": true,
+      "message": "target_fill_rate within [0.5, 1.0]",
+      "severity": "error",
+      "details": {
+        "column": "target_fill_rate",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_supplier",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "supplier_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_supplier",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_supplier",
+      "passed": true,
+      "message": "quoted_lead_time_days within [1, 120]",
+      "severity": "error",
+      "details": {
+        "column": "quoted_lead_time_days",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_supplier",
+      "passed": true,
+      "message": "order_cost within [0.0, None]",
+      "severity": "error",
+      "details": {
+        "column": "order_cost",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_sku",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "sku_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_sku",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "dim_sku",
+      "passed": true,
+      "message": "category_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "category_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "dim_sku",
+      "passed": true,
+      "message": "supplier_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "supplier_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "dim_sku",
+      "passed": true,
+      "message": "policy_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "policy_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_sku",
+      "passed": true,
+      "message": "unit_cost within [0.01, None]",
+      "severity": "error",
+      "details": {
+        "column": "unit_cost",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_sku",
+      "passed": true,
+      "message": "order_multiple within [1, None]",
+      "severity": "error",
+      "details": {
+        "column": "order_multiple",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "dim_sku",
+      "passed": true,
+      "message": "moq_units within [1, None]",
+      "severity": "error",
+      "details": {
+        "column": "moq_units",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "dim_sku",
+      "passed": true,
+      "message": "launch_date <= discontinued_date",
+      "severity": "error",
+      "details": {
+        "earlier": "launch_date",
+        "later": "discontinued_date",
+        "violations": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "dim_position",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "position_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "dim_position",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "dim_position",
+      "passed": true,
+      "message": "sku_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "sku_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "dim_position",
+      "passed": true,
+      "message": "warehouse_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "warehouse_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "policy_parameter",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "position_id",
+          "effective_date"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "policy_parameter",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "policy_parameter",
+      "passed": true,
+      "message": "position_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "position_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "policy_parameter",
+      "passed": true,
+      "message": "reorder_point within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "reorder_point",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "policy_parameter",
+      "passed": true,
+      "message": "order_quantity within [1, None]",
+      "severity": "error",
+      "details": {
+        "column": "order_quantity",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "demand_history",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "position_id",
+          "week_start"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "demand_history",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "demand_history",
+      "passed": true,
+      "message": "position_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "position_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "demand_history",
+      "passed": true,
+      "message": "units_demanded within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "units_demanded",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "demand_history",
+      "passed": true,
+      "message": "units_fulfilled within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "units_fulfilled",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "inventory_position",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "position_id",
+          "week_start"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "inventory_position",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "inventory_position",
+      "passed": true,
+      "message": "position_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "position_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "inventory_position",
+      "passed": true,
+      "message": "on_hand_end within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "on_hand_end",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "inventory_position",
+      "passed": true,
+      "message": "on_hand_avg within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "on_hand_avg",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "inventory_position",
+      "passed": true,
+      "message": "on_order_end within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "on_order_end",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "inventory_position",
+      "passed": true,
+      "message": "stockout_days within [0, 7]",
+      "severity": "error",
+      "details": {
+        "column": "stockout_days",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "replenishment_order",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "order_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "replenishment_order",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "replenishment_order",
+      "passed": true,
+      "message": "position_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "position_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "foreign_key_valid",
+      "table": "replenishment_order",
+      "passed": true,
+      "message": "supplier_id fully resolves",
+      "severity": "error",
+      "details": {
+        "column": "supplier_id",
+        "orphans": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "replenishment_order",
+      "passed": true,
+      "message": "qty_ordered within [1, None]",
+      "severity": "error",
+      "details": {
+        "column": "qty_ordered",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "replenishment_order",
+      "passed": true,
+      "message": "qty_received within [0, None]",
+      "severity": "error",
+      "details": {
+        "column": "qty_received",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "valid_range",
+      "table": "replenishment_order",
+      "passed": true,
+      "message": "unit_cost_paid within [0.0, None]",
+      "severity": "error",
+      "details": {
+        "column": "unit_cost_paid",
+        "below": 0,
+        "above": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "replenishment_order",
+      "passed": true,
+      "message": "order_date <= promised_date",
+      "severity": "error",
+      "details": {
+        "earlier": "order_date",
+        "later": "promised_date",
+        "violations": 0
+      }
+    },
+    {
+      "name": "chronological_order",
+      "table": "replenishment_order",
+      "passed": true,
+      "message": "order_date <= receipt_date",
+      "severity": "error",
+      "details": {
+        "earlier": "order_date",
+        "later": "receipt_date",
+        "violations": 0
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "replenishment_order",
+      "passed": true,
+      "message": "status uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "status",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "gt_event",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "event_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "gt_event",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "allowed_values",
+      "table": "gt_event",
+      "passed": true,
+      "message": "event_type uses allowed values",
+      "severity": "error",
+      "details": {
+        "column": "event_type",
+        "n_invalid": 0
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "gt_position_truth",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "position_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "gt_position_truth",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "primary_key_unique",
+      "table": "gt_supplier_truth",
+      "passed": true,
+      "message": "primary key unique and complete",
+      "severity": "error",
+      "details": {
+        "key": [
+          "supplier_id"
+        ],
+        "duplicates": 0,
+        "null_keys": 0
+      }
+    },
+    {
+      "name": "not_null",
+      "table": "gt_supplier_truth",
+      "passed": true,
+      "message": "no nulls",
+      "severity": "error",
+      "details": {
+        "null_counts": {}
+      }
+    },
+    {
+      "name": "demand_and_stock_same_weeks",
+      "table": "inventory_position",
+      "passed": true,
+      "message": "demand and stock snapshots cover the same position-weeks",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "fulfilled_within_demand",
+      "table": "demand_history",
+      "passed": true,
+      "message": "no more units fulfilled than demanded",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "stock_never_negative",
+      "table": "inventory_position",
+      "passed": true,
+      "message": "on-hand and on-order are never negative (lost sales are not backordered)",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "stock_balance_week_to_week",
+      "table": "inventory_position",
+      "passed": true,
+      "message": "closing stock = opening stock + received - fulfilled in every week",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "receipts_reconcile_with_orders",
+      "table": "replenishment_order",
+      "passed": true,
+      "message": "units received in the stock snapshots equal the received order quantities (positions stocked from week 1)",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "orders_respect_moq",
+      "table": "replenishment_order",
+      "passed": true,
+      "message": "every order is at least the SKU's MOQ",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "orders_respect_pack_size",
+      "table": "replenishment_order",
+      "passed": true,
+      "message": "every order is a multiple of the SKU's pack size",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "moq_is_multiple_of_pack",
+      "table": "dim_sku",
+      "passed": true,
+      "message": "every MOQ is a multiple of its pack size",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "policy_quantity_respects_moq",
+      "table": "policy_parameter",
+      "passed": true,
+      "message": "the legacy order quantity is never below the MOQ",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "order_status_consistent",
+      "table": "replenishment_order",
+      "passed": true,
+      "message": "only received orders have a receipt date and quantity, never above the ordered quantity",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "history_starts_at_launch",
+      "table": "demand_history",
+      "passed": true,
+      "message": "a position's history starts in its stocking_start week",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "demand_observation_target",
+      "table": "demand_history",
+      "passed": true,
+      "message": "539,705 rows against a target of 500,000 (tolerance 25%)",
+      "severity": "warning",
+      "details": {
+        "actual": 539705,
+        "target": 500000
+      }
+    },
+    {
+      "name": "sku_target",
+      "table": "dim_sku",
+      "passed": true,
+      "message": "5,000 rows against a target of 5,000 (tolerance 0%)",
+      "severity": "warning",
+      "details": {
+        "actual": 5000,
+        "target": 5000
+      }
+    },
+    {
+      "name": "no_label_in_published_tables",
+      "table": "ground_truth",
+      "passed": true,
+      "message": "no published table has a label or truth column",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "tables_and_truth_disjoint",
+      "table": "ground_truth",
+      "passed": true,
+      "message": "published tables and ground-truth tables share no name",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "events_present",
+      "table": "gt_event",
+      "passed": true,
+      "message": "every event class has at least one labelled event",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "true_lead_times_finite",
+      "table": "gt_supplier_truth",
+      "passed": true,
+      "message": "true lead-time means are finite",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "position_week_reconciles",
+      "table": "position_week",
+      "passed": true,
+      "message": "position_week has the rows and unit totals of demand_history and inventory_position",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "order_fact_reconciles",
+      "table": "order_fact",
+      "passed": true,
+      "message": "order_fact has the rows and quantities of replenishment_order",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "segment_covers_every_position",
+      "table": "position_segment",
+      "passed": true,
+      "message": "every position has exactly one ABC and one XYZ class",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "exposure_within_inventory",
+      "table": "position_week",
+      "passed": true,
+      "message": "excess plus slow-moving value never exceeds the inventory value of the row",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    },
+    {
+      "name": "features_without_labels",
+      "table": "position_week",
+      "passed": true,
+      "message": "the curated fact holds no label or truth column",
+      "severity": "error",
+      "details": {
+        "bad": 0
+      }
+    }
+  ]
+}

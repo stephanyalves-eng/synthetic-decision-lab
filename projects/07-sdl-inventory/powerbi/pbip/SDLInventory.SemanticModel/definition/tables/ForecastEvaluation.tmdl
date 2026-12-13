@@ -1,0 +1,46 @@
+table ForecastEvaluation
+
+	column Method
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Method
+
+	column 'Demand Class'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Demand Class
+
+	column Positions
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Positions
+
+	column WAPE
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: WAPE
+
+	column Bias
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Bias
+
+	column 'Data Origin'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Data Origin
+
+	partition ForecastEvaluation = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\forecast_evaluation.parquet")),
+				    Selected = Table.SelectColumns(Source, {"method", "demand_class", "positions", "wape", "bias", "data_origin"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"method", type text}, {"demand_class", type text}, {"positions", Int64.Type}, {"wape", type number}, {"bias", type number}, {"data_origin", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"method", "Method"}, {"demand_class", "Demand Class"}, {"positions", "Positions"}, {"wape", "WAPE"}, {"bias", "Bias"}, {"data_origin", "Data Origin"}})
+				in
+				    Renamed

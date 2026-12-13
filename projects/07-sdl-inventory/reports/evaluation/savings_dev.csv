@@ -1,0 +1,9 @@
+scenario,basis,inventory_reduction,holding_saving,ordering_saving,lost_margin_saving,net_saving,net_ci_low,net_ci_high,data_origin
+I2,theoretical,2611.24,610.29,4145.31,,4755.60,,,analytical_estimate
+I3,theoretical,13344.97,2468.51,0.00,,2468.51,,,analytical_estimate
+I4,theoretical,-1440.18,-94.16,4145.31,,4051.14,,,analytical_estimate
+I5,theoretical,3160.18,705.00,4145.31,,4850.31,,,analytical_estimate
+I2,simulated,1103.68,314.72,3956.79,-2097.06,2174.44,1681.90,2666.99,scenario
+I3,simulated,11115.06,2051.78,431.76,-3016.63,-533.10,-982.90,-83.30,scenario
+I4,simulated,-2716.00,-349.33,3827.44,-1160.81,2317.30,1849.42,2785.18,scenario
+I5,simulated,1847.39,441.97,4036.38,-1858.89,2619.46,2112.81,3126.11,scenario

@@ -128,3 +128,29 @@ def qual_demo_build(tmp_path_factory):
     out = tmp_path_factory.mktemp("qual_demo_shared")
     cfg, result, report, curated = sys.modules[name].build("demo", out=out)
     return cfg, result, report, curated, out
+
+
+@pytest.fixture(scope="session")
+def inv_dev_build(tmp_path_factory):
+    """One SDL Inventory dev build (generator, curated layer, analytics, scenarios) shared by its
+    integration tests (they only read it). Dev scale keeps it fast enough for CI.
+
+    Returns (cfg, result, report, curated, out).
+    """
+    import importlib.util
+    import sys
+    from pathlib import Path
+
+    name = "sdl_inventory_build_session"
+    if name not in sys.modules:
+        path = (
+            Path(__file__).resolve().parents[1]
+            / "projects/07-sdl-inventory/src/generation/build_dataset.py"
+        )
+        spec = importlib.util.spec_from_file_location(name, path)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[name] = mod
+        spec.loader.exec_module(mod)
+    out = tmp_path_factory.mktemp("inv_dev_shared")
+    cfg, result, report, curated = sys.modules[name].build("dev", out=out)
+    return cfg, result, report, curated, out

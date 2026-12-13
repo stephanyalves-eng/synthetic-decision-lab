@@ -1,0 +1,70 @@
+table SavingsSummary
+
+	column 'Scenario Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Scenario Key
+
+	column Basis
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Basis
+
+	column 'Inventory Reduction'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Inventory Reduction
+
+	column 'Holding Saving'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Holding Saving
+
+	column 'Ordering Saving'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ordering Saving
+
+	column 'Lost Margin Saving'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Lost Margin Saving
+
+	column 'Net Saving'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Net Saving
+
+	column 'Net CI Low'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Net CI Low
+
+	column 'Net CI High'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Net CI High
+
+	column 'Data Origin'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Data Origin
+
+	partition SavingsSummary = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\savings_summary.parquet")),
+				    Selected = Table.SelectColumns(Source, {"scenario", "basis", "inventory_reduction", "holding_saving", "ordering_saving", "lost_margin_saving", "net_saving", "net_ci_low", "net_ci_high", "data_origin"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"scenario", type text}, {"basis", type text}, {"inventory_reduction", type number}, {"holding_saving", type number}, {"ordering_saving", type number}, {"lost_margin_saving", type number}, {"net_saving", type number}, {"net_ci_low", type number}, {"net_ci_high", type number}, {"data_origin", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"scenario", "Scenario Key"}, {"basis", "Basis"}, {"inventory_reduction", "Inventory Reduction"}, {"holding_saving", "Holding Saving"}, {"ordering_saving", "Ordering Saving"}, {"lost_margin_saving", "Lost Margin Saving"}, {"net_saving", "Net Saving"}, {"net_ci_low", "Net CI Low"}, {"net_ci_high", "Net CI High"}, {"data_origin", "Data Origin"}})
+				in
+				    Renamed

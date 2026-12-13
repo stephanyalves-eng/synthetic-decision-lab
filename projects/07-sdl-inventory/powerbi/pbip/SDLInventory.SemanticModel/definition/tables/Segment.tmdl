@@ -1,0 +1,54 @@
+table Segment
+
+	column 'Segment Id'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Segment Id
+
+	column Segment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Segment
+		sortByColumn: 'Segment Order'
+
+	column ABC
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ABC
+
+	column XYZ
+		dataType: string
+		summarizeBy: none
+		sourceColumn: XYZ
+
+	column 'Segment Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Segment Order
+
+	partition Segment = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Segment Id" = text, Segment = text, ABC = text, XYZ = text, #"Segment Order" = Int64.Type],
+				        {
+				            {"AX", "AX", "A", "X", 1},
+				            {"AY", "AY", "A", "Y", 2},
+				            {"AZ", "AZ", "A", "Z", 3},
+				            {"AN", "AN", "A", "N", 4},
+				            {"BX", "BX", "B", "X", 5},
+				            {"BY", "BY", "B", "Y", 6},
+				            {"BZ", "BZ", "B", "Z", 7},
+				            {"BN", "BN", "B", "N", 8},
+				            {"CX", "CX", "C", "X", 9},
+				            {"CY", "CY", "C", "Y", 10},
+				            {"CZ", "CZ", "C", "Z", 11},
+				            {"CN", "CN", "C", "N", 12}
+				        }
+				    )
+				in
+				    Source

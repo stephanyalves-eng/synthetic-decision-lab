@@ -1,0 +1,131 @@
+{
+  "config_fingerprint": "448d4386566954a3",
+  "dataset_version": "0.1.0",
+  "generated_at": "2026-12-13T02:25:37+00:00",
+  "mode": "demo",
+  "project": "07-sdl-inventory",
+  "seed": 20260107,
+  "synthetic_notice": "Synthetic data. Not real company, supplier, customer or financial data.",
+  "tables": {
+    "demand_forecast": {
+      "rows": 5422,
+      "sha256": "059272ea00b520d87f21a10300bf8a5ad0cd09c77fb8ed37714750f08404125e"
+    },
+    "demand_history": {
+      "rows": 539705,
+      "sha256": "6a9f4b3bbc81b0462e5efc27f52fe830e6df0bc57c3df89aeedddacd2db9db35"
+    },
+    "dim_category": {
+      "rows": 8,
+      "sha256": "541afeb1809857161057a3144451b19ef7e8cb5ef6a4d3902fbbb0df674f2044"
+    },
+    "dim_period": {
+      "rows": 24,
+      "sha256": "5983166066ae3ff5681ff2f48b06dd3a4d10cb885dcc54e1b9cd79fea1beb39e"
+    },
+    "dim_position": {
+      "rows": 5422,
+      "sha256": "c8c714cc478c7d7b5eff32fd50ede618e1be8721b84d51fa1efc622e3dc67ff3"
+    },
+    "dim_service_policy": {
+      "rows": 3,
+      "sha256": "e73a004f7c2a437ffe2210b538da55da801ad1157fc441a3ba76b42fa176876d"
+    },
+    "dim_sku": {
+      "rows": 5000,
+      "sha256": "602dad966cf2745bfc3514f161b2370fe26b7f1aac93d2a7bcc03f18c1507530"
+    },
+    "dim_supplier": {
+      "rows": 200,
+      "sha256": "61e5a6b992f0309018755a80ff521df2b5ba68cd0bb16ca9ecba983d16b50b82"
+    },
+    "dim_warehouse": {
+      "rows": 4,
+      "sha256": "9e9f16411bc6585749ca8ee8ff6b1222d3ff52a952ee5c23829bbaf772918ac9"
+    },
+    "forecast_evaluation": {
+      "rows": 30,
+      "sha256": "3bcf64dba525ba6cbb3b1da195165188b2642426095cdb286734c4c75987fe3e"
+    },
+    "gt_event": {
+      "rows": 383,
+      "sha256": "5c91e1f4651750b6e6bc847cc45aa6bfa4f3e4d181befa9025b1e1f7b1916e19"
+    },
+    "gt_position_truth": {
+      "rows": 5422,
+      "sha256": "17ba40f548c7e813b67b9019547b9be3da09d86f8117076367e6afc2e68f6654"
+    },
+    "gt_supplier_truth": {
+      "rows": 200,
+      "sha256": "df23f487bd0d275e9204755f48afde3cce5554af636ec56e4d0e9c1f035291bf"
+    },
+    "inventory_position": {
+      "rows": 539705,
+      "sha256": "5b21509c9fb32b6d1f1b6734e27166b8db21806227b94ac8ba44ac65b1d733c4"
+    },
+    "order_fact": {
+      "rows": 37666,
+      "sha256": "25c09cfd1e95cffee9d2b146ffed39e68ec7481b2b8dd36280f0eb009964facb"
+    },
+    "policy_parameter": {
+      "rows": 10675,
+      "sha256": "06ea5a0cea6810c3db872f10bf0e52e3fee14aab0ef229ca5829e8ef8735cc8e"
+    },
+    "policy_recommendation": {
+      "rows": 5202,
+      "sha256": "ddb1a75ef25ea05ac344c06e7302eacbc30e7b17a147a57c585782c8c5b31430"
+    },
+    "position_dim": {
+      "rows": 5422,
+      "sha256": "1c9ca441694737b59a83350581ef8b28eef8f430be0ffa96514eefacb0af8238"
+    },
+    "position_segment": {
+      "rows": 5422,
+      "sha256": "383b1fa4347d463319e6635b21b2f1485aa5e9ebe3c45239fa47a5ff663b7460"
+    },
+    "position_week": {
+      "rows": 539705,
+      "sha256": "ec5dd006ef8c154f556c51b6eb157ebabbf718e93434ee728fcbc4ac001410f9"
+    },
+    "replenishment_order": {
+      "rows": 37666,
+      "sha256": "3811a6b1d500ef8cb44e0ee7fc54ff85e9f886d3cbcac9cb7a6cfda381c8bce6"
+    },
+    "savings_summary": {
+      "rows": 8,
+      "sha256": "b51f287e819609d40183a24e1909e555ae29bad24b4bcd87c73bdb5f0cff67b0"
+    },
+    "scenario_delta": {
+      "rows": 32,
+      "sha256": "8e53f3b3dd4c77bdb3b9f764c1e9f230de26176355fbbc83ca81bdff857afc5b"
+    },
+    "scenario_frontier": {
+      "rows": 9,
+      "sha256": "b6e126688a6a089b39f306162f62850e6ebf280fbefde6e8e11d541ab69f4428"
+    },
+    "scenario_kpi": {
+      "rows": 40,
+      "sha256": "d5e1ae1fcd665f7268f893c3f986f2776d42b91baf64ad17f1abe72ef344163d"
+    },
+    "scenario_policy": {
+      "rows": 26010,
+      "sha256": "2bebaf425fc42dc76efc0656464d6c286b10739334f6b1a16c2d274e7bc9481b"
+    },
+    "scenario_run": {
+      "rows": 600,
+      "sha256": "2b584cb28b10f20e2ed80b142b9f009e1f84bae76372e8133a68a8ec4e95c380"
+    },
+    "scenario_segment": {
+      "rows": 15,
+      "sha256": "a07da978aa44b292e932a7ac5e3be27c356244c0ba77a71090b79855d23878c0"
+    },
+    "scenario_service": {
+      "rows": 15,
+      "sha256": "e4fabb91f5094c449aa5270a03d75e87150b1c6ac548a8180c947f2c4ed07050"
+    },
+    "supplier_lead_time": {
+      "rows": 200,
+      "sha256": "8b96cab943cbf2d725863079d57b4a83ab4b388be54c641235cbac4afad08e26"
+    }
+  }
+}

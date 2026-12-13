@@ -182,6 +182,26 @@ Scenario results (`data_origin = scenario`) load into two tables related only to
 **Why:** Rule 2. A figure typed into a document is the easiest way to publish a number no run produced.
 **Consequences:** A changed generator or seed fails the test until the documents are updated. Small integers (stream counts, delays) are covered only where listed in the test's quoted figures. The A3 plan (owners, dates, targets) is labelled illustrative.
 
+## ADR-041: SDL Inventory: weekly grain, positions, lost sales (2026-12-12)
+**Decision:** The data is weekly: 104 Monday-start weeks (2024-01-01 to 2025-12-28), and a week belongs to the month of its Monday. A position is a SKU stocked at a warehouse (about 5,400 at demo scale). The legacy (s, Q) policy is simulated daily at generation time; unmet demand is lost, not backordered, so stock never goes negative (asserted every day). Stock KPIs are snapshots at the last week of the selection; flow KPIs are ratios of sums (DAX: `VAR lw = MAX ( Week Start )`).
+**Why:** Weekly planning data keeps 5,400 positions x 104 weeks (about 540,000 rows) loadable in Power BI; lost sales make service measurable without a backorder queue.
+**Consequences:** Daily dynamics live only in the simulator; month-level numbers depend on the Monday rule.
+
+## ADR-042: SDL Inventory: fill-rate safety stock with a lead-time variance term, MOQ rounded to the pack (2026-12-12)
+**Decision:** Safety stock targets a fill rate (not a cycle service level) through the normal loss function, with `sigma_LT = sqrt( L sigma_e^2 + mu^2 sigma_L^2 )`; the order quantity is the EOQ raised to the MOQ and rounded up to a whole pack. Positions with a forecast below 0.02 units a week are not reordered. See docs/safety_stock.md.
+**Why:** A fill rate is what the service policies promise; ignoring the lead-time variance under-protects exactly the long and erratic suppliers. A test found that the first version could return an MOQ that was not a multiple of the pack.
+**Consequences:** The normal approximation is weak for intermittent and lumpy demand; the simulation, not the formula, is the check on service.
+
+## ADR-043: SDL Inventory: theoretical and simulated savings are never added (2026-12-12)
+**Decision:** `savings_summary` holds theoretical rows (`analytical_estimate`: holding and ordering, no stockouts) and simulated rows (`scenario`: paired change in total cost including lost margin, with a 95% interval) side by side, told apart by `basis`. No measure or document adds them. The policy recommendation is tagged `scenario` because it carries simulated fill rates. Scenario tables relate only to Scenario, ScenarioMetric and Policy.
+**Why:** They answer different questions (I2: 721,968 CU theoretical against 413,100 CU simulated in the demo build) and adding them would double count.
+**Consequences:** `tag_origin` overwrites a `scenario_key` column, so scenario tables use the column name `scenario`.
+
+## ADR-044: SDL Inventory Power BI and publication documents (2026-12-12)
+**Decision:** The PBIP generators are copied from project 6 and adapted (rule 11): Segment (ABC x XYZ) and Policy are dimensions; PositionWeek and Orders carry every key so each dimension reaches both facts by one path; PolicyRecommendation is filtered by the position dimensions only. The executive summary, A3, case study and post draft are generated from the reference files by `build_executive_summary.py`, and a test checks that the documents quote only figures in the summary. The cover image is the owner's, cropped and blended by `build_cover.py`.
+**Why:** Rules 2, 7 and 11.
+**Consequences:** The six report pages and the phone layouts were not inspected in Desktop (INVT-19); DAX parity was run on all 27 KPIs.
+
 ## ADR-009: Pinned regression values are aggregates, not byte hashes
 **Decision:** Regression tests pin seed-stream values and dataset aggregates. Byte-level frame hashes are used only for same-run reproducibility comparisons.
 **Why:** Hashes can change with pandas serialization behavior without any real drift.

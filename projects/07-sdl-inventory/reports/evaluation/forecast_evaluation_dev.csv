@@ -1,0 +1,31 @@
+method,demand_class,positions,position_weeks,wape,bias
+Naive (last week),all,55,1400,0.425407,-0.003627
+Naive (last week),smooth,29,724,0.404506,-0.004713
+Naive (last week),erratic,2,52,0.341546,0.023789
+Naive (last week),intermittent,21,546,1.126579,0.013454
+Naive (last week),lumpy,3,78,1.448598,0.009346
+Moving average (13 weeks),all,55,1400,0.319384,-0.007088
+Moving average (13 weeks),smooth,29,724,0.301848,-0.007877
+Moving average (13 weeks),erratic,2,52,0.259820,0.076368
+Moving average (13 weeks),intermittent,21,546,0.900393,-0.035568
+Moving average (13 weeks),lumpy,3,78,1.188354,-0.003595
+"SES, alpha 0.2",all,55,1400,0.325175,-0.007033
+"SES, alpha 0.2",smooth,29,724,0.307625,-0.007657
+"SES, alpha 0.2",erratic,2,52,0.265968,0.049775
+"SES, alpha 0.2",intermittent,21,546,0.906442,-0.023601
+"SES, alpha 0.2",lumpy,3,78,1.191427,-0.005269
+"SES, alpha fitted on train",all,55,1400,0.326833,-0.007669
+"SES, alpha fitted on train",smooth,29,724,0.309123,-0.007824
+"SES, alpha fitted on train",erratic,2,52,0.289009,0.037906
+"SES, alpha fitted on train",intermittent,21,546,0.900695,-0.031852
+"SES, alpha fitted on train",lumpy,3,78,1.151743,-0.015950
+Croston SBA,all,55,1400,0.323875,-0.057889
+Croston SBA,smooth,29,724,0.306642,-0.058134
+Croston SBA,erratic,2,52,0.274811,-0.020048
+Croston SBA,intermittent,21,546,0.890950,-0.072174
+Croston SBA,lumpy,3,78,1.101227,-0.134647
+"Planning rule (SBA if intermittent or lumpy, else SES)",all,55,1400,0.326503,-0.008955
+"Planning rule (SBA if intermittent or lumpy, else SES)",smooth,29,724,0.309123,-0.007824
+"Planning rule (SBA if intermittent or lumpy, else SES)",erratic,2,52,0.289009,0.037906
+"Planning rule (SBA if intermittent or lumpy, else SES)",intermittent,21,546,0.890950,-0.072174
+"Planning rule (SBA if intermittent or lumpy, else SES)",lumpy,3,78,1.101227,-0.134647

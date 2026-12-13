@@ -1,10 +1,36 @@
 # SDL Inventory: Inventory Optimization & Working Capital
 
-Part of **SIGNAL & STRUCTURE | Synthetic Decision Lab**.
+Part of SIGNAL & STRUCTURE | Synthetic Decision Lab (project 7, seed 20260107). **Synthetic data only.** Recommendations and scenario results are simulations, not forecasts; exposure is not a loss.
 
-**Status: not started** (specification only; implementation phase 6). No data, dashboards or findings exist yet.
+Question: where can stock fall without hurting service?
 
-- Specification: [PROJECT_SPEC.md](PROJECT_SPEC.md)
-- Configuration: [config.yaml](config.yaml)
+## Headline numbers (demo build; generated in [reports/executive/executive_summary.md](reports/executive/executive_summary.md))
 
-All data produced by this project will be synthetic and labelled as such.
+- Service level 98.8% in 2025 with 5.0 inventory turns (73 days of inventory); working capital exposure 653,402 CU, 5.7% of inventory value (2.4% a year earlier).
+- Optimized policy (fill-rate safety stock with lead-time variance, EOQ under MOQ and pack size): simulated annual total cost 413,100 CU lower (95% interval 399,500 to 426,700) against 4,347,158 CU, for 0.8 points of fill rate. Reducing stock only (I3) does not pay (-16,536 CU).
+- Theoretical saving of I2 721,968 CU against 413,100 CU simulated: different quantities, never added.
+- Holdout WAPE 30.7% overall, 86.7% for intermittent demand.
+
+## What is here
+
+| Path | What |
+|---|---|
+| `src/generation` | Generator, 87 data contracts, build entry point |
+| `sql/`, `src/transformations` | DuckDB curated layer |
+| `src/analytics` | 27 KPIs, forecast, safety stock, evaluation, executive summary |
+| `src/simulation` | Daily MOQ-aware simulator, scenarios I1 to I5, frontier |
+| `powerbi/` | Generated Power BI project (six pages plus Home), parity queries, see [powerbi/README.md](powerbi/README.md) |
+| `docs/` | Architecture, assumptions, data dictionary, KPI catalog and definitions, [safety stock](docs/safety_stock.md), model card |
+| `reports/executive`, `assets/publication` | Executive summary, A3 report, case study and LinkedIn post draft (drafts, not published) |
+
+## Run
+
+```powershell
+.\.venv\Scripts\python.exe projects\07-sdl-inventory\src\generation\build_dataset.py --env demo
+.\.venv\Scripts\python.exe projects\07-sdl-inventory\src\analytics\build_executive_summary.py --env demo
+.\.venv\Scripts\python.exe -m pytest tests -k inv
+```
+
+## Status and limits
+
+DAX parity on all 27 KPIs was checked in Power BI Desktop. **The six report pages and the phone layouts were not inspected in Desktop and there are no page screenshots** (INVT-19); the Home page with the owner's cover image was seen. CI on Python 3.11 and 3.12 has not run (INVT-21). The simulated current policy serves more demand than the history did, so absolute savings are optimistic (INVT-22). No forecast seasonality (INVT-23). One seed, one synthetic world.

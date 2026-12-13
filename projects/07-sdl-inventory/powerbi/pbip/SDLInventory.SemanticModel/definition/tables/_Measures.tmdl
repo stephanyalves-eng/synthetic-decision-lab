@@ -1,0 +1,437 @@
+table _Measures
+
+	column Placeholder
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	measure 'Units Demanded' = ```
+			SUM ( PositionWeek[Units Demanded] )
+			```
+		formatString: #,0
+		displayFolder: Inventory flow
+
+	measure 'Units Lost' = ```
+			SUM ( PositionWeek[Units Lost] )
+			```
+		formatString: #,0
+		displayFolder: Inventory flow
+
+	measure 'Service Level' = ```
+			DIVIDE ( SUM ( PositionWeek[Units Fulfilled] ), SUM ( PositionWeek[Units Demanded] ) )
+			```
+		formatString: 0.0%
+		displayFolder: Inventory flow
+
+	measure 'Stockout Frequency' = ```
+			DIVIDE ( SUM ( PositionWeek[Stockout Week] ), COUNTROWS ( PositionWeek ) )
+			```
+		formatString: 0.0%
+		displayFolder: Inventory flow
+
+	measure 'Lost Margin' = ```
+			SUM ( PositionWeek[Lost Margin] )
+			```
+		formatString: #,0
+		displayFolder: Inventory flow
+
+	measure 'Consumption Cost' = ```
+			SUM ( PositionWeek[Consumption Cost] )
+			```
+		formatString: #,0
+		displayFolder: Inventory flow
+
+	measure 'Average Inventory Value' = ```
+			DIVIDE ( SUM ( PositionWeek[Avg Inventory Value] ), DISTINCTCOUNT ( PositionWeek[Week Start] ) )
+			```
+		formatString: #,0
+		displayFolder: Inventory flow
+
+	measure 'Inventory Turnover' = ```
+			DIVIDE ( 52 * SUM ( PositionWeek[Consumption Cost] ), SUM ( PositionWeek[Avg Inventory Value] ) )
+			```
+		formatString: 0.00
+		displayFolder: Inventory flow
+
+	measure 'Days of Inventory' = ```
+			DIVIDE ( 7 * SUM ( PositionWeek[Avg Inventory Value] ), SUM ( PositionWeek[Consumption Cost] ) )
+			```
+		formatString: #,0.0
+		displayFolder: Inventory flow
+
+	measure 'Carrying Cost' = ```
+			SUM ( PositionWeek[Carrying Cost] )
+			```
+		formatString: #,0
+		displayFolder: Inventory flow
+
+	measure 'Inventory Value' = ```
+			VAR lw = MAX ( PositionWeek[Week Start] )
+			RETURN
+			    CALCULATE ( SUM ( PositionWeek[End Inventory Value] ), PositionWeek[Week Start] = lw )
+			```
+		formatString: #,0
+		displayFolder: Inventory stock
+
+	measure 'Active Positions' = ```
+			VAR lw = MAX ( PositionWeek[Week Start] )
+			RETURN
+			    CALCULATE ( COUNTROWS ( PositionWeek ), PositionWeek[Week Start] = lw )
+			```
+		formatString: #,0
+		displayFolder: Inventory stock
+
+	measure 'Excess Inventory' = ```
+			VAR lw = MAX ( PositionWeek[Week Start] )
+			RETURN
+			    CALCULATE ( SUM ( PositionWeek[Excess Value] ), PositionWeek[Week Start] = lw )
+			```
+		formatString: #,0
+		displayFolder: Inventory stock
+
+	measure 'Slow-Moving Inventory' = ```
+			VAR lw = MAX ( PositionWeek[Week Start] )
+			RETURN
+			    CALCULATE ( SUM ( PositionWeek[Slow Moving Value] ), PositionWeek[Week Start] = lw )
+			```
+		formatString: #,0
+		displayFolder: Inventory stock
+
+	measure 'Working Capital Exposure' = ```
+			[Excess Inventory] + [Slow-Moving Inventory]
+			```
+		formatString: #,0
+		displayFolder: Inventory stock
+
+	measure 'Exposure Share' = ```
+			DIVIDE ( [Working Capital Exposure], [Inventory Value] )
+			```
+		formatString: 0.0%
+		displayFolder: Inventory stock
+
+	measure 'Orders Placed' = ```
+			COUNTROWS ( Orders )
+			```
+		formatString: #,0
+		displayFolder: Replenishment
+
+	measure 'Orders Received' = ```
+			SUM ( Orders[Received Flag] )
+			```
+		formatString: #,0
+		displayFolder: Replenishment
+
+	measure 'Ordering Cost' = ```
+			SUM ( Orders[Order Cost] )
+			```
+		formatString: #,0
+		displayFolder: Replenishment
+
+	measure 'Procurement Spend' = ```
+			SUM ( Orders[Spend] )
+			```
+		formatString: #,0
+		displayFolder: Replenishment
+
+	measure 'Purchase Price Variance' = ```
+			SUM ( Orders[Price Variance] )
+			```
+		formatString: #,0
+		displayFolder: Replenishment
+
+	measure 'On-Time Rate' = ```
+			DIVIDE ( SUM ( Orders[On Time Flag] ), SUM ( Orders[Received Flag] ) )
+			```
+		formatString: 0.0%
+		displayFolder: Replenishment
+
+	measure 'In-Full Rate' = ```
+			DIVIDE ( SUM ( Orders[In Full Flag] ), SUM ( Orders[Received Flag] ) )
+			```
+		formatString: 0.0%
+		displayFolder: Replenishment
+
+	measure 'OTIF Rate' = ```
+			DIVIDE ( SUM ( Orders[OTIF Flag] ), SUM ( Orders[Received Flag] ) )
+			```
+		formatString: 0.0%
+		displayFolder: Replenishment
+
+	measure 'Average Lead Time' = ```
+			DIVIDE ( SUM ( Orders[Lead Time Days] ), SUM ( Orders[Received Flag] ) )
+			```
+		formatString: 0.0
+		displayFolder: Replenishment
+
+	measure 'Lead Time Std Dev' = ```
+			IF ( COUNT ( Orders[Lead Time Days] ) > 0, STDEV.P ( Orders[Lead Time Days] ) )
+			```
+		formatString: 0.0
+		displayFolder: Replenishment
+
+	measure 'Average Delay vs Quote' = ```
+			DIVIDE ( SUM ( Orders[Delay Days] ), SUM ( Orders[Received Flag] ) )
+			```
+		formatString: +0.0;-0.0;0.0
+		displayFolder: Replenishment
+
+	measure 'Positions Reviewed' = ```
+			COUNTROWS ( PolicyRecommendation )
+			```
+		formatString: #,0
+		displayFolder: Recommendations
+
+	measure 'Positions, Reduce Safety Stock' = ```
+			CALCULATE ( COUNTROWS ( PolicyRecommendation ), PolicyRecommendation[Action] = "reduce safety stock" )
+			```
+		formatString: #,0
+		displayFolder: Recommendations
+
+	measure 'Positions, Increase Safety Stock' = ```
+			CALCULATE ( COUNTROWS ( PolicyRecommendation ), PolicyRecommendation[Action] = "increase safety stock" )
+			```
+		formatString: #,0
+		displayFolder: Recommendations
+
+	measure 'Positions, Keep' = ```
+			CALCULATE ( COUNTROWS ( PolicyRecommendation ), PolicyRecommendation[Action] = "keep" )
+			```
+		formatString: #,0
+		displayFolder: Recommendations
+
+	measure 'Current Safety Stock Units, Total' = ```
+			SUM ( PolicyRecommendation[Current Safety Stock Units] )
+			```
+		formatString: #,0
+		displayFolder: Recommendations
+
+	measure 'Recommended Safety Stock Units, Total' = ```
+			SUM ( PolicyRecommendation[Recommended Safety Stock Units] )
+			```
+		formatString: #,0
+		displayFolder: Recommendations
+
+	measure 'Safety Stock Change Value, Total' = ```
+			SUM ( PolicyRecommendation[Safety Stock Change Value] )
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Recommendations
+
+	measure WAPE = ```
+			AVERAGE ( ForecastEvaluation[WAPE] )
+			```
+		formatString: 0.0%
+		displayFolder: Forecast
+
+	measure 'Forecast Bias' = ```
+			AVERAGE ( ForecastEvaluation[Bias] )
+			```
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Forecast
+
+	measure 'Scenario Mean' = ```
+			SUM ( ScenarioKpi[Mean] )
+			```
+		formatString: #,0.###
+		displayFolder: Scenarios
+
+	measure 'Scenario P5' = ```
+			SUM ( ScenarioKpi[P5] )
+			```
+		formatString: #,0.###
+		displayFolder: Scenarios
+
+	measure 'Scenario P95' = ```
+			SUM ( ScenarioKpi[P95] )
+			```
+		formatString: #,0.###
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta' = ```
+			SUM ( ScenarioDelta[Delta Mean] )
+			```
+		formatString: +#,0.###;-#,0.###;0
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta CI Low' = ```
+			SUM ( ScenarioDelta[Delta CI Low] )
+			```
+		formatString: +#,0.###;-#,0.###;0
+		displayFolder: Scenarios
+
+	measure 'Scenario Delta CI High' = ```
+			SUM ( ScenarioDelta[Delta CI High] )
+			```
+		formatString: +#,0.###;-#,0.###;0
+		displayFolder: Scenarios
+
+	measure 'Share of Replications Better' = ```
+			AVERAGE ( ScenarioDelta[Share Better] )
+			```
+		formatString: 0%
+		displayFolder: Scenarios
+
+	measure 'Scenario Total Cost' = ```
+			CALCULATE ( SUM ( ScenarioKpi[Mean] ), REMOVEFILTERS ( ScenarioMetric ), ScenarioMetric[Kpi Key] = "total_cost" )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Scenario Total Cost Saving' = ```
+			- CALCULATE ( SUM ( ScenarioDelta[Delta Mean] ), REMOVEFILTERS ( ScenarioMetric ), ScenarioMetric[Kpi Key] = "total_cost" )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Total Cost, I1 Current' = ```
+			CALCULATE ( [Scenario Total Cost], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "I1" )
+			```
+		formatString: #,0
+		displayFolder: Scenarios
+
+	measure 'Saving, I2 Optimized' = ```
+			CALCULATE ( [Scenario Total Cost Saving], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "I2" )
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Scenarios
+
+	measure 'Saving, I3 Reduce Stock Only' = ```
+			CALCULATE ( [Scenario Total Cost Saving], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "I3" )
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Scenarios
+
+	measure 'Saving, I4 Higher Service' = ```
+			CALCULATE ( [Scenario Total Cost Saving], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "I4" )
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Scenarios
+
+	measure 'Saving, I5 Faster Suppliers' = ```
+			CALCULATE ( [Scenario Total Cost Saving], REMOVEFILTERS ( Scenario ), Scenario[Scenario Key] = "I5" )
+			```
+		formatString: +#,0;-#,0;0
+		displayFolder: Scenarios
+
+	measure 'Net Saving, Theoretical' = ```
+			CALCULATE ( SUM ( SavingsSummary[Net Saving] ), SavingsSummary[Basis] = "theoretical" )
+			```
+		formatString: #,0
+		displayFolder: Savings
+
+	measure 'Net Saving, Simulated' = ```
+			CALCULATE ( SUM ( SavingsSummary[Net Saving] ), SavingsSummary[Basis] = "simulated" )
+			```
+		formatString: #,0
+		displayFolder: Savings
+
+	measure 'Net Saving, Simulated CI Low' = ```
+			CALCULATE ( SUM ( SavingsSummary[Net CI Low] ), SavingsSummary[Basis] = "simulated" )
+			```
+		formatString: #,0
+		displayFolder: Savings
+
+	measure 'Net Saving, Simulated CI High' = ```
+			CALCULATE ( SUM ( SavingsSummary[Net CI High] ), SavingsSummary[Basis] = "simulated" )
+			```
+		formatString: #,0
+		displayFolder: Savings
+
+	measure 'Inventory Reduction, Theoretical' = ```
+			CALCULATE ( SUM ( SavingsSummary[Inventory Reduction] ), SavingsSummary[Basis] = "theoretical" )
+			```
+		formatString: #,0
+		displayFolder: Savings
+
+	measure 'Inventory Reduction, Simulated' = ```
+			CALCULATE ( SUM ( SavingsSummary[Inventory Reduction] ), SavingsSummary[Basis] = "simulated" )
+			```
+		formatString: #,0
+		displayFolder: Savings
+
+	measure 'Saving Net' = ```
+			SUM ( SavingsSummary[Net Saving] )
+			```
+		formatString: #,0
+		displayFolder: Savings
+
+	measure 'Simulated Fill Rate by Policy' = ```
+			AVERAGE ( ScenarioService[Simulated Fill Rate] )
+			```
+		formatString: 0.0%
+		displayFolder: Service
+
+	measure 'Policy Target Fill Rate' = ```
+			AVERAGE ( ScenarioService[Policy Target] )
+			```
+		formatString: 0.0%
+		displayFolder: Service
+
+	measure 'Demand Share Below Target' = ```
+			AVERAGE ( ScenarioService[Demand Share Below Target] )
+			```
+		formatString: 0.0%
+		displayFolder: Service
+
+	measure 'Segment Fill Rate' = ```
+			AVERAGE ( ScenarioSegment[Segment Fill Rate] )
+			```
+		formatString: 0.0%
+		displayFolder: Service
+
+	measure 'Segment Average Inventory' = ```
+			SUM ( ScenarioSegment[Segment Avg Inventory Value] )
+			```
+		formatString: #,0
+		displayFolder: Service
+
+	measure 'Frontier Fill Rate' = ```
+			AVERAGE ( ScenarioFrontier[Frontier Fill] )
+			```
+		formatString: 0.0%
+		displayFolder: Frontier
+
+	measure 'Frontier Total Cost' = ```
+			SUM ( ScenarioFrontier[Frontier Cost] )
+			```
+		formatString: #,0
+		displayFolder: Frontier
+
+	measure 'Frontier Holding Cost' = ```
+			SUM ( ScenarioFrontier[Frontier Holding] )
+			```
+		formatString: #,0
+		displayFolder: Frontier
+
+	measure 'Frontier Ordering Cost' = ```
+			SUM ( ScenarioFrontier[Frontier Ordering] )
+			```
+		formatString: #,0
+		displayFolder: Frontier
+
+	measure 'Frontier Lost Margin' = ```
+			SUM ( ScenarioFrontier[Frontier Lost Margin] )
+			```
+		formatString: #,0
+		displayFolder: Frontier
+
+	measure 'Frontier Inventory Value' = ```
+			SUM ( ScenarioFrontier[Frontier Inventory] )
+			```
+		formatString: #,0
+		displayFolder: Frontier
+
+	measure 'Data Status' = ```
+			"Synthetic data  |  "
+			    & FORMAT ( CALCULATE ( MIN ( Month[Month Start] ), REMOVEFILTERS ( Month ) ), "mmm yyyy" )
+			    & " to "
+			    & FORMAT ( CALCULATE ( MAX ( Month[Month Start] ), REMOVEFILTERS ( Month ) ), "mmm yyyy" )
+			    & "  |  CU"
+			```
+		displayFolder: Helpers
+
+	partition _Measures = m
+		mode: import
+		source =
+				#table(type table [Placeholder = Int64.Type], {{0}})

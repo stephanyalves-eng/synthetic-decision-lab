@@ -1,0 +1,53 @@
+table ScenarioDelta
+
+	column 'Scenario Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Scenario Key
+
+	column 'Kpi Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Kpi Key
+
+	column 'Delta Mean'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Delta Mean
+
+	column 'Delta CI Low'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Delta CI Low
+
+	column 'Delta CI High'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Delta CI High
+
+	column 'Share Better'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Share Better
+
+	column 'Data Origin'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Data Origin
+
+	partition ScenarioDelta = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\scenario_delta.parquet")),
+				    Selected = Table.SelectColumns(Source, {"scenario", "kpi", "mean_delta", "ci_low", "ci_high", "share_better", "data_origin"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"scenario", type text}, {"kpi", type text}, {"mean_delta", type number}, {"ci_low", type number}, {"ci_high", type number}, {"share_better", type number}, {"data_origin", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"scenario", "Scenario Key"}, {"kpi", "Kpi Key"}, {"mean_delta", "Delta Mean"}, {"ci_low", "Delta CI Low"}, {"ci_high", "Delta CI High"}, {"share_better", "Share Better"}, {"data_origin", "Data Origin"}})
+				in
+				    Renamed

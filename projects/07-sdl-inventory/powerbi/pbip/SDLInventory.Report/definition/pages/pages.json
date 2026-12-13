@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
+  "pageOrder": [
+    "home",
+    "inventory_overview",
+    "abc_xyz_segmentation",
+    "replenishment_performance",
+    "optimization_scenarios",
+    "working_capital_impact",
+    "methodology"
+  ],
+  "activePageName": "home"
+}

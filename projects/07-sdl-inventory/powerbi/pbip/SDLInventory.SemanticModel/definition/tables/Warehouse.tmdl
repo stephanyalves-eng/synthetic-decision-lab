@@ -1,0 +1,30 @@
+table Warehouse
+
+	column 'Warehouse Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Warehouse Id
+
+	column Warehouse
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Warehouse
+		sortByColumn: 'Warehouse Id'
+
+	column Region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Region
+
+	partition Warehouse = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\raw\dim_warehouse.parquet")),
+				    Selected = Table.SelectColumns(Source, {"warehouse_id", "warehouse_name", "region"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"warehouse_id", Int64.Type}, {"warehouse_name", type text}, {"region", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"warehouse_id", "Warehouse Id"}, {"warehouse_name", "Warehouse"}, {"region", "Region"}})
+				in
+				    Renamed

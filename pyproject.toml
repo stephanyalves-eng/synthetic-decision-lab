@@ -73,3 +73,4 @@ known-first-party = ["sdl"]
 "projects/02-sdl-flow/src/simulation/*.py" = ["E501"]
 "projects/*/powerbi/build_powerquery.py" = ["E501"]
 "projects/*/powerbi/build_chrome.py" = ["E501"]  # M-code string templates
+"projects/07-sdl-inventory/src/**/*.py" = ["E501"]

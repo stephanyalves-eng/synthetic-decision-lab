@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.44.0] - 2026-12-12: SDL Inventory (project 7) M1 to M6
+### Added
+- `projects/07-sdl-inventory`: generator (5,000 SKUs, 4 warehouses, 200 suppliers, about 5,400 positions, 104 weeks, legacy (s, Q) policy simulated daily, lost sales, planted obsolescence, demand spikes and supplier degradation), 87 contract checks, DuckDB curated layer, 27 KPIs (INVT-01 to INVT-10).
+- Forecast (Syntetos-Boylan, SES, Croston-SBA, chronological holdout), fill-rate safety stock with the lead-time variance term, MOQ-aware daily simulator, scenarios I1 to I5 with paired intervals, cost frontier, theoretical against simulated savings (INVT-15 to INVT-18).
+- Power BI: model spec, 70 measures, generated Power Query, DS 2.0 theme, six pages plus Home with the owner's cover image, phone layouts, parity queries (INVT-11). DAX parity on 27 KPIs in six groupings: counts exact, ratios within 5e-7.
+- M6: generated executive summary, A3 report, case study and LinkedIn post draft (not published), docs, project README (INVT-13).
+- Tests: `tests/unit/test_inv_*` (config, KPIs, analytics), `tests/integration/test_inv_*` (generator, curated, models, Power BI spec, publication), `tests/regression/test_inv_pinned.py`; `inv_dev_build` fixture.
+### Not verified
+- The six report pages and phone layouts in Desktop, screenshots, clean-environment run, CI (INVT-19 to INVT-21).
+
 ## [0.43.3] - 2026-12-08: SDL Quality released
 ### Changed
 - Release review 13 of 13: CI run 48205757219 on 0c197ff passed on Python 3.11 and 3.12 (QUAL-14). README, PROJECT_SPEC status, backlog and quality report updated.

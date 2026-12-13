@@ -26,6 +26,7 @@ A project may be marked completed only when every box is checked with evidence. 
 | 04-sdl-performance | 2026-12-08 | Review: 04-sdl-performance below | **13 of 13** (CI run 47991360477 on 3ab94a1) |
 | 05-sdl-integrity | 2026-12-08 | Review: 05-sdl-integrity below | **13 of 13** (CI run 48130062996 on a4c1c5a) |
 | 06-sdl-quality | 2026-12-08 | Review: 06-sdl-quality below | **12 of 13** (CI not run: needs a push, owner to decide) |
+| 07-sdl-inventory | 2026-12-12 | Review: 07-sdl-inventory below | **Not passed: 10 of 13** (pages not inspected in Desktop, clean environment and CI not run) |
 
 ## Review: 01-sdl-risk (2026-11-22)
 
@@ -158,3 +159,25 @@ Checked item by item. A tick needs evidence from a run in this review or one cit
 | 13 | CI green | Done | Push of 0c197ff to main (owner request): run 48205757219, test (3.11) passed in 4m3s and test (3.12) in 4m25s (https://github.com/stephanyalves-eng/synthetic-decision-lab/actions/runs/48205757219). |
 
 **Result: 13 of 13 on 2026-12-08.** Open after release (backlog): owner review (QUAL-19), real phone and screen reader (QUAL-20), Stream slicer check in Desktop (QUAL-21). Published 2026-12-08 (QUAL-22).
+
+## Review: 07-sdl-inventory (2026-12-12)
+
+Checked item by item. A tick needs evidence from a run in this review.
+
+| # | Item | Status | Evidence / gap |
+|---|---|---|---|
+| 1 | Clean environment | Not done | Tests ran in the working venv (Python 3.12): unit 327 passed; integration and regression 687 passed after the PBIP was regenerated (one stale-PBIP test failed once, fixed, rerun green). Ruff check and format clean. No fresh venv, no Python 3.11 run. |
+| 2 | Core business rules | Done | 87 contract checks, 0 errors (demo); curated layer matches an independent pandas rebuild (`test_inv_curated.py`); stock never negative (daily simulator invariant, generator contracts). |
+| 3 | KPIs vs hand-computed fixtures | Done | `tests/unit/test_inv_kpis.py` (27 KPIs). DAX parity in Desktop on year, month, window, warehouse, category and segment: counts exact, ratios within about 1e-6 (VALIDATION_LOG). |
+| 4 | Analytical module | Done | Forecast against naive baselines on a chronological holdout; supplier degradation and obsolescence flags scored against planted events; safety stock calibrated against simulated fill rate; no ground-truth column in features (tested). Weak results reported (intermittent WAPE 87%, flags' precision 41% to 55%). |
+| 5 | Reproducibility | Done | Same seed gives identical content; dev aggregates pinned (`test_inv_pinned.py`); scenarios paired and deterministic (tested). |
+| 6 | Power BI opened and inspected | Partly | Desktop opened the generated PBIP, refreshed and ran parity; Home was seen. The six report pages and the phone layouts were not inspected (the page tabs could not be driven); `DESIGN_QA_CHECKLIST.md` says so (INVT-19). |
+| 7 | Visuals from the real implementation | Not done | No page screenshots were captured. |
+| 8 | Synthetic labelling | Done | Summary, A3, case study, post draft and README say "synthetic"; footer on every page (tested). |
+| 9 | README and traceability | Done | Headline numbers come from the generated executive summary; `test_inv_publication.py` checks the quoted figures and the fresh render. The README has no screenshots (item 7). |
+| 10 | Limitations and debt | Done | README, model card, backlog INVT-19 to INVT-23, QUALITY_REPORT, ADR-041 to ADR-044. |
+| 11 | No fabricated results | Done | Every figure traces to a run; unverified items are named as such. |
+| 12 | CHANGELOG, DECISIONS, QUALITY_REPORT | Done | 0.44.0; ADR-041 to ADR-044. |
+| 13 | CI green | Not done | Nothing pushed; CI needs a push (owner to decide). |
+
+**Result: 10 of 13 on 2026-12-12; not released.** Open: page inspection and screenshots (INVT-19), owner review (INVT-20), clean environment and CI (INVT-21).

@@ -337,3 +337,12 @@ Test split: unit (framework primitives), integration (generate -> validate -> pe
 - The owner's cover image was added to Home (cropped below its own title and blended into Ivory 2 by `build_cover.py`), the PBIP regenerated, and Home reopened in Power BI Desktop 2.160.1233.0 on the desktop and phone layouts: no overlap, no clipping. Spec, publication and structure tests rerun: 118 passed.
 - The owner published the report (Publish to web). The public link was opened: Home shows the cover image; Overview shows the same card values as Desktop (first pass yield 98.94%, defect rate 1.06%, return PPM 441, COPQ 1.93M CU, stability alert rate 6.9%). The link is in the README, case study and post draft (QUAL-22).
 - CI run 48205757219 on 0c197ff: test (3.11) and test (3.12) passed. Release checklist 13 of 13.
+
+## SDL Inventory M1 to M6 (2026-12-12)
+- Demo build (seed 20260107): about 5,400 positions, 104 weeks, 200 suppliers; data quality 87 checks, 0 errors. KPIs match hand-computed fixtures and an independent pandas rebuild; same seed gives identical content; dev aggregates pinned.
+- Evaluation (analytical estimates): holdout WAPE 30.7% overall (naive 40.2%), 86.7% intermittent and 92.4% lumpy; supplier degradation flags precision 92.3%, recall 60.0%; obsolescence flags precision 41% to 55%. Optimized policy targets 96.4% fill and simulates 98.5%.
+- Scenarios (30 paired replications, simulation): I2 saves 413,100 CU (399,500 to 426,700), I4 446,096, I5 498,544; I3 (reduce stock only) does not pay (-16,536). Theoretical I2 saving 721,968 CU is a different quantity and is not added.
+- Power BI: DAX parity on 27 KPIs in six groupings (counts exact, ratios about 1e-6). Home seen in Desktop; the six pages and phone layouts not inspected (INVT-19).
+- Tests: unit 327, integration and regression 687 passed (one stale-PBIP failure fixed); ruff clean. Not run: clean environment, Python 3.11, CI. Checklist 10 of 13, not released.
+- Limitations: simulated current policy (99.3% fill) is more generous than the 2025 history (98.8%), so absolute savings are optimistic (INVT-22); no seasonality; weak normal approximation for intermittent demand; one seed and one synthetic world; flat cost frontier driven by lot sizes and the lost-margin assumption.
+

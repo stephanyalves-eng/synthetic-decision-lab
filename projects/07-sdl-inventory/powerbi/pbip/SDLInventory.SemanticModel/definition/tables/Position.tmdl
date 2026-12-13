@@ -1,0 +1,35 @@
+table Position
+
+	column 'Position Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Position Id
+
+	column Position
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Position
+		sortByColumn: 'Position Id'
+
+	column 'SKU Code'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: SKU Code
+
+	column 'SKU Name'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: SKU Name
+
+	partition Position = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\position_dim.parquet")),
+				    Selected = Table.SelectColumns(Source, {"position_id", "position_label", "sku_code", "sku_name"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"position_id", Int64.Type}, {"position_label", type text}, {"sku_code", type text}, {"sku_name", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"position_id", "Position Id"}, {"position_label", "Position"}, {"sku_code", "SKU Code"}, {"sku_name", "SKU Name"}})
+				in
+				    Renamed

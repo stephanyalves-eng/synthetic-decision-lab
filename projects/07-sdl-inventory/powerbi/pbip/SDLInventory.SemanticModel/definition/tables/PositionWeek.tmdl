@@ -1,0 +1,136 @@
+table PositionWeek
+
+	column 'Position Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Position Id
+
+	column 'Period Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Period Key
+
+	column 'Warehouse Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Warehouse Id
+
+	column 'Category Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Category Id
+
+	column 'Supplier Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Supplier Id
+
+	column 'Policy Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Policy Id
+
+	column 'Segment Id'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Segment Id
+
+	column 'Week Start'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Week Start
+
+	column 'Units Demanded'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Units Demanded
+
+	column 'Units Fulfilled'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Units Fulfilled
+
+	column 'Units Lost'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Units Lost
+
+	column 'Stockout Week'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Stockout Week
+
+	column 'Lost Margin'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Lost Margin
+
+	column 'Consumption Cost'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Consumption Cost
+
+	column 'Avg Inventory Value'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Avg Inventory Value
+
+	column 'End Inventory Value'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: End Inventory Value
+
+	column 'Excess Value'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Excess Value
+
+	column 'Slow Moving Value'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Slow Moving Value
+
+	column 'Carrying Cost'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Carrying Cost
+
+	partition PositionWeek = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\position_week.parquet")),
+				    Selected = Table.SelectColumns(Source, {"position_id", "period_key", "warehouse_id", "category_id", "supplier_id", "policy_id", "segment_id", "week_start", "units_demanded", "units_fulfilled", "units_lost", "stockout_week", "lost_margin", "consumption_cost", "avg_inventory_value", "end_inventory_value", "excess_value", "slow_moving_value", "carrying_cost"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"position_id", Int64.Type}, {"period_key", Int64.Type}, {"warehouse_id", Int64.Type}, {"category_id", Int64.Type}, {"supplier_id", Int64.Type}, {"policy_id", Int64.Type}, {"segment_id", type text}, {"week_start", type date}, {"units_demanded", Int64.Type}, {"units_fulfilled", Int64.Type}, {"units_lost", Int64.Type}, {"stockout_week", Int64.Type}, {"lost_margin", type number}, {"consumption_cost", type number}, {"avg_inventory_value", type number}, {"end_inventory_value", type number}, {"excess_value", type number}, {"slow_moving_value", type number}, {"carrying_cost", type number}}),
+				    Renamed = Table.RenameColumns(Typed, {{"position_id", "Position Id"}, {"period_key", "Period Key"}, {"warehouse_id", "Warehouse Id"}, {"category_id", "Category Id"}, {"supplier_id", "Supplier Id"}, {"policy_id", "Policy Id"}, {"segment_id", "Segment Id"}, {"week_start", "Week Start"}, {"units_demanded", "Units Demanded"}, {"units_fulfilled", "Units Fulfilled"}, {"units_lost", "Units Lost"}, {"stockout_week", "Stockout Week"}, {"lost_margin", "Lost Margin"}, {"consumption_cost", "Consumption Cost"}, {"avg_inventory_value", "Avg Inventory Value"}, {"end_inventory_value", "End Inventory Value"}, {"excess_value", "Excess Value"}, {"slow_moving_value", "Slow Moving Value"}, {"carrying_cost", "Carrying Cost"}})
+				in
+				    Renamed

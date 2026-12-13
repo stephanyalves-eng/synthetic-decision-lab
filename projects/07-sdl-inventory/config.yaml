@@ -8,11 +8,144 @@ project:
 
 generation:
   seed: 20260107
+  # Two calendar years of weekly planning data (104 Monday-start weeks, 728 days). A week belongs
+  # to the month of its Monday. Periods used by the analysis (docs/kpi_definitions.md):
+  # planning window = the last 52 weeks (2025), forecast train = weeks 1-78, holdout = weeks 79-104.
+  start_date: "2024-01-01"
+  end_date: "2025-12-28"
 
-# Demo-mode entity counts. Real counts = GenerationConfig.count(<value>), so
-# dev (scale 0.01), demo (1.0) and stress (10.0) all derive from here.
+# One currency, no FX (as the other SDL projects): a generic currency unit (CU).
+currency:
+  code: CU
+  name: "currency unit"
+
+# Demo-mode entity counts. Real counts = GenerationConfig.count(<value>), so dev (scale 0.01),
+# demo (1.0) and stress (10.0) all derive from here. Positions (a SKU stocked at a warehouse) and
+# the weekly history follow from the SKUs, the lifecycle and the stocking pattern; the target
+# below is checked as a warning, as in the other projects.
 entities_demo:
   skus: 5000
   warehouses: 4
   demand_observations: 500000
   suppliers: 200
+min_suppliers: 5
+
+stocking:
+  second_location_share: 0.08    # share of SKUs also stocked in a second warehouse
+  launch_share: 0.10              # SKUs introduced during the first 70% of the history
+  discontinue_share: 0.04         # SKUs discontinued during the last 30% of the history
+  second_location_demand_split: [0.55, 0.85]   # primary warehouse share of the SKU's demand
+
+warehouses:
+  - {warehouse_id: 1, name: "North DC", region: "North", demand_share: 0.30}
+  - {warehouse_id: 2, name: "Central DC", region: "Central", demand_share: 0.35}
+  - {warehouse_id: 3, name: "South DC", region: "South", demand_share: 0.20}
+  - {warehouse_id: 4, name: "East DC", region: "East", demand_share: 0.15}
+
+# Product categories (structural). unit_cost = lognormal median and log-sd in CU; annual_units =
+# lognormal median and log-sd of the SKU's yearly demand; line_qty = mean units per order line
+# (lumpiness); pack = order multiple; season = relative amplitude and the peak week of the year;
+# holding_rate = yearly storage, handling, insurance and obsolescence cost as a share of the unit
+# cost (the cost of capital is added, see `costs`); markup = selling price over cost.
+categories:
+  - {category_id: 1, name: "Fasteners",           sku_share: 0.22, unit_cost: [0.40, 0.8],  annual_units: [9000, 1.2], line_qty: 24, pack: [10, 50, 100], season: [0.05, 20], holding_rate: 0.06, markup: 0.60}
+  - {category_id: 2, name: "Bearings & Seals",    sku_share: 0.14, unit_cost: [14.0, 0.9], annual_units: [260, 1.3],  line_qty: 2,  pack: [1, 2, 4],     season: [0.10, 26], holding_rate: 0.08, markup: 0.45}
+  - {category_id: 3, name: "Electrical",          sku_share: 0.16, unit_cost: [9.0, 1.1],  annual_units: [420, 1.3],  line_qty: 3,  pack: [1, 5, 10],    season: [0.12, 34], holding_rate: 0.08, markup: 0.50}
+  - {category_id: 4, name: "Hydraulics",          sku_share: 0.10, unit_cost: [55.0, 1.0], annual_units: [70, 1.2],   line_qty: 1.5, pack: [1, 1, 2],    season: [0.15, 18], holding_rate: 0.10, markup: 0.40}
+  - {category_id: 5, name: "Tooling",             sku_share: 0.12, unit_cost: [38.0, 1.0], annual_units: [120, 1.2],  line_qty: 2,  pack: [1, 5, 10],    season: [0.08, 10], holding_rate: 0.09, markup: 0.45}
+  - {category_id: 6, name: "Packaging",           sku_share: 0.10, unit_cost: [1.60, 0.8], annual_units: [4200, 1.1], line_qty: 30, pack: [25, 50, 100], season: [0.28, 46], holding_rate: 0.05, markup: 0.70}
+  - {category_id: 7, name: "Lubricants & Chemicals", sku_share: 0.08, unit_cost: [18.0, 0.8], annual_units: [360, 1.1], line_qty: 4, pack: [1, 4, 12],   season: [0.20, 28], holding_rate: 0.12, markup: 0.50}
+  - {category_id: 8, name: "Safety & Consumables", sku_share: 0.08, unit_cost: [4.50, 0.9], annual_units: [1500, 1.2], line_qty: 6,  pack: [6, 12, 24],   season: [0.10, 4],  holding_rate: 0.07, markup: 0.60}
+
+# Business service-level policy: each SKU carries one policy (assigned by business criticality,
+# not by the ABC class the analysis computes). Targets are fill rates (share of demand served).
+service_policies:
+  - {policy_id: 1, name: "Critical", target_fill_rate: 0.99, share: 0.15}
+  - {policy_id: 2, name: "Standard", target_fill_rate: 0.97, share: 0.55}
+  - {policy_id: 3, name: "Low priority", target_fill_rate: 0.94, share: 0.30}
+
+# ---- Generator parameters. All are assumptions of the synthetic world, not benchmarks. ----
+demand:
+  sigma_noise_shape: [6.0, 40.0]    # gamma shape of the weekly demand multiplier (low = noisy)
+  trend_sd: 0.10                    # log-growth per year ~ N(0.03, sd)
+  trend_mean: 0.03
+  zero_weeks_after_obsolescence: 0.04   # residual demand level after the collapse
+
+suppliers:
+  lead_time_days: [6, 48]           # supplier mean lead time (lognormal inside, clipped)
+  lead_time_cv: [0.10, 0.55]        # lead time variability per supplier
+  quote_bias: 0.0                   # promised lead time = true mean x (1 - bias) x quote_noise
+  quote_noise: [0.95, 1.25]         # suppliers quote close to their average: about half the orders arrive late
+  short_ship_prob: [0.02, 0.18]     # probability that a receipt is short, per supplier
+  short_ship_fill: [0.70, 0.98]
+  order_cost: [35.0, 110.0]         # fixed cost per order (CU)
+  payment_terms_days: [30, 45, 60, 75]
+
+moq:
+  cover_weeks: [3, 26]              # MOQ = a number of weeks of the SKU's demand, rounded to the pack
+price:
+  paid_noise_sd: 0.03               # purchase price vs standard cost (lognormal sd)
+  inflation_per_year: 0.025
+
+# Legacy policy of the synthetic company (the policy the optimization is compared with). Reorder
+# point = estimated weekly demand x (promised lead time + safety_weeks); order quantity =
+# weeks_of_demand of demand, at least the MOQ. Demand is estimated with noise and refreshed once a
+# year (January 2024: from the SKU's own long-run level; January 2025: from the 2024 history).
+legacy_policy:
+  safety_weeks: 2.0
+  order_weeks: 8.0
+  estimate_noise_sd: 0.25
+  initial_stock: [0.6, 1.4]         # opening stock as a share of ROP + Q/2
+
+# Anomaly classes (labels go to data/ground_truth; never a model input).
+events:
+  obsolescence: {share: 0.04, start_week: [56, 90], decay_weeks: 10}   # demand collapses
+  demand_spike: {share: 0.03, factor: [2.5, 5.0], weeks: [3, 8]}       # a project or promotion
+  supplier_degradation: {share: 0.10, start_week: [45, 80], lead_time_factor: [1.4, 1.9], cv_add: 0.25}
+
+# ---- Costs (CU). The cost of capital is the same for every item; handling is per category. ----
+costs:
+  capital_rate: 0.10                # yearly cost of capital on inventory value
+  excess_cover_weeks: 26            # on-hand above this many weeks of demand (and above the MOQ) is excess
+  slow_turnover_threshold: 1.0      # annualised 26-week turnover below this = slow-moving
+  forecast_window_weeks: 13         # trailing average used for the cover check
+  slow_window_weeks: 26
+
+# ---- Analysis (docs/kpi_definitions.md) ----
+segmentation:
+  window_weeks: 52
+  abc_cutoffs: [0.80, 0.95]         # cumulative share of consumption value: A up to 80%, B up to 95%
+  xyz_cutoffs: [0.5, 1.0]           # coefficient of variation of weekly demand: X < 0.5, Y < 1.0, Z beyond
+  min_xyz_weeks: 13                 # fewer weeks in the window: class N (too new to classify)
+forecast:
+  train_weeks: 78
+  holdout_weeks: 26
+  alpha_grid: [0.05, 0.10, 0.20, 0.30, 0.50]
+  croston_alpha: 0.10
+  adi_cutoff: 1.32
+  cv2_cutoff: 0.49
+  error_window_weeks: 52
+safety_stock:
+  lead_time_window_weeks: 52
+  min_orders_for_supplier_estimate: 8
+  default_lead_time_days: 21
+  default_lead_time_cv: 0.30
+  action_tolerance: 0.10            # a recommended change within +/-10% of the current level is "keep"
+  action_min_units: 1
+
+# ---- Scenarios for 2026 (hypothetical, data_origin = scenario) ----
+scenario:
+  replications: 30
+  seed_step: 101
+  horizon_days: 364
+  baseline: I1
+  frontier_targets: [0.80, 0.90, 0.95, 0.97, 0.98, 0.99, 0.995, 0.999]
+  frontier_replications: 12
+  service_uplift: 0.02              # I4: every fill-rate target + 2 points (capped at 0.999)
+  lead_time_reduction: 0.20         # I5: suppliers 20% faster
+scenarios:
+  I1: {name: "Current policy", description: "Today's reorder points and order quantities, 2026 demand from the 2025 forecast."}
+  I2: {name: "Optimized policy", description: "Safety stock for each position's fill-rate target with lead-time variance; EOQ order quantity under the MOQ and pack size."}
+  I3: {name: "Reduce stock only", description: "The optimized parameters are used only where they lower the reorder point or the order quantity."}
+  I4: {name: "Higher service targets", description: "Optimized policy with every fill-rate target raised by 2 points."}
+  I5: {name: "Faster suppliers", description: "Optimized policy if every supplier delivered 20% faster (hypothetical)."}

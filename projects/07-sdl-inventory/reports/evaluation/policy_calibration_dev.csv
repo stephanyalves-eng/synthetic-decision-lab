@@ -1,0 +1,6 @@
+demand_class,positions,target_fill_rate,simulated_fill_optimized,gap,simulated_fill_current
+all,53,0.970435,0.986783,0.016348,0.991934
+smooth,27,0.970905,0.987254,0.016350,0.992194
+erratic,2,0.941349,0.979768,0.038420,0.996791
+intermittent,20,0.967615,0.974299,0.006684,0.981817
+lumpy,4,0.962775,0.978398,0.015623,0.971450

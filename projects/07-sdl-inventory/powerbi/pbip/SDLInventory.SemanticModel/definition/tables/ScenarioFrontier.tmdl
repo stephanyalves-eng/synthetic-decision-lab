@@ -1,0 +1,64 @@
+table ScenarioFrontier
+
+	column Point
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Point
+
+	column 'Frontier Target'
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: Frontier Target
+
+	column 'Frontier Fill'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Frontier Fill
+
+	column 'Frontier Cost'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Frontier Cost
+
+	column 'Frontier Holding'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Frontier Holding
+
+	column 'Frontier Ordering'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Frontier Ordering
+
+	column 'Frontier Lost Margin'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Frontier Lost Margin
+
+	column 'Frontier Inventory'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Frontier Inventory
+
+	column 'Data Origin'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Data Origin
+
+	partition ScenarioFrontier = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataRoot & "\curated\scenario_frontier.parquet")),
+				    Selected = Table.SelectColumns(Source, {"point_key", "target_fill_rate", "fill_rate", "total_cost", "holding_cost", "ordering_cost", "lost_margin", "avg_inventory_value", "data_origin"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"point_key", type text}, {"target_fill_rate", type number}, {"fill_rate", type number}, {"total_cost", type number}, {"holding_cost", type number}, {"ordering_cost", type number}, {"lost_margin", type number}, {"avg_inventory_value", type number}, {"data_origin", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"point_key", "Point"}, {"target_fill_rate", "Frontier Target"}, {"fill_rate", "Frontier Fill"}, {"total_cost", "Frontier Cost"}, {"holding_cost", "Frontier Holding"}, {"ordering_cost", "Frontier Ordering"}, {"lost_margin", "Frontier Lost Margin"}, {"avg_inventory_value", "Frontier Inventory"}, {"data_origin", "Data Origin"}})
+				in
+				    Renamed

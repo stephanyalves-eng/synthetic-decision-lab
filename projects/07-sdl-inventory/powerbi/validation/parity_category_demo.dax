@@ -1,0 +1,126 @@
+EVALUATE
+VAR Ref = DATATABLE ( "r_cat", INTEGER, "units_demanded", DOUBLE, "units_lost", DOUBLE, "service_level", DOUBLE, "stockout_frequency", DOUBLE, "lost_margin", DOUBLE, "consumption_cost", DOUBLE, "average_inventory_value", DOUBLE, "inventory_turnover", DOUBLE, "days_of_inventory", DOUBLE, "inventory_value", DOUBLE, "active_positions", DOUBLE, "excess_inventory", DOUBLE, "slow_moving_inventory", DOUBLE, "working_capital_exposure", DOUBLE, "exposure_share", DOUBLE, "carrying_cost", DOUBLE, "orders_placed", DOUBLE, "orders_received", DOUBLE, "ordering_cost", DOUBLE, "procurement_spend", DOUBLE, "purchase_price_variance", DOUBLE, "on_time_rate", DOUBLE, "in_full_rate", DOUBLE, "otif_rate", DOUBLE, "average_lead_time", DOUBLE, "lead_time_std_dev", DOUBLE, "average_delay_vs_quote", DOUBLE, {
+    { 1, 41178700.0, 411986.0, 0.989995, 0.0141, 103601.94, 17325855.78, 1698143.030094, 5.101412, 71.352789, 1629672.56, 1138.0, 9252.78, 91230.16, 100482.94, 0.061658, 543405.76963, 8637.0, 8396.0, 643752.03, 17104116.6224, 419049.6924, 0.703311, 0.892568, 0.625417, 18.767985, 11.813069, -1.657337 },
+    { 2, 847582.0, 9574.0, 0.988704, 0.017478, 72401.61, 12963657.25, 1227982.479695, 5.278437, 68.959803, 1278613.26, 730.0, 10915.34, 61437.44, 72352.78, 0.056587, 442073.69269, 5472.0, 5336.0, 411225.59, 12952524.8013, 324873.2013, 0.696214, 0.893741, 0.622376, 18.35476, 11.317182, -1.525112 },
+    { 3, 1706160.0, 25121.0, 0.985276, 0.017853, 180675.14, 21810385.02, 2175064.895541, 5.013732, 72.600609, 2132089.54, 816.0, 22053.98, 81432.12, 103486.1, 0.048537, 783023.362395, 6078.0, 5917.0, 456024.18, 21396516.5851, 521463.2051, 0.695623, 0.895555, 0.626669, 18.63495, 11.8821, -1.471692 },
+    { 4, 134760.0, 2296.0, 0.982962, 0.01475, 57078.89, 9214976.01, 930218.471453, 4.953125, 73.488965, 943900.27, 523.0, 25528.24, 41809.24, 67337.48, 0.07134, 372087.388581, 3711.0, 3612.0, 278686.39, 9163628.6682, 199220.9582, 0.712625, 0.894241, 0.639258, 18.387043, 11.210694, -1.778516 },
+    { 5, 325563.0, 3137.0, 0.990364, 0.013093, 62269.34, 14326708.0, 1573362.762736, 4.552894, 79.949148, 1714463.15, 622.0, 18414.45, 117641.22, 136055.67, 0.079358, 597877.84984, 4127.0, 4012.0, 307622.64, 14428858.1413, 366230.9113, 0.700648, 0.911266, 0.638833, 19.33001, 11.989787, -1.610169 },
+    { 6, 7695020.0, 64406.0, 0.99163, 0.012683, 79778.37, 13045155.79, 1455293.352926, 4.481968, 81.214328, 1364960.0, 532.0, 5383.83, 31618.86, 37002.69, 0.027109, 436588.005878, 3508.0, 3397.0, 258854.61, 12726332.9033, 299785.8633, 0.710333, 0.887548, 0.629673, 18.386812, 12.124195, -1.751251 },
+    { 7, 511714.0, 10710.0, 0.97907, 0.026321, 95328.51, 9423268.24, 912688.899945, 5.162366, 70.510305, 1023409.58, 422.0, 7371.74, 60503.28, 67875.02, 0.066322, 401583.115976, 3109.0, 3033.0, 231439.66, 9503378.8781, 244732.3181, 0.703264, 0.890867, 0.625783, 18.900758, 11.409547, -1.474448 },
+    { 8, 2339586.0, 19432.0, 0.991694, 0.011436, 57181.47, 11516344.72, 1154027.746749, 4.989631, 72.95129, 1280632.22, 419.0, 18171.44, 50637.55, 68808.99, 0.05373, 392369.433895, 3024.0, 2959.0, 223658.11, 11289821.5641, 296624.1841, 0.693815, 0.893207, 0.6171, 17.795201, 11.584765, -1.514025 }
+} )
+VAR T = ADDCOLUMNS (
+    Ref,
+    "m_units_demanded", CALCULATE ( [Units Demanded],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_units_lost", CALCULATE ( [Units Lost],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_service_level", CALCULATE ( [Service Level],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_stockout_frequency", CALCULATE ( [Stockout Frequency],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_lost_margin", CALCULATE ( [Lost Margin],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_consumption_cost", CALCULATE ( [Consumption Cost],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_average_inventory_value", CALCULATE ( [Average Inventory Value],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_inventory_turnover", CALCULATE ( [Inventory Turnover],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_days_of_inventory", CALCULATE ( [Days of Inventory],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_inventory_value", CALCULATE ( [Inventory Value],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_active_positions", CALCULATE ( [Active Positions],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_excess_inventory", CALCULATE ( [Excess Inventory],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_slow_moving_inventory", CALCULATE ( [Slow-Moving Inventory],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_working_capital_exposure", CALCULATE ( [Working Capital Exposure],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_exposure_share", CALCULATE ( [Exposure Share],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_carrying_cost", CALCULATE ( [Carrying Cost],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_orders_placed", CALCULATE ( [Orders Placed],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_orders_received", CALCULATE ( [Orders Received],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_ordering_cost", CALCULATE ( [Ordering Cost],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_procurement_spend", CALCULATE ( [Procurement Spend],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_purchase_price_variance", CALCULATE ( [Purchase Price Variance],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_on_time_rate", CALCULATE ( [On-Time Rate],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_in_full_rate", CALCULATE ( [In-Full Rate],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_otif_rate", CALCULATE ( [OTIF Rate],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_average_lead_time", CALCULATE ( [Average Lead Time],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_lead_time_std_dev", CALCULATE ( [Lead Time Std Dev],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    ),
+    "m_average_delay_vs_quote", CALCULATE ( [Average Delay vs Quote],
+        FILTER ( ALL ( Category[Category Id] ), Category[Category Id] = [r_cat] )
+    )
+)
+RETURN
+ROW (
+    "rows", COUNTROWS ( T ),
+    "maxdiff_units_demanded", MAXX ( T, IF ( [units_demanded] = -999, IF ( ISBLANK ( [m_units_demanded] ), 0, 1 ), ABS ( [m_units_demanded] - [units_demanded] ) ) ),
+    "maxdiff_units_lost", MAXX ( T, IF ( [units_lost] = -999, IF ( ISBLANK ( [m_units_lost] ), 0, 1 ), ABS ( [m_units_lost] - [units_lost] ) ) ),
+    "maxdiff_service_level", MAXX ( T, IF ( [service_level] = -999, IF ( ISBLANK ( [m_service_level] ), 0, 1 ), ABS ( [m_service_level] - [service_level] ) ) ),
+    "maxdiff_stockout_frequency", MAXX ( T, IF ( [stockout_frequency] = -999, IF ( ISBLANK ( [m_stockout_frequency] ), 0, 1 ), ABS ( [m_stockout_frequency] - [stockout_frequency] ) ) ),
+    "maxdiff_lost_margin", MAXX ( T, IF ( [lost_margin] = -999, IF ( ISBLANK ( [m_lost_margin] ), 0, 1 ), ABS ( [m_lost_margin] - [lost_margin] ) ) ),
+    "maxdiff_consumption_cost", MAXX ( T, IF ( [consumption_cost] = -999, IF ( ISBLANK ( [m_consumption_cost] ), 0, 1 ), ABS ( [m_consumption_cost] - [consumption_cost] ) ) ),
+    "maxdiff_average_inventory_value", MAXX ( T, IF ( [average_inventory_value] = -999, IF ( ISBLANK ( [m_average_inventory_value] ), 0, 1 ), ABS ( [m_average_inventory_value] - [average_inventory_value] ) ) ),
+    "maxdiff_inventory_turnover", MAXX ( T, IF ( [inventory_turnover] = -999, IF ( ISBLANK ( [m_inventory_turnover] ), 0, 1 ), ABS ( [m_inventory_turnover] - [inventory_turnover] ) ) ),
+    "maxdiff_days_of_inventory", MAXX ( T, IF ( [days_of_inventory] = -999, IF ( ISBLANK ( [m_days_of_inventory] ), 0, 1 ), ABS ( [m_days_of_inventory] - [days_of_inventory] ) ) ),
+    "maxdiff_inventory_value", MAXX ( T, IF ( [inventory_value] = -999, IF ( ISBLANK ( [m_inventory_value] ), 0, 1 ), ABS ( [m_inventory_value] - [inventory_value] ) ) ),
+    "maxdiff_active_positions", MAXX ( T, IF ( [active_positions] = -999, IF ( ISBLANK ( [m_active_positions] ), 0, 1 ), ABS ( [m_active_positions] - [active_positions] ) ) ),
+    "maxdiff_excess_inventory", MAXX ( T, IF ( [excess_inventory] = -999, IF ( ISBLANK ( [m_excess_inventory] ), 0, 1 ), ABS ( [m_excess_inventory] - [excess_inventory] ) ) ),
+    "maxdiff_slow_moving_inventory", MAXX ( T, IF ( [slow_moving_inventory] = -999, IF ( ISBLANK ( [m_slow_moving_inventory] ), 0, 1 ), ABS ( [m_slow_moving_inventory] - [slow_moving_inventory] ) ) ),
+    "maxdiff_working_capital_exposure", MAXX ( T, IF ( [working_capital_exposure] = -999, IF ( ISBLANK ( [m_working_capital_exposure] ), 0, 1 ), ABS ( [m_working_capital_exposure] - [working_capital_exposure] ) ) ),
+    "maxdiff_exposure_share", MAXX ( T, IF ( [exposure_share] = -999, IF ( ISBLANK ( [m_exposure_share] ), 0, 1 ), ABS ( [m_exposure_share] - [exposure_share] ) ) ),
+    "maxdiff_carrying_cost", MAXX ( T, IF ( [carrying_cost] = -999, IF ( ISBLANK ( [m_carrying_cost] ), 0, 1 ), ABS ( [m_carrying_cost] - [carrying_cost] ) ) ),
+    "maxdiff_orders_placed", MAXX ( T, IF ( [orders_placed] = -999, IF ( ISBLANK ( [m_orders_placed] ), 0, 1 ), ABS ( [m_orders_placed] - [orders_placed] ) ) ),
+    "maxdiff_orders_received", MAXX ( T, IF ( [orders_received] = -999, IF ( ISBLANK ( [m_orders_received] ), 0, 1 ), ABS ( [m_orders_received] - [orders_received] ) ) ),
+    "maxdiff_ordering_cost", MAXX ( T, IF ( [ordering_cost] = -999, IF ( ISBLANK ( [m_ordering_cost] ), 0, 1 ), ABS ( [m_ordering_cost] - [ordering_cost] ) ) ),
+    "maxdiff_procurement_spend", MAXX ( T, IF ( [procurement_spend] = -999, IF ( ISBLANK ( [m_procurement_spend] ), 0, 1 ), ABS ( [m_procurement_spend] - [procurement_spend] ) ) ),
+    "maxdiff_purchase_price_variance", MAXX ( T, IF ( [purchase_price_variance] = -999, IF ( ISBLANK ( [m_purchase_price_variance] ), 0, 1 ), ABS ( [m_purchase_price_variance] - [purchase_price_variance] ) ) ),
+    "maxdiff_on_time_rate", MAXX ( T, IF ( [on_time_rate] = -999, IF ( ISBLANK ( [m_on_time_rate] ), 0, 1 ), ABS ( [m_on_time_rate] - [on_time_rate] ) ) ),
+    "maxdiff_in_full_rate", MAXX ( T, IF ( [in_full_rate] = -999, IF ( ISBLANK ( [m_in_full_rate] ), 0, 1 ), ABS ( [m_in_full_rate] - [in_full_rate] ) ) ),
+    "maxdiff_otif_rate", MAXX ( T, IF ( [otif_rate] = -999, IF ( ISBLANK ( [m_otif_rate] ), 0, 1 ), ABS ( [m_otif_rate] - [otif_rate] ) ) ),
+    "maxdiff_average_lead_time", MAXX ( T, IF ( [average_lead_time] = -999, IF ( ISBLANK ( [m_average_lead_time] ), 0, 1 ), ABS ( [m_average_lead_time] - [average_lead_time] ) ) ),
+    "maxdiff_lead_time_std_dev", MAXX ( T, IF ( [lead_time_std_dev] = -999, IF ( ISBLANK ( [m_lead_time_std_dev] ), 0, 1 ), ABS ( [m_lead_time_std_dev] - [lead_time_std_dev] ) ) ),
+    "maxdiff_average_delay_vs_quote", MAXX ( T, IF ( [average_delay_vs_quote] = -999, IF ( ISBLANK ( [m_average_delay_vs_quote] ), 0, 1 ), ABS ( [m_average_delay_vs_quote] - [average_delay_vs_quote] ) ) )
+)

@@ -1,0 +1,103 @@
+relationship 730f151d-b548-57c6-8bb2-05d6fb8ee594
+	fromColumn: PositionWeek.'Period Key'
+	toColumn: Month.'Period Key'
+
+relationship c87b4214-0093-5ca7-beb7-0ca29b5c4ce4
+	fromColumn: PositionWeek.'Position Id'
+	toColumn: Position.'Position Id'
+
+relationship 278cdab3-b57f-595a-8ff5-346ade009c63
+	fromColumn: PositionWeek.'Warehouse Id'
+	toColumn: Warehouse.'Warehouse Id'
+
+relationship 4e3f3750-1a80-546e-9824-f57f71e34e2f
+	fromColumn: PositionWeek.'Category Id'
+	toColumn: Category.'Category Id'
+
+relationship 72d215e8-518d-59fb-b604-c0f6ea8409a6
+	fromColumn: PositionWeek.'Supplier Id'
+	toColumn: Supplier.'Supplier Id'
+
+relationship f9f78b73-9d25-5ca6-a172-46a5df67aa91
+	fromColumn: PositionWeek.'Policy Id'
+	toColumn: Policy.'Policy Id'
+
+relationship f3d3c456-5381-5989-b9e9-062ce030da6d
+	fromColumn: PositionWeek.'Segment Id'
+	toColumn: Segment.'Segment Id'
+
+relationship f68641d8-90a7-59f6-b958-7fc044ff681a
+	fromColumn: Orders.'Period Key'
+	toColumn: Month.'Period Key'
+
+relationship beffffdd-1fed-5824-bc0e-e39a92ec9133
+	fromColumn: Orders.'Position Id'
+	toColumn: Position.'Position Id'
+
+relationship 6d1bec92-8caa-5de1-928a-c5b6f0bd360b
+	fromColumn: Orders.'Warehouse Id'
+	toColumn: Warehouse.'Warehouse Id'
+
+relationship d2cdcfb3-4882-53b4-bd7d-b2ca22161b87
+	fromColumn: Orders.'Category Id'
+	toColumn: Category.'Category Id'
+
+relationship a0736147-24c4-5de1-a40c-4f21206e08f7
+	fromColumn: Orders.'Supplier Id'
+	toColumn: Supplier.'Supplier Id'
+
+relationship 86c0f1c9-4651-5590-9068-f58508c1eb00
+	fromColumn: Orders.'Policy Id'
+	toColumn: Policy.'Policy Id'
+
+relationship fa8f5ff7-0503-5d91-87a6-e38040b8481a
+	fromColumn: Orders.'Segment Id'
+	toColumn: Segment.'Segment Id'
+
+relationship ee07d717-5c05-5484-a074-734ed63d8ff0
+	fromColumn: PolicyRecommendation.'Position Id'
+	toColumn: Position.'Position Id'
+
+relationship 0397ae8f-a52a-5ce8-9b3b-6997a796f6fc
+	fromColumn: PolicyRecommendation.'Warehouse Id'
+	toColumn: Warehouse.'Warehouse Id'
+
+relationship 4bbe0bc6-ff23-5f25-97f9-30a206b32f08
+	fromColumn: PolicyRecommendation.'Category Id'
+	toColumn: Category.'Category Id'
+
+relationship 54db417f-d93c-5818-9e56-6a21f0d2d425
+	fromColumn: PolicyRecommendation.'Supplier Id'
+	toColumn: Supplier.'Supplier Id'
+
+relationship ec5c2ba6-cc6f-5cdf-905b-e25790954de3
+	fromColumn: ScenarioKpi.'Scenario Key'
+	toColumn: Scenario.'Scenario Key'
+
+relationship d06e743d-fcf2-5fc8-8cca-6bb48c1f15c0
+	fromColumn: ScenarioKpi.'Kpi Key'
+	toColumn: ScenarioMetric.'Kpi Key'
+
+relationship 97c6082b-0924-509a-9cdb-f9e3b192a111
+	fromColumn: ScenarioDelta.'Scenario Key'
+	toColumn: Scenario.'Scenario Key'
+
+relationship 8a3a8de7-a660-596b-8ce9-fe45fc022bf6
+	fromColumn: ScenarioDelta.'Kpi Key'
+	toColumn: ScenarioMetric.'Kpi Key'
+
+relationship 803fafde-fdeb-58c0-b62f-851984904bd8
+	fromColumn: ScenarioSegment.'Scenario Key'
+	toColumn: Scenario.'Scenario Key'
+
+relationship 26c8b63c-f26e-548c-8ad5-5f7dd790f9b5
+	fromColumn: ScenarioService.'Scenario Key'
+	toColumn: Scenario.'Scenario Key'
+
+relationship 59e87383-9982-5937-9a7f-8ac06fa70142
+	fromColumn: ScenarioService.'Policy Id'
+	toColumn: Policy.'Policy Id'
+
+relationship cda82201-df38-5387-903c-094bde03b4e4
+	fromColumn: SavingsSummary.'Scenario Key'
+	toColumn: Scenario.'Scenario Key'

@@ -1,0 +1,328 @@
+# SDL Inventory: Power BI semantic model specification.
+#
+# Validated statically by tests/integration/test_inv_powerbi_spec.py (columns exist in the generated
+# Parquet, keys unique, relationships resolve, DAX references exist). DAX results are checked against
+# the Python KPI reference in validation/ (VALIDATION_LOG.md records what was run).
+#
+# Star schema at week grain. PositionWeek (position x week) and Orders (replenishment order) carry
+# every organizational key themselves (month, position, warehouse, category, supplier, service policy,
+# ABC/XYZ segment), so every dimension reaches both facts by one path. Relationships are
+# single-direction and many-to-one. PolicyRecommendation (data_origin = scenario) is
+# filtered by Position, Warehouse, Category, Supplier and Segment. ScenarioKpi, ScenarioDelta,
+# ScenarioSegment, ScenarioService and SavingsSummary (simulated) relate only to Scenario,
+# ScenarioMetric and Policy. SavingsSummary holds theoretical (analytical_estimate) and simulated
+# (scenario) rows side by side, told apart by Basis, and the measures never add them.
+# Ground-truth tables (gt_*) are never loaded.
+model:
+  name: SDL Inventory
+  culture: en-US
+  data_root_parameter: DataRoot      # absolute path of projects/07-sdl-inventory/data
+  measures_table: _Measures
+  synthetic_notice: "Synthetic data for portfolio demonstration. Scenario results are simulations, not forecasts."
+
+tables:
+  - name: Month
+    kind: dimension
+    layer: raw
+    file: dim_period
+    columns:
+      - {source: period_key,   name: Period Key,  type: int, key: true, hidden: true}
+      - {source: year,         name: Year,        type: int}
+      - {source: quarter,      name: Quarter,     type: int}
+      - {source: month_label,  name: Month,       type: text, sort_by: Period Key}
+      - {source: period_start, name: Month Start, type: date, format: mmm yyyy}
+      - {source: period_end,   name: Month End,   type: date, hidden: true}
+
+  - name: Warehouse
+    kind: dimension
+    layer: raw
+    file: dim_warehouse
+    columns:
+      - {source: warehouse_id,   name: Warehouse Id, type: int,  key: true, hidden: true}
+      - {source: warehouse_name, name: Warehouse,    type: text, sort_by: Warehouse Id}
+      - {source: region,         name: Region,       type: text}
+
+  - name: Category
+    kind: dimension
+    layer: raw
+    file: dim_category
+    columns:
+      - {source: category_id,   name: Category Id, type: int,  key: true, hidden: true}
+      - {source: category_name, name: Category,    type: text, sort_by: Category Id}
+
+  - name: Supplier
+    kind: dimension
+    layer: raw
+    file: dim_supplier
+    columns:
+      - {source: supplier_id,            name: Supplier Id,   type: int,  key: true, hidden: true}
+      - {source: supplier_name,          name: Supplier,      type: text, sort_by: Supplier Id}
+      - {source: quoted_lead_time_days,  name: Quoted Lead Time Days, type: int}
+      - {source: payment_terms_days,     name: Payment Terms Days,    type: int}
+
+  - name: Policy
+    kind: dimension
+    layer: raw
+    file: dim_service_policy
+    columns:
+      - {source: policy_id,         name: Policy Id,          type: int,  key: true, hidden: true}
+      - {source: policy_name,       name: Service Policy,     type: text, sort_by: Policy Id}
+      - {source: target_fill_rate,  name: Target Fill Rate,   type: decimal, format: 0.0%}
+
+  - name: Position
+    kind: dimension
+    layer: curated
+    file: position_dim
+    grain: SKU stocked at a warehouse
+    columns:
+      - {source: position_id,    name: Position Id,    type: int,  key: true, hidden: true}
+      - {source: position_label, name: Position,       type: text, sort_by: Position Id}
+      - {source: sku_code,       name: SKU Code,       type: text}
+      - {source: sku_name,       name: SKU Name,       type: text}
+
+  - name: Segment
+    kind: dimension
+    layer: static
+    custom: segment_static
+    columns:
+      - {name: Segment Id,    type: text, key: true, derived: true, hidden: true}
+      - {name: Segment,       type: text, derived: true, sort_by: Segment Order}
+      - {name: ABC,           type: text, derived: true}
+      - {name: XYZ,           type: text, derived: true}
+      - {name: Segment Order, type: int,  derived: true, hidden: true}
+    notes: ABC (value) by XYZ (variability) classes of src/analytics; N = too new to classify.
+
+  - name: Scenario
+    kind: dimension
+    layer: static
+    custom: scenario_static
+    columns:
+      - {name: Scenario Key,   type: text, key: true, derived: true}
+      - {name: Scenario,       type: text, derived: true, sort_by: Scenario Order}
+      - {name: Description,    type: text, derived: true}
+      - {name: Scenario Order, type: int,  derived: true, hidden: true}
+    notes: Generated from config.yaml (scenarios). I1 is the baseline.
+
+  - name: ScenarioMetric
+    kind: dimension
+    layer: static
+    custom: metric_static
+    columns:
+      - {name: Kpi Key,   type: text, key: true, derived: true, hidden: true}
+      - {name: KPI,       type: text, derived: true, sort_by: KPI Order}
+      - {name: Unit,      type: text, derived: true}
+      - {name: KPI Order, type: int,  derived: true, hidden: true}
+    notes: The KPIS and KPI_LABELS of src/simulation/scenarios.py.
+
+  - name: PositionWeek
+    kind: fact
+    layer: curated
+    file: position_week
+    grain: position x active week (month of the week's Monday)
+    columns:
+      - {source: position_id,         name: Position Id,         type: int, hidden: true}
+      - {source: period_key,          name: Period Key,          type: int, hidden: true}
+      - {source: warehouse_id,        name: Warehouse Id,        type: int, hidden: true}
+      - {source: category_id,         name: Category Id,         type: int, hidden: true}
+      - {source: supplier_id,         name: Supplier Id,         type: int, hidden: true}
+      - {source: policy_id,           name: Policy Id,           type: int, hidden: true}
+      - {source: segment_id,          name: Segment Id,          type: text, hidden: true}
+      - {source: week_start,          name: Week Start,          type: date}
+      - {source: units_demanded,      name: Units Demanded,      type: int, hidden: true}
+      - {source: units_fulfilled,     name: Units Fulfilled,     type: int, hidden: true}
+      - {source: units_lost,          name: Units Lost,          type: int, hidden: true}
+      - {source: stockout_week,       name: Stockout Week,       type: int, hidden: true}
+      - {source: lost_margin,         name: Lost Margin,         type: decimal, hidden: true}
+      - {source: consumption_cost,    name: Consumption Cost,    type: decimal, hidden: true}
+      - {source: avg_inventory_value, name: Avg Inventory Value, type: decimal, hidden: true}
+      - {source: end_inventory_value, name: End Inventory Value, type: decimal, hidden: true}
+      - {source: excess_value,        name: Excess Value,        type: decimal, hidden: true}
+      - {source: slow_moving_value,   name: Slow Moving Value,   type: decimal, hidden: true}
+      - {source: carrying_cost,       name: Carrying Cost,       type: decimal, hidden: true}
+
+  - name: Orders
+    kind: fact
+    layer: curated
+    file: order_fact
+    grain: replenishment order (month the order was placed)
+    columns:
+      - {source: order_id,       name: Order Id,       type: int, hidden: true}
+      - {source: position_id,    name: Position Id,    type: int, hidden: true}
+      - {source: period_key,     name: Period Key,     type: int, hidden: true}
+      - {source: warehouse_id,   name: Warehouse Id,   type: int, hidden: true}
+      - {source: category_id,    name: Category Id,    type: int, hidden: true}
+      - {source: supplier_id,    name: Supplier Id,    type: int, hidden: true}
+      - {source: policy_id,      name: Policy Id,      type: int, hidden: true}
+      - {source: segment_id,     name: Segment Id,     type: text, hidden: true}
+      - {source: order_date,     name: Order Date,     type: date}
+      - {source: status,         name: Order Status,   type: text}
+      - {source: received_flag,  name: Received Flag,  type: int, hidden: true}
+      - {source: lead_time_days, name: Lead Time Days, type: int, nullable: true, hidden: true}
+      - {source: delay_days,     name: Delay Days,     type: int, nullable: true, hidden: true}
+      - {source: on_time_flag,   name: On Time Flag,   type: int, hidden: true}
+      - {source: in_full_flag,   name: In Full Flag,   type: int, hidden: true}
+      - {source: otif_flag,      name: OTIF Flag,      type: int, hidden: true}
+      - {source: order_cost,     name: Order Cost,     type: decimal, hidden: true}
+      - {source: spend,          name: Spend,          type: decimal, hidden: true}
+      - {source: price_variance, name: Price Variance, type: decimal, hidden: true}
+
+  - name: PolicyRecommendation
+    kind: fact
+    layer: curated
+    file: policy_recommendation
+    grain: position (optimized policy against the current one; scenario I2)
+    columns:
+      - {source: position_id,         name: Position Id,       type: int, hidden: true}
+      - {source: warehouse_id,        name: Warehouse Id,      type: int, hidden: true}
+      - {source: category_id,         name: Category Id,       type: int, hidden: true}
+      - {source: supplier_id,         name: Supplier Id,       type: int, hidden: true}
+      - {source: abc_class,           name: ABC Class,         type: text}
+      - {source: xyz_class,           name: XYZ Class,         type: text}
+      - {source: demand_class,        name: Demand Class,      type: text}
+      - {source: action,              name: Action,            type: text}
+      - {source: target_fill_rate,    name: Target Fill Rate,  type: decimal, format: 0.0%}
+      - {source: current_rop,         name: Current ROP,       type: int}
+      - {source: rec_rop,             name: Recommended ROP,   type: int}
+      - {source: current_q,           name: Current Order Qty, type: int}
+      - {source: rec_q,               name: Recommended Order Qty, type: int}
+      - {source: current_ss_units,    name: Current Safety Stock Units, type: decimal, format: "#,0.0"}
+      - {source: rec_ss_units,        name: Recommended Safety Stock Units, type: decimal, format: "#,0.0"}
+      - {source: ss_delta_units,      name: Safety Stock Change Units, type: decimal, format: "+#,0.0;-#,0.0;0"}
+      - {source: ss_delta_value,      name: Safety Stock Change Value, type: decimal, hidden: true}
+      - {source: data_origin,         name: Data Origin,       type: text}
+
+  - name: ForecastEvaluation
+    kind: fact
+    layer: curated
+    file: forecast_evaluation
+    grain: forecast method x demand class (holdout weeks 79 to 104)
+    columns:
+      - {source: method,          name: Method,           type: text}
+      - {source: demand_class,    name: Demand Class,     type: text}
+      - {source: positions,       name: Positions,        type: int, hidden: true}
+      - {source: wape,            name: WAPE,             type: decimal, hidden: true}
+      - {source: bias,            name: Bias,             type: decimal, hidden: true}
+      - {source: data_origin,     name: Data Origin,      type: text}
+
+  - name: ScenarioKpi
+    kind: fact
+    layer: curated
+    file: scenario_kpi
+    grain: scenario x KPI (replication summary)
+    columns:
+      - {source: scenario,    name: Scenario Key, type: text, hidden: true}
+      - {source: kpi,         name: Kpi Key,      type: text, hidden: true}
+      - {source: mean,        name: Mean,         type: decimal, hidden: true}
+      - {source: p5,          name: P5,           type: decimal, hidden: true}
+      - {source: p95,         name: P95,          type: decimal, hidden: true}
+      - {source: data_origin, name: Data Origin,  type: text}
+
+  - name: ScenarioDelta
+    kind: fact
+    layer: curated
+    file: scenario_delta
+    grain: scenario x KPI (paired difference against the baseline I1)
+    columns:
+      - {source: scenario,      name: Scenario Key,  type: text, hidden: true}
+      - {source: kpi,           name: Kpi Key,       type: text, hidden: true}
+      - {source: mean_delta,    name: Delta Mean,    type: decimal, hidden: true}
+      - {source: ci_low,        name: Delta CI Low,  type: decimal, hidden: true}
+      - {source: ci_high,       name: Delta CI High, type: decimal, hidden: true}
+      - {source: share_better,  name: Share Better,  type: decimal, hidden: true}
+      - {source: data_origin,   name: Data Origin,   type: text}
+
+  - name: ScenarioSegment
+    kind: fact
+    layer: curated
+    file: scenario_segment
+    grain: scenario x ABC class (mean over replications)
+    columns:
+      - {source: scenario,            name: Scenario Key,    type: text, hidden: true}
+      - {source: abc_class,           name: ABC Class,       type: text}
+      - {source: avg_inventory_value, name: Segment Avg Inventory Value, type: decimal, hidden: true}
+      - {source: fill_rate,           name: Segment Fill Rate, type: decimal, hidden: true}
+      - {source: total_cost,          name: Segment Total Cost, type: decimal, hidden: true}
+      - {source: data_origin,         name: Data Origin,     type: text}
+
+  - name: ScenarioService
+    kind: fact
+    layer: curated
+    file: scenario_service
+    grain: scenario x service policy (demand-weighted over positions)
+    columns:
+      - {source: scenario,                  name: Scenario Key, type: text, hidden: true}
+      - {source: policy_id,                 name: Policy Id,    type: int, hidden: true}
+      - {source: target_fill_rate,          name: Policy Target, type: decimal, hidden: true}
+      - {source: simulated_fill_rate,       name: Simulated Fill Rate, type: decimal, hidden: true}
+      - {source: demand_share_below_target, name: Demand Share Below Target, type: decimal, hidden: true}
+      - {source: data_origin,               name: Data Origin,  type: text}
+
+  - name: ScenarioFrontier
+    kind: fact
+    layer: curated
+    file: scenario_frontier
+    grain: fill-rate target applied to every position (and the current policy)
+    columns:
+      - {source: point_key,           name: Point,           type: text}
+      - {source: target_fill_rate,    name: Frontier Target, type: decimal, nullable: true, format: 0.0%}
+      - {source: fill_rate,           name: Frontier Fill,   type: decimal, hidden: true}
+      - {source: total_cost,          name: Frontier Cost,   type: decimal, hidden: true}
+      - {source: holding_cost,        name: Frontier Holding, type: decimal, hidden: true}
+      - {source: ordering_cost,       name: Frontier Ordering, type: decimal, hidden: true}
+      - {source: lost_margin,         name: Frontier Lost Margin, type: decimal, hidden: true}
+      - {source: avg_inventory_value, name: Frontier Inventory, type: decimal, hidden: true}
+      - {source: data_origin,         name: Data Origin,     type: text}
+
+  - name: SavingsSummary
+    kind: fact
+    layer: curated
+    file: savings_summary
+    grain: scenario x basis (theoretical = analytical estimate; simulated = scenario)
+    columns:
+      - {source: scenario,            name: Scenario Key,   type: text, hidden: true}
+      - {source: basis,               name: Basis,          type: text}
+      - {source: inventory_reduction, name: Inventory Reduction, type: decimal, hidden: true}
+      - {source: holding_saving,      name: Holding Saving,  type: decimal, hidden: true}
+      - {source: ordering_saving,     name: Ordering Saving, type: decimal, hidden: true}
+      - {source: lost_margin_saving,  name: Lost Margin Saving, type: decimal, nullable: true, hidden: true}
+      - {source: net_saving,          name: Net Saving,     type: decimal, hidden: true}
+      - {source: net_ci_low,          name: Net CI Low,     type: decimal, nullable: true, hidden: true}
+      - {source: net_ci_high,         name: Net CI High,    type: decimal, nullable: true, hidden: true}
+      - {source: data_origin,         name: Data Origin,    type: text}
+
+# from (many side) -> to (one side). All single-direction, many-to-one.
+relationships:
+  - {from: PositionWeek.Period Key,    to: Month.Period Key}
+  - {from: PositionWeek.Position Id,   to: Position.Position Id}
+  - {from: PositionWeek.Warehouse Id,  to: Warehouse.Warehouse Id}
+  - {from: PositionWeek.Category Id,   to: Category.Category Id}
+  - {from: PositionWeek.Supplier Id,   to: Supplier.Supplier Id}
+  - {from: PositionWeek.Policy Id,     to: Policy.Policy Id}
+  - {from: PositionWeek.Segment Id,    to: Segment.Segment Id}
+  - {from: Orders.Period Key,          to: Month.Period Key}
+  - {from: Orders.Position Id,         to: Position.Position Id}
+  - {from: Orders.Warehouse Id,        to: Warehouse.Warehouse Id}
+  - {from: Orders.Category Id,         to: Category.Category Id}
+  - {from: Orders.Supplier Id,         to: Supplier.Supplier Id}
+  - {from: Orders.Policy Id,           to: Policy.Policy Id}
+  - {from: Orders.Segment Id,          to: Segment.Segment Id}
+  - {from: PolicyRecommendation.Position Id,  to: Position.Position Id}
+  - {from: PolicyRecommendation.Warehouse Id, to: Warehouse.Warehouse Id}
+  - {from: PolicyRecommendation.Category Id,  to: Category.Category Id}
+  - {from: PolicyRecommendation.Supplier Id,  to: Supplier.Supplier Id}
+  - {from: ScenarioKpi.Scenario Key,     to: Scenario.Scenario Key}
+  - {from: ScenarioKpi.Kpi Key,          to: ScenarioMetric.Kpi Key}
+  - {from: ScenarioDelta.Scenario Key,   to: Scenario.Scenario Key}
+  - {from: ScenarioDelta.Kpi Key,        to: ScenarioMetric.Kpi Key}
+  - {from: ScenarioSegment.Scenario Key, to: Scenario.Scenario Key}
+  - {from: ScenarioService.Scenario Key, to: Scenario.Scenario Key}
+  - {from: ScenarioService.Policy Id,    to: Policy.Policy Id}
+  - {from: SavingsSummary.Scenario Key,  to: Scenario.Scenario Key}
+
+hierarchies: []
+
+# Deliberately not loaded: the raw weekly and order tables (their curated roll-ups are loaded),
+# demand_forecast, supplier_lead_time and scenario_policy and scenario_run (inputs and replication
+# detail, in the evaluation reports), position_segment (its classes travel on the facts) and every
+# gt_* ground-truth table.
+excluded_sources: [demand_history, inventory_position, replenishment_order, policy_parameter, dim_position, dim_sku, demand_forecast, supplier_lead_time, scenario_policy, scenario_run, position_segment, gt_event, gt_position_truth, gt_supplier_truth]

@@ -1,0 +1,170 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "f4fd2b5d6b64a1214fcf",
+  "position": {
+    "x": 20,
+    "y": 468,
+    "z": 21,
+    "height": 216,
+    "width": 620,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ScenarioFrontier"
+                    }
+                  },
+                  "Property": "Point"
+                }
+              },
+              "queryRef": "ScenarioFrontier.Point",
+              "nativeQueryRef": "Point",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Frontier Total Cost"
+                }
+              },
+              "queryRef": "_Measures.Frontier Total Cost",
+              "nativeQueryRef": "Frontier Total Cost",
+              "displayName": "Total cost"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Frontier Lost Margin"
+                }
+              },
+              "queryRef": "_Measures.Frontier Lost Margin",
+              "nativeQueryRef": "Frontier Lost Margin",
+              "displayName": "Lost margin"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Frontier Holding Cost"
+                }
+              },
+              "queryRef": "_Measures.Frontier Holding Cost",
+              "nativeQueryRef": "Frontier Holding Cost",
+              "displayName": "Holding"
+            }
+          ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Frontier Fill Rate"
+                }
+              },
+              "queryRef": "_Measures.Frontier Fill Rate",
+              "nativeQueryRef": "Frontier Fill Rate"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Frontier Inventory Value"
+                }
+              },
+              "queryRef": "_Measures.Frontier Inventory Value",
+              "nativeQueryRef": "Frontier Inventory Value"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "valueAxis": [
+        {
+          "properties": {
+            "start": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Cost frontier: total cost by fill-rate target (CU)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Line chart of total cost, lost margin and holding cost when one fill-rate target is applied to every position; CUR is the current policy'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

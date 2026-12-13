@@ -14,6 +14,8 @@
 
 **Not started.** Only the scaffold and this specification exist (Phase 1). No dataset has been generated, no KPI has been verified and no Power BI asset exists.
 
+**Delivered 2026-12-12 (M1 to M6, after the Phase 1 line above):** generator and 87 data contracts, curated DuckDB layer, 27 KPIs verified against hand-computed fixtures and an independent pandas rebuild, forecast and safety-stock models with a chronological holdout, MOQ-aware simulator and scenarios I1 to I5, generated Power BI project with DAX parity on all 27 KPIs, generated executive summary, A3 report, case study and post draft (drafts, not published). Not verified: the six report pages and phone layouts in Power BI Desktop, CI on Python 3.11 and 3.12. See [README.md](README.md), RELEASE_CHECKLIST.md and docs/backlog.md (INVT-19 to INVT-23).
+
 ## Business objective
 
 Optimize inventory investment while maintaining specified service levels.
@@ -74,17 +76,19 @@ Product, Warehouse, InventoryPosition, DemandHistory, Supplier, ReplenishmentOrd
 
 ## Acceptance criteria
 
-- [ ] Lead time variability is accounted for.
-- [ ] MOQ and business constraints are respected.
-- [ ] Inventory never goes negative unless backorders are explicitly modeled.
-- [ ] Theoretical savings are separated from simulated financial impact.
-- [ ] Service-level tradeoffs are evaluated.
+- [x] Lead time variability is accounted for.
+- [x] MOQ and business constraints are respected.
+- [x] Inventory never goes negative unless backorders are explicitly modeled.
+- [x] Theoretical savings are separated from simulated financial impact.
+- [x] Service-level tradeoffs are evaluated.
+
+Evidence: lead-time variance term in `docs/safety_stock.md` and `tests/unit/test_inv_analytics.py`; MOQ and pack rules and the daily non-negative stock invariant in the contracts and the simulator tests; theoretical and simulated savings in `savings_summary`; fill rate against cost in the frontier and `reports/evaluation/scenarios_demo.md` (lost sales, not backorders, are modelled).
 
 ## Implementation backlog
 
 See [docs/backlog.md](../../docs/backlog.md) (section SDL Inventory). Project-specific items:
 
-- [ ] Safety stock formula document with lead-time variance term
-- [ ] MOQ-aware replenishment simulator with non-negative stock invariant
-- [ ] Savings: theoretical vs simulated reporting split
-- [ ] Cost vs service frontier
+- [x] Safety stock formula document with lead-time variance term
+- [x] MOQ-aware replenishment simulator with non-negative stock invariant
+- [x] Savings: theoretical vs simulated reporting split
+- [x] Cost vs service frontier
