@@ -346,3 +346,10 @@ Test split: unit (framework primitives), integration (generate -> validate -> pe
 - Tests: unit 327, integration and regression 687 passed (one stale-PBIP failure fixed); ruff clean. Not run: clean environment, Python 3.11, CI. Checklist 10 of 13, not released.
 - Limitations: simulated current policy (99.3% fill) is more generous than the 2025 history (98.8%), so absolute savings are optimistic (INVT-22); no seasonality; weak normal approximation for intermittent demand; one seed and one synthetic world; flat cost frontier driven by lot sizes and the lost-margin assumption.
 
+## SDL Liquidity M1 to M6 (2026-12-13)
+- Demo build (seed 20260108): 400 customers, 300 suppliers, six bank accounts, 104 weeks; data quality 116 checks, 0 errors (dev: 117 checks, 0 errors, 1 warning: account 1 overdrawn on 14 days). KPIs match hand-computed fixtures; same seed gives identical content; dev aggregates pinned.
+- Evaluation (analytical estimates): 13-week backtest error 4.5% for the ledger model against 13.3% (13-week average) and 10.4% (seasonal naive); closing cash biased low at long horizons (-598,060 CU at weeks 9 to 13).
+- Stress tests (400 paired replications, simulation): mean lowest cash S0 6.88M, S1 1.91M, S5 -5.91M CU; S5 funding gap 9.28M, 4.15M with all three levers; breach frequency S1 95.2% (simulated, not a validated probability).
+- Power BI (Desktop, demo data): DAX parity on 25 KPIs in six groupings, largest difference 5.7e-07; seven pages inspected on the desktop layout, five defects fixed (VALIDATION_LOG). Phone layouts beyond one screen, hand-used slicers and tooltips, screen reader not verified (LIQD-19).
+- Tests: full suite 1115 passed in 8 min 56 s (Python 3.12, working venv); ruff check and format clean. Not run: clean environment, Python 3.11; CI triggered by the push of 2315c1c, result not yet read. Checklist 11 of 13, not released.
+- Limitations: one seed and one synthetic world; the funding gap is not capped by the revolver; minimum cash is over weekly closings; a revenue shock moves ending cash but not the 13-week minimum; lumpy capex is the largest forecast residual (LIQD-22, LIQD-23).
