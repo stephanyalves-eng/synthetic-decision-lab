@@ -52,7 +52,9 @@ def test_every_figure_in_the_other_documents_is_in_the_summary():
 
 
 @pytest.mark.skipif(
-    not (PROJECT / "reports/quality/kpi_yearly_demo.csv").is_file(), reason="demo reports absent"
+    not (PROJECT / "reports/quality/kpi_yearly_demo.csv").is_file()
+    or not (PROJECT / "data/raw/dim_category.parquet").is_file(),
+    reason="demo reports or the generated category table absent (data is not in git)",
 )
 def test_committed_documents_equal_a_fresh_render_from_the_reports():
     f = es.figures("demo")
