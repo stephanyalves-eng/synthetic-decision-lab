@@ -212,7 +212,7 @@ Priority order follows the blueprint: SDL Risk first, then Flow, Control, Perfor
 - [x] **LIQD-18** Monte Carlo with replicate()/summarize() and percentile-at-risk labelled as simulated _(2026-12-13: 400 paired replications, Liquidity-at-Risk labelled simulated)_
 - [ ] **LIQD-19** Phone layouts of all pages, slicer dropdowns and tooltips by hand, screen reader (only the first screen of the forecast phone view was seen)
 - [ ] **LIQD-20** Clean-environment run (fresh venv) and CI on Python 3.11 and 3.12 (needs a push; owner to decide)
-- [ ] **LIQD-21** Home hero image (`assets/brand/liquidity-hero-blended.png` is absent, so Home has an empty band)
+- [x] **LIQD-21** Home hero image _(2026-12-13: owner's cover image added via powerbi/build_cover.py; Home reopened in Desktop)_
 - [ ] **LIQD-22** Cap the funding gap by the undrawn revolver or show both as a net position; today the gap is a shortfall against the policy minimum and is shown next to the revolver
 - [ ] **LIQD-23** Revenue shock only reaches ending cash within 13 weeks; extend the horizon or add a lagged-cash view; lumpy capex is over-forecast
 - [ ] **LIQD-24** Dev build warning: account 1 overdrawn on 14 days; unexplained "cyclic reference" on one Desktop load of ScenarioMetric (transient)

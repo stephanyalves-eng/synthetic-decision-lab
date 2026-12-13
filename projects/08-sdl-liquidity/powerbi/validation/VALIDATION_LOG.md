@@ -48,6 +48,6 @@ Series colors checked against `docs/design-system/v2/tokens.json`: all six theme
 
 - Phone layout: opened in Desktop's phone view for the forecast page and the first screen (title, slicer, note, two cards) was legible; the rest of the phone canvases were not scrolled or inspected on any page.
 - Slicer dropdown behaviour and tooltips were not exercised by hand (the page and slicer state was checked only as rendered: Scenario slicer shows "S0 Baseline", KPI slicer "Minimum Cash").
-- Home page: no hero image (the optional asset is absent), so there is an empty band under the introduction.
+- Home page: the owner's cover image (2026-12-13) was added after the inspection above (`build_cover.py` crops it and blends it into the Ivory 2 canvas) and the Home page was reopened in Desktop: the image sits right of the title and text, edges blended, no overlap. Phone layout of Home not inspected.
 - Only the demo scale was opened; stress scale not opened in Desktop.
 - The published (Service) report does not exist; nothing was published.
