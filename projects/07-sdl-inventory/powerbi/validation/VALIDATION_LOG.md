@@ -53,3 +53,11 @@ Not inspected: the phone layouts (Publish to web serves the desktop layout), sli
 
 ### Fixes for the defects above (2026-12-13, source only)
 I3 card title shortened to "Saving, I3 stock only (CU)"; the I1 total-cost card shows millions with two decimals; the forecast-error chart has the demand class as category and the method as series (30 bars, not 45 labels); the axis titles of stacked column charts are off; the position counts axis shows no display unit; a second column of a clustered column chart is now a series (also changes the policy-by-scenario and savings-by-basis charts to series with a legend). The PBIP was regenerated and the spec tests pass. **Not yet opened in Desktop or republished**, so none of these fixes is verified visually.
+
+### Slicer dropdowns on the published report (2026-12-13, second attempt)
+Mouse clicks do not open the dropdowns in the browser pane, but focusing the combobox and pressing Alt+Down does; the options are then clicked.
+- Year = 2024 on Overview: turnover 4.88, days of inventory 74.6, exposure 263 Mil, equal to the 2024 column of the Python KPI snapshot (4.8809, 74.5769, 262,627). Verified.
+- Sync: going to Segmentation keeps Year = 2024 (the slicer shows 2024; active positions 5,262 and exposure share 2.4%, equal to the 2024 snapshot). Verified for the Year slicer between Overview and Segmentation.
+- ABC class = A on Segmentation: active positions 1,473, the segment charts keep only AX, AY and AZ, turnover by ABC shows only A. Verified. The forecast-error chart does not change, as it is not related to Segment.
+- Not tested: the Month, Warehouse, Category and XYZ slicers, sync of Warehouse and Category across pages, the single-select KPI slicer on Scenarios, and the Supplier slicer.
+Screenshots: 10-slicer-year-2024-overview, 11-slicer-sync-segmentation-2024, 12-slicer-abc-a-segmentation.
