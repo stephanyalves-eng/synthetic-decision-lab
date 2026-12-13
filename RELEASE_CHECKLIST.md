@@ -25,8 +25,8 @@ A project may be marked completed only when every box is checked with evidence. 
 | 03-sdl-control | 2026-12-07 | Review: 03-sdl-control below | **Checklist passed** (13 of 13) |
 | 04-sdl-performance | 2026-12-08 | Review: 04-sdl-performance below | **13 of 13** (CI run 47991360477 on 3ab94a1) |
 | 05-sdl-integrity | 2026-12-08 | Review: 05-sdl-integrity below | **13 of 13** (CI run 48130062996 on a4c1c5a) |
-| 06-sdl-quality | 2026-12-08 | Review: 06-sdl-quality below | **12 of 13** (CI not run: needs a push, owner to decide) |
-| 07-sdl-inventory | 2026-12-12 | Review: 07-sdl-inventory below | **Not passed: 11 of 13** (CI run 49059884429 green; pages not inspected in Desktop, clean environment not run) |
+| 06-sdl-quality | 2026-12-08 | Review: 06-sdl-quality below | **13 of 13** (CI run 48205757219 on 0c197ff) |
+| 07-sdl-inventory | 2026-12-12 | Review: 07-sdl-inventory below | **Not passed: 11 of 13** (CI run 49059884429 green on Python 3.11 and 3.12; seven pages inspected on the published report with screenshots, not in Desktop; phone layouts and clean environment not done) |
 | 08-sdl-liquidity | 2026-12-13 | Review: 08-sdl-liquidity below | **Not passed: 12 of 13** (CI runs 49087131025 on 2315c1c and 49087972969 on 283852b green on Python 3.11 and 3.12; clean environment not run; phone layouts and hand-used slicers not verified) |
 
 ## Review: 01-sdl-risk (2026-11-22)
@@ -172,16 +172,16 @@ Checked item by item. A tick needs evidence from a run in this review.
 | 3 | KPIs vs hand-computed fixtures | Done | `tests/unit/test_inv_kpis.py` (27 KPIs). DAX parity in Desktop on year, month, window, warehouse, category and segment: counts exact, ratios within about 1e-6 (VALIDATION_LOG). |
 | 4 | Analytical module | Done | Forecast against naive baselines on a chronological holdout; supplier degradation and obsolescence flags scored against planted events; safety stock calibrated against simulated fill rate; no ground-truth column in features (tested). Weak results reported (intermittent WAPE 87%, flags' precision 41% to 55%). |
 | 5 | Reproducibility | Done | Same seed gives identical content; dev aggregates pinned (`test_inv_pinned.py`); scenarios paired and deterministic (tested). |
-| 6 | Power BI opened and inspected | Partly | Desktop opened the generated PBIP, refreshed and ran parity; Home was seen. The six report pages and the phone layouts were not inspected (the page tabs could not be driven); `DESIGN_QA_CHECKLIST.md` says so (INVT-19). |
-| 7 | Visuals from the real implementation | Not done | No page screenshots were captured. |
+| 6 | Power BI opened and inspected | Partly | Desktop opened the generated PBIP, refreshed and ran parity. On 2026-12-13 the seven pages were viewed on the desktop layout through the published link (not in Desktop), defects found were fixed and the report republished (INVT-24); Year and ABC slicers checked, the others not. Phone layouts and a screen reader not done (INVT-19). |
+| 7 | Visuals from the real implementation | Done | Page screenshots of the published report are in `powerbi/screenshots/` and the README (2026-12-13). |
 | 8 | Synthetic labelling | Done | Summary, A3, case study, post draft and README say "synthetic"; footer on every page (tested). |
-| 9 | README and traceability | Done | Headline numbers come from the generated executive summary; `test_inv_publication.py` checks the quoted figures and the fresh render. The README has no screenshots (item 7). |
+| 9 | README and traceability | Done | Headline numbers come from the generated executive summary; `test_inv_publication.py` checks the quoted figures and the fresh render. The README shows the page screenshots. |
 | 10 | Limitations and debt | Done | README, model card, backlog INVT-19 to INVT-23, QUALITY_REPORT, ADR-041 to ADR-044. |
 | 11 | No fabricated results | Done | Every figure traces to a run; unverified items are named as such. |
 | 12 | CHANGELOG, DECISIONS, QUALITY_REPORT | Done | 0.44.0; ADR-041 to ADR-044. |
 | 13 | CI green | Done | Push of c94f28c failed CI (the fresh-render test needs generated data that is not in git); fixed by skipping it when the data is absent. Run 49059884429: test (3.11) and test (3.12) passed. |
 
-**Result: 11 of 13 on 2026-12-13; not released.** Open: page inspection and screenshots (INVT-19), owner review (INVT-20), clean-environment run (INVT-21). The owner published the report (Publish to web); the link is in the README, case study and post draft.
+**Result: 11 of 13 on 2026-12-13; not released.** Open: Desktop and phone inspection (INVT-19, item 6 partly), owner review (INVT-20), clean-environment run (INVT-21, item 1). The owner published the report (Publish to web); the link is in the README, case study and post draft.
 
 ## Review: 08-sdl-liquidity (2026-12-13)
 
