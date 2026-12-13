@@ -183,10 +183,11 @@ Priority order follows the blueprint: SDL Risk first, then Flow, Control, Perfor
 - [x] **INVT-17** Savings: theoretical vs simulated reporting split _(2026-12-12: savings_summary and Power BI Basis split)_
 - [x] **INVT-18** Cost vs service frontier _(2026-12-12: nearly flat in the demo build, lowest cost at a 99.5% target)_
 
-- [ ] **INVT-19** Inspect the six report pages and the phone layouts in Power BI Desktop and capture screenshots (README, VALIDATION_LOG, DESIGN_QA_CHECKLIST) _(2026-12-12: the page tabs could not be driven in this environment)_
+- [ ] **INVT-19** Inspect the six report pages and the phone layouts in Power BI Desktop and capture screenshots (README, VALIDATION_LOG, DESIGN_QA_CHECKLIST) _(2026-12-12: the page tabs could not be driven in Desktop; 2026-12-13: seven pages viewed on the desktop layout through the published link, phone layouts and slicer dropdowns still open; screenshots saved)_
 - [ ] **INVT-20** Owner review of the report pages and the M6 documents; real phone and screen reader
 - [ ] **INVT-21** Clean-environment run (fresh venv) _(2026-12-13: CI on Python 3.11 and 3.12 passed, run 49059884429)_
 - [ ] **INVT-22** Simulated current policy serves more demand (99.3%) than the 2025 history (98.8%): calibrate the simulator inputs so absolute savings are not optimistic
+- [ ] **INVT-24** Fix the defects seen on the published report (I3 card clipped, crowded forecast-error chart, truncated axis title, 'flat' wording) and republish _(2026-12-13)_
 - [ ] **INVT-23** Seasonality in the forecast; a better model for intermittent and lumpy demand (holdout WAPE 87% to 92%)
 
 ## SDL Liquidity (08-sdl-liquidity, P2, phase 6)

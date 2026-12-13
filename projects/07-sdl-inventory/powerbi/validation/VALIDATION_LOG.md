@@ -31,3 +31,22 @@ The Home page opened with the owner's cover image beside the title; the hero tex
 
 - Row counts of every table in the loaded model (the model was reopened without refresh before counting; only the facts are covered, indirectly, by the zero count differences above).
 - Inspection of the six report pages on the desktop and phone layouts, slicer sync, tooltips, screenshots: the page tabs are not exposed to background control and the full-screen capture did not show the Power BI window, so nothing was clicked through. These stay unverified.
+
+
+## Published report inspection (2026-12-13, Publish to web link, browser, desktop layout only)
+
+Seven pages opened one by one at 80% zoom (pt-BR viewer locale): Home, Overview, Segmentation, Replenishment, Scenarios, Working Capital, Methodology. Every page loaded with data and the footer. Card values agree with the Python reference: service level 99.0%, turnover 4.93, days of inventory 73.9, exposure 653 Mil, OTIF 62.8%, on-time 70.2%, lead time 18.6, delay vs quote -1.6, active positions 5,202, scenario savings +413 Mil, -17 Mil, +446 Mil, +499 Mil.
+
+Defects seen (not fixed; INVT-24):
+- Scenarios: the card "Saving, I3 reduce stock only (CU)" wraps its title and clips the value (-17 Mil). Total cost shows "4 Mi" (4.35M rounded).
+- Segmentation: the forecast-error chart has 45 rotated category labels and truncated method names; hard to read.
+- Working Capital: the y-axis title of the exposure chart is truncated; counts of positions are labelled "Mil".
+- Methodology: the published copy says "the cost frontier is flat"; the source now says "nearly flat" (republish needed).
+
+Not inspected: the phone layouts (Publish to web serves the desktop layout), slicer and tooltip interaction, a screen reader. No screenshot files were saved.
+
+### Interaction checks on the published report (2026-12-13)
+- Tooltip: hovering the Tooling bar of "Exposure share by category" shows Category Tooling, Exposure Share 7.9%, Working Capital Exposure 136,056, Inventory Value 1,714,463; the exposure equals the Python category figure (136,056 CU). Verified.
+- Cross-filter: selecting that bar filters the page: exposure card 136 Mil, inventory value 2 Mi, days of inventory 79.9, turnover 4.55; the other bars dim and the warehouse chart highlights the share. A second click clears it. Verified.
+- Slicer dropdowns (Year, Month, Warehouse, Category): clicks by coordinate, by element and Enter did not open the dropdown in this browser pane, so the slicer values and the sync across pages were NOT verified (INVT-19 stays open for them).
+- Screenshots (desktop layout, 800x600 browser pane, 80% zoom) saved in `powerbi/screenshots/`: 01-home to 07-methodology, 08-tooltip-overview-exposure, 09-crossfilter-overview-tooling. They show the published copy, which predates the "nearly flat" wording fix.

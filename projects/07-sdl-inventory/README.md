@@ -33,6 +33,13 @@ Question: where can stock fall without hurting service?
 .\.venv\Scripts\python.exe -m pytest tests -k inv
 ```
 
+## Screenshots (published report, desktop layout)
+
+![Home](powerbi/screenshots/01-home.jpg) ![Overview](powerbi/screenshots/02-overview.jpg)
+![Segmentation](powerbi/screenshots/03-segmentation.jpg) ![Replenishment](powerbi/screenshots/04-replenishment.jpg)
+![Scenarios](powerbi/screenshots/05-scenarios.jpg) ![Working Capital](powerbi/screenshots/06-working-capital.jpg)
+![Methodology](powerbi/screenshots/07-methodology.jpg)
+
 ## Status and limits
 
-DAX parity on all 27 KPIs was checked in Power BI Desktop. **The six report pages and the phone layouts were not inspected in Desktop and there are no page screenshots** (INVT-19); the Home page with the owner's cover image was seen. CI on Python 3.11 and 3.12 has not run (INVT-21). The simulated current policy serves more demand than the history did, so absolute savings are optimistic (INVT-22). No forecast seasonality (INVT-23). One seed, one synthetic world.
+DAX parity on all 27 KPIs was checked in Power BI Desktop. The seven pages were inspected on the desktop layout through the published link, with tooltip and cross-filter checks (screenshots above); defects are listed in `powerbi/validation/VALIDATION_LOG.md` (INVT-24). **Not verified: the slicer dropdowns, the phone layouts and a screen reader** (INVT-19). CI on Python 3.11 and 3.12 has not run (INVT-21). The simulated current policy serves more demand than the history did, so absolute savings are optimistic (INVT-22). No forecast seasonality (INVT-23). One seed, one synthetic world.

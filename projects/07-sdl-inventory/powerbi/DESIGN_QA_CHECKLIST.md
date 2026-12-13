@@ -13,3 +13,6 @@ Status 2026-12-12. Only the Home page was seen in Power BI Desktop; everything e
 | Six report pages rendering with data | Not verified in Desktop |
 | Slicer sync, single-select KPI slicer, tooltips | Not verified in Desktop |
 | Screen reader, real phone | Not verified |
+
+## 2026-12-13 published-link pass
+All seven pages were viewed on the desktop layout through the Publish to web link; defects are listed in `validation/VALIDATION_LOG.md` (INVT-24). Phone layouts, slicers and tooltips remain unverified.
