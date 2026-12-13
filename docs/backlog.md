@@ -210,7 +210,7 @@ Priority order follows the blueprint: SDL Risk first, then Flow, Control, Perfor
 - [x] **LIQD-16** Payment-delay distribution assumptions document _(2026-12-13: docs/assumptions.md)_
 - [x] **LIQD-17** 13-week forecast vs actual backtest with baseline _(2026-12-13: backtest of 40 origins against naive_average and seasonal_naive)_
 - [x] **LIQD-18** Monte Carlo with replicate()/summarize() and percentile-at-risk labelled as simulated _(2026-12-13: 400 paired replications, Liquidity-at-Risk labelled simulated)_
-- [ ] **LIQD-19** Phone layouts of all pages, slicer dropdowns and tooltips by hand, screen reader (only the first screen of the forecast phone view was seen)
+- [ ] **LIQD-19** Phone layouts of all pages (published Home shows the cover image after the owner republished), slicer dropdowns and tooltips by hand, screen reader (only the first screen of the forecast phone view was seen)
 - [ ] **LIQD-20** Clean-environment run (fresh venv) and CI on Python 3.11 and 3.12 (needs a push; owner to decide)
 - [x] **LIQD-21** Home hero image _(2026-12-13: owner's cover image added via powerbi/build_cover.py; Home reopened in Desktop)_
 - [ ] **LIQD-22** Cap the funding gap by the undrawn revolver or show both as a net position; today the gap is a shortfall against the policy minimum and is shown next to the revolver

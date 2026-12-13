@@ -12,4 +12,6 @@ I built a synthetic company (400 customers, 300 suppliers, 6 bank accounts) and 
 
 Simulations, not forecasts, and all data is synthetic.
 
+Report: https://app.powerbi.com/view?r=eyJrIjoiMjI1MmFmZmYtYjEwNi00NGVhLWFiYTEtMjdkYTM3NmY1MjM3IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9
+
 #Treasury #CashFlow #PowerBI #Python

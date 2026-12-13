@@ -30,6 +30,7 @@ NOTICE = (
     "simulation (`data_origin = scenario`), not a forecast and not a validated risk probability. "
     "A funding gap is a shortfall against the minimum cash policy, not a loss.*"
 )
+REPORT_URL = "https://app.powerbi.com/view?r=eyJrIjoiMjI1MmFmZmYtYjEwNi00NGVhLWFiYTEtMjdkYTM3NmY1MjM3IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9"
 NAMES = {
     "S1": "S1 Delayed collections",
     "S2": "S2 Top customers slip",
@@ -204,6 +205,8 @@ A generator with planted late payers (some deteriorate), a curated DuckDB layer,
 - In the severe scenario the mean funding gap is {_cu(m.loc["S5", "funding_gap"])} CU; all three levers cut it to {_cu(m.loc["S5+L4", "funding_gap"])} CU.
 - A revenue shock does not move the lowest cash within 13 weeks ({_cu(m.loc["S3", "min_cash"])} CU): the collection lag delays it.
 
+Published report (Publish to web, synthetic data): {REPORT_URL}
+
 ## What it does not show
 
 Everything is synthetic and one seed. The stress tests are simulations, not forecasts; breach frequencies and Liquidity-at-Risk are not validated risk probabilities. Minimum cash is over weekly closings, and the funding gap is not capped by the revolver.
@@ -225,6 +228,8 @@ I built a synthetic company (400 customers, 300 suppliers, 6 bank accounts) and 
 - In a severe combined scenario, accelerating collections, deferring capex and stretching payables together shrink the mean funding gap from {_cu(m.loc["S5", "funding_gap"])} CU to {_cu(m.loc["S5+L4", "funding_gap"])} CU.
 
 Simulations, not forecasts, and all data is synthetic.
+
+Report: {REPORT_URL}
 
 #Treasury #CashFlow #PowerBI #Python
 """

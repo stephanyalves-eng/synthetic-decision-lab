@@ -50,4 +50,7 @@ Series colors checked against `docs/design-system/v2/tokens.json`: all six theme
 - Slicer dropdown behaviour and tooltips were not exercised by hand (the page and slicer state was checked only as rendered: Scenario slicer shows "S0 Baseline", KPI slicer "Minimum Cash").
 - Home page: the owner's cover image (2026-12-13) was added after the inspection above (`build_cover.py` crops it and blends it into the Ivory 2 canvas) and the Home page was reopened in Desktop: the image sits right of the title and text, edges blended, no overlap. Phone layout of Home not inspected.
 - Only the demo scale was opened; stress scale not opened in Desktop.
-- The published (Service) report does not exist; nothing was published.
+
+## Published report, 2026-12-13 (opened in the in-app browser, Publish to web link in the README)
+
+All seven pages rendered with data. Treasury (closing cash 8.22M, net cash flow 3.48M), Forecast (6.96M, 3.37M, 17.97M, 4.5%), Receivables (37.28M, 21.0%, DSO 62.9, DPO 46.4, CCC 16.5), Stress Testing (6.88M, 1.91M, -5.91M, 9.28M, 95%), Scenario Comparison (1.78M, -5.91M, -0.79M, 9.28M, 17.97M) and the Methodology text equal the Desktop values; the two scenario bar charts on the stress page show all scenarios (the NoFilter interaction holds in the Service). Home: no cover image in this copy, because it was published before the image was added. The owner then republished and sent a screenshot of the published Home with the cover image (2026-12-13); I did not reopen the published report after that. Not verified in the published report: the slicer dropdowns (Scenario, KPI, Year and others did not open from the automated clicks; alt+Down moved focus to a card instead), tooltips, cross-filtering and the phone layouts.

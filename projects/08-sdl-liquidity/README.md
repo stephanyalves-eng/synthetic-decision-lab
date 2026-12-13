@@ -4,7 +4,7 @@ Part of SIGNAL & STRUCTURE | Synthetic Decision Lab (project 8, seed 20260108). 
 
 Question: will cash hold if customers pay later?
 
-No published report exists: the Power BI project was opened and inspected in Desktop only (see Status).
+Published report (Publish to web, owner, synthetic data): https://app.powerbi.com/view?r=eyJrIjoiMjI1MmFmZmYtYjEwNi00NGVhLWFiYTEtMjdkYTM3NmY1MjM3IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9
 
 ## Headline numbers (demo build; generated in [reports/executive/executive_summary.md](reports/executive/executive_summary.md))
 
@@ -40,5 +40,7 @@ No published report exists: the Power BI project was opened and inspected in Des
 ![Methodology](powerbi/screenshots/methodology-definitions.jpg)
 
 ## Status and limits
+
+The published report was opened in the browser on 2026-12-13: all seven pages render with data and the card values equal the Desktop ones. It was published before the Home cover image was added; the owner then republished it and sent a screenshot of the published Home showing the cover image (not re-opened by me after the republish).
 
 DAX parity on all 25 KPIs was run in Power BI Desktop for six groupings (year, month, all data, segment, region, category): the largest difference is 5.7e-07. All seven pages were opened with data and inspected on the desktop layout; five defects found were fixed and re-inspected (`powerbi/validation/VALIDATION_LOG.md`). **Not verified: the phone layouts beyond the first screen of one page, slicer dropdowns and tooltips used by hand, a screen reader, the stress data scale in Desktop.** CI has not run (needs a push). One seed and one synthetic world; the funding gap is not capped by the revolver; minimum cash is over weekly closings; a revenue shock moves ending cash but not the 13-week minimum; lumpy capex is the largest forecast residual and the forecast closing cash is biased low at long horizons. See docs/backlog.md (LIQD items).

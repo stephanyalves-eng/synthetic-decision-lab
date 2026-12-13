@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.45.1] - 2026-12-13: SDL Liquidity published link and cover image
+### Added
+- Home cover image (`powerbi/build_cover.py`, LIQD-21). Publish to web link in the README, case study and post draft; the published report was opened and its seven pages matched Desktop (VALIDATION_LOG). Its Home lacked the cover image until the owner republished (screenshot of the republished Home received, not re-opened).
+### Not verified
+- Published slicer dropdowns, tooltips, cross-filtering, phone layouts.
+
 ## [0.45.0] - 2026-12-13: SDL Liquidity (project 8) M1 to M6
 ### Added
 - `projects/08-sdl-liquidity`: generator (400 customers, 300 suppliers, six bank accounts, about 60,000 customer and 45,000 supplier invoices, payroll, expenses, capex, three debt facilities, 104 weeks, business-day payments, planted late and deteriorating payers), data contracts (116 checks on demo, 0 errors; bank balances reconcile with the ledger), DuckDB curated layer, 25 KPIs, a 13-week ledger forecast with an empirical conditional delay distribution and a backtest of 40 origins against `naive_average` and `seasonal_naive`, and a Monte Carlo engine with common random numbers (scenarios S0 to S5, levers L1 to L4, sensitivity sweeps, paired 95% intervals).
