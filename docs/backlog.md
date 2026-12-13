@@ -157,9 +157,9 @@ Priority order follows the blueprint: SDL Risk first, then Flow, Control, Perfor
 - [x] **QUAL-16** Normality and stability checks gating capability output _(done 2026-12-08, M3: data, stability and normality gates; Cp and Cpk only when all pass, tested)_
 - [x] **QUAL-17** Control-limit vs spec-limit separation in the data model _(done 2026-12-08, M3/M5: separate control_limit and specification tables; no visual shows both, tested)_
 - [x] **QUAL-18** Defect -> batch -> machine FK contracts _(done 2026-12-08, M2: defect -> inspection -> batch -> machine foreign keys in the contracts)_
-- [ ] **QUAL-19** Owner review of the eight report pages and the M6 documents (A3, case study, post draft) _(2026-12-08: checked by Claude in Desktop only)_
-- [ ] **QUAL-20** Check the phone layouts on a real phone and the report with a screen reader; 20-machine charts scroll sideways at phone width _(2026-12-08: Desktop mobile view only)_
-- [ ] **QUAL-21** In Desktop, change the Stream slicer and check the sync between Process Stability and Capability Analysis, and see the histogram's out-of-spec color on a stream with values outside its limits _(2026-12-08: default stream only)_
+- [ ] **QUAL-19** Owner review of the eight report pages and the M6 documents (A3, case study, post draft) _(2026-12-08: checked by Claude in Desktop only; 2026-12-12: the owner approved the A3, case study and post draft in chat; the eight report pages were not named, so the item stays open for them)_
+- [ ] **QUAL-20** Check the phone layouts on a real phone and the report with a screen reader; 20-machine charts scroll sideways at phone width _(2026-12-08: Desktop mobile view only)_ _(2026-12-12: tried the published link at 375 px width; Publish to web serves the desktop layout there, so it does not test the phone layout; needs the Power BI mobile app on a phone)_
+- [ ] **QUAL-21** In Desktop, change the Stream slicer and check the sync between Process Stability and Capability Analysis, and see the histogram's out-of-spec color on a stream with values outside its limits _(2026-12-08: default stream only)_ _(2026-12-12: checked in the generated report only: both Stream slicers share the sync group `Stream.Stream.single` with field and filter changes; the interactive test in Desktop was not done because the window could not be driven)_
 - [x] **QUAL-22** Publish the report (owner, Publish to web) and add the link to the README, case study and post draft _(2026-12-08)_
 
 ## SDL Inventory (07-sdl-inventory, P2, phase 6)
