@@ -2,7 +2,7 @@
 
 Part of SIGNAL & STRUCTURE | Synthetic Decision Lab (project 7, seed 20260107). **Synthetic data only.** Recommendations and scenario results are simulations, not forecasts; exposure is not a loss.
 
-Published report (Publish to web, owner, synthetic data): https://app.powerbi.com/view?r=eyJrIjoiOGRiNDMyNzAtMjZkYy00Nzk2LThlZjItZGE2MmYxNjU2ZTMxIiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9
+Published report (Publish to web, owner, synthetic data): https://app.powerbi.com/view?r=eyJrIjoiYmM0MzMyOWMtYWE5Ni00NDM3LWE2OTItYjMzNzQxYTcyMzg2IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9
 
 Question: where can stock fall without hurting service?
 

@@ -29,7 +29,7 @@ NOTICE = (
     "simulations (`data_origin = scenario`), not forecasts and not validated risk probabilities. "
     "Excess and slow-moving stock are exposure, not a loss.*"
 )
-REPORT_URL = "https://app.powerbi.com/view?r=eyJrIjoiOGRiNDMyNzAtMjZkYy00Nzk2LThlZjItZGE2MmYxNjU2ZTMxIiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9"
+REPORT_URL = "https://app.powerbi.com/view?r=eyJrIjoiYmM0MzMyOWMtYWE5Ni00NDM3LWE2OTItYjMzNzQxYTcyMzg2IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9"
 SCEN = {
     "I2": "I2 Optimized policy",
     "I3": "I3 Reduce stock only",
