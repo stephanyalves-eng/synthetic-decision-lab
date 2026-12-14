@@ -167,12 +167,12 @@ Checked item by item. A tick needs evidence from a run in this review.
 
 | # | Item | Status | Evidence / gap |
 |---|---|---|---|
-| 1 | Clean environment | Not done | Tests ran in the working venv (Python 3.12): unit 327 passed; integration and regression 687 passed after the PBIP was regenerated (one stale-PBIP test failed once, fixed, rerun green). Ruff check and format clean. No fresh venv, no Python 3.11 run. |
+| 1 | Clean environment | Done (Python 3.12) | Working venv 2026-12-13: unit 327 passed; integration and regression 687 passed after the PBIP was regenerated. Ruff clean. 2026-12-14: fresh clone of commit 073f2d7 with `core.autocrlf=true`, new Python 3.12 venv from `requirements-lock.txt`, `pip install -e . --no-deps`: 1192 passed, 22 skipped (MP4 and MP3 release assets, imageio_ffmpeg, generated data not in git), 0 failed; ruff check and format clean on the earlier clone. An earlier fresh clone (a72a7e1, `autocrlf=false`) gave 1192 passed, 14 skipped. Python 3.11 only in CI, not in a fresh local venv. |
 | 2 | Core business rules | Done | 87 contract checks, 0 errors (demo); curated layer matches an independent pandas rebuild (`test_inv_curated.py`); stock never negative (daily simulator invariant, generator contracts). |
 | 3 | KPIs vs hand-computed fixtures | Done | `tests/unit/test_inv_kpis.py` (27 KPIs). DAX parity in Desktop on year, month, window, warehouse, category and segment: counts exact, ratios within about 1e-6 (VALIDATION_LOG). |
 | 4 | Analytical module | Done | Forecast against naive baselines on a chronological holdout; supplier degradation and obsolescence flags scored against planted events; safety stock calibrated against simulated fill rate; no ground-truth column in features (tested). Weak results reported (intermittent WAPE 87%, flags' precision 41% to 55%). |
 | 5 | Reproducibility | Done | Same seed gives identical content; dev aggregates pinned (`test_inv_pinned.py`); scenarios paired and deterministic (tested). |
-| 6 | Power BI opened and inspected | Partly | Desktop opened the generated PBIP, refreshed and ran parity. On 2026-12-13 the seven pages were viewed on the desktop layout through the published link (not in Desktop), defects found were fixed and the report republished (INVT-24); Year and ABC slicers checked, the others not. Phone layouts and a screen reader not done (INVT-19). |
+| 6 | Power BI opened and inspected | Partly | Desktop opened the generated PBIP, refreshed and ran parity. On 2026-12-13 the seven pages were viewed on the desktop layout through the published link (not in Desktop), defects found were fixed and the report republished (INVT-24); Year and ABC slicers checked, the others not. 2026-12-14: Claude inspected all seven pages in Desktop on the desktop and phone layouts (VALIDATION_LOG); four minor layout issues left open. The owner also reported viewing all pages on her phone with no errors (her report in chat; device and screenshots not recorded). Not done: slicers and tooltips by hand in Desktop, a screen reader (INVT-19). |
 | 7 | Visuals from the real implementation | Done | Page screenshots of the published report are in `powerbi/screenshots/` and the README (2026-12-13). |
 | 8 | Synthetic labelling | Done | Summary, A3, case study, post draft and README say "synthetic"; footer on every page (tested). |
 | 9 | README and traceability | Done | Headline numbers come from the generated executive summary; `test_inv_publication.py` checks the quoted figures and the fresh render. The README shows the page screenshots. |
@@ -181,7 +181,7 @@ Checked item by item. A tick needs evidence from a run in this review.
 | 12 | CHANGELOG, DECISIONS, QUALITY_REPORT | Done | 0.44.0; ADR-041 to ADR-044. |
 | 13 | CI green | Done | Push of c94f28c failed CI (the fresh-render test needs generated data that is not in git); fixed by skipping it when the data is absent. Run 49059884429: test (3.11) and test (3.12) passed. |
 
-**Result: 11 of 13 on 2026-12-13; not released.** Open: Desktop and phone inspection (INVT-19, item 6 partly), owner review (INVT-20), clean-environment run (INVT-21, item 1). The owner published the report (Publish to web); the link is in the README, case study and post draft.
+**Result: 11 of 13 on 2026-12-13; not released** (2026-12-14: item 1 is now evidenced; the count was not recomputed). Open: Desktop and phone inspection (INVT-19, item 6 partly), owner review (INVT-20), clean-environment run (INVT-21, item 1). The owner published the report (Publish to web); the link is in the README, case study and post draft.
 
 ## Review: 08-sdl-liquidity (2026-12-13)
 
@@ -189,12 +189,12 @@ Checked item by item. A tick needs evidence from a run in this review.
 
 | # | Item | Status | Evidence / gap |
 |---|---|---|---|
-| 1 | Clean environment | Not done | Tests ran in the working venv (Python 3.12), counts in QUALITY_REPORT. Ruff check and format clean. No fresh venv locally; CI ran the suite on Python 3.11 and 3.12 (item 13) (LIQD-20). |
+| 1 | Clean environment | Done (Python 3.12) | Working venv 2026-12-13, counts in QUALITY_REPORT; ruff clean; CI on Python 3.11 and 3.12 (item 13). 2026-12-14: fresh clone of commit 073f2d7 with `core.autocrlf=true`, new Python 3.12 venv from `requirements-lock.txt`, `pip install -e . --no-deps`: 1192 passed, 22 skipped (MP4 and MP3 release assets, imageio_ffmpeg, generated data not in git), 0 failed; ruff check and format clean on the earlier clone. An earlier fresh clone (a72a7e1, `autocrlf=false`) gave 1192 passed, 14 skipped. Python 3.11 only in CI, not in a fresh local venv. The nine CRLF failures seen on 2026-12-13 did not recur after `.gitattributes` (LIQD-20). |
 | 2 | Core business rules | Done | 116 contract checks, 0 errors (demo); bank balances reconcile with the ledger; receipts trace to invoices and fall on business days (`test_liq_generator.py`, `test_liq_curated.py`). |
 | 3 | KPIs vs hand-computed fixtures | Done | `tests/unit/test_liq_kpis.py` (25 KPIs). DAX parity in Desktop on year, month, window, segment, region and category: largest difference 5.7e-07 (VALIDATION_LOG). |
 | 4 | Analytical module | Done | Forecast against two baselines on 40 backtest origins using only information up to each origin; Monte Carlo agrees with the analytic expectation (noise-free test); no ground-truth column in features (tested). Weak spots reported (forecast bias at long horizons, capex). |
 | 5 | Reproducibility | Done | Same seed identical, another seed differs; dev aggregates pinned (`test_liq_pinned.py`); scenarios paired and deterministic. |
-| 6 | Power BI opened and inspected | Done, with gaps | Desktop (PBIP generated locally): refreshed, parity run, all seven pages inspected on the desktop layout; five defects fixed and re-inspected. Not verified: phone layouts beyond one screen, slicer dropdowns and tooltips by hand (LIQD-19). |
+| 6 | Power BI opened and inspected | Done, with gaps | Desktop (PBIP generated locally): refreshed, parity run, all seven pages inspected on the desktop layout; five defects fixed and re-inspected. Phone: on 2026-12-14 the owner reported viewing all pages on her phone with no errors (her report in chat; device and screenshots not recorded). 2026-12-14: Claude inspected all seven pages in Desktop on the desktop and phone layouts, values equal to the executive summary (VALIDATION_LOG); minor label and spacing issues left open. Not verified: slicer dropdowns and tooltips by hand, a screen reader, a real phone (LIQD-19). |
 | 7 | Visuals from the real implementation | Done | Screenshots in `powerbi/screenshots/` taken from Desktop on the demo data. |
 | 8 | Synthetic labelling | Done | Summary, A3, case study, post draft and README say "synthetic"; footer on every page (tested). |
 | 9 | README and traceability | Done | Headline numbers come from the generated executive summary; `test_liq_publication.py` checks quoted figures and the fresh render. |
@@ -203,4 +203,4 @@ Checked item by item. A tick needs evidence from a run in this review.
 | 12 | CHANGELOG, DECISIONS, QUALITY_REPORT | Done | 0.45.0; ADR-045 and ADR-046. |
 | 13 | CI green | Done | Pushed 2026-12-13. Run 49087131025 (2315c1c) and run 49087972969 (283852b): test (3.11) and test (3.12) passed. The run for 5ddf228 (docs only) had not finished when this was written. |
 
-**Result: 12 of 13 on 2026-12-13; not released.** Open: clean-environment run (LIQD-20), owner review, phone and slicer checks (LIQD-19). The owner published the report (Publish to web); the link is in the README, case study and post draft.
+**Result: 12 of 13 on 2026-12-13; not released** (2026-12-14: item 1 is now evidenced; the count was not recomputed). Open: clean-environment run (LIQD-20), owner review, phone and slicer checks (LIQD-19). The owner published the report (Publish to web); the link is in the README, case study and post draft.
