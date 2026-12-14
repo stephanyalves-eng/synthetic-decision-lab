@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.45.3] - 2026-12-14: PDFs of the executive summaries and A3 reports
+
+### Added
+- `scripts/build_executive_pdfs.py` builds `executive_summary.pdf` (A4) for the eight projects and `a3_improvement_report.pdf` (A3 landscape) for projects 2 to 8, each next to its Markdown in `projects/NN-*/reports/executive/`. They follow the layout of the one-page briefs (Deep Forest header band with the C2 monogram, Warm Ivory cards, Mineral Bronze section marks, Newsreader and IBM Plex) using only tokens from `docs/design-system/v2/tokens.json`. All text and numbers are read from the Markdown; nothing is typed in the script.
+- `templates/executive-pdf/sa-monogram-c2-reversed.svg` (the official C2 monogram, reversed, copied unchanged from the briefs repository).
+- `tests/integration/test_executive_pdfs.py` (parser, the numbers reach the page, PDF page sizes).
+
+### Notes
+- The PDFs are English only, like the Markdown. The summaries run to 1 to 3 A4 pages; the A3 reports fit one page (the long A3 layouts of projects 2 to 6 use a smaller font, 7.5 to 8.5 pt).
+- Inspected page by page for projects 2, 6, 7 and 8 only; the other PDFs were built by the same code and are not individually viewed.
+
 ## [0.45.2] - 2026-12-13: README result images and portfolio videos
 ### Added
 - One result card per project (`projects/*/assets/readme/result-card.png`, built by `scripts/build_result_images.py`, fonts and brand mark in `templates/readme-result-card/`) with a "Result at a glance" section (challenge and solution) in each project README and a gallery in the root README. `tests/integration/test_readme_result_images.py` checks every card figure against the executive summaries.
