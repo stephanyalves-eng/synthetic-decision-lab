@@ -25,16 +25,18 @@ CI is green on Python 3.11 and 3.12. Every project README states its own limits;
 
 ## Projects
 
-| # | Project | Domain | Priority |
-|---|---|---|---|
-| 01 | [SDL Risk](projects/01-sdl-risk/PROJECT_SPEC.md): Supplier Risk & Compliance Intelligence | Risk & Compliance | P1 |
-| 02 | [SDL Flow](projects/02-sdl-flow/PROJECT_SPEC.md): Manufacturing Performance & Bottleneck Analytics | Manufacturing | P1 |
-| 03 | [SDL Control](projects/03-sdl-control/PROJECT_SPEC.md): Supply Chain Control Tower | Supply Chain | P1 |
-| 04 | [SDL Performance](projects/04-sdl-performance/PROJECT_SPEC.md): Financial Performance & Profitability | Finance & FP&A | P1 |
-| 05 | [SDL Integrity](projects/05-sdl-integrity/PROJECT_SPEC.md): Procure-to-Pay Fraud & Anomaly Detection | Risk & Compliance | P2 |
-| 06 | [SDL Quality](projects/06-sdl-quality/PROJECT_SPEC.md): Production Quality & SPC | Manufacturing | P2 |
-| 07 | [SDL Inventory](projects/07-sdl-inventory/PROJECT_SPEC.md): Inventory Optimization & Working Capital | Supply Chain | P2 |
-| 08 | [SDL Liquidity](projects/08-sdl-liquidity/PROJECT_SPEC.md): Cash Flow & Liquidity Stress Testing | Finance & FP&A | P2 |
+| # | Project | Domain | Priority | Dashboard |
+|---|---|---|---|---|
+| 01 | [SDL Risk](projects/01-sdl-risk/PROJECT_SPEC.md): Supplier Risk & Compliance Intelligence | Risk & Compliance | P1 | [Open](https://app.powerbi.com/view?r=eyJrIjoiNGZiNjc0MDktMDI1NS00NTU5LWE3OGYtZjUyYjI5ZDBhODc3IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9) |
+| 02 | [SDL Flow](projects/02-sdl-flow/PROJECT_SPEC.md): Manufacturing Performance & Bottleneck Analytics | Manufacturing | P1 | [Open](https://app.powerbi.com/view?r=eyJrIjoiMjY4Y2M1MjktZDFmNy00MjZmLWEzZjgtNTM2ZWUwYTYxNTY4IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9) |
+| 03 | [SDL Control](projects/03-sdl-control/PROJECT_SPEC.md): Supply Chain Control Tower | Supply Chain | P1 | [Open](https://app.powerbi.com/view?r=eyJrIjoiNjQ1NzI3OTUtMzk3MS00MjNmLWFiMTMtMjUzYjAzMDI5OWJlIiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9) |
+| 04 | [SDL Performance](projects/04-sdl-performance/PROJECT_SPEC.md): Financial Performance & Profitability | Finance & FP&A | P1 | [Open](https://app.powerbi.com/view?r=eyJrIjoiZmI3NDA5N2EtMDk3Yy00M2JjLThhZGUtNjI1OWQ1NjI1NWM1IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9) |
+| 05 | [SDL Integrity](projects/05-sdl-integrity/PROJECT_SPEC.md): Procure-to-Pay Fraud & Anomaly Detection | Risk & Compliance | P2 | [Open](https://app.powerbi.com/view?r=eyJrIjoiNzIzYjJiMGMtZDc5Ny00YmM4LThmOGEtYjkyYmU5YTJkYWUwIiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9) |
+| 06 | [SDL Quality](projects/06-sdl-quality/PROJECT_SPEC.md): Production Quality & SPC | Manufacturing | P2 | [Open](https://app.powerbi.com/view?r=eyJrIjoiN2U0M2YxNzUtYTljMi00YTg5LTkyM2MtYTYzOTBhOGU2ZmE3IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9) |
+| 07 | [SDL Inventory](projects/07-sdl-inventory/PROJECT_SPEC.md): Inventory Optimization & Working Capital | Supply Chain | P2 | [Open](https://app.powerbi.com/view?r=eyJrIjoiYmM0MzMyOWMtYWE5Ni00NDM3LWE2OTItYjMzNzQxYTcyMzg2IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9) |
+| 08 | [SDL Liquidity](projects/08-sdl-liquidity/PROJECT_SPEC.md): Cash Flow & Liquidity Stress Testing | Finance & FP&A | P2 | [Open](https://app.powerbi.com/view?r=eyJrIjoiMjI1MmFmZmYtYjEwNi00NGVhLWFiYTEtMjdkYTM3NmY1MjM3IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9) |
+
+The dashboards are public Power BI views on synthetic data (Publish to web: anyone with the link can view them).
 
 ## Results at a glance
 
