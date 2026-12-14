@@ -1062,10 +1062,10 @@ def build_thumb(pid: str) -> None:
 <div class="abs" style="left:80px;top:64px;display:flex;align-items:center;gap:16px">
  <img src="{mono_uri(C["ivory"])}" style="width:60px;height:60px">
  <div><div style="font-size:26px;font-weight:500">Stephany Alves</div><div class="mono" style="font-size:14px;color:{C["sage"]};margin-top:3px">Signal &amp; Structure</div></div></div>
-<div class="abs mono" style="left:80px;top:230px;width:780px;line-height:1.5;font-size:22px;color:{C["sage"]}">Project {pid} of 08 &middot; {p["domain"]}</div>
+<div class="abs mono" style="left:80px;top:218px;width:780px;line-height:1.45;font-size:20px;color:{C["sage"]}">Synthetic Decision Lab &middot; Project {pid} of 08 &middot; {p["domain"]}</div>
 <div class="abs" style="left:80px;top:310px;width:120px;height:5px;background:{C["bronze"]}"></div>
 <div class="abs serif" style="left:80px;top:336px;font-size:64px;line-height:1;color:{C["sage"]}">SDL</div>
-<div class="abs serif" style="left:80px;top:400px;width:800px;font-size:152px;line-height:1.02;color:{C["ivory"]}">{p["name"].split(" ", 1)[1]}</div>
+<div class="abs serif" style="left:80px;top:400px;width:800px;font-size:{152 if len(p["name"].split(" ", 1)[1]) <= 10 else 124}px;line-height:1.02;color:{C["ivory"]}">{p["name"].split(" ", 1)[1]}</div>
 <div class="abs" style="left:80px;top:640px;width:780px;font-size:42px;line-height:1.3;color:{C["ivory"]}">{p["question"]}</div>
 <div class="abs mono" style="left:80px;top:930px;font-size:18px;color:{C["sage"]};display:flex;gap:14px">
  <span style="border:1px solid {C["border"]};padding:9px 16px">Synthetic data</span><span style="border:1px solid {C["border"]};padding:9px 16px">Power BI</span>
