@@ -181,7 +181,7 @@ Checked item by item. A tick needs evidence from a run in this review.
 | 12 | CHANGELOG, DECISIONS, QUALITY_REPORT | Done | 0.44.0; ADR-041 to ADR-044. |
 | 13 | CI green | Done | Push of c94f28c failed CI (the fresh-render test needs generated data that is not in git); fixed by skipping it when the data is absent. Run 49059884429: test (3.11) and test (3.12) passed. |
 
-**Result: 11 of 13 on 2026-12-13; not released** (2026-12-14: item 1 is now evidenced; the count was not recomputed). Open: slicers, tooltips and a screen reader (INVT-19), owner review of the M6 documents (INVT-25). Done 2026-12-14: Desktop and phone inspection, clean-environment run (INVT-21), owner review of the report pages (INVT-20, her report in chat). The owner published the report (Publish to web); the link is in the README, case study and post draft.
+**Result: 11 of 13 on 2026-12-13; not released** (2026-12-14: item 1 is now evidenced; the count was not recomputed). Open: slicers, tooltips and a screen reader (INVT-19), owner review of the M6 documents is done (INVT-25: A3, case study, executive summary and post draft approved by the owner in chat on 2026-12-14). Done 2026-12-14: Desktop and phone inspection, clean-environment run (INVT-21), owner review of the report pages (INVT-20, her report in chat). The owner published the report (Publish to web); the link is in the README, case study and post draft.
 
 ## Review: 08-sdl-liquidity (2026-12-13)
 
@@ -203,4 +203,4 @@ Checked item by item. A tick needs evidence from a run in this review.
 | 12 | CHANGELOG, DECISIONS, QUALITY_REPORT | Done | 0.45.0; ADR-045 and ADR-046. |
 | 13 | CI green | Done | Pushed 2026-12-13. Run 49087131025 (2315c1c) and run 49087972969 (283852b): test (3.11) and test (3.12) passed. The run for 5ddf228 (docs only) had not finished when this was written. |
 
-**Result: 12 of 13 on 2026-12-13; not released** (2026-12-14: item 1 is now evidenced; the count was not recomputed). Open: slicers, tooltips and a screen reader (LIQD-19), owner review of the M6 documents (LIQD-25). Done 2026-12-14: Desktop and phone inspection, clean-environment run (LIQD-20), owner review of the report pages (her report in chat). The owner published the report (Publish to web); the link is in the README, case study and post draft.
+**Result: 12 of 13 on 2026-12-13; not released** (2026-12-14: item 1 is now evidenced; the count was not recomputed). Open: slicers, tooltips and a screen reader (LIQD-19), owner review of the M6 documents is done (LIQD-25: A3, case study, executive summary and post draft approved by the owner in chat on 2026-12-14). Done 2026-12-14: Desktop and phone inspection, clean-environment run (LIQD-20), owner review of the report pages (her report in chat). The owner published the report (Publish to web); the link is in the README, case study and post draft.
