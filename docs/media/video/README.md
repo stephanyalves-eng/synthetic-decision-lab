@@ -6,11 +6,11 @@ Eight narrated walkthroughs (one per SDL project), plus the images used to publi
 
 | Folder | Content |
 |---|---|
-| `mp4/` | One video per project, 1920x1080, 30 fps, H.264 + AAC, `+faststart`, 77 to 91 seconds, English subtitles burned in. |
+| `mp4/` (release asset) | One video per project, 1920x1080, 30 fps, H.264 + AAC, `+faststart`, 77 to 91 seconds, English subtitles burned in. |
 | `timing/` | Word level timestamps of each narration (JSON), the source of all sync. |
 | `subtitles/` | `NN-sdl-name.en.srt` and `.en.vtt`, the same cues as the burned-in subtitles. |
 | `narration/` | `NN-sdl-name.md`: the narration script, the scene plan and the sources of every figure. |
-| `audio/` | The narration audio (MP3). Generated once with the ElevenLabs voice "Stephany's clone" (model `eleven_v4`, one take per project). |
+| `audio/` (release asset) | The narration audio (MP3). Generated once with the ElevenLabs voice "Stephany's clone" (model `eleven_v4`, one take per project). |
 | `thumbnails/` | 1920x1080 thumbnails per project, for LinkedIn and Peerlist. |
 | `covers/` | One cover for the whole Synthetic Decision Lab, for Dev.to (1000x420) and Medium (1400x788): a collage of the eight result cards. |
 | `gifs/` | One animated preview per project (800x450): the report pages, then the result card. |
@@ -24,9 +24,20 @@ Sync: every narration was transcribed once with ElevenLabs Scribe (`eleven_scrib
 
 Brand: Stephany Alves Design System 2.0 tokens (forest `#06402B`, sage `#8FAF9E`, ivory `#F6F3E8`, bronze `#C97A3A`), Newsreader and IBM Plex fonts from `templates/readme-result-card/fonts`, and the official SA monogram.
 
+## Where the MP4 and MP3 files are
+
+The videos (`mp4/`) and the narration audio (`audio/`) are not committed, to keep the repository small. They are assets of the GitHub release `media-v1` (16 files, about 79 MB). To use them locally:
+
+```powershell
+gh release download media-v1 --pattern "*.mp4" --dir docs/media/video/mp4
+gh release download media-v1 --pattern "*.mp3" --dir docs/media/video/audio
+```
+
+Both folders are in `.gitignore`. Rebuilding a video needs its MP3 in `audio/`. Everything else (subtitles, GIFs, thumbnails, covers, word timings, narration scripts) is committed.
+
 ## Rebuild
 
-Needs the system Python with Playwright (Chromium) and Pillow, and an ffmpeg (on PATH, or `imageio_ffmpeg`). No ElevenLabs account is needed: the narration audio is committed.
+Needs the system Python with Playwright (Chromium) and Pillow, and an ffmpeg (on PATH, or `imageio_ffmpeg`). No ElevenLabs account is needed, but the narration audio is not in the repository: the MP3 and MP4 files are release assets (see below).
 
 ```powershell
 python docs/media/video/src/build_media.py video 01     # one project (01 to 08); omit the number for all

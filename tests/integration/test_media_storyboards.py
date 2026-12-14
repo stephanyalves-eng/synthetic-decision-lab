@@ -122,8 +122,6 @@ def test_text_has_no_dashes_and_labels_synthetic_data(pid: str) -> None:
 def test_media_files_exist(pid: str) -> None:
     d = PROJECTS[pid]["dir"]
     for rel in (
-        f"audio/{d}.mp3",
-        f"mp4/{d}-walkthrough.mp4",
         f"subtitles/{d}.en.srt",
         f"subtitles/{d}.en.vtt",
         f"thumbnails/{d}-thumbnail-1920x1080.png",
@@ -131,6 +129,16 @@ def test_media_files_exist(pid: str) -> None:
         f"narration/{d}.md",
     ):
         assert (VIDEO / rel).is_file(), rel
+
+
+@pytest.mark.parametrize("pid", sorted(PROJECTS))
+def test_release_media_is_valid_when_present(pid: str) -> None:
+    """The MP4 and MP3 files are release assets (media-v1), not committed: check them if downloaded."""
+    d = PROJECTS[pid]["dir"]
+    files = [VIDEO / "audio" / f"{d}.mp3", VIDEO / "mp4" / f"{d}-walkthrough.mp4"]
+    if not all(f.is_file() for f in files):
+        pytest.skip("MP4 and MP3 are release assets (media-v1); download them to check")
+    assert all(f.stat().st_size > 50_000 for f in files)
 
 
 @pytest.mark.parametrize("pid", sorted(PROJECTS))
@@ -158,8 +166,11 @@ def test_mp4_meets_the_brief(pid: str) -> None:
         ff = imageio_ffmpeg.get_ffmpeg_exe()
     except ImportError:
         pytest.skip("imageio_ffmpeg not installed")
+    mp4 = VIDEO / "mp4" / f"{PROJECTS[pid]['dir']}-walkthrough.mp4"
+    if not mp4.is_file():
+        pytest.skip("MP4 is a release asset (media-v1); download it to check")
     out = subprocess.run(
-        [ff, "-hide_banner", "-i", str(VIDEO / "mp4" / f"{PROJECTS[pid]['dir']}-walkthrough.mp4")],
+        [ff, "-hide_banner", "-i", str(mp4)],
         capture_output=True,
         text=True,
     ).stderr

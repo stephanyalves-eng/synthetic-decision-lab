@@ -1,0 +1,17 @@
+# Keep text files LF on every platform, so generated files (Power BI project, TMDL, JSON)
+# match their tests after a fresh clone on Windows (core.autocrlf=true).
+* text=auto eol=lf
+
+# Binary files are never converted.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.mp4 binary
+*.mp3 binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.pdf binary
+*.parquet binary
+*.pbix binary
