@@ -174,6 +174,7 @@ body{{font-family:'IBM Plex Sans',Arial,sans-serif;color:{C["text"]};font-featur
 code{{font-family:'IBM Plex Mono',monospace;font-size:.9em;color:{C["forest"]}}}
 strong{{font-weight:600}}
 .foot{{display:flex;gap:5mm;align-items:center;border-top:1px solid {C["stone"]};color:{C["muted"]}}}
+.foot .wm,.foot .ss{{white-space:nowrap}}
 .foot .wm{{font-family:'Newsreader',Georgia,serif;font-size:11pt;color:{C["forest"]}}}
 .foot .ss{{font-family:'IBM Plex Mono',monospace;font-weight:500;letter-spacing:.12em;border-left:1px solid {C["stone"]};
   padding-left:2.5mm;color:{C["muted"]}}}
@@ -194,44 +195,48 @@ def logo_forest(size_mm: float) -> str:
 def footer_html(src: str, size_mm: float = 5.5) -> str:
     return (
         f'<div class="foot">{logo_forest(size_mm)}<span class="wm">Stephany Alves</span>'
-        f'<span class="ss">SIGNAL &amp; STRUCTURE</span><span style="font-size:7pt;line-height:1.4">{esc(src)}</span></div>'
+        f'<span class="ss">SIGNAL &amp; STRUCTURE</span><span style="font-size:6pt;line-height:1.35">{esc(src)}</span></div>'
     )
 
 
 SUMMARY_CSS = f"""
-@page{{size:A4;margin:12mm 12mm 17mm}}
-body{{font-size:8.6pt;line-height:1.45}}
-.hdr{{padding:5mm 6mm 5.5mm}}
-.hdr .sym{{width:11mm;height:11mm;margin-top:.5mm}}
-.eyebrow{{font-size:7pt}}
-.hdr h1{{font-size:17pt}}
-.hdr .side{{font-size:6.5pt}}
-.hdr .side b{{font-size:12pt}}
-.note{{font-size:7.6pt;padding:2.4mm 3.2mm;margin:3.5mm 0 1mm}}
-.sec{{position:relative;border-top:1px solid {C["stone"]};padding-top:2mm;margin:5mm 0 2.4mm;display:flex;
-  align-items:baseline;gap:3mm;break-after:avoid}}
-.sec::before{{content:'';position:absolute;top:-1px;left:0;width:12mm;height:2px;background:{C["bronze"]}}}
-.sec .no{{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:6.6pt;letter-spacing:.08em;color:#8A4A1C}}
-.sec h2{{margin:0;font-family:'Newsreader',Georgia,serif;font-size:12pt;font-weight:400;line-height:1.2}}
-p{{margin:0 0 2.2mm}}
-ul,ol{{margin:0 0 2.4mm;padding-left:4.6mm}}
-li{{margin-bottom:1.3mm}}
+@page{{size:A4;margin:0}}
+body{{font-size:var(--fs,8pt);line-height:1.34}}
+.page{{width:210mm;height:297mm;padding:8mm 9mm 6mm;display:flex;flex-direction:column;gap:2.6mm;overflow:hidden}}
+.page>*{{flex:none}}
+.hdr{{padding:3.6mm 5mm 4mm}}
+.hdr .sym{{width:9mm;height:9mm}}
+.eyebrow{{font-size:6.2pt}}
+.hdr h1{{font-size:14pt;margin-top:1.2mm}}
+.hdr .side{{font-size:5.8pt}}
+.hdr .side b{{font-size:10pt}}
+.note{{font-size:calc(var(--fs,8pt) - .7pt);padding:1.8mm 3mm}}
+.cols{{column-count:2;column-gap:5mm;column-fill:balance}}
+.sec{{position:relative;border-top:1px solid {C["stone"]};padding-top:1.4mm;margin:2.6mm 0 1.4mm;display:flex;
+  align-items:baseline;gap:2mm;break-after:avoid}}
+.cols>.sec:first-child{{margin-top:0}}
+.sec::before{{content:'';position:absolute;top:-1px;left:0;width:10mm;height:2px;background:{C["bronze"]}}}
+.sec .no{{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:5.8pt;letter-spacing:.08em;color:#8A4A1C}}
+.sec h2{{margin:0;font-family:'Newsreader',Georgia,serif;font-size:calc(var(--fs,8pt) + 2.4pt);font-weight:400;line-height:1.2}}
+p{{margin:0 0 1.4mm}}
+ul,ol{{margin:0 0 1.6mm;padding-left:3.8mm}}
+li{{margin-bottom:.8mm}}
 li::marker{{font-family:'IBM Plex Mono',monospace;color:#8A4A1C;font-weight:500}}
-.kpis{{display:grid;grid-template-columns:repeat(3,1fr);gap:2.6mm;margin:0 0 2.6mm;break-inside:avoid}}
-.kpi{{background:{C["surface"]};border:1px solid {C["stone"]};border-radius:2mm;padding:2.6mm 3mm}}
-.kpi .lb{{font-family:'IBM Plex Mono',monospace;font-size:6.2pt;letter-spacing:.07em;text-transform:uppercase;
-  color:{C["muted"]};line-height:1.3}}
-.kpi .v{{font-size:14pt;font-weight:500;letter-spacing:-.02em;margin-top:1.2mm;line-height:1.1;color:{C["forest"]}}}
-table.t{{width:100%;border-collapse:collapse;font-size:7.5pt;margin:0 0 3mm;break-inside:auto}}
+.kpis{{display:grid;grid-template-columns:repeat(2,1fr);gap:1.6mm;margin:0 0 1.8mm;break-inside:avoid}}
+.kpi{{background:{C["surface"]};border:1px solid {C["stone"]};border-radius:1.6mm;padding:1.4mm 2mm}}
+.kpi .lb{{font-family:'IBM Plex Mono',monospace;font-size:5pt;letter-spacing:.05em;text-transform:uppercase;
+  color:{C["muted"]};line-height:1.25}}
+.kpi .v{{font-size:calc(var(--fs,8pt) + 3pt);font-weight:500;letter-spacing:-.02em;margin-top:.6mm;line-height:1.1;
+  color:{C["forest"]}}}
+table.t{{width:100%;border-collapse:collapse;font-size:calc(var(--fs,8pt) - 1.2pt);margin:0 0 1.8mm}}
 table.t tr{{break-inside:avoid}}
-table.t th{{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:6.1pt;letter-spacing:.07em;
-  text-transform:uppercase;color:{C["muted"]};text-align:left;padding:1mm 1.3mm;border-bottom:1.4px solid {C["forest"]};
+table.t th{{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:4.8pt;letter-spacing:.04em;
+  text-transform:uppercase;color:{C["muted"]};text-align:left;padding:.7mm .9mm;border-bottom:1.2px solid {C["forest"]};
   vertical-align:bottom}}
-table.t td{{padding:1.1mm 1.3mm;border-bottom:1px solid {C["stone"]};vertical-align:top}}
-table.t .n{{text-align:right;white-space:nowrap}}
+table.t td{{padding:.7mm .9mm;border-bottom:1px solid {C["stone"]};vertical-align:top}}
+table.t .n{{text-align:right}}
 table.t th.n{{text-align:right}}
-table.t tr:nth-child(even) td{{background:#FBF9F4}}
-.foot{{margin-top:7mm;padding-top:2.4mm;break-inside:avoid}}
+.foot{{margin-top:auto;padding-top:1.8mm}}
 """
 
 
@@ -263,42 +268,42 @@ def render_table(head: list[str], rows: list[list[str]]) -> str:
     return f'<table class="t"><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table>'
 
 
-def build_summary(key: str, md: str, src: str) -> str:
+def build_summary(key: str, md: str, src: str, fs: float = 8.0) -> str:
     folder, tag = PROJECTS[key]
     blocks = parse(md)
     title = next(b[1] for b in blocks if b[0] == "h1")
     title = re.sub(r"\s*\(demo\)\s*$", "", title)
-    name, _, kind = title.partition(":")
+    name, sep, kind = title.partition(":")
+    heading = f"{name}: {kind.strip().capitalize()}" if sep else title
     out = []
+    note = ""
     n = 0
     for b in blocks:
         if b[0] == "h1":
             continue
         if b[0] == "note":
-            out.append(f'<div class="note">{inline(b[1])}</div>')
+            note = note or b[1]
         elif b[0] == "h2":
             n += 1
             out.append(
                 f'<div class="sec"><span class="no">{n:02d}</span><h2>{inline(b[1])}</h2></div>'
             )
-        elif b[0] == "p":
-            out.append(f"<p>{inline(b[1])}</p>")
-        elif b[0] in ("ul", "ol"):
-            items = "".join(f"<li>{inline(i)}</li>" for i in b[1])
-            out.append(f"<{b[0]}>{items}</{b[0]}>")
-        elif b[0] == "table":
-            out.append(render_table(b[1], b[2]))
+        elif b[0] in ("p", "ul", "ol", "table"):
+            out.append(block_html(b))
     header = (
-        f'<div class="hdr">{symbol_html(11)}<div><div class="eyebrow"><i></i>{esc(tag)}</div>'
-        f"<h1>{esc(name)}: {esc(kind.strip().capitalize() or 'Executive summary')}</h1></div>"
+        f'<div class="hdr">{symbol_html(9)}<div><div class="eyebrow"><i></i>{esc(tag)}</div>'
+        f"<h1>{esc(heading)}</h1></div>"
         f'<div class="side">Synthetic data<b>Demo build</b></div></div>'
     )
     foot = footer_html(
-        f"Source: {src}. Synthetic data for portfolio demonstration; estimates and simulations are not forecasts."
+        f"Source: {src}. Synthetic data for portfolio demonstration; estimates and simulations are not forecasts.",
+        5,
     )
+    note_html = f'<div class="note">{inline(note)}</div>' if note else ""
     return (
         f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{esc(title)}</title>'
-        f"<style>{BASE_CSS}{SUMMARY_CSS}</style></head><body>{header}{''.join(out)}{foot}</body></html>"
+        f'<style>{BASE_CSS}{SUMMARY_CSS}:root{{--fs:{fs}pt}}</style></head><body><div class="page">'
+        f'{header}{note_html}<div class="cols">{"".join(out)}</div>{foot}</div></body></html>'
     )
 
 
@@ -472,18 +477,34 @@ def render(keys: list[str]) -> None:
                     page.wait_for_timeout(300)
                     dest = pdf_paths(key)[kind]
                     if kind == "summary":
-                        label = f"{folder} · executive summary · synthetic data"
+                        dest = pdf_paths(key)[kind]
+                        fs = 8.5
+                        while True:
+                            tmp.write_text(build_summary(key, md, src, fs), encoding="utf-8")
+                            page.goto(tmp.as_uri())
+                            page.evaluate("document.fonts.ready")
+                            page.wait_for_timeout(200)
+                            fits = page.evaluate(
+                                "(() => { const p=document.querySelector('.page');"
+                                " const c=document.querySelector('.cols');"
+                                " return p.scrollHeight <= p.clientHeight + 1"
+                                " && c.scrollWidth <= c.clientWidth + 1; })()"
+                            )
+                            if fits or fs <= 4.5:
+                                break
+                            fs -= 0.1
                         page.pdf(
                             path=str(dest),
-                            format="A4",
+                            width="210mm",
+                            height="297mm",
                             print_background=True,
                             prefer_css_page_size=True,
-                            display_header_footer=True,
-                            header_template="<span></span>",
-                            footer_template=footer_template(label),
                         )
-                        pages = page.evaluate("Math.ceil(document.body.scrollHeight / 1123)")
-                        print(key, dest.relative_to(REPO).as_posix(), f"~{pages} page(s)")
+                        print(
+                            key,
+                            dest.relative_to(REPO).as_posix(),
+                            f"font {fs:.1f}pt" + ("" if fits else " OVERFLOW"),
+                        )
                     else:
                         dest = pdf_paths(key)[kind]
                         fs = (

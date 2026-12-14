@@ -44,6 +44,7 @@ def test_pdfs_exist_and_have_the_right_page_size(key):
     if not summary.exists():
         pytest.skip("PDFs not built: python scripts/build_executive_pdfs.py")
     assert summary.read_bytes().startswith(b"%PDF")
+    assert len(re.findall(rb"/Type /Page[^s]", summary.read_bytes())) == 1
     assert b"/MediaBox [0 0 594" in summary.read_bytes()
     a3 = _exec_dir(key) / "a3_improvement_report.pdf"
     if (_exec_dir(key) / "a3_improvement_report.md").exists():

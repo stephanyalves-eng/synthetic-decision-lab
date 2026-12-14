@@ -8,7 +8,7 @@
 - `tests/integration/test_executive_pdfs.py` (parser, the numbers reach the page, PDF page sizes).
 
 ### Notes
-- The PDFs are English only, like the Markdown. The summaries run to 1 to 3 A4 pages; the A3 reports fit one page (the long A3 layouts of projects 2 to 6 use a smaller font, 7.5 to 8.5 pt).
+- The PDFs are English only, like the Markdown. Every executive summary fits one A4 page (two columns; the font shrinks to fit, 8.5 pt for projects 1, 7 and 8 down to 6.3 pt for project 6); the A3 reports fit one page (the long A3 layouts of projects 2 to 6 use a smaller font, 7.5 to 8.5 pt).
 - Inspected page by page for projects 2, 6, 7 and 8 only; the other PDFs were built by the same code and are not individually viewed.
 
 ## [0.45.2] - 2026-12-13: README result images and portfolio videos
