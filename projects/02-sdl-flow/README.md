@@ -16,6 +16,8 @@ Part of **SIGNAL & STRUCTURE | Synthetic Decision Lab**.
 
 **Solution.** A seeded plant simulation, 17 KPIs, a bottleneck analysis scored against the generator's structure, and nine paired scenarios with 95% intervals. One more machine at ASSEMBLE is the most effective simulated change.
 
+![Animated preview of SDL Flow with the main figures highlighted.](../../docs/media/video/gifs/02-sdl-flow-preview.gif)
+
 ## Report preview
 
 ![Home page](powerbi/screenshots/01-home.jpg)

@@ -16,6 +16,8 @@ Part of **SIGNAL & STRUCTURE | Synthetic Decision Lab**.
 
 **Solution.** Control charts with a chart selection table, capability indices reported only when data, stability and normality gates pass, a cost of poor quality attribution and lever scenarios with 95% intervals.
 
+![Animated preview of SDL Quality with the main figures highlighted.](../../docs/media/video/gifs/06-sdl-quality-preview.gif)
+
 ## Report preview
 
 ![Home page](powerbi/screenshots/01-home.jpg)

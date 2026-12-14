@@ -16,6 +16,8 @@ Part of **SIGNAL & STRUCTURE | Synthetic Decision Lab**.
 
 **Solution.** Rule alerts and an Isolation Forest scored against planted patterns on chronological test months, a triage simulation with a fixed team, and a report that keeps suspicion separate from fraud. The model is proposed as a second queue for ghost vendors, not as a replacement for the rules.
 
+![Animated preview of SDL Integrity with the main figures highlighted.](../../docs/media/video/gifs/05-sdl-integrity-preview.gif)
+
 ## Report preview
 
 ![Home page](powerbi/screenshots/01-home.jpg)

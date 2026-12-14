@@ -16,6 +16,8 @@ Part of **SIGNAL & STRUCTURE | Synthetic Decision Lab**.
 
 **Solution.** A supply simulation with planted disruptions, 21 KPIs, supplier segments, a late delivery model tested against a baseline (no gain, so not recommended), a demand forecast, and disruption scenarios that size what safety stock buys.
 
+![Animated preview of SDL Control with the main figures highlighted.](../../docs/media/video/gifs/03-sdl-control-preview.gif)
+
 ## Report preview
 
 ![Home page](powerbi/screenshots/01-home.jpg)

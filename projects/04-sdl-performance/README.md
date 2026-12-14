@@ -16,6 +16,8 @@ Part of **SIGNAL & STRUCTURE | Synthetic Decision Lab**.
 
 **Solution.** A ledger that reconciles to invoices, cost documents and plans in integer cents, 27 KPIs, price elasticity by segment, an exact EBITDA variance split checked against nine planted events, and FY2026 scenarios with 200 paired replications.
 
+![Animated preview of SDL Performance with the main figures highlighted.](../../docs/media/video/gifs/04-sdl-performance-preview.gif)
+
 ## Report preview
 
 ![Home page](powerbi/screenshots/01-home.jpg)

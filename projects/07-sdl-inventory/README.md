@@ -14,6 +14,8 @@ Question: where can stock fall without hurting service?
 
 **Solution.** A fill rate safety stock with lead time variance, order quantities that respect minimum order and pack size, and a daily simulator that never lets stock go negative. Theoretical and simulated savings are reported apart, and the weak forecast for intermittent demand is reported too.
 
+![Animated preview of SDL Inventory with the main figures highlighted.](../../docs/media/video/gifs/07-sdl-inventory-preview.gif)
+
 ## Headline numbers (demo build; generated in [reports/executive/executive_summary.md](reports/executive/executive_summary.md))
 
 - Service level 98.8% in 2025 with 5.0 inventory turns (73 days of inventory); working capital exposure 653,402 CU, 5.7% of inventory value (2.4% a year earlier).

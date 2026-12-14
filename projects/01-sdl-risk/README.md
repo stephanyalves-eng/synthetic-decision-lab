@@ -16,6 +16,8 @@ Part of **SIGNAL & STRUCTURE | Synthetic Decision Lab**.
 
 **Solution.** An explainable risk score (five weighted dimensions, reason codes, bands with hysteresis) over a seeded synthetic supplier base, ten KPIs and a seven page Power BI report. A high score is a reason to look closer, not proof of misconduct.
 
+![Animated preview of SDL Risk with the main figures highlighted.](../../docs/media/video/gifs/01-sdl-risk-preview.gif)
+
 ## Report preview
 
 Screen captures from Power BI Desktop, demo data, model v1.2 (not exports from the service). Click the live report above to use the filters.

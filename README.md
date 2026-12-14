@@ -8,14 +8,20 @@ Project namespace: `sdl`.
 
 ## Status
 
-| Phase | Scope | Status |
-|---|---|---|
-| 0 | Environment assessment | Done ([report](docs/architecture/phase-0-environment-report.md)) |
-| 1 | Shared foundation, tests, CI, specs, backlog | Done ([results](QUALITY_REPORT.md)) |
-| 2 | SDL Risk | In progress: score model approved, raw data generators built and validated; curated scores, SQL, KPIs and Power BI not started |
-| 3-6 | Remaining projects | Not started |
+Phases 0 and 1 (environment, shared foundation, tests, CI) are done. All eight projects are built end to end: seeded synthetic data generator, curated layer, KPIs, analytics, scenarios and a Power BI report, with a public view of the report on synthetic data linked from each project README. Release status per project (details in [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md)):
 
-Only the SDL Risk raw dataset can be generated so far (`python projects/01-sdl-risk/src/generation/build_dataset.py --env demo`). No Power BI report exists yet.
+| Project | Release checklist | Date | Open items |
+|---|---|---|---|
+| 01 SDL Risk | Passed (13 of 13) | 2026-11-22 | Screen-reader testing ([backlog](docs/backlog.md)) |
+| 02 SDL Flow | Passed (13 of 13) | 2026-12-07 | None recorded as blocking |
+| 03 SDL Control | Passed (13 of 13) | 2026-12-07 | None recorded as blocking |
+| 04 SDL Performance | Passed (13 of 13) | 2026-12-08 | None recorded as blocking |
+| 05 SDL Integrity | Passed (13 of 13) | 2026-12-08 | None recorded as blocking |
+| 06 SDL Quality | Passed (13 of 13) | 2026-12-08 | None recorded as blocking |
+| 07 SDL Inventory | Not passed (11 of 13) | 2026-12-12 | Seven pages inspected on the published report, not in Power BI Desktop; phone layouts and clean-environment run not done |
+| 08 SDL Liquidity | Not passed (12 of 13) | 2026-12-13 | Clean-environment run, phone layouts and hand-used slicers not verified |
+
+CI is green on Python 3.11 and 3.12. Every project README states its own limits; findings are simulated and not outcomes of any real organization.
 
 ## Projects
 
@@ -43,9 +49,16 @@ One image per project with its main result. Each project README adds the challen
 
 The images are built by `python scripts/build_result_images.py` (needs Playwright with Chromium, which is not in `requirements.txt`) from the SA Design System 2.0 tokens; `tests/integration/test_readme_result_images.py` checks every figure against the summaries.
 
-### Narrated walkthroughs
+### Animated previews
 
-Each project has a 77 to 91 second narrated video with English subtitles, a GIF preview and a thumbnail in [docs/media/video](docs/media/video/README.md), for example [SDL Liquidity](docs/media/video/mp4/08-sdl-liquidity-walkthrough.mp4).
+A short animated preview of each project, with the main figures highlighted (synthetic data).
+
+| | |
+|---|---|
+| [![Animated preview of SDL Risk](docs/media/video/gifs/01-sdl-risk-preview.gif)](projects/01-sdl-risk/README.md) | [![Animated preview of SDL Flow](docs/media/video/gifs/02-sdl-flow-preview.gif)](projects/02-sdl-flow/README.md) |
+| [![Animated preview of SDL Control](docs/media/video/gifs/03-sdl-control-preview.gif)](projects/03-sdl-control/README.md) | [![Animated preview of SDL Performance](docs/media/video/gifs/04-sdl-performance-preview.gif)](projects/04-sdl-performance/README.md) |
+| [![Animated preview of SDL Integrity](docs/media/video/gifs/05-sdl-integrity-preview.gif)](projects/05-sdl-integrity/README.md) | [![Animated preview of SDL Quality](docs/media/video/gifs/06-sdl-quality-preview.gif)](projects/06-sdl-quality/README.md) |
+| [![Animated preview of SDL Inventory](docs/media/video/gifs/07-sdl-inventory-preview.gif)](projects/07-sdl-inventory/README.md) | [![Animated preview of SDL Liquidity](docs/media/video/gifs/08-sdl-liquidity-preview.gif)](projects/08-sdl-liquidity/README.md) |
 
 ## Shared packages
 
