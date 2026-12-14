@@ -8,6 +8,14 @@ Part of **SIGNAL & STRUCTURE | Synthetic Decision Lab**.
 
 **Live report (public, synthetic data):** [open in Power BI](https://app.powerbi.com/view?r=eyJrIjoiN2U0M2YxNzUtYTljMi00YTg5LTkyM2MtYTYzOTBhOGU2ZmE3IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9)
 
+## Result at a glance
+
+![Bar chart of the yearly cost of poor quality removed by three simulated levers, led by stabilizing unstable streams at 119,038 CU, with capable streams, control chart detection and the share of cost from attribute defects.](assets/readme/result-card.png)
+
+**Challenge.** Which processes need stabilizing first? Can the capability report be trusted, which control chart rules find a process change in time, and how much of the cost of poor quality can work on the dimensions reach?
+
+**Solution.** Control charts with a chart selection table, capability indices reported only when data, stability and normality gates pass, a cost of poor quality attribution and lever scenarios with 95% intervals.
+
 ## Report preview
 
 ![Home page](powerbi/screenshots/01-home.jpg)

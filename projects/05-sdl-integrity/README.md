@@ -8,6 +8,14 @@ Part of **SIGNAL & STRUCTURE | Synthetic Decision Lab**.
 
 **Live report (public, synthetic data):** [open in Power BI](https://app.powerbi.com/view?r=eyJrIjoiNzIzYjJiMGMtZDc5Ny00YmM4LThmOGEtYjkyYmU5YTJkYWUwIiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9)
 
+## Result at a glance
+
+![Grouped bar chart of recall, precision and ghost vendor detection for rules and an Isolation Forest, with the alert rate, the share of alerted cases that end with a finding and the simulated triage result.](assets/readme/result-card.png)
+
+**Challenge.** Which purchasing and payment patterns deserve an investigation? Do the rule alerts point at real problems, does an anomaly model find what the rules miss, and with a fixed team which queue finds the most money at risk?
+
+**Solution.** Rule alerts and an Isolation Forest scored against planted patterns on chronological test months, a triage simulation with a fixed team, and a report that keeps suspicion separate from fraud. The model is proposed as a second queue for ghost vendors, not as a replacement for the rules.
+
 ## Report preview
 
 ![Home page](powerbi/screenshots/01-home.jpg)

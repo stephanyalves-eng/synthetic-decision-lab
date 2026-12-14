@@ -1,0 +1,85 @@
+1
+00:00:00,450 --> 00:00:05,220
+A plant can pass inspection and
+still waste money on poor quality.
+
+2
+00:00:05,250 --> 00:00:08,210
+Which processes should be stabilized first?
+
+3
+00:00:08,690 --> 00:00:13,220
+SDL Quality simulates production over two years.
+
+4
+00:00:13,250 --> 00:00:14,740
+Control charts,
+
+5
+00:00:14,770 --> 00:00:19,700
+capability indices that appear only
+when stability and normality gates pass,
+
+6
+00:00:19,730 --> 00:00:25,380
+and a cost of poor quality attribution
+turn inspection data into priorities.
+
+7
+00:00:25,410 --> 00:00:27,540
+All data is synthetic.
+
+8
+00:00:27,570 --> 00:00:32,340
+The eight page report covers the
+quality overview, process stability,
+
+9
+00:00:32,370 --> 00:00:35,300
+capability analysis, defect investigation,
+
+10
+00:00:35,330 --> 00:00:38,740
+cost of poor quality and improvement scenarios.
+
+11
+00:00:38,770 --> 00:00:42,180
+First pass yield is 98.94 percent,
+
+12
+00:00:42,210 --> 00:00:46,900
+and cost of poor quality is
+1.93 million currency units,
+
+13
+00:00:46,930 --> 00:00:54,180
+0.67 percent of production cost. Attribute
+defects account for 79.9 percent of it.
+
+14
+00:00:54,210 --> 00:01:00,740
+Of 180 process streams, 84 pass every
+gate and 51 of those are capable,
+
+15
+00:01:00,770 --> 00:01:03,300
+while 56 are unstable.
+
+16
+00:01:03,330 --> 00:01:08,420
+Western Electric rules find 99.0
+percent of planted process changes,
+
+17
+00:01:08,450 --> 00:01:12,580
+with a 3.4 percent false alarm rate. In simulation,
+
+18
+00:01:12,610 --> 00:01:21,600
+stabilizing unstable streams saves 119,038
+currency units a year, the most of any lever.
+
+19
+00:01:21,630 --> 00:01:26,910
+SDL Quality, project six of
+the Synthetic Decision Lab.

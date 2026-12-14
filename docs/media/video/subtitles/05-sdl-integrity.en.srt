@@ -1,0 +1,83 @@
+1
+00:00:00,450 --> 00:00:04,690
+In procure to pay, every alert costs analyst time.
+
+2
+00:00:04,770 --> 00:00:07,090
+Which ones deserve an investigation?
+
+3
+00:00:07,410 --> 00:00:16,900
+SDL Integrity generates 252,129 invoices across
+two years with injected synthetic schemes.
+
+4
+00:00:16,930 --> 00:00:19,780
+Twelve rules and an Isolation Forest model are
+
+5
+00:00:19,810 --> 00:00:23,500
+scored against those schemes
+on chronological test months.
+
+6
+00:00:23,530 --> 00:00:28,900
+All data is synthetic, and an alert
+is a suspicion, not a finding.
+
+7
+00:00:28,930 --> 00:00:33,060
+The eight page report moves from the
+fraud risk overview to exceptions,
+
+8
+00:00:33,090 --> 00:00:39,380
+transaction investigation, model performance,
+case resolution and investigation triage.
+
+9
+00:00:39,410 --> 00:00:43,060
+Alerts cover 5.4 percent of invoices.
+
+10
+00:00:43,090 --> 00:00:48,460
+Cases on alerted invoices end with
+a finding 71.1 percent of the time,
+
+11
+00:00:48,490 --> 00:00:52,260
+against 10.5 percent for the rest. On test months,
+
+12
+00:00:52,290 --> 00:00:57,980
+the rules reach 87.3 percent
+recall at 23.3 percent precision,
+
+13
+00:00:58,010 --> 00:01:02,220
+and the model reaches 53.8 and 16.8.
+
+14
+00:01:02,250 --> 00:01:06,260
+The model adds value on ghost
+vendors: it flags all of them,
+
+15
+00:01:06,290 --> 00:01:12,180
+while the rules flag 58.8 percent. In
+a triage simulation with a fixed team,
+
+16
+00:01:12,210 --> 00:01:17,140
+rules ranked by severity reach
+78.2 percent of the test exposure,
+
+17
+00:01:17,170 --> 00:01:20,530
+and adding the model to the
+queue does not change that.
+
+18
+00:01:20,630 --> 00:01:26,230
+SDL Integrity, project five
+of the Synthetic Decision Lab.

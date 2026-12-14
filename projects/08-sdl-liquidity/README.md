@@ -6,6 +6,14 @@ Question: will cash hold if customers pay later?
 
 Published report (Publish to web, owner, synthetic data): https://app.powerbi.com/view?r=eyJrIjoiMjI1MmFmZmYtYjEwNi00NGVhLWFiYTEtMjdkYTM3NmY1MjM3IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9
 
+## Result at a glance
+
+![Bar chart of the mean lowest cash over the next 13 weeks for the baseline, five stress scenarios and four levers, from 6.88 million CU at baseline to minus 5.91 million in the severe scenario, with the forecast backtest error and the closing cash.](assets/readme/result-card.png)
+
+**Challenge.** Will cash hold if customers pay later?
+
+**Solution.** A thirteen week cash forecast built from the invoice ledger (backtest error 4.5% against 13.3% and 10.4% for two baselines), 25 KPIs, and Monte Carlo stress tests with common random numbers: scenarios S0 to S5 and levers L1 to L4.
+
 ## Headline numbers (demo build; generated in [reports/executive/executive_summary.md](reports/executive/executive_summary.md))
 
 - Closing cash 8,219,773 CU at the end of 2025, 2.4 weeks of cash cover, no revolver drawn; minimum cash policy 3,367,930 CU; undrawn revolver about 18 million CU. DSO 62.9 days, DPO 46.4 days, 21.0% of receivables overdue.

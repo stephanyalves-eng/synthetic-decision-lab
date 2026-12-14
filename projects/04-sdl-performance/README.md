@@ -8,6 +8,14 @@ Part of **SIGNAL & STRUCTURE | Synthetic Decision Lab**.
 
 **Live report (public, synthetic data):** [open in Power BI](https://app.powerbi.com/view?r=eyJrIjoiZmI3NDA5N2EtMDk3Yy00M2JjLThhZGUtNjI1OWQ1NjI1NWM1IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9)
 
+## Result at a glance
+
+![Bar chart of the EBITDA variance against budget by driver in million CU, led by volume at minus 4.82, with the EBITDA margin trend and the simulated FY2026 input cost shock and price recovery.](assets/readme/result-card.png)
+
+**Challenge.** Why does EBITDA miss the budget every year while revenue grows: price, volume, cost, or the budget itself? What would an input cost rise do to FY2026, and how much of it could a price increase recover?
+
+**Solution.** A ledger that reconciles to invoices, cost documents and plans in integer cents, 27 KPIs, price elasticity by segment, an exact EBITDA variance split checked against nine planted events, and FY2026 scenarios with 200 paired replications.
+
 ## Report preview
 
 ![Home page](powerbi/screenshots/01-home.jpg)

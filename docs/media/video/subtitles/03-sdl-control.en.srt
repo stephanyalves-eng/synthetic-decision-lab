@@ -1,0 +1,76 @@
+1
+00:00:00,450 --> 00:00:07,060
+When deliveries run late, is it a few
+suppliers, one warehouse, or the whole network?
+
+2
+00:00:07,090 --> 00:00:10,420
+SDL Control simulates 500 suppliers,
+
+3
+00:00:10,450 --> 00:00:15,380
+3,000 products and four
+distribution centers over 52 weeks,
+
+4
+00:00:15,410 --> 00:00:18,770
+with planted disruptions that
+the analytics have to find.
+
+5
+00:00:18,930 --> 00:00:23,580
+It has 21 KPIs, supplier
+segments, a late delivery model,
+
+6
+00:00:23,610 --> 00:00:28,610
+a demand forecast and disruption
+scenarios. The data is synthetic.
+
+7
+00:00:28,770 --> 00:00:33,900
+The eight page control tower report covers
+supplier delivery, logistics exceptions,
+
+8
+00:00:33,930 --> 00:00:37,060
+inventory health, forecasting and scenarios.
+
+9
+00:00:37,090 --> 00:00:46,980
+Purchase order OTIF is 74.0 percent, with
+79.2 percent on time and 93.4 percent in full.
+
+10
+00:00:47,010 --> 00:00:50,820
+Chronically late and erratic
+suppliers, an estimated segment,
+
+11
+00:00:50,850 --> 00:00:57,380
+make up 31.6 percent of received lines
+and 68.0 percent of the late ones.
+
+12
+00:00:57,410 --> 00:01:02,820
+DC South is the weakest center,
+but all four are within 3.4 points.
+
+13
+00:01:02,850 --> 00:01:11,060
+A late delivery model reached an AUC of 0.784,
+against 0.783 for supplier history alone,
+
+14
+00:01:11,090 --> 00:01:14,900
+so it adds almost nothing. In an outage simulation,
+
+15
+00:01:14,930 --> 00:01:19,570
+three extra days of safety stock
+lift fill rate by 2.1 points.
+
+16
+00:01:19,910 --> 00:01:25,110
+SDL Control, project three of
+the Synthetic Decision Lab.

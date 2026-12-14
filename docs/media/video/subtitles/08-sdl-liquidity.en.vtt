@@ -1,0 +1,65 @@
+WEBVTT
+
+00:00:00.450 --> 00:00:05.060
+A company can look healthy on
+paper and still run short of cash.
+
+00:00:05.090 --> 00:00:10.290
+This project asks one question: will
+cash hold if customers pay later?
+
+00:00:10.610 --> 00:00:15.780
+SDL Liquidity builds a synthetic
+company with 400 customers,
+
+00:00:15.810 --> 00:00:21.540
+300 suppliers and six bank
+accounts, covering 2024 and 2025.
+
+00:00:21.570 --> 00:00:24.740
+A thirteen week forecast
+comes from the invoice ledger,
+
+00:00:24.770 --> 00:00:29.900
+and Monte Carlo stress tests replay the
+next thirteen weeks four hundred times.
+
+00:00:29.930 --> 00:00:35.620
+The report has six pages: treasury, the
+thirteen week forecast with a backtest,
+
+00:00:35.650 --> 00:00:41.340
+receivables and payables, stress testing,
+scenario comparison and methodology.
+
+00:00:41.370 --> 00:00:48.020
+Closing cash ends 2025 at 8.2 million
+currency units, with 2.4 weeks of cover.
+
+00:00:48.050 --> 00:00:51.300
+The forecast backtest error is 4.5 percent,
+
+00:00:51.330 --> 00:00:55.860
+against 13.3 and 10.4 percent for two baselines.
+
+00:00:55.890 --> 00:01:02.860
+If customers pay ten days later, mean lowest
+cash falls from 6.9 million to 1.9 million.
+
+00:01:02.890 --> 00:01:07.380
+The severe combined scenario opens
+a funding gap of 9.3 million,
+
+00:01:07.410 --> 00:01:11.140
+and all three levers together cut it to 4.2 million.
+
+00:01:11.170 --> 00:01:14.820
+Among single levers, stretching payables helps most.
+
+00:01:14.850 --> 00:01:19.010
+These are simulations on
+synthetic data, not forecasts.
+
+00:01:19.070 --> 00:01:24.750
+SDL Liquidity, project eight
+of the Synthetic Decision Lab.

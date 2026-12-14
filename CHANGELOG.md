@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.45.2] - 2026-12-13: README result images and portfolio videos
+### Added
+- One result card per project (`projects/*/assets/readme/result-card.png`, built by `scripts/build_result_images.py`, fonts and brand mark in `templates/readme-result-card/`) with a "Result at a glance" section (challenge and solution) in each project README and a gallery in the root README. `tests/integration/test_readme_result_images.py` checks every card figure against the executive summaries.
+- `docs/media/video/`: eight narrated walkthroughs (1920x1080, 30 fps, 77 to 91 s) with burned-in English subtitles plus SRT and VTT, narration scripts, audio (ElevenLabs voice "Stephany's clone"), a GIF and a 1920x1080 thumbnail per project, Dev.to (1000x420) and Medium (1400x788) covers, and the renderer (`src/build_media.py`, `src/storyboards.py`). `tests/integration/test_media_storyboards.py` checks narrated figures against the project documents and the files against the brief.
+### Fixed
+- Video sync (reported by the owner): the first build placed subtitles by detecting pauses, so cues drifted from the audio, and nothing on screen marked the figures. Now each narration is aligned word by word to ElevenLabs Scribe timestamps (`docs/media/video/timing/`), cues, scene changes and dashboard page changes follow the spoken words, and every spoken figure gets a callout with a page outline and an underline in the subtitle, tagged as synthetic data or simulation. Tests check that each callout phrase is spoken in order and its figures are in the project documents.
+- Video corrections (owner feedback): the closing and on-screen series label now read "project N of the Synthetic Decision Lab" (closing sentence regenerated with the same ElevenLabs voice and spliced into the narration); the method scene has one card per step with a pictogram and an explicit description, appearing at the spoken step; on the result card the highlight is a rectangle around the figure being spoken (not the whole page) with a push-in zoom toward it, and the benefit tiles are outlined the same way. Figure positions come from the card HTML (`timing/card_regions.json`). Not verified: the reference video was not viewable, so the motion is an interpretation of the description; no one has listened to the spliced audio.
+### Found
+- Clean-clone run (Python 3.12, requirements.txt) on a Windows machine with `core.autocrlf=true`: 750 passed, 6 skipped, 9 failed. All nine are "committed PBIP matches the generator" tests: the checkout is CRLF, the generators write LF. With `core.autocrlf=false` the 424 powerbi_spec tests pass. Linux CI is unaffected. Recommended: add a `.gitattributes` (`* text=auto eol=lf`); not added here because it changes every working tree.
+### Not verified
+- Narration was not listened to in full by a person; subtitle sync now uses measured word times (see Fixed); it was checked frame by frame only for project 01. The Python 3.11 clean run: lint and 350 unit tests passed; the integration result was not captured.
+
 ## [0.45.1] - 2026-12-13: SDL Liquidity published link and cover image
 ### Added
 - Home cover image (`powerbi/build_cover.py`, LIQD-21). Publish to web link in the README, case study and post draft; the published report was opened and its seven pages matched Desktop (VALIDATION_LOG). Its Home lacked the cover image until the owner republished (screenshot of the republished Home received, not re-opened).

@@ -6,6 +6,14 @@ Published report (Publish to web, owner, synthetic data): https://app.powerbi.co
 
 Question: where can stock fall without hurting service?
 
+## Result at a glance
+
+![Bar chart of simulated annual total cost for the current and the optimized replenishment policy, 413,100 CU apart, with the service level, working capital exposure and the holdout error for intermittent demand.](assets/readme/result-card.png)
+
+**Challenge.** Where can stock fall without hurting service?
+
+**Solution.** A fill rate safety stock with lead time variance, order quantities that respect minimum order and pack size, and a daily simulator that never lets stock go negative. Theoretical and simulated savings are reported apart, and the weak forecast for intermittent demand is reported too.
+
 ## Headline numbers (demo build; generated in [reports/executive/executive_summary.md](reports/executive/executive_summary.md))
 
 - Service level 98.8% in 2025 with 5.0 inventory turns (73 days of inventory); working capital exposure 653,402 CU, 5.7% of inventory value (2.4% a year earlier).

@@ -1,0 +1,74 @@
+1
+00:00:00,450 --> 00:00:05,620
+Inventory protects service, but
+every extra unit ties up cash.
+
+2
+00:00:05,650 --> 00:00:08,980
+Where can stock fall without hurting service?
+
+3
+00:00:09,010 --> 00:00:15,020
+SDL Inventory combines a safety stock
+formula with lead time variance,
+
+4
+00:00:15,050 --> 00:00:18,460
+order quantities that respect
+minimum order and pack size,
+
+5
+00:00:18,490 --> 00:00:22,220
+and a daily simulator where
+stock never goes negative.
+
+6
+00:00:22,250 --> 00:00:24,060
+All data is synthetic.
+
+7
+00:00:24,090 --> 00:00:28,180
+The report walks through the
+overview, segmentation, replenishment,
+
+8
+00:00:28,210 --> 00:00:30,500
+scenarios and working capital.
+
+9
+00:00:30,530 --> 00:00:37,380
+In 2025 the service level was 98.8
+percent with 5.0 inventory turns.
+
+10
+00:00:37,410 --> 00:00:45,460
+Working capital exposure is 653,402 currency
+units, 5.7 percent of inventory value,
+
+11
+00:00:45,490 --> 00:00:48,380
+up from 2.4 percent in the first year.
+
+12
+00:00:48,410 --> 00:00:55,820
+The optimized policy lowers simulated
+annual total cost by 413,100 currency units,
+
+13
+00:00:55,850 --> 00:01:02,900
+against 4.35 million, mostly through fewer
+orders, and it costs 0.8 points of fill rate.
+
+14
+00:01:02,930 --> 00:01:05,980
+The demand forecast is weak for intermittent items,
+
+15
+00:01:06,010 --> 00:01:11,320
+with a holdout error of 86.7
+percent, and the report says so.
+
+16
+00:01:11,350 --> 00:01:16,870
+SDL Inventory, project seven
+of the Synthetic Decision Lab.

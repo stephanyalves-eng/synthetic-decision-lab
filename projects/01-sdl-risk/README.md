@@ -8,6 +8,14 @@ Part of **SIGNAL & STRUCTURE | Synthetic Decision Lab**.
 
 **Live report (public, synthetic data):** [open in Power BI](https://app.powerbi.com/view?r=eyJrIjoiNGZiNjc0MDktMDI1NS00NTU5LWE3OGYtZjUyYjI5ZDBhODc3IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9). Published with Publish to web, so anyone with the link can view it. In a phone browser the web viewer shows the desktop layout scaled down; the phone layouts are for the Power BI mobile app.
 
+## Result at a glance
+
+![Bar chart of open critical findings, 25 in January 2024 and 59 in December 2025, with the average risk score, the share of High and Critical suppliers and the risk weighted spend exposure.](assets/readme/result-card.png)
+
+**Challenge.** Which suppliers carry the most compliance risk, is that risk getting better or worse, and what should the team review first?
+
+**Solution.** An explainable risk score (five weighted dimensions, reason codes, bands with hysteresis) over a seeded synthetic supplier base, ten KPIs and a seven page Power BI report. A high score is a reason to look closer, not proof of misconduct.
+
 ## Report preview
 
 Screen captures from Power BI Desktop, demo data, model v1.2 (not exports from the service). Click the live report above to use the filters.

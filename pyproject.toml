@@ -73,5 +73,7 @@ known-first-party = ["sdl"]
 "projects/02-sdl-flow/src/simulation/*.py" = ["E501"]
 "projects/*/powerbi/build_powerquery.py" = ["E501"]
 "projects/*/powerbi/build_chrome.py" = ["E501"]  # M-code string templates
+"scripts/build_result_images.py" = ["E501"]  # card copy and the page-check script
+"docs/media/video/src/*.py" = ["E501"]  # narration text and HTML templates
 "projects/07-sdl-inventory/src/**/*.py" = ["E501"]
 "projects/08-sdl-liquidity/src/**/*.py" = ["E501"]

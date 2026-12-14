@@ -8,6 +8,14 @@ Part of **SIGNAL & STRUCTURE | Synthetic Decision Lab**.
 
 **Live report (public, synthetic data):** [open in Power BI](https://app.powerbi.com/view?r=eyJrIjoiMjY4Y2M1MjktZDFmNy00MjZmLWEzZjgtNTM2ZWUwYTYxNTY4IiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9). Published with Publish to web, so anyone with the link can view it. In a phone browser the web viewer shows the desktop layout scaled down; the phone layouts are for the Power BI mobile app. The owner republished the report on 2026-12-07 after the last layout changes (reported by the owner; the published copy was not re-inspected here).
 
+## Result at a glance
+
+![Bar chart of OEE by line: plant 42.4%, Line 1 50.1%, Line 2 44.0% and Line 3 31.6%, with Line 3 on time orders, ASSEMBLE utilization and the simulated lead time gain from one more machine.](assets/readme/result-card.png)
+
+**Challenge.** Where does a three line plant lose its time, which station holds each line back, and what would more capacity or fewer stops change in lead time and on time delivery?
+
+**Solution.** A seeded plant simulation, 17 KPIs, a bottleneck analysis scored against the generator's structure, and nine paired scenarios with 95% intervals. One more machine at ASSEMBLE is the most effective simulated change.
+
 ## Report preview
 
 ![Home page](powerbi/screenshots/01-home.jpg)

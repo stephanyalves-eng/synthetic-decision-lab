@@ -30,6 +30,23 @@ Only the SDL Risk raw dataset can be generated so far (`python projects/01-sdl-r
 | 07 | [SDL Inventory](projects/07-sdl-inventory/PROJECT_SPEC.md): Inventory Optimization & Working Capital | Supply Chain | P2 |
 | 08 | [SDL Liquidity](projects/08-sdl-liquidity/PROJECT_SPEC.md): Cash Flow & Liquidity Stress Testing | Finance & FP&A | P2 |
 
+## Results at a glance
+
+One image per project with its main result. Each project README adds the challenge and the solution. All figures are synthetic and come from the generated executive summaries; simulations are not forecasts.
+
+| | |
+|---|---|
+| [![SDL Risk main result](projects/01-sdl-risk/assets/readme/result-card.png)](projects/01-sdl-risk/README.md) | [![SDL Flow main result](projects/02-sdl-flow/assets/readme/result-card.png)](projects/02-sdl-flow/README.md) |
+| [![SDL Control main result](projects/03-sdl-control/assets/readme/result-card.png)](projects/03-sdl-control/README.md) | [![SDL Performance main result](projects/04-sdl-performance/assets/readme/result-card.png)](projects/04-sdl-performance/README.md) |
+| [![SDL Integrity main result](projects/05-sdl-integrity/assets/readme/result-card.png)](projects/05-sdl-integrity/README.md) | [![SDL Quality main result](projects/06-sdl-quality/assets/readme/result-card.png)](projects/06-sdl-quality/README.md) |
+| [![SDL Inventory main result](projects/07-sdl-inventory/assets/readme/result-card.png)](projects/07-sdl-inventory/README.md) | [![SDL Liquidity main result](projects/08-sdl-liquidity/assets/readme/result-card.png)](projects/08-sdl-liquidity/README.md) |
+
+The images are built by `python scripts/build_result_images.py` (needs Playwright with Chromium, which is not in `requirements.txt`) from the SA Design System 2.0 tokens; `tests/integration/test_readme_result_images.py` checks every figure against the summaries.
+
+### Narrated walkthroughs
+
+Each project has a 77 to 91 second narrated video with English subtitles, a GIF preview and a thumbnail in [docs/media/video](docs/media/video/README.md), for example [SDL Liquidity](docs/media/video/mp4/08-sdl-liquidity-walkthrough.mp4).
+
 ## Shared packages
 
 All packages install into one `sdl` namespace (`packages/<name>/src/sdl/<module>`).

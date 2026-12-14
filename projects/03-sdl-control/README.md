@@ -8,6 +8,14 @@ Part of **SIGNAL & STRUCTURE | Synthetic Decision Lab**.
 
 **Live report (public, synthetic data):** [open in Power BI](https://app.powerbi.com/view?r=eyJrIjoiNjQ1NzI3OTUtMzk3MS00MjNmLWFiMTMtMjUzYjAzMDI5OWJlIiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9). Published by the owner with Publish to web on 2026-12-07, so anyone with the link can view it. In a phone browser the web viewer shows the desktop layout scaled down; the phone layouts are for the Power BI mobile app.
 
+## Result at a glance
+
+![Bar chart of the share of received lines (31.6%) and of late lines (68.0%) that come from chronically late and erratic suppliers, with order OTIF, the weakest distribution centre and the simulated safety stock effect.](assets/readme/result-card.png)
+
+**Challenge.** Why are supplier OTIF and customer fill rate low: a few suppliers, one distribution centre or the whole network? Which disruptions would hurt service most, and what would extra safety stock buy?
+
+**Solution.** A supply simulation with planted disruptions, 21 KPIs, supplier segments, a late delivery model tested against a baseline (no gain, so not recommended), a demand forecast, and disruption scenarios that size what safety stock buys.
+
 ## Report preview
 
 ![Home page](powerbi/screenshots/01-home.jpg)
